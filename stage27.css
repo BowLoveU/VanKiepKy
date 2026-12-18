@@ -18,46 +18,46 @@ body .desk.d-train .paper .sun27 .ring27{position:absolute;width:97%;height:auto
 @keyframes rise27{0%{opacity:0;transform:translateY(0)}30%{opacity:.94}100%{transform:translate(18px,-300px) scale(.2);opacity:0}}
 @keyframes qi27{0%{transform:scale(.88) rotate(-12deg);opacity:0}30%{opacity:.74}68%{opacity:.42}100%{transform:translateY(-235%) scale(.76) rotate(18deg);opacity:0}}
 body .desk.d-train .paper .caption27{position:absolute;z-index:4;inset:auto 0 0;padding:22px 8px 12px;text-align:center;background:linear-gradient(transparent,#351c0ee6 52%,#27190d);color:#fff0c6}
-body .desk.d-train .paper .caption27 b{font:700 20px var(--serif);color:#fff3ce}
-body .desk.d-train .paper .caption27 small{display:block;font-size:13px;color:#f4d69b}
-body .desk.d-train .paper .sun27 button.ascend27{position:absolute;z-index:5;top:59%;left:50%;transform:translate(-50%,-50%);padding:10px 24px;border:1px solid #fff2ad;border-radius:7px;color:#fff2c6;background:linear-gradient(#aa481e,#6a1e10);box-shadow:0 0 24px #fff6b4,0 4px 12px #41190f70,inset 0 0 0 3px #701d14,inset 0 0 0 4px #d49050;white-space:nowrap;font:700 23px/1.4 var(--serif);letter-spacing:.03em}
+body .desk.d-train .paper .caption27 b{font:700 1.25rem var(--serif);color:#fff3ce}
+body .desk.d-train .paper .caption27 small{display:block;font-size:0.8125rem;color:#f4d69b}
+body .desk.d-train .paper .sun27 button.ascend27{position:absolute;z-index:5;top:59%;left:50%;transform:translate(-50%,-50%);padding:10px 24px;border:1px solid #fff2ad;border-radius:7px;color:#fff2c6;background:linear-gradient(#aa481e,#6a1e10);box-shadow:0 0 24px #fff6b4,0 4px 12px #41190f70,inset 0 0 0 3px #701d14,inset 0 0 0 4px #d49050;white-space:nowrap;font:700 1.4375rem/1.4 var(--serif);letter-spacing:.03em}
 body .desk.d-train .paper .sun27 button.ascend27:hover{filter:brightness(1.2)}
 .practice27{display:grid;align-content:center;min-width:0;gap:12px}
 .realm27,.dest27,.retreat27,.trial27 header,.trial27 footer,.odds27,.press27{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-body .desk.d-train .paper .realm27 h2{color:#ffe2a2;font:700 clamp(21px,3cqw,31px)/1.35 var(--serif);margin-top:3px}
-body .desk.d-train .paper .realm27 small{font:600 12px system-ui;letter-spacing:.1em;color:#c7a871}
+body .desk.d-train .paper .realm27 h2{color:#ffe2a2;font:700 calc(clamp(21px,3cqw,31px) * var(--text-scale))/1.35 var(--serif);margin-top:3px}
+body .desk.d-train .paper .realm27 small{font:600 0.75rem system-ui;letter-spacing:.1em;color:#c7a871}
 .steps27,.actions27{display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .steps27>div{text-align:center;border-radius:6px;background:#141614;color:#baaf96;border:1px solid #514531;padding:10px 2px;position:relative}
 .steps27>div.now{background:linear-gradient(130deg,#48361f,#2d261c);border-color:#e1b668;box-shadow:inset 0 0 0 3px #201c15}
-body .desk.d-train .paper .steps27 b{font:700 16px var(--serif);color:#decdac}
-body .desk.d-train .paper .steps27 small{display:block;font:500 13px system-ui;color:#bfb49b;margin-top:4px}
+body .desk.d-train .paper .steps27 b{font:700 1rem var(--serif);color:#decdac}
+body .desk.d-train .paper .steps27 small{display:block;font:500 0.8125rem system-ui;color:#bfb49b;margin-top:4px}
 body .desk.d-train .paper .steps27 .now :is(b,small){color:#ffdf92}
 body .desk.d-train .paper .steps27 .past :is(b,small),body .desk.d-train .paper .dest27 b{color:#99dabb}
-.dest27,.status27{font-size:14px;color:#e2d2af}
+.dest27,.status27{font-size:0.875rem;color:#e2d2af}
 .status27{color:#e1bd7a;margin-top:-5px}
 .actions27{grid-template-columns:repeat(2,minmax(0,1fr))}
 body .desk.d-train .paper .practice27 button{white-space:normal;padding:10px 13px;background:linear-gradient(135deg,#25251f,#181a18);border:1px solid #675637;color:#ebce8f;border-radius:6px;min-width:0;box-shadow:none}
 body .desk.d-train .paper .practice27 button:not(:disabled):hover{border-color:#ebc680;background:#373022}
 body .desk.d-train .paper .practice27 .act27{display:flex;justify-content:start;align-items:center;text-align:left;gap:12px}
 body .desk.d-train .paper .act27 svg{width:23px;height:23px;flex:none}
-body .desk.d-train .paper .act27 b{color:#f0d7a3;font:700 17px/1.4 var(--serif)}
-body .desk.d-train .paper .act27 small,body .desk.d-train .paper .retreat27 small{color:#cdbf9f;display:block;font:400 13px/1.5 system-ui}
+body .desk.d-train .paper .act27 b{color:#f0d7a3;font:700 1.0625rem/1.4 var(--serif)}
+body .desk.d-train .paper .act27 small,body .desk.d-train .paper .retreat27 small{color:#cdbf9f;display:block;font:400 0.8125rem/1.5 system-ui}
 .retreat27{padding:12px 0;border-block:1px solid #8a733f70}
 .retreat27>div{display:flex;gap:6px;flex-wrap:wrap}
-body .desk.d-train .paper .retreat27 h3{margin:0;color:#eed295;font:700 20px var(--serif)}
+body .desk.d-train .paper .retreat27 h3{margin:0;color:#eed295;font:700 1.25rem var(--serif)}
 body .desk.d-train .paper .retreat27 button{padding:8px 11px}
 body .desk.d-train .paper .retreat27 button:first-child{background:#594322;border-color:#d7aa62}
 #dlg:has(.trial27){padding:0;background:#131816;width:min(510px,94vw);border:1px solid #caa15d;border-radius:12px;max-height:92dvh;color:#f5dfb2}
-.trial27{padding:20px;display:grid;gap:11px;font:15px/1.55 system-ui;background:radial-gradient(ellipse at top left,#383120,transparent 60%)}
-.trial27 h2{font:700 22px/1.45 var(--serif);color:#ffe6ac}
+.trial27{padding:20px;display:grid;gap:11px;font:0.9375rem/1.55 system-ui;background:radial-gradient(ellipse at top left,#383120,transparent 60%)}
+.trial27 h2{font:700 1.375rem/1.45 var(--serif);color:#ffe6ac}
 .trial27 header small{letter-spacing:.14em;color:#dbb375}
-.trial27 p{color:#e7d9bb;margin:0;font:14px/1.55 system-ui}
+.trial27 p{color:#e7d9bb;margin:0;font:0.875rem/1.55 system-ui}
 .odds27{justify-content:start;background:#122b26;border:1px solid #365947;padding:10px;border-radius:7px;color:#a6ebcb;flex-wrap:nowrap}
-.odds27 b{font:700 36px var(--serif)}
-.odds27 small{display:block;font-size:12px;color:#c5d9c9}
+.odds27 b{font:700 2.25rem var(--serif)}
+.odds27 small{display:block;font-size:0.75rem;color:#c5d9c9}
 .risk27{display:grid;gap:7px;padding:10px 0;border-block:1px solid #806c475c}
 .risk27 b{color:#a7d7b8}.risk27 p+p b,.trial27 p.lock27{color:#ffab8d}
-.press27{flex-wrap:nowrap;font-size:13px;color:#d3c8b2}
+.press27{flex-wrap:nowrap;font-size:0.8125rem;color:#d3c8b2}
 #dlg .trial27 button{background:#29271f;border:1px solid #82663b;color:#f8dd9e}
 #dlg .trial27 button.primary{background:#87411e;color:#fff4ca}
 #dlg .trial27 button:disabled{opacity:.45}
@@ -67,17 +67,17 @@ body .desk.d-train .paper .retreat27 button:first-child{background:#594322;borde
  .sun27{min-height:0;height:clamp(232px,66cqw,325px)}
  .altar27{width:min(95%,320px);height:78%;bottom:17%}
  body .desk.d-train .paper .caption27{padding:14px 5px 6px}
- body .desk.d-train .paper .caption27 b{font-size:16px;margin-right:9px}
- body .desk.d-train .paper .caption27 small{display:inline-block;font-size:12px}
- body .desk.d-train .paper .sun27 button.ascend27{font-size:18px;padding:7px 18px;top:57%}
+ body .desk.d-train .paper .caption27 b{font-size:1rem;margin-right:9px}
+ body .desk.d-train .paper .caption27 small{display:inline-block;font-size:0.75rem}
+ body .desk.d-train .paper .sun27 button.ascend27{font-size:1.125rem;padding:7px 18px;top:57%}
  .practice27{gap:9px}.steps27,.actions27{gap:6px}
  body .desk.d-train .paper .practice27 button{padding:8px}
  body .desk.d-train .paper .act27 svg{display:none}
- body .desk.d-train .paper .act27 b{font-size:15px}
- body .desk.d-train .paper .steps27 b{font-size:14px}
- body .desk.d-train .paper .steps27 small{font-size:11px}
+ body .desk.d-train .paper .act27 b{font-size:0.9375rem}
+ body .desk.d-train .paper .steps27 b{font-size:0.875rem}
+ body .desk.d-train .paper .steps27 small{font-size:var(--fine-print)}
  .retreat27>div{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
- .dest27,.status27{font-size:13px}
+ .dest27,.status27{font-size:0.8125rem}
 }
 @media(prefers-reduced-motion:reduce){
  .desk .sun27 :is(.avatar24,.ring27,.mist27 i,.breath27 i){animation:none!important}
@@ -91,23 +91,23 @@ body .desk.d-train .paper .retreat27 button:first-child{background:#594322;borde
   .steps27>div{padding:5px 2px}
   .retreat27{padding:6px 0}
   body .desk.d-train .paper .practice27 button{padding:6px 10px}
-  body .desk.d-train .paper .act27 b{font-size:16px}
+  body .desk.d-train .paper .act27 b{font-size:1rem}
   body .desk.d-train .paper .caption27{padding:18px 4px 8px}
   body .desk.d-train .paper .caption27 small{display:inline-block;margin-left:10px}
-  body .desk.d-train .paper .caption27 b{font-size:17px}
+  body .desk.d-train .paper .caption27 b{font-size:1.0625rem}
  }
 }
 
 /* Free attribute points */
 dialog:has(.points27){width:min(94vw,460px);max-height:94dvh;overflow:auto;padding:clamp(12px,3vw,24px)}
-.points27 p{margin:10px 0;font-size:14px;line-height:1.45}
+.points27 p{margin:10px 0;font-size:0.875rem;line-height:1.45}
 .points27 h2{margin:0}
 .pointBalance27,.pointRow27{display:grid;align-items:center;gap:clamp(4px,1.3vw,10px);padding:6px 0;font-variant-numeric:tabular-nums}
 .pointBalance27{grid-template-columns:1fr auto;padding:7px 12px;background:#ab872d20;border-radius:6px}
-.pointBalance27 b{font-size:20px}
+.pointBalance27 b{font-size:1.25rem}
 .pointRow27{grid-template-columns:minmax(0,1fr) 3ch 38px 4ch 38px;border-bottom:1px solid #aa88503d;text-align:center}
 .pointRow27>span{text-align:left}
-.pointRow27 button:is([data-point-add],[data-point-sub]){padding:0;width:38px;height:38px;min-height:0;font-size:21px;touch-action:manipulation;transform:none!important}
+.pointRow27 button:is([data-point-add],[data-point-sub]){padding:0;width:38px;height:38px;min-height:0;font-size:1.3125rem;touch-action:manipulation;transform:none!important}
 .pointRow27:has([data-point-sub]:enabled) :is(strong,output){color:#23845f;font-weight:bold}
 .points27 footer{display:flex;justify-content:space-between;gap:8px}
-@media(max-height:650px){.pointRow27{padding:3px 0}.points27 p{margin:6px 0;font-size:13px}}
+@media(max-height:650px){.pointRow27{padding:3px 0}.points27 p{margin:6px 0;font-size:0.8125rem}}

@@ -1,5 +1,5 @@
 body .desk .hud.hud27 {
-  grid-template-columns: auto minmax(0, max-content) minmax(220px, 36rem) auto auto;
+  grid-template-columns: auto minmax(0, max-content) minmax(220px, 576px) auto auto;
   grid-template-areas: "crest who vitals purse tools" "crest stage stats purse tools";
   gap: 2px clamp(10px, 1.9vw, 32px);
   padding-block: 6px;
@@ -14,12 +14,12 @@ body .desk .hud27 .who {
 .hud27-stage {
   grid-area: stage;
   align-self: start;
-  font: 600 12px/1.4 system-ui, sans-serif;
+  font: 600 0.75rem/1.4 system-ui, sans-serif;
   color: #dec597;
 }
 
 .hud27-stage small {
-  font: 400 11px/1.4 system-ui, sans-serif;
+  font: 400 var(--fine-print)/1.4 system-ui, sans-serif;
   color: #a99372;
   white-space: nowrap;
 }
@@ -30,7 +30,7 @@ body .desk .hud27 .who {
   grid-template-columns: max-content minmax(0, 1fr) max-content;
   align-self: end;
   gap: 2px 8px;
-  font: 600 12px/1.35 system-ui, sans-serif;
+  font: 600 0.75rem/1.35 system-ui, sans-serif;
 }
 
 .hud27-vital {
@@ -120,10 +120,22 @@ body .desk .hud27 .who {
     justify-content: space-between;
     align-items: baseline;
     gap: 4px 8px;
-    font-size: 11px;
+    font-size: var(--fine-print);
   }
 
   .hud27-vitals {
-    font-size: 11px;
+    font-size: var(--fine-print);
   }
+}
+
+@media (max-width: 450px) {
+  body .desk .hud.hud27 {
+    grid-template-areas: "who tools tools" "stage stage purse" "vitals vitals vitals" "stats stats stats";
+  }
+  .desk .hud27 :is(.tools,.purse) { justify-self: end }
+  .desk .hud27 .purse { font-size: .875rem }
+  .hud27-stage { align-self: center; flex-wrap: wrap; justify-content: flex-start; gap: 1px 10px }
+}
+@media (max-width: 350px) {
+  body .desk .hud27 .who b { font-size: .875rem }
 }

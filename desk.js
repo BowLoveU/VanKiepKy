@@ -363,6 +363,7 @@ function confirmPage(t,msg,yes,op){
  let lastTap=null,lastKey=0;
  function guard(e){
   const click=e.target.closest?.('button[data-do]');
+  if(click?.matches('[data-do="textSize"],.textOptions button')||click?.dataset.do==='close'&&modal==='textSize')return;
 
   if(click&&Receipt.blocked(click.dataset.do.split(':')[0])){e.stopImmediatePropagation();e.preventDefault();Receipt.refuse();return}
 

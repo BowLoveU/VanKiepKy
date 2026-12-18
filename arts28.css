@@ -1,17 +1,17 @@
 .d-manual .paper {container-type:inline-size}
 .desk.d-manual .paper :is(.empty17,.library28) {
-  gap:10px; grid-template-columns:minmax(0,1fr); font:14px/1.45 system-ui,sans-serif;
+  gap:10px; grid-template-columns:minmax(0,1fr); font:0.875rem/1.45 system-ui,sans-serif;
 }
-.desk.d-manual .paper :is(.empty17,.library28) small {font-size:13px}
+.desk.d-manual .paper :is(.empty17,.library28) small {font-size:0.8125rem}
 .desk.d-manual .paper .unopened28 {
   display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 16px;
   padding:11px 15px; background:#b19a5810; border-left:2px solid #ba985a;
 }
-.desk.d-manual .paper .unopened28 h3 {font:700 17px/1.45 var(--serif);margin:0}
-.desk.d-manual .paper .unopened28 span {font-size:14px;color:#d7c9ad}
+.desk.d-manual .paper .unopened28 h3 {font:700 1.0625rem/1.45 var(--serif);margin:0}
+.desk.d-manual .paper .unopened28 span {font-size:0.875rem;color:#d7c9ad}
 .desk.d-manual .paper .empty17 button.bookTile17 {padding:10px 12px; gap:10px}
-.desk.d-manual .paper .empty17 button.bookTile17 b {font-size:16px}
-.desk.d-manual .paper .empty17 button.bookTile17 strong {font-size:13px}
+.desk.d-manual .paper .empty17 button.bookTile17 b {font-size:1rem}
+.desk.d-manual .paper .empty17 button.bookTile17 strong {font-size:0.8125rem}
 .desk.d-manual .paper :is(.empty17,.library28) .upgradeLine {padding:9px 12px;flex-wrap:wrap}
 .folio28 {
   display:grid; grid-template-columns:minmax(210px,34%) minmax(0,1fr);
@@ -33,7 +33,7 @@
   content:""; position:absolute; inset:0; z-index:-1; opacity:.19;
   background:radial-gradient(ellipse at 50% 49%,currentColor,transparent 69%);
 }
-.desk.d-manual .paper .seal28 h3 {color:#ffedc8;font-size:clamp(18px,3cqw,23px); margin:0; text-align:center}
+.desk.d-manual .paper .seal28 h3 {color:#ffedc8;font-size:calc(clamp(18px,3cqw,23px) * var(--text-scale)); margin:0; text-align:center}
 .sigil28 {margin:auto;width:min(74%,145px);position:relative}
 .sigil28 svg {display:block;width:100%;height:auto;filter:drop-shadow(0 0 10px currentColor)}
 .sigil28 i {
@@ -51,19 +51,19 @@
 }
 @media(prefers-reduced-motion:reduce){.sigil28 i{animation:none;opacity:.55}}
 .rank28 {display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap}
-.rank28 b {font:700 15px/1.4 var(--serif)}
+.rank28 b {font:700 0.9375rem/1.4 var(--serif)}
 .facts28,.study28 {display:grid; align-content:center; gap:8px; padding:13px 16px; background:#1b1d1b}
 .facts28 .spread {flex-wrap:wrap;gap:4px}
 .facts28 .spread>b {color:var(--glow28);font-weight:600}
-.facts28 strong {font:600 16px/1.45 var(--serif)}
-.desk.d-manual .paper .facts28 .meter {margin:2px 0 0; color:#eddec3;font-size:13px}
+.facts28 strong {font:600 1rem/1.45 var(--serif)}
+.desk.d-manual .paper .facts28 .meter {margin:2px 0 0; color:#eddec3;font-size:0.8125rem}
 .desk.d-manual .paper .facts28 .bar {height:7px;margin:5px 0 0;background:#10100d}
 .desk.d-manual .paper .facts28 .bar>div {background:var(--glow28)}
 .study28 {background:linear-gradient(110deg,#2b251b,#1e1d19)}
 .durations28 {display:flex; align-items:center; flex-wrap:wrap; gap:7px}
 .durations28 b {margin-right:6px; color:#ebc683}
-.desk.d-manual .paper .library28 button {padding:7px 11px;font-size:14px;min-height:36px;white-space:normal}
-.desk.d-manual .paper .library28 :is(.rank28,.facts28) button {min-height:32px; padding:5px 9px; font-size:13px}
+.desk.d-manual .paper .library28 button {padding:7px 11px;font-size:0.875rem;min-height:36px;white-space:normal}
+.desk.d-manual .paper .library28 :is(.rank28,.facts28) button {min-height:32px; padding:5px 9px; font-size:0.8125rem}
 .durations28 button {flex:1; min-width:65px}
 @container (max-width:610px) {
   .folio28 {grid-template-columns:minmax(0,1fr);gap:7px}

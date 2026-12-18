@@ -16,7 +16,7 @@ body .desk.d-hero .paper button.pointButton27.hasPoints{background:#184339;borde
 .desk .statLesson{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:10px;border:1px solid #9c864a55;padding:9px;border-radius:7px;background:#181c1c}
 .desk .statLesson small{display:block;line-height:1.45;margin-top:4px}
 .desk .statLesson b,.desk .statLesson .number{color:#f3cd83}
-body .desk .paper .statLesson button.decision{display:block;text-align:center;padding:9px;width:auto;min-width:62px;max-width:92px;font-size:15px;transform:none}
+body .desk .paper .statLesson button.decision{display:block;text-align:center;padding:9px;width:auto;min-width:62px;max-width:92px;font-size:0.9375rem;transform:none}
 #termCard{
  width:min(390px,calc(100vw - 28px));max-height:88dvh;margin:auto;
  padding:clamp(16px,4vw,23px);border:1px solid #b19155;border-radius:12px;
@@ -28,10 +28,10 @@ body .desk .paper .statLesson button.decision{display:block;text-align:center;pa
 #termCard header{display:flex;align-items:center;gap:12px}
 #termCard header i{display:grid;place-items:center;border:1px solid #aa8a50;color:#ffd587;background:#302d20;border-radius:50%;width:44px;height:44px;flex:none}
 #termCard header i svg{width:25px;height:25px}
-#termCard small{font:600 13px/1.35 system-ui;color:#b5d7c6}
-#termCard h2{margin:2px 0 0;color:#ffda8a;font:700 23px/1.35 var(--serif)}
+#termCard small{font:600 0.8125rem/1.35 system-ui;color:#b5d7c6}
+#termCard h2{margin:2px 0 0;color:#ffda8a;font:700 1.4375rem/1.35 var(--serif)}
 #termCard button{margin-left:auto;flex:none;align-self:flex-start;min-width:38px;min-height:38px;padding:6px;border-radius:50%;background:#122320;color:#ecd9b1;border:1px solid #a88d5866;transform:none}
 #termCard button svg{width:19px;height:19px}
 #termCard button:hover,#termCard button:focus-visible{border-color:#ffd587;color:#ffd587}
-#termCard p{color:inherit;font:400 16px/1.55 system-ui;margin:16px 0 0}
-#termCard #termEffect{color:#a9e6cc;border-top:1px solid #c0ac764d;padding-top:12px;font:600 14px/1.55 system-ui;margin-top:12px}
+#termCard p{color:inherit;font:400 1rem/1.55 system-ui;margin:16px 0 0}
+#termCard #termEffect{color:#a9e6cc;border-top:1px solid #c0ac764d;padding-top:12px;font:600 0.875rem/1.55 system-ui;margin-top:12px}

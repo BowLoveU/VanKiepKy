@@ -9,7 +9,7 @@ body .desk.d-duel.wide21 .paper.sheet {
   grid-template-rows:minmax(0,1fr);
   gap:clamp(12px,1.35vw,22px);
   min-height:430px;
-  font:14px/1.4 "Segoe UI",sans-serif;
+  font:0.875rem/1.4 "Segoe UI",sans-serif;
 }
 .field28 {
   position:relative; overflow:hidden; min-width:0;
@@ -21,44 +21,44 @@ body .desk.d-duel.wide21 .paper.sheet {
 }
 .score28>*:not(.duelNotes) {flex:none}
 .score28 .duelTools {gap:6px}
-.score28 .duelTools h2 {font-size:19px;width:auto;white-space:nowrap}
-.score28 .duelTools h2 small {font:13px "Segoe UI",sans-serif}
+.score28 .duelTools h2 {font-size:1.1875rem;width:auto;white-space:nowrap}
+.score28 .duelTools h2 small {font:0.8125rem "Segoe UI",sans-serif}
 .score28 .duelTools button,.score28 .duelTools .autoSet button,
 .d-duel .score28 .duelHead26 .artOpen26 {
-  font:600 13px/1.25 "Segoe UI",sans-serif;
+  font:600 0.8125rem/1.25 "Segoe UI",sans-serif;
   padding:6px 10px; min-height:33px; min-width:33px; border-radius:7px;
 }
-.score28 .pace18 {width:auto;min-width:96px;font-size:12px}
-.score28 .pressure22 {font-size:12px;padding:5px 9px;gap:2px 8px}
+.score28 .pace18 {width:auto;min-width:96px;font-size:0.75rem}
+.score28 .pressure22 {font-size:0.75rem;padding:5px 9px;gap:2px 8px}
 .d-duel .score28 .duelBoard {padding:6px;grid-template-columns:1fr 32px 1fr}
 .score28 .duelDivider {width:23px;height:23px}
 .score28 .duelDivider svg {width:16px}
-.score28 .duelSide strong {font-size:17px;margin:0}
+.score28 .duelSide strong {font-size:1.0625rem;margin:0}
 .score28 .duelSide :is(.stats22,.trait18,.meter,.qiTrack,.duelThreat) {
-  font-size:12px;line-height:1.42;
+  font-size:0.75rem;line-height:1.42;
 }
 .score28 .duelSide .trait18 {color:#d0bd9e;margin-top:3px}
 .score28 .duelSide .stats22 {color:#f0d69c}
 .score28 .duelSide .bar {height:6px}
 .score28 .qiTrack {gap:5px}
 .score28 .qiTrack i {width:7px;height:7px}
-.score28 .duelHead26 .diaryHead18 {font-size:16px}
+.score28 .duelHead26 .diaryHead18 {font-size:1rem}
 .score28 .duelHead26 svg {width:17px}
 .score28 .duelNotes {min-height:112px;scrollbar-width:thin}
 .d-duel .score28 .duelNotes>div,.score28 .duelNotes>p {
-  font-size:14px;line-height:1.48;gap:10px;padding:9px 12px;
+  font-size:0.875rem;line-height:1.48;gap:10px;padding:9px 12px;
   box-shadow:inset 0 -1px #ffffff09;
 }
-.d-duel .score28 .duelNotes>div b {min-width:51px;font-size:13px}
+.d-duel .score28 .duelNotes>div b {min-width:51px;font-size:0.8125rem}
 .score28 .duelNotes>div strong {color:#fff0cd;font-weight:600}
 .score28 .reward18 {padding:10px}
 .d-duel .field28 .detail28 {
   position:absolute;top:9px;right:9px;padding:5px 9px;min-height:32px;
-  font:600 13px "Segoe UI",sans-serif;background:#101a24dc;color:#ffe2a2;border:1px solid #f9dc9655;
+  font:600 0.8125rem "Segoe UI",sans-serif;background:#101a24dc;color:#ffe2a2;border:1px solid #f9dc9655;
 }
 .field28 .detail28 svg {width:15px;height:15px}
 .readout28 .autoInsight {padding:14px;margin:12px 0;background:#171d22;border-radius:9px}
-.readout28 .autoInsight :is(b,p,span) {font-size:14px;color:#f4dbb0}
+.readout28 .autoInsight :is(b,p,span) {font-size:0.875rem;color:#f4dbb0}
 .readout28 .autoInsight>div {padding-bottom:6px;margin-bottom:6px}
 @media (max-width:1020px) {
   .desk.d-duel .duelBox {grid-template-columns:minmax(0,34fr) minmax(0,66fr);min-height:475px}
@@ -76,22 +76,22 @@ body .desk.d-duel.wide21 .paper.sheet {
   .score28 .duelSide .meter {margin-top:auto;padding-top:5px}
   .score28 .duelSide .stats22 {margin-bottom:auto}
   .score28 .duelNotes {flex:auto;min-height:84px;max-height:24dvh}
-  .score28 .duelTools h2 {font-size:16px}
+  .score28 .duelTools h2 {font-size:1rem}
   .score28 .pace18 {margin-left:auto}
   .d-duel .score28 .duelBoard {grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px}
   .score28 .duelDivider {display:none}
-  .score28 .duelSide strong {font-size:15px}
+  .score28 .duelSide strong {font-size:0.9375rem}
   .score28 .duelBoard .duelSide {padding:5px}
   .score28 .duelSide .meter b {display:none}
   .score28 .duelSide .qiTrack {gap:4px}
-  .d-duel .score28 .duelNotes>div {font-size:13px;gap:6px;padding:7px}
+  .d-duel .score28 .duelNotes>div {font-size:0.8125rem;gap:6px;padding:7px}
   .score28 .duelTools .autoSet {gap:3px}
   .score28 .duelTools {gap:4px}
   .score28:has(.confirmFight18) .duelNotes {min-height:96px}
   .score28 .reward18 {margin:4px;padding:6px 9px}
   .score28 .reward18>strong {
     position:sticky;top:0;z-index:1;background:#322619;
-    font:600 15px/1.3 "Segoe UI",sans-serif;
+    font:600 0.9375rem/1.3 "Segoe UI",sans-serif;
   }
   .score28 .duelNotes .reward18 .combat21 .totals21 {padding-top:4px}
   .score28 .confirmFight18 {position:sticky;bottom:0;z-index:1;min-height:36px;padding:4px 16px}
@@ -118,7 +118,7 @@ body .desk.d-duel.wide21 .paper.sheet {
   }
   body .desk.d-duel .hud27 .spirit23 {display:none}
   body .desk.d-duel .dock {display:flex}
-  body .desk.d-duel .dock button {min-width:0;padding:3px 1px;gap:2px;font-size:10px}
+  body .desk.d-duel .dock button {min-width:0;padding:3px 1px;gap:2px;font-size:var(--fine-print)}
   body .desk.d-duel .dock button svg {width:16px;height:16px}
   .desk.d-duel .duelBox {
     grid-template-columns:minmax(0,39fr) minmax(0,61fr);

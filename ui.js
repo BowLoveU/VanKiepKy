@@ -77,10 +77,20 @@ function valid(m){
 function save(){if(s){capXP();Orders.init();Road.mark()}Desk.remember();try{localStorage.setItem(Accounts.scope(),JSON.stringify(meta));storage=true;return true}catch{storage=false;notify("Không thể tự lưu. Hãy xuất bản lưu JSON.");return false}}
 function notify(t){el('notice').textContent=t;el('notice').className='on';clearTimeout(timer);timer=setTimeout(()=>el('notice').className='',2600)}
 function chime(start=0){if(!sound)return;try{ctx??=new AudioContext();ctx.resume();[330,495,660,990].slice(0,start?4:1).forEach((v,i)=>{let a=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+.12*i;a.frequency.value=v;g.gain.setValueAtTime(.038,t);g.gain.exponentialRampToValueAtTime(.0001,t+.65);a.connect(g);g.connect(ctx.destination);a.start(t);a.stop(t+.7)})}catch{sound=false}}
-function tools(){return btn('theme','','theme','icon '+(musicOn?'playing':''),false,musicOn?'Tắt nhạc nền':'Bật nhạc nền')+ib('sound',sound?'sound':'mute',sound?'Tắt hiệu ứng':'Bật hiệu ứng')+ib('full','full','Toàn màn hình')}
+const textSizes={small:'Nhỏ',medium:'Vừa',large:'To'};
+const textSizeKey='vankiepky.textSize';
+function applyTextSize(size){
+ document.documentElement.dataset.textSize=Object.hasOwn(textSizes,size)?size:'medium';
+}
+try{applyTextSize(localStorage.getItem(textSizeKey))}catch{applyTextSize('medium')}
+function tools(){
+ return btn('textSize','Aa','','icon textSize',false,'Cỡ chữ')+
+ btn('theme','','theme','icon '+(musicOn?'playing':''),false,musicOn?'Tắt nhạc nền':'Bật nhạc nền')+
+ ib('sound',sound?'sound':'mute',sound?'Tắt hiệu ứng':'Bật hiệu ứng')+ib('full','full','Toàn màn hình')
+}
 function header(crumb,play){return `<div class="top spread"><div class="row">${seal}<h3>Vạn Kiếp Ký</h3><span class="crumb">${crumb}</span></div><div class="tools">${play?btn('map','Địa đồ','map','',!!s.battle||s.event!==null||!alive())+btn('shop','Phường thị','bag','',!!s.battle||!alive())+ib('files','save','Lưu và tải'):''}${play&&s?.carry>=0?ib('echo','leaf','Tín vật tiền kiếp'):''}${ib('help','help','Cách chơi')}${tools()}${ib('home','home','Về màn hình chính')}</div></div>`}
 function home(){
- return `<div class="homepage"><div class="homeTools tools">${btn("logout",Accounts.label()+" · Đổi hồ sơ","person","logout")}${tools()}</div><div class="intro">
+ return `<div class="homepage"><div class="homeTools tools">${btn("logout",'<span>'+Accounts.label()+'</span><span> · Đổi hồ sơ</span>',"person","logout")}${tools()}</div><div class="intro">
  <div class="row">${seal}<span class="eyebrow">Vạn lối nhân sinh &nbsp;·&nbsp; Bản 2.7</span><span class="line"></span></div>
  <h1>Vạn Kiếp Ký</h1><p>Ba thiên truyện và một kiếp tự do.</p>
  <div class="menu">${alive()||s?.victory18?btn('continue','Tiếp tục · '+s.age+' tuổi','next','primary'):''}${btn('new',meta.lives?'Bắt đầu kiếp mới':'Bắt đầu tu hành','leaf',alive()?'':'primary')}${btn('archive','Luân hồi các','book')}${btn('help','Cách chơi','help')}</div>
@@ -159,6 +169,12 @@ function render(){
 
 function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type);return}if(wShow(type))return;if(oceanDialog(type))return;
  modal=type;let title='',body='';
+ if(type==='textSize'){
+  title='Cỡ chữ';
+  body=`<div class="textOptions" role="group" aria-label="Cỡ chữ">${Object.entries(textSizes).map(([size,label])=>
+   `<button data-do="setTextSize:${size}" aria-pressed="${document.documentElement.dataset.textSize===size}">${label}</button>`
+  ).join('')}</div><p class="typeSample">Ba thiên truyện và một kiếp tự do.</p>`;
+ }
  if(type==='files'){
  title='Bản lưu · '+Accounts.label();body=`<p>${storage?'Game tự lưu sau mỗi quyết định trên máy này.':'Không thể tự lưu. Hãy tải bản sao trước khi đóng game.'} Bản lưu bao gồm cả ký ức các kiếp trước. Nếu đổi máy hoặc đổi trình duyệt, hãy xuất bản lưu rồi nhập lại ở nơi mới.</p><br>
  ${bookmarks()}<div class="preview">${s?esc(s.name)+' · '+s.age+' tuổi · '+Stage27.title()+' · '+(alive()?'Đang tu hành':'Đã kết kiếp'):'Chưa có nhân vật'}<br>${meta.lives} kiếp đã qua · ${meta.points} mảnh ký ức</div><br><div class="row wrap">${btn('export','Xuất bản lưu','save','primary')+btn('import','Nhập bản lưu','book')}</div>`
@@ -212,6 +228,16 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
 function begin(){randomDraft();draft.origin=0;draft.talents=[];draft.path=0;draft.campaign=1;draft.race=0;draft.carry=-1;draft.job=0;draft.diff=1;step=-1;mode='setup'}
 function go(a){
  if(gamePrompt.open||el('haloAward')?.open||el('termCard').open)return;
+ // Changing the reading size never dispatches a turn or rebuilds the current scene.
+ if(a==='textSize'){pop(a);return}
+ if(a.startsWith('setTextSize:')){
+  const size=a.split(':')[1];
+  if(!Object.hasOwn(textSizes,size))return;
+  applyTextSize(size);
+  for(const choice of dlg.querySelectorAll('.textOptions button'))choice.setAttribute('aria-pressed',choice.dataset.do===a);
+  try{localStorage.setItem(textSizeKey,size)}catch{notify('Cỡ chữ chỉ áp dụng trong phiên này.')}
+  return
+ }
  
  if(!Receipt.begin(a.split(":")[0]))return;
  if(Accounts.handle(a))return;

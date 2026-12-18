@@ -11,7 +11,7 @@ body .medal:has(.gearIcon){background:none;border:none;border-radius:9px}
 .gearIcon.second17{background-image:url(keepsakes.png);background-size:400% 400%}
 .endGrid b .painted17{margin-right:9px}
 .shelfOpen17{display:flex;justify-content:flex-start;margin-top:10px}
-.shelfOpen17 button{font-size:16px;padding:9px 16px}
+.shelfOpen17 button{font-size:1rem;padding:9px 16px}
 .bio17{display:grid;gap:12px;margin:4px 0 18px;color:#143b39}
 .bio17 .gearSection{margin:0}
 .bioHead17,.bioBooks17{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -33,7 +33,7 @@ dialog:has(.bio17){width:min(92vw,925px)}
 }
 .bio17 .talentsList small{display:block;line-height:1.4;margin-top:5px}
 .bio17 .talentsList{margin:0}
-.bio17 .talentsList b{font:700 18px var(--serif)}
+.bio17 .talentsList b{font:700 1.125rem var(--serif)}
 .bio17 .enemyLine{padding:12px}
 .bio17 .gearStash>div{padding:7px 0}
 .bio17 .gearStash b{overflow-wrap:anywhere}

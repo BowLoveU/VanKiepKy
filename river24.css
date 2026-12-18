@@ -2,7 +2,7 @@
 body .desk .river24 .promise24{grid-column:1/-1}
 body .desk .river24 .event212{border:1px solid #a73a1b;background:#f8d492}
 body .desk .river24 .event212 b:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#b52a13;margin:0 7px 2px 0}
-body .desk .foe24{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#742912;border-block:1px solid #83502952;padding:12px 4px;font-size:15px;margin:14px 0}
+body .desk .foe24{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#742912;border-block:1px solid #83502952;padding:12px 4px;font-size:0.9375rem;margin:14px 0}
 .foe24 svg{width:20px;height:20px}
 body .desk .paper .wandering button[data-do^="wildPick"]{grid-template-columns:auto minmax(0,1fr)}
 body .desk .paper .wandering button[data-do="wildPick:0"] small{color:#9b311d}
@@ -19,18 +19,18 @@ body .desk.d-hero .haloRow{padding-top:7px}
 body .desk.d-hero .socket{gap:3px}
 body .desk.d-hero .brief24{display:block;margin:12px 0;padding:12px 0}
 body .desk.d-hero .gearControls{flex-wrap:wrap;gap:7px}
-body .desk.d-hero .gearControls button{font-size:14px;padding:8px 10px}
+body .desk.d-hero .gearControls button{font-size:0.875rem;padding:8px 10px}
 body .desk.d-hero .gearPassive{margin:10px 0;padding:9px 12px}
 body .desk.d-hero .identity{gap:8px;padding:10px 12px}
 body .desk.d-hero .goal19{flex-wrap:wrap}
 body .desk.d-hero .goal19 span{flex:1;min-width:12em}
 body .desk.d-hero .values19>div{padding:8px 12px}
-body .desk.d-hero .values19>div small{font-size:13px;color:#c2b698}
-body .desk.d-hero .values19>div>span{font-size:12px}
+body .desk.d-hero .values19>div small{font-size:0.8125rem;color:#c2b698}
+body .desk.d-hero .values19>div>span{font-size:0.75rem}
 body .desk.d-hero .artColumn>.vista{min-height:0;flex:0 0 clamp(72px,12vh,112px);height:clamp(72px,12vh,112px)}
 body .desk.d-hero .artColumn .vLabel{padding:6px 4%}
-body .desk.d-hero .artColumn .vLabel h1{font-size:clamp(20px,3.1vh,31px);margin:1px 0}
-body .desk.d-hero .artColumn .vLabel :is(small,div){font-size:13px}
+body .desk.d-hero .artColumn .vLabel h1{font-size:calc(clamp(20px,3.1vh,31px) * var(--text-scale));margin:1px 0}
+body .desk.d-hero .artColumn .vLabel :is(small,div){font-size:0.8125rem}
 dialog .bio17 .full24{grid-template-columns:40% minmax(0,1fr);gap:10px}
 dialog .bio17 .values19>div{background:#fff9;border:1px solid #a6845363;padding:7px 9px;color:#49351c}
 dialog .bio17 .values19>div :is(b,strong,small,span){color:#473218}
@@ -42,14 +42,14 @@ dialog .bio17 .radar19 span{color:#48351c}
  body .desk.d-hero:not(.wide21) .deskBody{display:grid;grid-template-columns:minmax(345px,42%) minmax(0,1fr);gap:16px;width:min(95%,1480px);margin:1.6vh auto}
  body .desk.d-hero .paper{padding:clamp(16px,2.5vh,32px) clamp(16px,2vw,38px)}
  body .desk.d-hero .sectionHead{margin-bottom:12px;padding-bottom:10px}
- body .desk.d-hero .sectionHead h2{font-size:clamp(23px,2vw,34px)}
+ body .desk.d-hero .sectionHead h2{font-size:calc(clamp(23px,2vw,34px) * var(--text-scale))}
 }
 @media(max-width:930px){
  dialog .bio17 .full24{grid-template-columns:1fr}
  body .desk.d-hero .values19{gap:6px}
  body .desk.d-hero .values19>div{padding:6px}
- body .desk.d-hero .values19>div>div{font-size:14px}
- body .desk.d-hero .values19>div strong{font-size:18px}
+ body .desk.d-hero .values19>div>div{font-size:0.875rem}
+ body .desk.d-hero .values19>div strong{font-size:1.125rem}
  body .desk.d-hero .values19>div small{display:none}
 }
 @media(max-width:800px){
@@ -58,13 +58,24 @@ dialog .bio17 .radar19 span{color:#48351c}
  body .desk.d-hero .artColumn>.vista{flex-basis:78px}
  body .desk.d-hero .paperDoll{min-height:320px}
  body .desk.d-hero .gearDeck{--sq:52px;--side:66px}
- body .desk.d-hero .goal19 span{font-size:14px}
- body .desk.d-hero .gearControls button{font-size:12px}
+ body .desk.d-hero .goal19 span{font-size:0.875rem}
+ body .desk.d-hero .gearControls button{font-size:0.75rem}
  body .desk.d-hero .artColumn .vLabel{display:block}
  body .desk.d-hero .paper{padding:13px}
  body .desk.d-hero .identity{flex-wrap:wrap}
  body .desk .river24{display:grid;grid-template-columns:minmax(0,1fr)}
  body .desk.d-train .paper .exit18{float:none;margin:0 0 6px}
+}
+@media(max-width:800px) and (orientation:portrait) and (max-height:680px){
+ body .desk.d-hero .artColumn>.vista{flex-basis:auto;height:auto}
+ body .desk.d-hero .artColumn .vLabel{padding:4px 4%;line-height:1.25}
+ body .desk.d-hero .artColumn .vLabel h1{font-size:1.0625rem}
+ body .desk.d-hero .artColumn .vLabel :is(small,div){font-size:.75rem}
+ body .desk.d-hero .gearDeck{--sq:clamp(40px,calc(15dvh - 46px),52px);padding-top:4px;gap:3px}
+ body .desk.d-hero .gearCaption{padding-bottom:4px}
+ body .desk.d-hero .gearCaption button{padding-block:5px}
+ body .desk.d-hero .paperDoll{min-height:clamp(238px,calc(100dvh - 328px),320px);gap:2px 0;padding:0}
+ body .desk.d-hero .socket{gap:1px}
 }
 body .desk .river24 .routeAction.promise24 em,body .desk .river24 .routeAction[data-do="tab-wander"] em{display:block;flex:none;white-space:nowrap}
 body .desk .river24 .routeAction.promise24 em{font-weight:700;color:#76240f}
@@ -74,10 +85,10 @@ body .desk .river24 .routeAction.promise24 em{font-weight:700;color:#76240f}
  body .desk.d-hero .brief24 .values19{gap:6px}
  body .desk.d-hero .goal19{padding:6px 10px}
  body .desk.d-hero .identity{margin-block:8px}
- body .desk.d-hero .goal19 span{font-size:14px}
+ body .desk.d-hero .goal19 span{font-size:0.875rem}
  body .desk.d-hero .gearPassive{margin:8px 0;padding:7px 10px}
 }
 @media(max-width:450px){
- body .desk .river24 .routeAction.promise24 em{font-size:12px}
+ body .desk .river24 .routeAction.promise24 em{font-size:0.75rem}
  body .desk .river24 .routeAction.promise24{padding-inline:8px;gap:6px}
 }

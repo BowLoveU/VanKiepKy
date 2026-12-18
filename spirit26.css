@@ -3,32 +3,32 @@
 button.gate26,.mount26 header{background:linear-gradient(102deg,#071d24f7,#123b3fdd 54%,#0b242bdd),url(night.png) center 44%/cover;color:#ffe8b7;border:1px solid #b79961}
 button.gate26{display:flex;width:100%;padding:11px 18px;gap:16px;text-align:left;margin:12px 0 14px;align-items:center;justify-content:flex-start;border-radius:9px;box-shadow:inset 0 0 0 3px #07191955,0 4px 12px #261d111a;white-space:normal}
 button.gate26:hover{border-color:#f3d591;filter:brightness(1.14)}
-.gate26 b,.gate26 small{display:block;color:#fff0ca;font:700 18px/1.6 var(--serif)}
-.gate26 small,.mount26 header small{font:600 12px/1.6 'Segoe UI',sans-serif;letter-spacing:1.4px;color:#e1c086}
+.gate26 b,.gate26 small{display:block;color:#fff0ca;font:700 1.125rem/1.6 var(--serif)}
+.gate26 small,.mount26 header small{font:600 0.75rem/1.6 'Segoe UI',sans-serif;letter-spacing:1.4px;color:#e1c086}
 .gate26 span:last-child{margin-left:auto;text-align:right}
-.gate26 span:last-child b{font-size:16px;color:#c1f2da}
+.gate26 span:last-child b{font-size:1rem;color:#c1f2da}
 #dlg:has(.mount26){padding:0;width:min(880px,96vw);max-width:96vw;max-height:94dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #b69763;background:#faf0d9;color:#243a36;border-radius:13px;scrollbar-width:thin}
 #dlg:has(.mount26)::backdrop{background:#02131dd9;backdrop-filter:blur(5px)}
-.mount26{isolation:isolate;line-height:1.52;--s26:clamp(14px,2vw,24px);font-size:15px}
+.mount26{isolation:isolate;line-height:1.52;--s26:clamp(14px,2vw,24px);font-size:0.9375rem}
 .mount26 header{padding:22px var(--s26);border:0;display:flex;gap:20px;align-items:center;position:relative}
 .mount26 .seal26{width:96px;height:96px}
-.mount26 h2{color:#fff0c9;font:700 30px/1.45 var(--serif);margin:1px 0 4px}
-.mount26 header p{font:400 16px/1.65 var(--serif);color:#ffedcc;max-width:620px}
+.mount26 h2{color:#fff0c9;font:700 1.875rem/1.45 var(--serif);margin:1px 0 4px}
+.mount26 header p{font:400 1rem/1.65 var(--serif);color:#ffedcc;max-width:620px}
 .mount26 header button{align-self:flex-start;margin-left:auto;background:#061e24aa;border:1px solid #ebd2a16b;color:#ffecbe;min-width:36px}
 .mount26 nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#122e30;padding:0 7px 8px;gap:3px}
-.mount26 nav button,.mount26 .craft26 button{white-space:normal;font:700 15px/1.45 var(--serif);height:auto;box-shadow:none;display:block;padding:9px 3px;min-width:0}
+.mount26 nav button,.mount26 .craft26 button{white-space:normal;font:700 0.9375rem/1.45 var(--serif);height:auto;box-shadow:none;display:block;padding:9px 3px;min-width:0}
 .mount26 nav button{background:#214345;color:#f8e1a8;border:1px solid transparent;border-radius:6px}
-.mount26 nav small{display:block;color:inherit;font:500 11px/1.6 'Segoe UI',sans-serif;opacity:.9}
+.mount26 nav small{display:block;color:inherit;font:500 var(--fine-print)/1.6 'Segoe UI',sans-serif;opacity:.9}
 .mount26 nav .future{color:#c5d2cc;background:#163639}
 .mount26 nav .viewing,.mount26 nav button:hover{color:#472912;background:#f3d59a;border-color:#ffe8bb}
 .mount26 .detail26,.mount26 .powers26{padding:15px var(--s26)}
-.mount26 h3{font:700 21px/1.4 var(--serif);color:#753c1b;margin-bottom:4px}
-.mount26 p{color:#33453f;font-size:15px;margin:0}
-.facts26{display:flex;flex-wrap:wrap;gap:4px 18px;margin:9px 0 3px;font-size:14px;font-weight:600;color:#146153}
-.mount26 .war26{font-size:14px;color:#7a371c}
+.mount26 h3{font:700 1.3125rem/1.4 var(--serif);color:#753c1b;margin-bottom:4px}
+.mount26 p{color:#33453f;font-size:0.9375rem;margin:0}
+.facts26{display:flex;flex-wrap:wrap;gap:4px 18px;margin:9px 0 3px;font-size:0.875rem;font-weight:600;color:#146153}
+.mount26 .war26{font-size:0.875rem;color:#7a371c}
 .war26 svg{width:16px;vertical-align:middle;margin-right:5px}
 .res26{display:flex;align-items:center;gap:20px;padding:12px var(--s26);color:#ffe5a8;background:#163837}
-.res26 small{display:block;color:#dcf0de;font-size:13px}
+.res26 small{display:block;color:#dcf0de;font-size:0.8125rem}
 .bar26{flex:1;min-width:40px;height:8px;background:#031b1c;border-radius:9px;overflow:hidden}
 .bar26 i{display:block;height:100%;background:linear-gradient(90deg,#78c5a6,#fff4ae)}
 .note26{padding:10px var(--s26);background:#cfe5ca;color:#154332;font-weight:600}
@@ -37,31 +37,31 @@ button.gate26:hover{border-color:#f3d591;filter:brightness(1.14)}
 .mount26 .craft26 button{background:#fff9e9;border:1px solid #bd9e6d;color:#184941;padding:11px 14px;text-align:left;border-radius:7px;display:flex;flex-direction:column;align-items:start;gap:4px;justify-content:start}
 .mount26 .craft26 button:hover:not(:disabled){border-color:#125b4c;background:#f4ffe9}
 .mount26 .craft26 button:disabled{background:#e6e4cd;color:#596058;opacity:1}
-.craft26 button b{font-size:17px}
-.craft26 button span,.craft26 button em{font:400 14px/1.5 'Segoe UI',sans-serif;color:#39473f}
+.craft26 button b{font-size:1.0625rem}
+.craft26 button span,.craft26 button em{font:400 0.875rem/1.5 'Segoe UI',sans-serif;color:#39473f}
 .craft26 button em{color:#883d1c;font-weight:600;margin-top:auto}
 .mount26 footer,.mount26 .preview26{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:11px var(--s26);background:#f3e3c4;border-top:1px solid #b48e57}
 .mount26 footer{position:sticky;bottom:0;z-index:1}
 .mount26 footer button:first-child{margin-right:auto}
-.mount26 footer button{font-size:14px;padding:9px 14px}
+.mount26 footer button{font-size:0.875rem;padding:9px 14px}
 .mount26 button:focus-visible{outline:3px solid #d69940;outline-offset:-3px}
 @media(max-width:720px){
  .mount26 nav{grid-template-columns:repeat(4,minmax(0,1fr))}
- .mount26 nav button{font-size:13px;padding:5px 0}
+ .mount26 nav button{font-size:0.8125rem;padding:5px 0}
  .mount26 header{display:block;padding:13px 15px}
- .mount26 header small{font-size:10px}
- .mount26 h2{font-size:24px}
- .mount26 header p{font-size:15px}
+ .mount26 header small{font-size:var(--fine-print)}
+ .mount26 h2{font-size:1.5rem}
+ .mount26 header p{font-size:0.9375rem}
  .mount26 header button{position:absolute;top:10px;right:10px}
  .mount26 .seal26{float:left;width:47px;height:47px;margin:3px 11px 8px 0}
  .mount26 header p{clear:both}
  .mount26 footer{gap:4px;padding:8px}
- .mount26 footer button{font-size:13px;padding:8px 9px}
+ .mount26 footer button{font-size:0.8125rem;padding:8px 9px}
  .res26{gap:6px;justify-content:space-between;flex-wrap:wrap}
- .res26 small{font-size:12px}.bar26{order:3;flex-basis:100%}
+ .res26 small{font-size:0.75rem}.bar26{order:3;flex-basis:100%}
  button.gate26{padding:10px 12px;gap:8px}
  .gate26 .seal26{width:40px;height:40px}
- .gate26 b,.gate26 span:last-child b{font-size:14px}
- .gate26 small{font-size:10px;letter-spacing:.5px}
+ .gate26 b,.gate26 span:last-child b{font-size:0.875rem}
+ .gate26 small{font-size:var(--fine-print);letter-spacing:.5px}
 }
-@media(max-width:420px){.gate26 .seal26,.mount26 footer svg{display:none}.mount26 footer button{flex:1}.mount26 nav small{font-size:10px}}
+@media(max-width:420px){.gate26 .seal26,.mount26 footer svg{display:none}.mount26 footer button{flex:1}.mount26 nav small{font-size:var(--fine-print)}}

@@ -4,7 +4,7 @@
 .birthSheet button,.birthSheet .input,.birthSheet select{background:#222229;color:#d9d0bb;border-color:#8d744646;border-radius:5px;box-shadow:none}
 .birthSheet button:hover:not(:disabled){background:#35302a;border-color:#c49c55;color:#ffe2a2}
 .birthSheet .bTile,.birthSheet:has(.filter19) .bTile.bLocked{background:#202027;border:1px solid #86704742;box-shadow:none}
-.birthSheet .bTile b{font-size:17px;font-weight:600;color:#e1d3b5}
+.birthSheet .bTile b{font-size:1.0625rem;font-weight:600;color:#e1d3b5}
 .birthSheet .bTile small,.birthSheet .filterMeta small,.birthSheet .bStrip small{color:#a49c8d}
 .birthSheet .bTile.bLocked{opacity:.68;border-style:dashed}
 .birthSheet .bTile[aria-pressed=true],.birthSheet .bPick[aria-pressed=true]{background:linear-gradient(100deg,#58402b55,#3b3325);border:1px solid #d2a44d;box-shadow:inset 3px 0 #ebbd63;color:#ffe2a2}
@@ -17,7 +17,7 @@
 .birthSheet .bStats span{border-bottom:1px solid #c49b3925;padding:3px 0}
 .birthSheet .bStats b{color:#ebcd91}
 .birthRadar23{width:100%;height:170px;display:block;margin:5px auto;color:#cfc4a8;overflow:visible}
-.birthRadar23 text{fill:currentColor;font:10px sans-serif}
+.birthRadar23 text{fill:currentColor;font:var(--fine-print) sans-serif}
 .radarGrid23{fill:none;stroke:#b18d4830;stroke-width:1}
 .radarFill23{fill:#d6bd5b45;stroke:#dbc77c;stroke-width:1.2}
 .birthVolumes.volume.chooser{max-width:1320px;padding:clamp(15px,2vw,32px)}
@@ -35,34 +35,34 @@
 @media(min-width:761px){
  .birthVolumes.volume.storyBooks .campaign .cover{height:auto;aspect-ratio:1.85;max-height:32vh}
 }
-.birthVolumes.volume .campaign .place h2{color:#fff1cf;font-size:clamp(22px,2.15vw,32px)}
-.birthVolumes.volume .campaign .place small{color:#fcd78e;font-size:14px}
+.birthVolumes.volume .campaign .place h2{color:#fff1cf;font-size:calc(clamp(22px,2.15vw,32px) * var(--text-scale))}
+.birthVolumes.volume .campaign .place small{color:#fcd78e;font-size:0.875rem}
 .birthVolumes.volume .campaign .blurb{padding:14px;gap:16px}
-.birthVolumes.volume .campaign .blurb p{margin:0;color:#ddd3bf;font:400 clamp(16px,1.25vw,18px)/1.55 var(--serif)}
-.birthVolumes.volume .campaigns .campaign .blurb strong{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;background:#203e39;color:#ffe2a6;border:1px solid #967740;box-shadow:none;font-size:16px}
+.birthVolumes.volume .campaign .blurb p{margin:0;color:#ddd3bf;font:400 calc(clamp(16px,1.25vw,18px) * var(--text-scale))/1.55 var(--serif)}
+.birthVolumes.volume .campaigns .campaign .blurb strong{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;background:#203e39;color:#ffe2a6;border:1px solid #967740;box-shadow:none;font-size:1rem}
 @media(max-width:760px){
  .birthVolumes.volume.chooser{padding:12px}
- .birthVolumes.volume>.spread h2{font-size:clamp(19px,5.6vw,28px)}
- .birthVolumes.volume>.spread button[data-do=back]{padding:8px;font-size:14px;gap:5px}
+ .birthVolumes.volume>.spread h2{font-size:calc(clamp(19px,5.6vw,28px) * var(--text-scale))}
+ .birthVolumes.volume>.spread button[data-do=back]{padding:8px;font-size:0.875rem;gap:5px}
  .birthVolumes.volume>.spread{gap:5px}
  .birthVolumes.volume.chooser .campaigns{grid-template-columns:1fr;margin-top:12px}
  .birthVolumes.volume .campaign .cover{height:clamp(94px,28vw,162px)}
  .birthVolumes.volume .campaign .place{bottom:7px;left:10px}
  .birthVolumes.volume .campaign .blurb{padding:8px 5px 3px;gap:9px}
- .birthVolumes.volume .campaign .blurb p{font-size:15px;line-height:1.42}
- .birthVolumes.volume .campaigns .campaign .blurb strong{font-size:15px;padding:7px}
+ .birthVolumes.volume .campaign .blurb p{font-size:0.9375rem;line-height:1.42}
+ .birthVolumes.volume .campaigns .campaign .blurb strong{font-size:0.9375rem;padding:7px}
 }
 @media(max-width:365px){.birthVolumes.volume>.spread button[data-do=back] svg{display:none}}
 @media(max-height:690px) and (min-width:911px){.birthRadar23{height:90px}.birthSheet .bPreview .bStats{margin:4px 0;padding:4px 0}}
-@media(max-width:910px){.birthSheet .bPreview{max-height:none!important}.birthRadar23{height:165px}.birthSheet .bBottom{background:#15171d}.birthSheet .bTile b{font-size:16px}}
+@media(max-width:910px){.birthSheet .bPreview{max-height:none!important}.birthRadar23{height:165px}.birthSheet .bBottom{background:#15171d}.birthSheet .bTile b{font-size:1rem}}
 
 .birthShell .birthSheet.identitySheet{width:min(100%,680px);margin:clamp(8px,5vh,60px) auto;display:grid;gap:22px;padding:clamp(14px,4vw,36px)}
 .identityFields{display:grid;gap:9px;min-width:0;font-weight:600}
 .identityName,.identityOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:7px}
 .identityName{grid-template-columns:minmax(0,1fr) auto}
-.identityName #hero{width:100%;min-width:0;font-size:17px}
+.identityName #hero{width:100%;min-width:0;font-size:1.0625rem}
 .identityOptions .bPick{height:auto;min-height:44px;padding:10px 6px;display:grid;gap:4px;white-space:normal;line-height:1.35}
-.identityOptions small{font-size:13px;font-weight:400;color:inherit}
+.identityOptions small{font-size:0.8125rem;font-weight:400;color:inherit}
 .identitySheet .bBottom{justify-content:space-between}
 @media(max-width:560px){.birthShell .birthSheet.identitySheet{margin:6px auto;gap:12px}.identityFields{gap:6px}.identityOptions{gap:6px}}
 .identitySheet .identityName #hero{max-width:none}
@@ -75,4 +75,4 @@
 .raceChoice button::after{content:"";position:absolute;inset:0}
 .raceChoice small{display:block;text-align:center;line-height:1.6;padding:0 4px 8px;color:#e1d7bf}
 .raceChoice small [data-term]{position:relative;display:inline-block;z-index:1}
-@media(max-width:460px){.raceChoice small{font-size:0}.raceChoice small span{font-size:13px;display:block}}
+@media(max-width:460px){.raceChoice small{font-size:0}.raceChoice small span{font-size:0.8125rem;display:block}}

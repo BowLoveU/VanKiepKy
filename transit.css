@@ -26,20 +26,20 @@ dialog.journey {
 dialog.journey::backdrop { background: #04090fba; backdrop-filter: blur(5px) }
 .journey-mode {
   display:flex; align-items:center; justify-content:center; gap:14px;
-  color:#a9d6e7; font:600 13px/1.6 system-ui; letter-spacing:.15em; text-transform:uppercase;
+  color:#a9d6e7; font:600 0.8125rem/1.6 system-ui; letter-spacing:.15em; text-transform:uppercase;
 }
 .journey-mode::before,.journey-mode::after {
   content:""; width:13%; height:1px; background:linear-gradient(90deg,transparent,#b8a16f);
 }
 .journey-mode::after {transform:rotate(180deg)}
-dialog.journey h2 {margin:7px 0 0; font-size:clamp(18px,4.8vw,25px); color:inherit; line-height:1.45}
+dialog.journey h2 {margin:7px 0 0; font-size:calc(clamp(18px,4.8vw,25px) * var(--text-scale)); color:inherit; line-height:1.45}
 dialog.journey h2 span {color:#d5b473; font-weight:400}
 .journey-stage {width:100%; height:clamp(110px, min(40vw,34vh),190px)}
-.journey-message {font-size:20px;font-weight:700;color:#ffdda0}
-.journey-message small {display:block; font:14px/1.5 system-ui; color:#c1d4db;margin:4px auto 12px}
+.journey-message {font-size:1.25rem;font-weight:700;color:#ffdda0}
+.journey-message small {display:block; font:0.875rem/1.5 system-ui; color:#c1d4db;margin:4px auto 12px}
 dialog.journey .journey-action {
   display:block; margin:auto; width:78%; min-height:46px; background:none;
-  color:#c0d3dc; font:14px/1.5 system-ui; border:0; padding:4px; box-shadow:none;
+  color:#c0d3dc; font:0.875rem/1.5 system-ui; border:0; padding:4px; box-shadow:none;
   cursor:pointer;
 }
 .journey-action:focus-visible {outline:2px solid #f9d68e;outline-offset:3px}
@@ -53,6 +53,6 @@ dialog.journey .journey-action {
 dialog.journey-done {cursor:default}
 dialog.journey-done .journey-action {
   background:linear-gradient(#74512b,#4a301a); border:1px solid #d6ad65; border-radius:8px;
-  color:#fff0cd; font-size:17px; font-weight:700; width:min(205px,85%);
+  color:#fff0cd; font-size:1.0625rem; font-weight:700; width:min(205px,85%);
 }
 dialog.journey-done .journey-action:hover {filter:brightness(1.2)}
