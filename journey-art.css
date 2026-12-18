@@ -1,0 +1,96 @@
+.journey-art{
+ --ja-time:var(--journey-time,2.5s);
+ --ja-cycle:calc(var(--ja-time) / 4);
+ display:block;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ pointer-events:none;
+}
+/* Replace the equipment pedestal with the road or the magic circle. */
+.journey-art .avatar24>ellipse[cy="407"]{display:none}
+.journey-art .ja-walker{animation:ja-walk var(--ja-time) linear both}
+.journey-art .ja-stride{animation:ja-step calc(var(--ja-cycle) / 2) ease-in-out 8}
+.journey-art .ja-left,.journey-art .ja-right{
+ transform-box:fill-box;
+ transform-origin:50% 0;
+ animation:ja-boot var(--ja-cycle) ease-in-out 4;
+}
+.journey-art .ja-right{animation-direction:reverse}
+.journey-art .ja-wind{
+ opacity:0;
+ animation:ja-wind var(--ja-cycle) linear 4;
+}
+.journey-art .ja-late{animation-delay:calc(var(--ja-cycle) / -2)}
+.journey-art .ja-ship{animation:ja-sail var(--ja-time) ease-in-out both}
+.journey-art .ja-float{
+ transform-origin:220px 130px;
+ animation:ja-sway calc(var(--ja-time) / 2) ease-in-out 2;
+}
+.journey-art .ja-seal{
+ filter:drop-shadow(0 0 6px #5fcfff);
+ animation:ja-seal var(--ja-time) ease-in-out both;
+}
+.journey-art .ja-vanish,.journey-art .ja-beam{
+ transform-origin:220px 156px;
+ animation:ja-vanish var(--ja-time) ease-in both;
+}
+.journey-art .ja-beam{
+ filter:drop-shadow(0 0 10px #59caff);
+ animation:ja-beam var(--ja-time) ease-in-out both;
+}
+.journey-art .ja-rise{animation:ja-rise var(--ja-cycle) linear 4}
+@keyframes ja-walk{
+ from{transform:translateX(-78px)}
+ to{transform:translateX(78px)}
+}
+@keyframes ja-step{
+ 50%{transform:translateY(-2px)}
+}
+@keyframes ja-boot{
+ 25%{transform:translate(-15px,6px) rotate(12deg)}
+ 50%{transform:translateY(0)}
+ 75%{transform:translate(13px,-12px) rotate(-13deg)}
+}
+@keyframes ja-wind{
+ from{transform:translateX(27px) scaleX(.6)}
+ 35%{opacity:.67}
+ to{transform:translateX(-75px)}
+}
+@keyframes ja-sail{
+ from{transform:translate(-72px,9px)}
+ to{transform:translate(65px,-5px)}
+}
+@keyframes ja-sway{
+ 50%{transform:translateY(-6px) rotate(-2deg)}
+}
+@keyframes ja-seal{
+ from{transform:scale(.72);opacity:0}
+ 15%,78%{opacity:1}
+ to{transform:rotate(180deg);opacity:.32}
+}
+@keyframes ja-vanish{
+ 0%,50%{transform:none;opacity:1}
+ 83%,100%{transform:translateY(-19px) scaleX(.1);opacity:0}
+}
+@keyframes ja-beam{
+ 0%,10%{transform:scaleY(0);opacity:0}
+ 32%{transform:scaleY(1);opacity:.55}
+ 52%{transform:none;opacity:.85}
+ 84%{transform:scaleX(.05);opacity:1}
+ 96%,100%{transform:scaleX(0);opacity:0}
+}
+@keyframes ja-rise{
+ from{transform:translateY(36px);opacity:0}
+ 50%{opacity:1}
+ to{transform:translateY(-36px);opacity:0}
+}
+@media (prefers-reduced-motion:reduce){
+ .journey-art g[class],.journey-art path[class]{animation:none}
+ .journey-art .ja-beam{opacity:.32}
+}
+.journey-done .journey-art g,.journey-done .journey-art path{animation:none}
+.journey-done .ja-walker{transform:translateX(78px)}
+.journey-done .ja-ship{transform:translate(65px,-5px)}
+.journey-done .ja-seal{opacity:.32}
+.journey-done .ja-vanish,.journey-done .ja-beam{opacity:0}

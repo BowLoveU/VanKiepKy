@@ -60,7 +60,7 @@ function home(){
  <div class="row">${seal}<span class="eyebrow">Vạn lối nhân sinh &nbsp;·&nbsp; Bản 2.7</span><span class="line"></span></div>
  <h1>Vạn Kiếp Ký</h1><p>Ba thiên truyện và một kiếp tự do.</p>
  <div class="menu">${alive()||s?.victory18?btn('continue','Tiếp tục · '+s.age+' tuổi','next','primary'):''}${btn('new',meta.lives?'Bắt đầu kiếp mới':'Bắt đầu tu hành','leaf',alive()?'':'primary')}${btn('archive','Luân hồi các','book')}${btn('help','Cách chơi','help')}</div>
- </div><div class="homeFoot">${btn('files','Bản lưu','save','plain')}<span>·</span>${storage?'Chơi ngoại tuyến · 2.5':'Không thể tự lưu · Hãy xuất bản lưu'}</div></div>`
+ </div><div class="homeFoot">${btn('files','Bản lưu','save','plain')}<span>·</span>${storage?'Đã bật tự động lưu':'Không thể tự lưu · Hãy xuất bản lưu'}</div></div>`
 }
 function randomDraft(){
  const talents=[];while(talents.length<3){const n=rand(48);if(!talents.includes(n))talents.push(n)}

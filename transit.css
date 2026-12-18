@@ -1,0 +1,58 @@
+/* Game surfaces have no insertion point. Keep profile and save fields editable. */
+body, body * {
+  caret-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body :is(input,textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable="true"] *) {
+  caret-color: auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
+dialog.journey {
+  width: min(488px, 94vw);
+  max-height: 94dvh;
+  padding: clamp(14px, 3vw, 24px);
+  overflow: auto;
+  color: #faebca;
+  border: 1px solid #988054;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 47%, #213e50, #11202f 62%, #0d1720);
+  box-shadow: 0 24px 80px #0009, inset 0 0 0 5px #101d28, inset 0 0 0 6px #beab742c;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+dialog.journey::backdrop { background: #04090fba; backdrop-filter: blur(5px) }
+.journey-mode {
+  display:flex; align-items:center; justify-content:center; gap:14px;
+  color:#a9d6e7; font:600 13px/1.6 system-ui; letter-spacing:.15em; text-transform:uppercase;
+}
+.journey-mode::before,.journey-mode::after {
+  content:""; width:13%; height:1px; background:linear-gradient(90deg,transparent,#b8a16f);
+}
+.journey-mode::after {transform:rotate(180deg)}
+dialog.journey h2 {margin:7px 0 0; font-size:clamp(18px,4.8vw,25px); color:inherit; line-height:1.45}
+dialog.journey h2 span {color:#d5b473; font-weight:400}
+.journey-stage {width:100%; height:clamp(110px, min(40vw,34vh),190px)}
+.journey-message {font-size:20px;font-weight:700;color:#ffdda0}
+.journey-message small {display:block; font:14px/1.5 system-ui; color:#c1d4db;margin:4px auto 12px}
+dialog.journey .journey-action {
+  display:block; margin:auto; width:78%; min-height:46px; background:none;
+  color:#c0d3dc; font:14px/1.5 system-ui; border:0; padding:4px; box-shadow:none;
+  cursor:pointer;
+}
+.journey-action:focus-visible {outline:2px solid #f9d68e;outline-offset:3px}
+.journey-meter {display:block; height:5px; background:#ffffff20; border-radius:5px; overflow:hidden; margin:0 0 9px}
+.journey-meter::before {
+  content:""; display:block; height:100%; transform-origin:left;
+  background:linear-gradient(90deg,#568fa9,#a6ebec 88%,#ffecb2);
+  animation:travelFill var(--journey-time) linear both;
+}
+@keyframes travelFill {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+dialog.journey-done {cursor:default}
+dialog.journey-done .journey-action {
+  background:linear-gradient(#74512b,#4a301a); border:1px solid #d6ad65; border-radius:8px;
+  color:#fff0cd; font-size:17px; font-weight:700; width:min(205px,85%);
+}
+dialog.journey-done .journey-action:hover {filter:brightness(1.2)}

@@ -336,8 +336,13 @@ function confirmPage(t,msg,yes,op){
   if(id==='trip'&&sane(i,Road.all().length)){Road.details(i);return true}
   if(id==='journey'){
     if(dlg.open&&modal==='province'){
-      const route=Road.walk(Math.floor(i/10),i%10);
-      if(route){s.excursion=null;dlg.close();tab=auto();save();render();notify(route.body)}
+      const to=Math.floor(i/10),method=i%10,from=Road.at();
+      const route=Road.walk(to,method);
+      if(route){
+        s.excursion=null;dlg.close();tab=auto();save();render();
+        if(method===3)notify(route.body);
+        else showTransit(method,from,Road.all()[to],Road.here()===to,route.body);
+      }
     }
     return true
   }
