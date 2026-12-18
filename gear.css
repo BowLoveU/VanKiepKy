@@ -56,3 +56,43 @@
 @container(max-width:360px){.gearDeck{--sq:46px;--side:69px}.haloRow>button svg{display:none}.haloRow>button{font-size:12px}.haloRow{grid-template-columns:1fr 104px 1fr}.socket>span{font-size:12px}.spirit{max-width:50%;max-height:74cqw}}
 @media(max-width:530px){.gearStash>div{font-size:14px}.gearAttributes>div{font-size:14px;padding-inline:8px}}
 .gearFunds{background:#153e39;color:#ffe8b9;font-size:14px;padding:9px 14px;margin:13px 0;border-radius:6px}
+#haloAward{
+ width:min(440px,93vw);max-width:93vw;max-height:94dvh;overflow:auto;overscroll-behavior:contain;
+ text-align:center;padding:clamp(16px,4vw,28px);border:1px solid #b59253;border-radius:14px;
+ background:radial-gradient(ellipse at 50% 0%,#344040 0%,transparent 52%),linear-gradient(145deg,#181b21,#0b1117 68%);
+ color:#f7e8c8;box-shadow:0 24px 85px #000b,inset 0 0 0 4px #171718,inset 0 0 0 5px #b5925345
+}
+#haloAward::backdrop{background:#030509d9;backdrop-filter:blur(4px)}
+#haloAward .haloSeal{
+ width:clamp(84px,19dvh,132px);aspect-ratio:1;margin:6px auto 18px;display:grid;place-items:center;
+ position:relative;border-radius:50%;color:var(--light);border:1px solid;
+ background:radial-gradient(closest-side,#0007 50%,transparent 80%),repeating-conic-gradient(from 0deg,#ffe4a150 0 1deg,transparent 1deg 15deg);
+ box-shadow:0 0 26px color-mix(in srgb,var(--light) 22%,transparent),inset 0 0 16px #0006
+}
+#haloAward .haloSeal::before,#haloAward .haloSeal::after{
+ content:"";position:absolute;inset:7%;border:1px solid currentColor;transform:rotate(45deg);border-radius:25%;
+ opacity:.72;animation:haloTurn 28s linear infinite
+}
+#haloAward .haloSeal::after{animation-direction:reverse;transform:rotate(0deg)}
+#haloAward .itemArt{width:72%;height:72%;z-index:1;border-radius:50%;box-shadow:0 0 12px var(--light);outline:1px solid #eed392}
+@keyframes haloTurn{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){#haloAward .haloSeal::before,#haloAward .haloSeal::after{animation:none}}
+#haloAward .haloCaption{font:600 12px/1.5 system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--light)}
+#haloAward h2{margin:5px 0;color:#ffda90;font:700 clamp(21px,5vw,27px)/1.4 var(--serif)}
+#haloAward p{font:15px/1.5 system-ui;color:#e1d8c4;margin:6px 0}
+#haloAward .haloStats{color:var(--light);font-weight:600}
+#haloAward section{padding:12px 14px;margin:16px 0 12px;border:1px solid #af8e514f;background:#e7ba6310;border-radius:8px}
+#haloAward section b{font:700 18px/1.4 var(--serif);color:#ffda90}
+#haloAward section p:last-child{margin-bottom:0}
+#haloAward .haloPlace{font-size:14px;color:#d9c7a6}
+#haloAward button{margin-top:10px;background:linear-gradient(#864922,#562413);border-color:#d6a35d;color:#fff2cf;min-height:44px;width:min(206px,100%);border-radius:6px}
+#haloAward button:hover{filter:brightness(1.2)}
+@media(max-height:660px){
+ #haloAward{padding:16px 18px}
+ #haloAward .haloSeal{width:76px;margin:3px auto 12px}
+ #haloAward p{font-size:14px}
+ #haloAward section{padding:9px;margin:10px 0}
+}
+.daoBox .haloGoal{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;padding:10px 12px;margin:12px 0;border:1px solid #a8864d88;border-radius:6px;background:#c58b2920;color:#ffd98e}
+.daoBox .haloGoal span{font:600 14px/1.5 system-ui;color:#91e7c3}
+.daoBox .haloGoal small{width:100%;color:#e2d3b5}

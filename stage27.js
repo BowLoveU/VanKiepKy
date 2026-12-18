@@ -42,14 +42,17 @@ const Stage27=(()=>{
    return {max:Math.round(s.max*[30,40,60,80,100,150][l]/100),atk:Math.round(s.atk*[20,30,45,60,80,100][l]/100)+3*has(34),mind:1}
  }
  const recovery=()=>major()&&s.job===5&&(seaMode()||wMode()||Free.active())?12:0;
+ const lifeGain=()=>Life.extension(last()?0:major()?Stats.growth():2+s.phase27);
+ const lifeNote=years=>years?'Thọ nguyên +'+years+' năm':'Thọ nguyên đã đạt giới hạn';
  function ascend(perfect,forced){
-   const big=major(),g=growth(),life=big?Stats.growth():0;
+   const big=major(),g=growth(),life=lifeGain();
    const paid=cost(),restore=recovery(),before=Stats.values();
    if(big){
-     s.level++;s.phase27=0;Life.extend(life);
+     s.level++;s.phase27=0;
      if(wMode())s.w.marks++;else if(seaMode())island().marks++;
      s.stormMiss=0;
    }else s.phase27++;
+   Life.extend(life);
    s.xp=0;s.fail27=0;s.refined27=false;
    if(perfect){s.perfect27++;g.max+=big?8:4;g.atk++}
    if(forced)s.debt27=3;
@@ -60,8 +63,8 @@ const Stage27=(()=>{
    // The mind gain is already reflected in the six derived attributes.
    delta=delta.split(' · ').filter(x=>!x.startsWith('Ngộ tính ')).join(' · ');
    Stats.values().forEach((v,i)=>{if(v!==before[i])delta+=' · '+Stats.names[i]+' +'+(v-before[i])});
-   const note=big?('Thọ nguyên +'+life+' năm · '+Spirit26.unlock(s.level)):s.phase27===1?'Kinh mạch vững hơn. Bế quan nhận thêm 2 tu vi mỗi năm.':'Đã mở rộng khí hải. Trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông.';
-   log((perfect?'Đột phá hoàn mỹ':'Đột phá')+' · '+title(),delta+' · '+note+(forced?' · Căn cơ bất ổn trong 3 năm.':'')+(big&&has(37)?' · Đốn ngộ sẽ trả 9 tu vi ở lần nhận tu vi tiếp theo.':''))
+   const note=big?Spirit26.unlock(s.level):s.phase27===1?'Kinh mạch vững hơn. Bế quan nhận thêm 2 tu vi mỗi năm.':'Đã mở rộng khí hải. Trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông.';
+   log((perfect?'Đột phá hoàn mỹ':'Đột phá')+' · '+title(),delta+' · '+lifeNote(life)+' · '+note+(forced?' · Căn cơ bất ổn trong 3 năm.':'')+(big&&has(37)?' · Đốn ngộ sẽ trả 9 tu vi ở lần nhận tu vi tiếp theo.':''))
  }
  function trial(force=false){
    const v=Stats.values(),big=major(),storm=thunder(),fail=storm?(s.stormMiss||0):s.fail27;
@@ -83,7 +86,7 @@ const Stage27=(()=>{
      '<div class="odds27"><b>'+a.chance+'%</b><span>Khả năng thành công<small>Hoàn mỹ · '+a.perfect+'% trên mỗi lần thử</small></span></div>'+
      '<p>'+title()+' → '+next()+'</p><p>Tu vi <strong>'+s.xp+' / '+required()+'</strong> · Sinh lực '+s.hp+' / '+s.max+'</p>'+
      '<p>Trợ lực từ Căn cơ và Thần thức +'+a.foundation+' điểm %'+(a.fail?' · Thử lại +'+8*a.fail:'')+(a.support?' · Ấn hộ kiếp +12':'')+(s.refined27?' · Trọng tu +10':'')+(s.debt27?' · Bất ổn −10':'')+'.</p>'+
-     '<div class="risk27"><p><b>Thành công</b>　−'+cost()+' sinh lực'+(recovery()?' · hồi 12':'')+' · +'+g.max+' máu tối đa · +'+g.atk+' công lực'+(a.big?' · +'+Stats.growth()+' năm thọ nguyên':'')+'. Tu vi kỳ mới bắt đầu từ 0.</p>'+
+     '<div class="risk27"><p><b>Thành công</b>　−'+cost()+' sinh lực'+(recovery()?' · hồi 12':'')+' · +'+g.max+' máu tối đa · +'+g.atk+' công lực · '+lifeNote(lifeGain())+'. Tu vi kỳ mới bắt đầu từ 0.</p>'+
      '<p>'+(a.big?'Sáu chỉ số cùng tăng 1, Ngộ tính thêm 1. ':s.phase27===0?'Bế quan thêm 2 tu vi mỗi năm. ':'Trữ thêm 1 linh tức. Thần thông tăng 15% phần công lực. ')+'Hoàn mỹ cộng thêm '+(a.big?8:4)+' máu tối đa, hồi '+(a.big?8:4)+' sinh lực và thêm 1 công lực.</p>'+
      '<p><b>Thất bại</b>　−'+a.wound+' sinh lực · −'+a.loss+' tu vi. Giữ nguyên kỳ, lần sau +8 điểm %.</p></div>'+
      (a.storm&&a.support?'<p>Ấn hộ kiếp sẽ tan sau lần thử này.</p>':'')+

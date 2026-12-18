@@ -72,7 +72,7 @@ const Atlas=(()=>{
  }
  function view(layer){
    const a=Road.all(),stories=news(),pos=coords();
-   return `<div class="atlas21 atlas23"><div class="heading21"><h2>Thiên hạ đồ</h2><span>${['Làng Dâu','Biển Vong Triều','Tứ Châu','Tự do du hành'][s.campaign||0]}　·　${s.places20.length}/${a.length} đã đến</span></div>
+   return `<div class="atlas21 atlas23"><div class="heading21"><h2>Thiên hạ đồ</h2><span>${['Làng Dâu','Biển Vong Triều','Tứ Châu','Tu tiên tự do'][s.campaign||0]}　·　${s.places20.length}/${a.length} đã đến</span></div>
    <div class="pan21"><div class="scene21 ${Free.active()?'':'few21'}">${terrain(layer)}${order().map((i,k)=>{
      const here=i===Road.here(),f=Orders.owner(i),x=stories.find(t=>t.i===i&&!t.done),mail=Orders.target()===i;
      const sub=layer===1?f.name:layer===2&&x?x.title:here?'Đang ở đây':mail?'Giao thư':(layer===2&&Free.active()?Free.stamped(i)?'Đã ghi':'Địa chí':dist(i)+' chặng');

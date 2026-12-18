@@ -35,7 +35,7 @@ function wWork(area){
   c('Bế quan',gains({xp:2*retreatGain(),pill:Number(s.path===1)}),()=>wYear('Bế quan','Ngươi dần nghe rõ mạch đập dưới tầng đá.',{xp:x,pill:Number(s.path===1)}));
   c('Dưỡng thương',care().label,treat,care().lock);
   go('Luận đạo cùng môn sinh','Sư đệ viết bài giảng lên tường. Sáng hôm sau cả con phố dừng chân đọc.',{xp:36+24*(s.path===4),mind:1,coin:-38},()=>Guild.credit(2));
-  c('Tháp Cửu Vấn · '+Math.min(9,tower+1)+'/9','Đấu sinh tử · '+Math.ceil((95+tower*66)*[.8,1,1.32][s.diff])+' máu',()=>wDuel(['Thạch hầu','Dư ảnh','Sư tổ mù','Hỏa hồ','Kẻ gác kinh','Ngọc hổ','Vân xà','Mộng ma','Người mở trời'][tower],95+tower*66,13+tower*5,'climb'),tower===9?'Đã vượt tháp':'');
+  c('Tháp Cửu Vấn · '+Math.min(9,tower+1)+'/9','Đấu sinh tử · '+wOpponent(95+tower*66,13+tower*5).hp+' máu',()=>wDuel(['Thạch hầu','Dư ảnh','Sư tổ mù','Hỏa hồ','Kẻ gác kinh','Ngọc hổ','Vân xà','Mộng ma','Người mở trời'][tower],95+tower*66,13+tower*5,'climb'),tower===9?'Đã vượt tháp':'');
   c('Tuần sơn','Giao đấu · Nhận quặng và linh thạch',()=>wDuel(['Yêu đèn','Trúc tinh','Hỏa thử','Thủy quỷ'][a],75+s.level*43,10+s.level*3,'patrol'));
   go('Đi tìm linh thú','Một chú hươu trắng theo ngươi xuống núi. Nó hồi 5 máu sau mỗi lượt địch.',{herb:-6,coin:-40,xp:40},()=>s.pet=true,s.pet?'Bạch Lộc đang đi cùng ngươi':'');
  }else if(area==='craft'){
@@ -62,7 +62,7 @@ function wWork(area){
    const e={herb:-8,ore:-8,coin:-92};
    c('Vá mạch bằng ngũ hành',gains(e),()=>{log('Dựng trận',apply(e));wRestore()},allowed(e));
    c('Nhờ tri kỷ dẫn mạch','Tình nghĩa có thể thay tài vật',wRestore,Folk.best()>=2&&w.renown>=10?'':'Cần 2 tri kỷ và 10 danh vọng');
-   c('Đánh bại thủ hộ','Đấu sinh tử · '+Math.ceil((180+95*a)*[.8,1,1.32][s.diff])+' máu',()=>wDuel(['Huyền quy đá','Tướng trúc','Sư tử đồng','Long ảnh'][a],180+95*a,21+a*6,'node'));
+   c('Đánh bại thủ hộ','Đấu sinh tử · '+wOpponent(180+95*a,21+a*6).hp+' máu',()=>wDuel(['Huyền quy đá','Tướng trúc','Sư tử đồng','Long ảnh'][a],180+95*a,21+a*6,'node'));
   }
   go('Dựng trạm cứu tế','Phồn thịnh địa phương +16. Gia đình nhận thuốc xin góp thêm một ngày công.',{coin:-76,good:2,xp:19},()=>{w.region[a]+=16;w.renown+=4;Guild.credit(2)});
   go('Tu bổ đê điều','Phồn thịnh địa phương +9. Trên đê có một người cầm đèn chờ ngươi.',{ore:-4,hp:-6,xp:34,good:1},()=>{w.region[a]+=9;w.renown+=2});

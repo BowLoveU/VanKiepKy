@@ -84,18 +84,21 @@ const Birth=(()=>{
   return a;
  }
 
- let selected=-1,owner,group='origin',index=0,pending=-1;
+ let choosingStory=false,owner,group='origin',index=0,pending=-1;
  const books=[
   ['Làng Dâu','Giao ước cũ','Một tiếng chuông xóa cả ngôi làng khỏi ký ức. Miên giữ sợi chỉ đỏ, Kha giữ nửa tấm bản đồ. Ngươi còn nhớ gì?', 'l0'],
   ['Biển Vong Triều','Bốn đảo xa','Biển lên từng tấc dưới chân nhà. Ngoài khơi, những người giữ hải ấn đang chờ một con thuyền qua được triều đen.', 'tidePic l3'],
   ['Tứ Châu','Đời du sĩ','Mỗi đêm, tấm địa đồ trong tay ngươi lại đập như một trái tim. Sau cánh cổng Vân Kinh là bốn châu và vô số ngả đường.', 'atlas l0'],
-  ['Tự do du hành','Mười sáu miền đất','Khởi hành từ Bến Sa Vân, vẽ địa chí, tìm công pháp hoặc ở lại một nơi đến bạc đầu. Không có hồi kết định sẵn.', 'freeCover17']
+  ['Tu tiên tự do','Thuận theo bản tâm','Từ Bến Sa Vân, ngươi tự chọn đường đi qua mười sáu miền đất. Tìm công pháp, ghi địa chí hay ẩn cư đều tùy ngươi.', 'freeCover17']
  ];
  function chapters(){
-  return `<div class="shell">${header('Chọn thiên truyện')}<section class="sheet chooser volume birthVolumes"><div class="spread"><div><div class="eyebrow">Luân hồi · Kiếp ${meta.lives+1}</div><h2>Kiếp này, ngươi đi đâu?</h2></div>${btn('back','Quay lại','back')}</div><p class="birthHint">Chọn một thiên truyện rồi bấm lại vào chính ô đó để tạo nhân vật.</p><div class="campaigns">${[2,1,0,3].map(i=>{
-    const [name,label,txt,style]=books[i],on=selected===i;
-    return `<button class="campaign" data-do="campaign:${i}" aria-pressed="${on}"><div class="cover ${style}"><div class="place"><small>${label}</small><h2>${name}</h2></div></div><div class="blurb"><p>${txt}</p><strong>${on?'Xác nhận · '+name+' →':'Chọn thiên truyện'}</strong></div></button>`
-  }).join('')}</div></section></div>`
+  const heading=choosingStory?'Chọn thiên truyện':'Chọn lối chơi';
+  const tile=(action,[name,label,txt,style],next='Tạo nhân vật')=>
+    `<button class="campaign" data-do="${action}"><div class="cover ${style}"><div class="place"><small>${label}</small><h2>${name}</h2></div></div><div class="blurb"><p>${txt}</p><strong>${next} ${icon('next')}</strong></div></button>`;
+  const choices=choosingStory?[2,1,0].map(i=>tile('campaign:'+i,books[i])).join(''):
+    tile('stories',['Cốt truyện','Ba thiên truyện','Theo dấu nhân duyên và mở những kết cục riêng. Khi kết kiếp, ngươi nhận mảnh ký ức. Một số kết cục còn mở tín vật cho kiếp sau.','atlas l0'],'Chọn thiên truyện')+
+    tile('campaign:3',books[3]);
+  return `<div class="shell">${header(choosingStory?'Cốt truyện':'Luân hồi')}<section class="sheet chooser volume birthVolumes ${choosingStory?'storyBooks':'playModes'}"><div class="spread"><div><div class="eyebrow">Kiếp thứ ${meta.lives+1}</div><h2>${heading}</h2></div>${btn('back','Quay lại','back')}</div><div class="campaigns">${choices}</div></section></div>`
  }
  const desc=(k,i,d)=>{
    if(k==='origin'&&i===48)return 'Hệ thống · Ủy thác mạo hiểm · Tu vi +18 · '+effect(...originMod(i));
@@ -173,7 +176,7 @@ const Birth=(()=>{
   return `<aside class="bPreview"><small>${books[d.campaign][0]}　/　${races[d.race]} tộc</small><h3 id="bName">${esc(d.name||'Vô danh')}</h3><div>${o[0]} · ${p[0]} · ${d.root>=0?roots[d.root][0]+' linh căn':'Chưa trắc linh căn'}</div>${birthRadar(vals)}<div class="bStats">${stat.map((n,j)=>'<span class="'+(filters[step]?.attr===j?'selectedStat19':'')+'">'+n+' <b>'+vals[j]+'</b></span>').join('')}</div>${extra}</aside>`
  }
  function setupPage(){
-  if(owner!==draft){owner=draft;filters=[freshFilter(),freshFilter()];selected=-1;Ritual.reset(draft);draft.race??=0}
+  if(owner!==draft){owner=draft;filters=[freshFilter(),freshFilter()];choosingStory=false;Ritual.reset(draft);draft.race??=0}
   if(step===-1)return chapters();
   if(step===3)return professionPick();
   const d=draft,k=Object.keys(kind)[step];
@@ -183,7 +186,7 @@ const Birth=(()=>{
   let top=step===0?`<div class="bStrip"><label for="hero">Đạo danh</label><input class="input" maxlength="20" id="hero" value="${esc(d.name)}">${ib('rename','dice','Gieo tên khác')}${meta.lives?btn('echo',d.carry>=0?memoriesOfLife[d.carry][0]:'Tín vật','leaf'):''}</div><div class="bStrip"><b>Chủng tộc</b>${races.map((r,i)=>pickButton('race:'+i,r,i===d.race)).join('')}<small>${effect(...racePairs[d.race],2,1)}</small></div>`:step===2?`<div class="chosenPath"><b>${paths[d.path][0]} · ${paths[d.path][2]}</b><small>${tiers[d.path].join(' → ')}</small></div>`:'';
   const items=labels.length?matching(k,d):prices[k].map((v,i)=>i);
   return `<div class="shell birthShell">${header(books[d.campaign][0])}<section class="sheet birthSheet"><div class="bHead"><div><div class="eyebrow">Bước ${step+1} / ${d.campaign?4:3} · ${available(k).length}/${prices[k].length} đã mở</div><h2>${heading}</h2></div><div class="row wrap">${btn('birthShop','Luân hồi các · '+meta.points+' ◇','book')}${btn('random',step===2?'Ngẫu nhiên đường tu':'Gieo ngẫu nhiên','dice')}</div></div>
-   <div class="bBody"><div class="bChoices">${top}${labels.length?filterRow(labels,items):""}${shelf(k,items,d)}${k==='origin'&&filters[0].group===6&&items.length?`<div class="originPerks"><div><b>${icon('shard')} Ủy thác tùy chọn</b><small>Nhận hoặc bỏ qua. Chọn Nghịch mệnh để nhân đôi thưởng, đổi lại trễ hạn có thể mất mạng.</small></div><div><b>${icon('book')} Sáu thiên phú riêng</b><small>Mở bằng mảnh ký ức trong nhóm Xuyên không. Đa nhiệm cho phép luyện hai công pháp.</small></div><div><b>${icon('crown')} Hào quang Đảo thời</b><small>Thưởng sau ba lần hoàn thành. Mỗi ba lượt tăng sát thương, hồi máu và chặn đòn.</small></div></div>`:''}</div>${step===2?Ritual.orb(d):aside(d)}</div>
+   <div class="bBody"><div class="bChoices">${top}${labels.length?filterRow(labels,items):""}${shelf(k,items,d)}${k==='origin'&&filters[0].group===6&&items.length?`<div class="originPerks"><div><b>${icon('shard')} Ủy thác tùy chọn</b><small>Nhận hoặc bỏ qua. Chọn Nghịch mệnh để nhân đôi thưởng, đổi lại trễ hạn có thể mất mạng.</small></div><div><b>${icon('book')} Sáu thiên phú riêng</b><small>Mở bằng mảnh ký ức trong nhóm Xuyên không. Đa nhiệm cho phép luyện hai công pháp.</small></div><div><b>${icon('crown')} Hào quang Đảo thời</b><small>${Dao.haloGoal} Mỗi ba lượt tăng sát thương, hồi máu và chặn đòn.</small></div></div>`:''}</div>${step===2?Ritual.orb(d):aside(d)}</div>
    <div class="bHead bBottom">${btn('back','Quay lại','back')}<small>◇ Giá mở vĩnh viễn bằng mảnh ký ức</small>${btn('forward',step===2&&!d.campaign?'Nhập thế':'Tiếp theo','next','primary',(step===1&&d.talents.length!==3||step===2&&!Ritual.ready()))}</div></section></div>`
  }
  const sections=['Nâng cấp','Mở khóa','Tín vật','Kết cục','Lịch sử'];
@@ -242,7 +245,7 @@ const Birth=(()=>{
  }
  function handle(id,i,v){
    if(id==='originBio'&&mode==='setup'&&step===0){
-     const o=origins[draft.origin],note=draft.origin===48?'Hoàn thành ba ủy thác để nhận vòng Đảo thời. Vòng này nhận chủ theo xuất thân, dùng được với cả bốn tộc.':'Cùng tộc mới dùng được kỹ năng hào quang. Khác tộc vẫn nhận hiệu ứng thường trực.';
+     const o=origins[draft.origin],note=draft.origin===48?Dao.haloGoal+' Vòng này nhận chủ theo xuất thân, dùng được với cả bốn tộc.':'Cùng tộc mới dùng được kỹ năng hào quang. Khác tộc vẫn nhận hiệu ứng thường trực.';
      modal='originBio';
      dlg.innerHTML=`<div class="modalHead spread"><h2>${o[1]}</h2>${ib('close','close','Đóng')}</div><h3>${o[0]}</h3><p class="askText">${o[2]}</p><p class="perk16">${desc('origin',draft.origin,draft)}${Dao.heirloom(draft.origin)}</p><p>${note}</p>`;
      dlg.showModal();return true
@@ -302,9 +305,12 @@ const Birth=(()=>{
      refreshDraft();return true
    }
 
+  if(step===-1&&(id==='stories'||id==='back'&&choosingStory)){
+    choosingStory=id==='stories';render();window.scrollTo(0,0);return true
+  }
   if(id==='campaign'){
-    if(selected!==i)selected=i;else{draft.campaign=i;step=0;tab=Math.floor(draft.origin/8);selected=-1}
-    render();return true
+    choosingStory=i!==3;draft.campaign=i;step=0;tab=Math.floor(draft.origin/8);
+    render();window.scrollTo(0,0);return true
   }
   if(id==='race'){draft.race=i;refreshDraft();return true}
   if(id==='random'&&step>=0&&step<3){

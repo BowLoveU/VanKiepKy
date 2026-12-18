@@ -39,12 +39,16 @@ const Stock=(()=>{
    if(x!==undefined&&(!x||!sane(x.ring,5)||!Array.isArray(x.count)||x.count.length!==wares.length||!x.count.every(n=>sane(n,100000))))return false;
    const q=r.pack?.reserve;
    if(q!==undefined&&(!Array.isArray(q)||new Set(q).size!==q.length||!q.every(i=>[28,34,35,36,37,63].includes(i)&&Array.isArray(r.pack.bag)&&!r.pack.bag.includes(i))))return false;
+   const pending=r.pack?.pendingHalos;
+   if(pending!==undefined&&(!Array.isArray(pending)||pending.length>5||new Set(pending).size!==pending.length||
+     !pending.every(i=>[34,35,36,37,63].includes(i)&&(q?.includes(i)||Array.isArray(r.pack.bag)&&r.pack.bag.includes(i)))))return false;
    if(!r.fair)return true;
    return Array.isArray(r.fair.towns)&&r.fair.towns.every(t=>t&&(t.extra===undefined||Array.isArray(t.extra)&&t.extra.length<=24&&t.extra.every(a=>a&&sane(a.n,5)&&sane(a.p-88,25)&&(sane(a.id,wares.length)||sane(a.id-100,64)&&Gear.items[a.id-100][1]!==5||sane(a.id-201,4)))))
  }
  function storeRare(id){
    const name=Gear.items[id][0];
    if(s.pack.reserve.includes(id)||s.pack.bag.includes(id))return 'Đã giữ '+name;
+   if(Gear.items[id][1]===5)(s.pack.pendingHalos??=[]).push(id);
    if(full()){s.pack.reserve.push(id);return 'Túi đầy · '+name+' đang được giữ hộ trong Túi đồ'}
    s.pack.bag.push(id);return 'Nhận '+name+' · Vào Túi đồ để trang bị.'
  }

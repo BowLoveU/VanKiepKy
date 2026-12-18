@@ -5,7 +5,7 @@ const Desk=(()=>{
  const routes={guild:'guild',folk:'folk',train:'train',work:'craft',roam:'main',node:'node',tales:'tales',last:'close'};
  const goodsTabs={buy:'Mua hàng',sell:'Bán đồ',forge:'Chế tác',house:'Công trình',relic:'Pháp khí'};
  let owner=null,tab='roam',sub='buy',result=null,ask=null,screenKey='',previous='roam';
- const tag=()=>Free.active()?'Tự do du hành':wMode()?'Tứ Châu':seaMode()?'Biển Vong Triều':'Làng Dâu';
+ const tag=()=>Free.active()?'Tu tiên tự do':wMode()?'Tứ Châu':seaMode()?'Biển Vong Triều':'Làng Dâu';
  const branches=['wander','oath','tales','node','event','plot','deep','last'];
  function pin(){
    if(!alive()||s.battle||s.victory18||s.outcome16)return;

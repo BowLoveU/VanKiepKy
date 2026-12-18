@@ -10,7 +10,7 @@ const Gear=(()=>{
     ['Đoạt hồn','Gây thêm 100% công và hồi một nửa lượng sát thương cộng thêm.'],
     ['Cuồng vũ','Gây thêm 150% công.'],
     ['Thanh giới','Chặn đòn kế tiếp của địch và nhận 1 khí.'],
-    ['Đảo thời','Thêm 100% công, miễn sát thương và hồi 15% sinh lực.']
+    ['Đảo thời','Gây thêm 100% công, chặn đòn kế tiếp của địch và hồi 15% sinh lực tối đa.']
  ];
  // Stable numeric IDs are part of the save format. Append to the catalogue only.
  const items=[
@@ -100,14 +100,19 @@ const Gear=(()=>{
  function loot(race=-1){
    const p=init();if(!p)return '';
    const halo=Number.isInteger(race)&&race>=0&&race<4;
+   if(halo){
+     const id=34+race;
+     if(!p.bag.includes(id)&&!p.reserve.includes(id))return Stock.storeRare(id);
+     const cash=income(80);s.coin+=cash;
+     return 'Hào quang trùng cộng hưởng · +'+cash+' linh thạch'
+   }
    const pool=items.map((_,i)=>i).filter(i=>items[i][1]!==5&&!p.bag.includes(i));
-   const id=halo?34+race:pool[Math.floor(Math.random()*pool.length)];
-   if(id===undefined||p.bag.includes(id)){
-     const cash=income(halo?80:24);s.coin+=cash;
-     return (halo?'Hào quang trùng cộng hưởng':'Bảo vật trùng trong túi')+' · +'+cash+' linh thạch';
+   const id=pool[Math.floor(Math.random()*pool.length)];
+   if(id===undefined){
+     const cash=income(24);s.coin+=cash;
+     return 'Bảo vật trùng trong túi · +'+cash+' linh thạch';
    }
    if(Stock.full()){
-     if(halo)return Stock.storeRare(id);
      s.coin+=income(40);return 'Túi đã đầy · Đổi '+items[id][0]+' lấy 32 linh thạch'
    }
    p.bag.push(id);
@@ -141,7 +146,7 @@ const Gear=(()=>{
    const skill=weapons[init().worn[0]];
    if(skill&&action!==3&&hit>0&&Math.random()*100<skill[2]){
      const type=skill[4];m.notes.push(skill[1]);
-     if(type==='stun')factor=0;
+     if(type==='stun'){factor=0;m.blocker=skill[1]}
      if(type==='poison')b.poison=3;
      if(type==='cut')hit+=12;
      if(type==='fire')hit+=16;
@@ -380,7 +385,7 @@ const Gear=(()=>{
      ${ids.length?`<div class="columns15"><div class="lootGrid" aria-label="Danh sách vật phẩm">${list}</div><section class="right15">${compare(j,id,make)}</section></div>`:'<p>Đã thu thập đủ nhóm này.</p>'}
      <footer>${make?btn('gearSlot:'+j,'Túi đồ','bag'):btn('close','Quay lại','back')}${note}${action}</footer></section>`)
  }
- const hereHint=()=>s.origin===48?'Hoàn thành 3 ủy thác Hệ thống để nhận hào quang Người xuyên không, hoặc du ngoạn để tìm vòng của bốn tộc.':'Tìm hào quang của bốn tộc khi du ngoạn.';
+ const hereHint=()=>s.origin===48?Dao.haloGoal+' Hoặc du ngoạn để tìm vòng của bốn tộc.':'Tìm hào quang của bốn tộc khi du ngoạn.';
  function open(j,id){
    const p=init(),type=category[j],equipped=p.worn[j],owned=p.bag.filter(n=>items[n][1]===type);
    currentSlot=j;modal='gear';
@@ -435,5 +440,35 @@ const Gear=(()=>{
    const report=desc(items[i])+(j===6?' · '+haloLine(aura()):'');
    log('Trang bị '+name,report);dlg.close();save();render();notify(name+' · '+report);return true;
  }
- const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,gem,tier,desc,open,category,slotsList,weaponRound,compatible,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid};
+ // Store the notification with the item. The presentation never grants or equips it.
+ function showHalo(){
+   const id=s?.pack?.pendingHalos?.[0];
+   if(mode!=='play'||id==null||s.battle||s.victory18||s.outcome16?.roll212||document.querySelector('dialog[open],.fortune'))return;
+   const owner=s,ring=ringId(id),item=items[id],held=s.pack.reserve.includes(id);
+   const [skill,effect]=arts[ring],fits=compatible(ring);
+   const box=document.createElement('dialog');
+   box.id='haloAward';
+   box.setAttribute('aria-labelledby','haloTitle');
+   box.style.setProperty('--light',['#78ebc3','#d6a1ff','#ff966f','#89d9ff','#ffda78'][ring]);
+   box.innerHTML=`<div class="haloSeal" aria-hidden="true">${gem(5,id)}</div>
+    <div class="haloCaption">Đã nhận hào quang · ${tier[item[2]]}</div>
+    <h2 id="haloTitle">${item[0]}</h2>
+    <p class="haloStats">${desc(item)}</p>
+    <section><b>${skill}</b><p>${fits?'Khi trang bị, cứ mỗi 3 lượt ra tay của ngươi sẽ kích hoạt.':'Chỉ tộc '+races[ring]+' kích hoạt được kỹ năng này. Ngươi vẫn nhận chỉ số khi trang bị.'}</p><p>${effect}</p></section>
+    <p class="haloPlace">${held?'Túi đầy. Vòng đang được giữ hộ. Hãy dọn chỗ rồi nhận trong Túi đồ.':'Đã cất vào Túi đồ. Để đeo vòng, mở Nhân vật → Vòng hào quang.'}</p>
+    <button type="button" autofocus>Xác nhận</button>`;
+   function dismiss(){
+     if(!box.open)return;
+     box.close();box.remove();
+     if(owner!==s)return;
+     s.pack.pendingHalos.shift();
+     if(!s.pack.pendingHalos.length)delete s.pack.pendingHalos;
+     save();showHalo()
+   }
+   box.oncancel=e=>{e.preventDefault();dismiss()};
+   box.querySelector('button').onclick=dismiss;
+   document.body.append(box);box.showModal();chime(1)
+ }
+ document.addEventListener('close',showHalo,true);
+ const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,gem,tier,desc,open,category,slotsList,weaponRound,compatible,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid,showHalo};
 })();

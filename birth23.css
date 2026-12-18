@@ -12,7 +12,7 @@
 .birthSheet .filter19 select,.birthSheet .filter19 button[aria-pressed=false]{background:#222229;color:#bbb09a;border-color:#8d744646}
 .birthSheet .bPreview{background:radial-gradient(ellipse at 50% 25%,#34302555,transparent 65%),#14171d;color:#c4baa4;box-shadow:inset 0 0 0 4px #12151a;border-color:#98744088;border-radius:7px}
 .birthSheet .bPreview h3{color:#f0d49b;font-family:var(--serif)}
-.birthSheet .bBottom .primary,.birthVolumes.volume .campaign[aria-pressed=true] .blurb strong{background:linear-gradient(#ad4229,#7c281c);color:#ffe6ac;border:1px solid #cd9653;box-shadow:inset 0 0 0 2px #6a291e}
+.birthSheet .bBottom .primary{background:linear-gradient(#ad4229,#7c281c);color:#ffe6ac;border:1px solid #cd9653;box-shadow:inset 0 0 0 2px #6a291e}
 .birthSheet:has(.filter19) .bBottom{background:#15171d}
 .birthSheet .bStats span{border-bottom:1px solid #c49b3925;padding:3px 0}
 .birthSheet .bStats b{color:#ebcd91}
@@ -20,9 +20,38 @@
 .birthRadar23 text{fill:currentColor;font:10px sans-serif}
 .radarGrid23{fill:none;stroke:#b18d4830;stroke-width:1}
 .radarFill23{fill:#d6bd5b45;stroke:#dbc77c;stroke-width:1.2}
-.birthVolumes.volume .campaigns .campaign{background:#181b21;border-color:#8d74465e;border-radius:6px}
-.birthVolumes.volume .campaigns .campaign .blurb strong{background:#30291f;border-color:#8d74465e;color:#e7c47f;font-size:14px}
-.birthVolumes .birthHint,.birthVolumes .blurb p{color:#bcb29f}
-.birthVolumes.volume .campaigns .campaign[aria-pressed=true]{border-color:#d8a555;box-shadow:0 0 0 1px #d8a555}
+.birthVolumes.volume.chooser{max-width:1320px;padding:clamp(15px,2vw,32px)}
+.birthVolumes.volume.chooser.playModes{max-width:1060px}
+.birthVolumes .eyebrow{color:#c3ac80}
+.birthVolumes.volume>.spread button[data-do=back]{background:#201e1c;border-color:#825f36;color:#f0d28d;box-shadow:none}
+.birthVolumes.volume>.spread button[data-do=back]:hover{background:#403326}
+.birthVolumes.volume .campaigns{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);margin-top:18px}
+.birthVolumes.volume.playModes .campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}
+.birthVolumes.volume .campaigns .campaign{background:#151a1d;border:1px solid #96774099;border-radius:8px;white-space:normal}
+.birthVolumes.volume .campaigns .campaign:is(:hover,:focus-visible){border-color:#ecc577;background:#222522}
+.birthVolumes.volume .campaign .cover{height:clamp(155px,min(20vw,30vh),270px)}
+.birthVolumes.volume .campaign .cover:not(.freeCover17){background-size:202% auto;background-position-y:0}
+.birthVolumes.volume .campaign .cover.l3{background-position-y:100%}
+@media(min-width:761px){
+ .birthVolumes.volume.storyBooks .campaign .cover{height:auto;aspect-ratio:1.85;max-height:32vh}
+}
+.birthVolumes.volume .campaign .place h2{color:#fff1cf;font-size:clamp(22px,2.15vw,32px)}
+.birthVolumes.volume .campaign .place small{color:#fcd78e;font-size:14px}
+.birthVolumes.volume .campaign .blurb{padding:14px;gap:16px}
+.birthVolumes.volume .campaign .blurb p{margin:0;color:#ddd3bf;font:400 clamp(16px,1.25vw,18px)/1.55 var(--serif)}
+.birthVolumes.volume .campaigns .campaign .blurb strong{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;background:#203e39;color:#ffe2a6;border:1px solid #967740;box-shadow:none;font-size:16px}
+@media(max-width:760px){
+ .birthVolumes.volume.chooser{padding:12px}
+ .birthVolumes.volume>.spread h2{font-size:clamp(19px,5.6vw,28px)}
+ .birthVolumes.volume>.spread button[data-do=back]{padding:8px;font-size:14px;gap:5px}
+ .birthVolumes.volume>.spread{gap:5px}
+ .birthVolumes.volume.chooser .campaigns{grid-template-columns:1fr;margin-top:12px}
+ .birthVolumes.volume .campaign .cover{height:clamp(94px,28vw,162px)}
+ .birthVolumes.volume .campaign .place{bottom:7px;left:10px}
+ .birthVolumes.volume .campaign .blurb{padding:8px 5px 3px;gap:9px}
+ .birthVolumes.volume .campaign .blurb p{font-size:15px;line-height:1.42}
+ .birthVolumes.volume .campaigns .campaign .blurb strong{font-size:15px;padding:7px}
+}
+@media(max-width:365px){.birthVolumes.volume>.spread button[data-do=back] svg{display:none}}
 @media(max-height:690px) and (min-width:911px){.birthRadar23{height:90px}.birthSheet .bPreview .bStats{margin:4px 0;padding:4px 0}}
 @media(max-width:910px){.birthSheet .bPreview{max-height:none!important}.birthRadar23{height:165px}.birthSheet .bBottom{background:#15171d}.birthSheet .bTile b{font-size:16px}}

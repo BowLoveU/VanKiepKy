@@ -154,14 +154,16 @@ const relic=i=>Number((s?.sea||s?.w)?.gear===i);
 function acquire(i){
  const z=island();if(!z.inv.includes(i)){z.inv.push(i);if(z.gear<0)z.gear=i;log('Pháp bảo · '+relics[i][0],relics[i][1]+'. Trang bị tại Nhân vật → Mô tả.')}
 }
-function enemyStats(type){
+function enemyStats(type,preview=true){
  let z=island(),n=type==='seal'?seals():z.abyss;
  let [hp,pow]=type==='last'?[890,58]:type==='tower'?[105+n*78,14+6*n]:[180+n*100,21+6*n];
- const f=[.8,1,1.32][s.diff];return [Math.round(hp*f),Math.round(pow*f*(season()===3?1.15:1))];
+ const f=[.8,1,1.32][s.diff],base=[Math.round(hp*f),Math.round(pow*f*(season()===3?1.15:1))];
+ if(!preview)return base;
+ const foe=Clash.preview(...base);return [foe.hp,foe.power]
 }
 const bosses=['Cua ngọc','Tiếng vọng','Kẻ trộm lửa','Hải yêu','Mặt nạ đá','Chúa vực'];
 function challenge(type){
- let z=island(),a=s.land,[hp,power]=enemyStats(type);
+ let z=island(),a=s.land,[hp,power]=enemyStats(type,false);
  let name=type==='seal'?isles[a][5]:type==='last'?'Thần triều Vô Tận':bosses[z.abyss];
  fight(name,false);Object.assign(s.battle,{type,max:hp,hp,power,qi:Math.min(5,Number(affinity(3))+2*has(9)+art(2)+3*relic(5)),pattern:type==='last'?4:type==='seal'?a:z.abyss%4});
 }

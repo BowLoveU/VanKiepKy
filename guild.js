@@ -306,9 +306,10 @@ const Guild = (() => {
     ];
     if (typeof wDuel === 'function') {
       const enemy = stage === 1 ? [80, 10] : [148, 15];
+      const foe = wOpponent(...enemy);
       options.push({
         t: 'Tỷ thí với người giữ ấn',
-        sub: enemy[0] + ' sinh lực, ' + enemy[1] + ' công kích. Thất trận mất mạng.',
+        sub: foe.hp + ' sinh lực, ' + foe.power + ' công kích. Thất trận mất mạng.',
         lock: gate, cmd: () => wDuel('Người giữ ấn • ' + current().name, enemy[0], enemy[1], 'guild:trial' + stage),
       });
     }

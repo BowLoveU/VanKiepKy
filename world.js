@@ -51,10 +51,14 @@ function wYear(title,body,e={}){
  if(s.log[0]!==result){const idx=s.log.indexOf(result);if(idx>=0){s.log.splice(idx,1);s.log.unshift(result)}}
  if(s.hp<=0)check();
 }
+function wOpponent(hp,power,preview=true){
+ const f=[.8,1,1.32][s.diff],max=Math.ceil(hp*f);
+ const atk=Math.ceil(power*f*(s.w.weather===5?1.1:1));
+ return preview?Clash.preview(max,atk):{hp:max,max,power:atk}
+}
 function wDuel(name,hp,power,tag){
- const w=s.w,f=[.8,1,1.32][s.diff],max=Math.ceil(hp*f);
  fight(name,false);
- Object.assign(s.battle,{tag,max,hp:max,power:Math.ceil(power*f*(w.weather===5?1.1:1)),pattern:wRoll(5),qi:Math.min(5,2*has(9)+art(2)+3*relic(5)),seal:false,chain:0});
+ Object.assign(s.battle,wOpponent(hp,power,false),{tag,pattern:wRoll(5),qi:Math.min(5,2*has(9)+art(2)+3*relic(5)),seal:false,chain:0});
 }
 function wVictory(b){
  const w=s.w;w.renown+=2;

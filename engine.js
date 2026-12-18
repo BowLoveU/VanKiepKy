@@ -127,7 +127,7 @@ function heal(){
 }
 function fight(name,boss){
  const max=boss?435:60+Math.floor((s.age-16)*5);
- s.battle={name,boss,max,hp:max,turn:0,power:boss?(s.ward?30:38):10+Math.floor((s.age-16)*.65),qi:2*has(9)+has(70),note:'Đã vào trận. Có thể tạm dừng để chỉnh chiến thuật.',paused:false,rounds:[]};
+ s.battle={name,boss,max,hp:max,turn:0,newFoe28:true,power:boss?(s.ward?30:38):10+Math.floor((s.age-16)*.65),qi:2*has(9)+has(70),note:'Đã vào trận. Có thể tạm dừng để chỉnh chiến thuật.',paused:false,rounds:[]};
 }
 const ult=()=>s.path===3?2:3;
 // A turn is one action. Keep individual action counters for recurring abilities.
@@ -140,10 +140,19 @@ const Clash=(()=>{
    const hash=Array.from(b.name||'').reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,17);
    return {level,step:5+level*2+hash%6}
  }
+ // Set the realm before the boost so it does not also raise initiative or realm pressure.
+ function preview(hp,power,tag){
+   const b={max:hp,hp,power,tag};
+   Stage27.scale(b,foeStats(b).level);
+   const max=Math.min(99999,Math.round(b.max*170/100));
+   return {max,hp:max,power:Math.min(99999,Math.round(b.power*145/100))}
+ }
  function state(b){
    if(!b.flow22){
      const {level,step}=foeStats(b),mine=Stats.values()[1];
-     Stage27.scale(b,level);
+     if(b.newFoe28&&!b.turn&&b.hp===b.max)Object.assign(b,preview(b.max,b.power,b.tag));
+     else Stage27.scale(b,level);
+     delete b.newFoe28;
      // A completed turn in a legacy save comprised one action on each side.
      b.flow22={level,step,mine,first:mine>=step,hero:b.turn||0,foe:b.turn||0,shield:1};
    }
@@ -153,7 +162,8 @@ const Clash=(()=>{
    const f=b?.flow22;
    return f==null||sane(f.level,7)&&sane(f.step,10000)&&sane(f.mine,10000)&&typeof f.first==='boolean'&&
     sane(f.hero,100000)&&sane(f.foe,100000)&&[0,1].includes((f.hero-f.foe)*(f.first?1:-1))&&
-    Number.isFinite(f.shield)&&f.shield>=0&&f.shield<=2
+    Number.isFinite(f.shield)&&f.shield>=0&&f.shield<=2&&
+    (f.blocker===undefined||typeof f.blocker==='string'&&f.blocker.length<=100)
  }
  function ours(b){
    const f=state(b);return f.hero===f.foe?f.first:f.hero<f.foe
@@ -199,8 +209,9 @@ const Clash=(()=>{
    const taken=dodge?0:Math.min(s.hp,attack);
    s.hp-=taken;
    if(b.hp!==prior)lines.push('Tự hồi '+(b.hp-prior));
-   lines.push(dodge?'Ngươi né đòn':taken?'Gây '+taken+' sát thương':f.shield===0||!raw(b)?'Bị vô hiệu hóa':'Ngươi đỡ trọn đòn');
-   f.shield=1;
+   const source=f.shield===0?f.blocker:has(32)&&f.foe===0?talents[32][0]:art(10)&&f.foe===2?arts[10][0]:'';
+   lines.push(dodge?'Ngươi né đòn':taken?'Gây '+taken+' sát thương':f.shield===0||!raw(b)?'Bị vô hiệu hóa'+(source?' bởi '+source:''):'Ngươi đỡ trọn đòn');
+   f.shield=1;delete f.blocker;
    if(s.hp>0){
       const hp=s.hp;apply({hp:Math.floor(Gear.bonus().heal)+8*relic(1)+Dao.regen()});
       if(s.hp>hp)lines.push('Ngươi hồi '+(s.hp-hp))
@@ -210,7 +221,7 @@ const Clash=(()=>{
    if(!s.hp&&b.tag==='promise30'){Life.rematchEnd(false);return}
    check()
  }
- return {state,foeStats,valid,ours,banner,raw,threat,damage,record,enemy}
+ return {state,foeStats,preview,valid,ours,banner,raw,threat,damage,record,enemy}
 })();
 function intent(){return Clash.threat(s.battle)}
 function strike(i){
@@ -240,6 +251,7 @@ function strike(i){
  apply({hp:4*has(38)*(i===0)+9*art(1)*(i===1)+7*(s.path===5)+10*(s.path===4&&i===1)});
  }
  b.qi=Math.min(5,b.qi+[1,2+has(42),-ult(),0,bonus,1][i]+m.qi);
+ if(!factor&&i===4)m.blocker=techniques[s.path][0];
  if(m.aura===0)apply({hp:Math.ceil(s.max*.2)});
  if(m.aura===1){hit+=atk;apply({hp:Math.floor(atk/2)})}
  if(m.aura===2)hit+=Math.floor(atk*1.5);
@@ -251,6 +263,7 @@ function strike(i){
  const art26=Arts26.modify(b,i,atk);
  hit=Math.floor((hit+art26.hit)*Spirit26.power());factor*=art26.shield;if(art26.note)m.notes.push(art26.note);
  f.shield=factor*(i===1?.2:1);
+ if(!f.shield)f.blocker=m.blocker||(m.aura===4?'Đảo thời':m.aura===3?'Thanh giới':art26.note.split(' · ')[0]);
  hit=Math.min(Clash.damage(hit,s.level-f.level),b.hp);b.hp-=hit;
  if(m.drain&&hit)apply({hp:Math.floor(m.drain*hit)});
  Auto.record(b,i,m,hit,s.hp-hpBefore);

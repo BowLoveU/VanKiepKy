@@ -44,7 +44,7 @@ const Dao=(()=>{
    const old=s.level>0;
    const gift=inherit[s.origin];
    s.dao={owned:old?names.map((_,i)=>i):gift===undefined?[]:[gift],seek:0,main:old?s.path%6:-1,second:-1,physique:false,books:names.map((_,i)=>({g:i===s.path%6?g:0,r:0,x:0})),wins:s.won,study:0,
-     sys:{id:0,busy:false,risk:0,start:0,due:0,done:0,changed:0,last:'',stamp:-1}};
+     sys:{id:0,busy:false,risk:0,start:0,due:0,done:0,hardDone:0,changed:0,last:'',stamp:-1}};
  }
  function valid(r){
    const d=r.dao;if(d===undefined)return r.origin!==48&&r.talents.every(n=>n<60);
@@ -52,7 +52,7 @@ const Dao=(()=>{
    if(d.owned!==undefined&&(!Array.isArray(d.owned)||d.owned.length>6||new Set(d.owned).size!==d.owned.length||!d.owned.every(i=>sane(i,6))||!sane(d.seek,5)||![d.main,d.second,d.paused??-1].every(i=>i===-1||d.owned.includes(i))))return false;
    if(r.origin!==48&&r.talents.some(i=>i>=60&&i<66))return false;
    if([d.main,d.second].some(i=>i>=0&&caps[d.books[i].g]<r.level))return false;
-   const q=d.sys;return !!q&&sane(q.id,offers.length)&&typeof q.busy==='boolean'&&sane(q.risk,2)&&sane(q.start,1e6)&&sane(q.due,2100)&&sane(q.done,2000)&&sane(q.changed,2100)&&sane(q.stamp+1,2101)&&typeof q.last==='string'&&q.last.length<600&&(!q.busy||r.origin===48&&q.due>r.age)
+   const q=d.sys;return !!q&&sane(q.id,offers.length)&&typeof q.busy==='boolean'&&sane(q.risk,2)&&sane(q.start,1e6)&&sane(q.due,2100)&&sane(q.done,2000)&&(q.hardDone===undefined||sane(q.hardDone,q.done+1))&&sane(q.changed,2100)&&sane(q.stamp+1,2101)&&typeof q.last==='string'&&q.last.length<600&&(!q.busy||r.origin===48&&q.due>r.age)
  }
  // Store thirds so changing the number of active manuals cannot multiply saved progress.
  const rate=()=>s.dao.second>=0?3:1;
@@ -114,6 +114,9 @@ const Dao=(()=>{
  }
 
  const measure=id=>[s.won,s.wander?.turn||0,s.chron.study.reduce((a,b)=>a+b,0),s.dao.study,s.won,s.wander?.turn||0][id];
+ const totalGoal=6,hardGoal=2;
+ const haloGoal=`Hoàn thành ${totalGoal} ủy thác, trong đó có ít nhất ${hardGoal} lần Nghịch mệnh, để nhận vòng Đảo thời.`;
+ const hasHalo=()=>s.pack.bag.includes(63)||s.pack.reserve.includes(63);
  const payout=risk=>({xp:(120+35*s.level)*(risk+1)*(1+has(61)),coin:45*(risk+1),pill:risk+1});
  const duration=(id,risk)=>offers[id][4]+2*has(60)-2*risk;
  const penalty=risk=>Math.ceil(s.max*(risk?1.05:.4)*(has(62)?.5:1));
@@ -133,8 +136,10 @@ const Dao=(()=>{
    if(!done&&s.age<q.due)return;
    let txt;
    if(done){
-     q.done++;txt='Hoàn thành · '+a[0]+' · '+apply(payout(q.risk));
-     if(q.done===3){txt+=' · '+Stock.storeRare(63)}
+     q.done++;
+     q.hardDone=(q.hardDone||0)+q.risk;
+     txt='Hoàn thành · '+a[0]+(q.risk?' · Nghịch mệnh':'')+' · '+apply(payout(q.risk));
+     if(!hasHalo()&&q.done>=totalGoal&&q.hardDone>=hardGoal)txt+=' · '+Stock.storeRare(63);
    }else txt='Trễ hạn · '+a[0]+' · '+apply({hp:-penalty(q.risk),xp:-Math.min(s.xp,loss(q.risk))});
    q.last=txt;q.stamp=s.age;rotate(q);log('Hệ thống',txt);check()
  }
@@ -152,6 +157,7 @@ const Dao=(()=>{
  function system(){
    const q=s.dao.sys,a=offers[q.id],count=measure(q.id)-q.start;
    show('system',title('Hệ thống','Người xuyên không · '+q.done+' ủy thác đã hoàn thành')+`<div class="daoBox"><div class="sysIntro"><small>${q.busy?'Đang thực hiện · Hạn '+q.due+' tuổi':'Ủy thác tùy chọn'}</small><h2>${a[0]}</h2><p>${a[1]}</p></div>
+   <div class="haloGoal">${hasHalo()?'<b>Đã nhận hào quang Đảo thời</b>':`<b>Hào quang Đảo thời</b><span>Ủy thác ${Math.min(totalGoal,q.done)}/${totalGoal} · Nghịch mệnh ${Math.min(hardGoal,q.hardDone||0)}/${hardGoal}</span><small>${haloGoal}</small>`}</div>
    <h3>${a[2]} · ${q.busy?count:0}/${a[3]}</h3>
    <div class="pacts">${(q.busy?[q.risk]:[0,1]).map(r=>{
     const w=payout(r),years=q.busy?q.due-s.age:duration(q.id,r);
@@ -160,7 +166,7 @@ const Dao=(()=>{
     <p>Trễ hạn mất ${loss(r)} tu vi và ${penalty(r)} máu (${r?105:40}% máu tối đa${has(62)?', đã giảm một nửa':''}). Có thể mất mạng.</p>
     ${q.busy?btn('sysJump',q.id===1||q.id===5?'Đi du ngoạn':q.id===3?'Mở công pháp':'Đi tu hành','next','primary'):btn('sysAsk:'+r,'Nhận ủy thác','next',r?'red':'primary')}</section>`
    }).join('')}</div>
-   <small>Hoàn thành đủ 3 ủy thác để nhận hào quang Người xuyên không · ${Math.min(3,q.done)}/3. Hạn được xét sau hành động cuối năm.</small>
+   <small>Hạn được xét sau hành động cuối năm. Chỉ ủy thác thành công mới được tính.</small>
    ${!q.busy?btn('sysSkip',q.changed===s.age?'Năm sau có thể đổi':'Bỏ qua · Đổi một lần mỗi năm','back','',q.changed===s.age):''}
    ${q.last?'<p class="dedication">'+esc(q.last)+'</p>':''}</div>`)
  }
@@ -416,6 +422,6 @@ const Dao=(()=>{
    if(id==='bookPay'&&returnRaise)inspect(i);
    return true
  }
- return {defense,regen,go,init,year,valid,heirloom,owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
+ return {haloGoal,defense,regen,go,init,year,valid,heirloom,owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
 })();
 

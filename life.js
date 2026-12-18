@@ -14,10 +14,11 @@ const Stats=(()=>{
    return base(s).map((x,i)=>x+mods[i]+Orders.boost(i)+(i===2?s.root27||0:0)+s.level+(s.chron?.study[i]||0))
  };
  const practice=()=>Math.floor(values()[3]*1.4)+7*s.level;
- const growth=()=>s.level>=6?0:[12,55,90,150,225,320][s.level]+Math.min(6,Math.floor(values()[5]/5));
+ const growth=()=>s.level>=6?0:[18,65,110,180,270,380][s.level]+Math.min(6,Math.floor(values()[5]/5));
  return {names,life,values,base,practice,growth}
 })();
 const Life=(()=>{
+ const limit=2000; // Exclusive upper bound shared by the save's age fields.
  const lines=[
  ['Dưới hiên trăm tuổi','Một buổi sáng ngươi quên lên dây chiếc đồng hồ nước. Đến khi học trò đến, bếp vẫn ấm. Trên án chỉ còn một hàng chữ nhắn chúng cứ để khu vườn lớn theo ý nó.','Sống trọn thọ nguyên hoặc nghỉ lại từ năm 35 tuổi'],
  ['Lời hẹn đã tròn','Cả hai cùng tháo chiếc khánh trước cửa võ đường. Ai cũng từng muốn thắng, vậy mà điều còn lại sau ba mươi năm là một ngôi trường nơi đệ tử được tự chọn đường đi.','Thắng trận tái ngộ và chọn quy ẩn'],
@@ -26,7 +27,7 @@ const Life=(()=>{
  ['Sau mùa nước lớn','Đèn của những người đã rời đảo mọc lên dọc sườn núi. Ngươi chép lại những tên đường đã chìm. Trẻ con nơi đây lớn lên thuộc cả hai bản đồ.','Sống qua đại triều rồi quy ẩn ở Biển Vong Triều'],
  ['Chuông tan trong gió','Ngôi làng phai khỏi bản đồ. Mỗi khi ai nấu nồi dâu đầu mùa, người già vẫn kể về một tiếng chuông. Ngươi đã giữ tên làng theo cách của chính mình.','Để cổng đồng khép lại rồi quy ẩn ở Làng Dâu']
  ];
- lines.push(['Địa chí mười sáu miền','Quyển địa chí hoàn thành. Nhiều năm sau, ở cả mười sáu miền, những người lên đường đều mang theo một trang sách ngươi viết. Bên lề, họ chừa lại một khoảng trống để tự ghi lấy cuộc đời mình.','Ghi đủ mười sáu miền trong Tự do du hành rồi quy ẩn hoặc sống trọn thọ nguyên']);
+ lines.push(['Địa chí mười sáu miền','Quyển địa chí hoàn thành. Nhiều năm sau, ở cả mười sáu miền, những người lên đường đều mang theo một trang sách ngươi viết. Bên lề, họ chừa lại một khoảng trống để tự ghi lấy cuộc đời mình.','Ghi đủ mười sáu miền trong Tu tiên tự do rồi quy ẩn hoặc sống trọn thọ nguyên']);
  const offset=ends.length;ends.push(...lines);
  const oaths=['Chưa mở thư','Đã nhận lời','Thắng cuộc','Bại trận','Lỡ hẹn','Hòa giải'];
  const calendar=[[16,18,21,24,25,27,28,31,34,37,39,40],[16,20,25,30,36,43,49,52],[18,25,34,48,62],[]];
@@ -52,8 +53,9 @@ const Life=(()=>{
  function valid(r){
   if(r.practiceChain!==undefined&&!sane(r.practiceChain,5))return false;
   const c=r.chron;
-  return (r.race===undefined||sane(r.race,4))&&(!c||sane(c.limit,2000)&&c.limit>=r.age&&c.limit>=78&&(!r.w||r.w.limit===c.limit)&&Array.isArray(c.study)&&c.study.length===6&&c.study.every(x=>sane(x,21))&&(c.drills===undefined||sane(c.drills,2000))&&sane(c.oath,6)&&sane(c.due,2100)&&typeof c.read==='boolean'&&typeof c.echo==='string'&&typeof c.crossed==='boolean');
+  return (r.race===undefined||sane(r.race,4))&&(!c||sane(c.limit,limit)&&c.limit>=r.age&&c.limit>=78&&(!r.w||r.w.limit===c.limit)&&Array.isArray(c.study)&&c.study.length===6&&c.study.every(x=>sane(x,21))&&(c.drills===undefined||sane(c.drills,2000))&&sane(c.oath,6)&&sane(c.due,2100)&&typeof c.read==='boolean'&&typeof c.echo==='string'&&typeof c.crossed==='boolean');
  }
+ const extension=n=>Math.min(n,Math.max(0,limit-1-Stats.life()));
  function extend(n){s.chron.limit+=n;if(wMode())s.w.limit=s.chron.limit}
  function upcoming(age=s.age){
   return calendar[s.campaign||0].includes(age)&&!(age===40&&!s.campaign&&!s.chron.crossed)
@@ -106,7 +108,7 @@ const Life=(()=>{
      (c.oath?row('tab-oath','Hẹn ước', 'Lạc Ninh · Thư dưới gốc mai'+(meet?' · '+c.due+'–'+(c.due+2)+' tuổi':''),'book',meet?(ready?'Đã tới hẹn':('Còn '+wait+' năm')):oaths[c.oath],false,'promise24'+(ready?' event212':'')):'')
  }
  function oath(){
-  const c=s.chron,n=c.oath,btns=(a,b,cls='')=>btn('pledge:'+a,b,'leaf',cls);
+  const foe=Clash.preview(680,48,'promise30'); const c=s.chron,n=c.oath,btns=(a,b,cls='')=>btn('pledge:'+a,b,'leaf',cls);
   let story=[
    'Dưới gốc mai, Lạc Ninh đưa cho ngươi một tờ hôn thư gấp tư. “Chuyện này do hai nhà định từ lúc chúng ta còn chưa biết nói. Ta muốn tự chọn cuộc đời mình.”\n\nMột nửa chiếc khánh ngọc được đặt lên thư. “Nếu vẫn còn điều chưa phục, ba mươi năm sau, chúng ta gặp lại trên đài. Ngươi mang nửa còn lại tới, được chứ?”',
    'Từ ấy, cứ đến mùa mai, ngươi lại nghe tiếng nửa chiếc khánh chạm vào thành rương. Không ai biết người kia đã luyện đến đâu. Hai bên chỉ hẹn so tài, tuyệt đối không hại đến tính mạng.',
@@ -116,7 +118,7 @@ const Life=(()=>{
    'Lạc Ninh thở phào. Giữa buổi chợ xuân, hai người mang tiền sính lễ mua sách cho trẻ trong thôn. Năm sau lại gặp, cả hai cùng bật cười khi nhớ vẻ mặt căng thẳng của mình hôm ấy.'
   ][n];
   return `<div class="sectionHead"><h2>Thư dưới gốc mai</h2><small>${oaths[n]}</small></div><div class="copy">${Reading.html(story)}</div>
-   ${n===0?'<p class="dedication">Nếu nhận lời, <strong class="instruction28">có thể tái đấu từ '+(s.age+30)+' đến hết năm '+(s.age+32)+' tuổi.</strong> Không đến cũng có đoạn kết riêng.</p>':n===1?'<p class="dedication"><strong class="instruction28">Đài mở từ '+c.due+' đến hết năm '+(c.due+2)+' tuổi</strong> · '+(pending()?'Lạc Ninh có 680 sinh lực, công lực 48.':'Còn '+(c.due-s.age)+' năm.')+'</p>':'<p class="dedication">Câu chuyện đã khép lại. Ngươi có thể tiếp tục tu hành.</p>'}
+   ${n===0?'<p class="dedication">Nếu nhận lời, <strong class="instruction28">có thể tái đấu từ '+(s.age+30)+' đến hết năm '+(s.age+32)+' tuổi.</strong> Không đến cũng có đoạn kết riêng.</p>':n===1?'<p class="dedication"><strong class="instruction28">Đài mở từ '+c.due+' đến hết năm '+(c.due+2)+' tuổi</strong> · '+(pending()?'Lạc Ninh có '+foe.hp+' sinh lực, công lực '+foe.power+'.':'Còn '+(c.due-s.age)+' năm.')+'</p>':'<p class="dedication">Câu chuyện đã khép lại. Ngươi có thể tiếp tục tu hành.</p>'}
    <div class="row wrap">${!n?btns(0,'Nhận lời · 1 năm','primary')+btns(1,'Gác lại hôn ước · 1 năm'):pending()?btns(2,'Tái đấu · 1 năm','primary'):''}${n?btn('leaveBranch','Về Du ngoạn','back'):''}</div>`
  }
  
@@ -187,5 +189,5 @@ const Life=(()=>{
    let v=tab==='oath'?['Lạc Ninh','Ngươi có nhớ tiếng khánh ngày đó không? Chúng ta khi ấy sợ mình chẳng thể tự quyết chuyện gì. Giờ thì ngay cả việc có về đây hay không cũng do ngươi chọn.']:tab==='study'?['Người giữ sân','Hôm qua ta thấy con chạy khắp bờ suối để đuổi theo bóng mình. Thử bước chậm lại xem. Khi mặt nước lặng, con sẽ nhìn thấy chỗ đặt chân.']:tab==='wander'?['Kẻ dẫn đường','Từng có người bỏ cả gia tài chỉ để tìm một vòng hào quang. Ta lại thấy nó hiện ra trên vai một khách lỡ đường. Chọn cách đi của mình, rồi xem trời đất đáp lời.']:null;
    return v?'<div class="speaker"><div><b>'+v[0]+'</b><p>“'+v[1]+'”</p></div></div>':''
  }
- return {exercise,exercised,epilogue,voice,init,valid,year:yearOf,advance,rematchEnd,settings,go,extend,lines,upcoming,crossing,pending,branches,ribbon,school,oath,outcome};
+ return {exercise,exercised,epilogue,voice,init,valid,year:yearOf,advance,rematchEnd,settings,go,extend,extension,lines,upcoming,crossing,pending,branches,ribbon,school,oath,outcome};
 })();

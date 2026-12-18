@@ -171,7 +171,7 @@ const Wander=(()=>{
  }
  function wildPage(v){
    const a=encounter(),forced=v.scene24==='ambush';
-   a.max=a.hp;Stage27.scale(a,Clash.foeStats(a).level);
+   Object.assign(a,Clash.preview(a.hp,a.power));
    const option=(i,n,desc)=>btn('wildPick:'+i,'<span class="number">'+(i+1)+'</span><span><b>'+esc(n)+'</b><small>'+desc+'</small></span>','','decision');
    return '<div class="wandering"><div class="folioMeta23">'+esc(Road.at())+' · '+(forced?'Phục kích':'Chạm trán')+'</div><div class="sectionHead"><h2>'+a.title+'</h2><small>1 năm</small></div><div class="copy">'+Reading.html(a.body)+'</div><div class="foe24">'+icon('atk')+'<b>'+a.name+'</b> '+a.hp+' sinh lực · '+a.power+' công</div><h3 class="prompt23">'+(forced?'Đường lui đã bị chặn':'Ngươi sẽ làm gì?')+'</h3><div class="decisionList">'+option(0,forced?'Chống trả':'Rút vũ khí giao đấu','Có thể mất mạng')+(forced?'':option(1,a.peace,'Hóa giải · Không giao đấu'))+'</div></div>'
  }
