@@ -73,6 +73,7 @@ const Notices=(()=>{
      add('roam',s.event!==null?'Kỳ ngộ đang chờ quyết định':'Chọn tâm pháp sau đột phá');
      return notes
    }
+   if(Stage27.pointsLeft())add('hero','Còn '+Stage27.pointsLeft()+' điểm tự do');
    if(Life.pending())add('roam','Đã đến hẹn với Lạc Ninh · Thư dưới gốc mai');
    if(Life.upcoming())add('roam','Có chuyện năm nay');
    if(s.wander?.open)add('roam','Đại cơ duyên · Du ngoạn giang hồ');

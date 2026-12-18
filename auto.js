@@ -32,7 +32,7 @@ const Auto=(()=>{
   const note=(wMode()||seaMode())&&t
    ?'<b>'+esc(t[0])+' · '+(b.used?'Đã dùng':'Sẵn sàng')+'</b><p>'+esc(t[1])+'</p>'
    :'<b>'+esc(paths[s.path][2])+' · '+ult()+' khí</b><p>'+esc(paths[s.path][1])+'</p>';
-  return '<section class="autoInsight"><div><span>Né đòn<b>'+Math.round(100*dodgeRate(v[1]))+'%</b></span><span>Bạo kích<b>'+Math.round(100*critRate(v[4]))+'%</b></span><span>Giáp cơ bản<b>'+(Math.floor(g.defense+v[2]/8)+4*has(2)+3*(s.path===2)+6*art(7)+8*relic(2))+'</b></span></div>'+note+(s.level>=3?'<p>Lôi Kiếm · +'+s.level*10+' sát thương sau '+(4-Clash.state(b).hero%4)+' lần ra tay</p>':'')+(b.poison?'<p>Địch trúng độc · Còn '+b.poison+' lượt</p>':'')+'</section>'
+  return '<section class="autoInsight"><div><span>'+Glossary.mark('dodge','Né đòn')+'<b>'+Math.round(100*dodgeRate(v[1]))+'%</b></span><span>'+Glossary.mark('crit','Bạo kích')+'<b>'+Math.round(100*critRate(v[4]))+'%</b></span><span>'+Glossary.mark('armor','Giáp cơ bản')+'<b>'+(Math.floor(g.defense+v[2]/8)+4*has(2)+3*(s.path===2)+6*art(7)+8*relic(2))+'</b></span></div>'+note+(s.level>=3?'<p>Lôi Kiếm · +'+s.level*10+' sát thương sau '+(4-Clash.state(b).hero%4)+' lần ra tay</p>':'')+(b.poison?'<p>Địch trúng độc · Còn '+b.poison+' lượt</p>':'')+'</section>'
  }
  function modifiers(b,i){
   const [body,step,base,mind,luck,sense]=Stats.values(),g=Gear.bonus(),aura=resonance(b);
@@ -132,10 +132,10 @@ const Auto=(()=>{
   if(move&&mode==='play'&&(s.battle===move.b||s.victory18?.b===move.b)){
    Arena28.play(move.actor,Math.min(990,pace/config().speed),move.hit)
   }
-  if(typeof mode==='undefined'||mode!=='play'||!alive()||!s.battle||s.battle.paused||document.hidden||dlg.open)return;
+  if(typeof mode==='undefined'||mode!=='play'||!alive()||!s.battle||s.battle.paused||document.hidden||dlg.open||el('termCard').open)return;
   const run=s,b=s.battle;
   const loop=()=>{
-   if(mode!=='play'||run!==s||s.battle!==b||!alive()||b.paused||document.hidden||dlg.open)return;
+   if(mode!=='play'||run!==s||s.battle!==b||!alive()||b.paused||document.hidden||dlg.open||el('termCard').open)return;
    if(held){timerId=setTimeout(loop,100);return}
    const mobile=document.querySelector('.deskBody'),sheet=document.querySelector('.paper');
    const y=mobile?.scrollTop||0,y2=sheet?.scrollTop||0;
@@ -255,5 +255,5 @@ const Auto=(()=>{
     </section>
    </div>`
  }
- return {resolve,go,tick,arena,settings,modifiers,record,valid,choose,insight,showDefeat}
+ return {dodgeRate,critRate,resolve,go,tick,arena,settings,modifiers,record,valid,choose,insight,showDefeat}
 })();

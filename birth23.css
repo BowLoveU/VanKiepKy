@@ -55,3 +55,24 @@
 @media(max-width:365px){.birthVolumes.volume>.spread button[data-do=back] svg{display:none}}
 @media(max-height:690px) and (min-width:911px){.birthRadar23{height:90px}.birthSheet .bPreview .bStats{margin:4px 0;padding:4px 0}}
 @media(max-width:910px){.birthSheet .bPreview{max-height:none!important}.birthRadar23{height:165px}.birthSheet .bBottom{background:#15171d}.birthSheet .bTile b{font-size:16px}}
+
+.birthShell .birthSheet.identitySheet{width:min(100%,680px);margin:clamp(8px,5vh,60px) auto;display:grid;gap:22px;padding:clamp(14px,4vw,36px)}
+.identityFields{display:grid;gap:9px;min-width:0;font-weight:600}
+.identityName,.identityOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:7px}
+.identityName{grid-template-columns:minmax(0,1fr) auto}
+.identityName #hero{width:100%;min-width:0;font-size:17px}
+.identityOptions .bPick{height:auto;min-height:44px;padding:10px 6px;display:grid;gap:4px;white-space:normal;line-height:1.35}
+.identityOptions small{font-size:13px;font-weight:400;color:inherit}
+.identitySheet .bBottom{justify-content:space-between}
+@media(max-width:560px){.birthShell .birthSheet.identitySheet{margin:6px auto;gap:12px}.identityFields{gap:6px}.identityOptions{gap:6px}}
+.identitySheet .identityName #hero{max-width:none}
+.identitySheet button:hover:not(:disabled){transform:none!important}
+.raceChoice{position:relative;isolation:isolate;border:1px solid #89734a70;border-radius:9px;background:#ffffff0a}
+.raceChoice:has([aria-pressed=true]){background:linear-gradient(100deg,#58402b55,#3b3325);border-color:#d2a753;box-shadow:inset 3px 0 #f2bf60}
+.raceChoice:has(button:hover){border-color:#d2a753}
+.identitySheet .raceChoice button.bPick:is([aria-pressed],:hover){background:none;color:#e9dabb;box-shadow:none;border:none;padding:9px 4px 3px;min-height:36px;width:100%;position:static}
+.identitySheet .raceChoice button.bPick[aria-pressed=true]{color:#ffda82}
+.raceChoice button::after{content:"";position:absolute;inset:0}
+.raceChoice small{display:block;text-align:center;line-height:1.6;padding:0 4px 8px;color:#e1d7bf}
+.raceChoice small [data-term]{position:relative;display:inline-block;z-index:1}
+@media(max-width:460px){.raceChoice small{font-size:0}.raceChoice small span{font-size:13px;display:block}}

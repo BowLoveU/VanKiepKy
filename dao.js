@@ -213,12 +213,12 @@ const Dao=(()=>{
  }
  function rankPreview(i){
    const b=s.dao.books[i];
-   show('ranks',title(names[i]+' (Công pháp)',grades[b.g]+' phẩm · Năm cấp tinh thông')+`
-     <div class="daoBox"><div class="levels17">${ranks.map((n,j)=>`<div class="${b.r===j?'this17':''}"><b>${n}</b><span>${detail(i,{...b,r:j})}</span><strong>${b.r===j?'Đang ở đây':b.r>j?'✓ Đã đạt':goal[j-1]*rate()+' điểm'}</strong></div>`).join('')}</div>
+   show('ranks',title(names[i]+' (Công pháp)',Glossary.grade(b.g)+' · Năm cấp tinh thông')+`
+     <div class="daoBox"><div class="levels17">${ranks.map((n,j)=>`<div class="${b.r===j?'this17':''}"><b>${Glossary.rank(j)}</b><span>${detail(i,{...b,r:j})}</span><strong>${b.r===j?'Đang ở đây':b.r>j?'✓ Đã đạt':goal[j-1]*rate()+' điểm'}</strong></div>`).join('')}</div>
      <small>Điểm cần cho từng lần đột phá theo chế độ tu hiện tại. Khi đầy, bấm Đột phá. Công pháp Thiên phẩm còn phải vượt lôi kiếp.</small>
      <div>${btn('bookView:'+i,'Xem bộ này','book')} ${btn('close','Đóng','back')}</div></div>`)
  }
- const upgrade=(i,b)=>b.g<3?`<div class="upgradeLine"><span><b>${grades[b.g+1]} phẩm · tối đa ${Birth.realm(s.path,caps[b.g+1])}</b><small>${detail(i,{...b,g:b.g+1})} · Giữ nguyên cấp</small></span>${btn('bookRaise:'+i,'Nâng · '+price(b)+' linh thạch',s.coin<price(b)?'lock':'coin','',s.coin<price(b))}</div>`:'';
+ const upgrade=(i,b)=>b.g<3?`<div class="upgradeLine"><span><b>${Glossary.grade(b.g+1)} · tối đa ${Birth.realm(s.path,caps[b.g+1])}</b><small>${detail(i,{...b,g:b.g+1})} · Giữ nguyên cấp</small></span>${btn('bookRaise:'+i,'Nâng · '+price(b)+' linh thạch',s.coin<price(b)?'lock':'coin','',s.coin<price(b))}</div>`:'';
  function penaltyFor(i,side){
    const d=s.dao,old=side?(d.second>=0?d.second:d.paused??-1):d.main;
    const pct=old<0||old===i?0:elements[old]===elements[i]?10:20;
@@ -230,9 +230,9 @@ const Dao=(()=>{
    const cost=penaltyFor(i,false),aux=penaltyFor(i,true);
    const label=main?'Đang tu chính':second?'Đang tu phụ':'Chưa trang bị';
    const lock=!canUse(b);
-   show('bookInfo',title(names[i]+' (Công pháp)',label+' · '+grades[b.g]+' phẩm · Hệ '+element(i))+`
+   show('bookInfo',title(names[i]+' (Công pháp)',label+' · '+Glossary.grade(b.g)+' · Hệ '+element(i))+`
      <div class="daoBox inspect17">
-     <div class="spread"><div><b>${ranks[b.r]} · ${detail(i,b)}</b><small>Giới hạn · ${Birth.realm(s.path,caps[b.g])} ${lock?' · Cần nâng phẩm để học':''}</small></div>${btn('bookRanks:'+i,'Xem 5 cấp','book')}</div>
+     <div class="spread"><div><b>${Glossary.rank(b.r)} · ${detail(i,b)}</b><small>Giới hạn · ${Birth.realm(s.path,caps[b.g])} ${lock?' · Cần nâng phẩm để học':''}</small></div>${btn('bookRanks:'+i,'Xem 5 cấp','book')}</div>
      ${elementsTable(i)}
      <small>Chỉ hệ tu chính tác động đến giao đấu. Tu phụ giữ kỹ năng riêng. Đổi bộ cùng hệ mất 10% tu vi, khác hệ mất 20%. Cấp và kinh nghiệm từng bộ được giữ lại.</small>
      ${!main&&!lock?`<div class="backlash17 ${cost.amount?'warn17':''}">${cost.pct?'Phản phệ khi đổi tu chính · −'+cost.amount+' tu vi ('+cost.pct+'%) · Còn '+(s.xp-cost.amount)+' / '+(Stage27.need()||0):'Học bộ đầu tiên · Không phản phệ'}</div>`:''}
@@ -278,7 +278,7 @@ const Dao=(()=>{
        </svg>
        <i></i><i></i><i></i><i></i><i></i>
      </div>
-     <div class="rank28"><b>${ranks[b.r]}</b>${btn('bookRanks:'+i,'Xem 5 cấp')}</div>
+     <div class="rank28"><b>${Glossary.rank(b.r)}</b>${btn('bookRanks:'+i,'Xem 5 cấp')}</div>
    </div>`
  }
  function library(i){
@@ -288,7 +288,7 @@ const Dao=(()=>{
      <section class="folio28 element28-${elements[i]}">
        ${sealArt(i,b)}
        <div class="facts28">
-         <div class="spread"><b>${main?'Tu chính':'Tu phụ'} · ${grades[b.g]} phẩm</b>${btn('bookElements:'+i,'Hệ '+element(i),'leaf')}</div>
+         <div class="spread"><b>${main?Glossary.mark('main','Tu chính'):Glossary.mark('side','Tu phụ')} · ${Glossary.grade(b.g)}</b>${btn('bookElements:'+i,'Hệ '+element(i),'leaf')}</div>
          <strong>${detail(i,b)}</strong>
          ${max?'<b>Đã đạt Tông sư</b>':meter('Kinh nghiệm',Math.floor(b.x*m/3),goal[b.r]*m)}
          <small>Giới hạn · ${Birth.realm(s.path,caps[b.g])} (${caps[b.g]+1}/7) · ${m===3?'Song tu':'Đơn tu'} · ${s.coin} linh thạch</small>
@@ -414,7 +414,7 @@ const Dao=(()=>{
    if(id==='awakening'&&eligible()&&!dual()){d.physique=true;log('Song mạch','Hai luồng linh khí vận hành độc lập. Đã có thể tu luyện bộ công pháp thứ hai.')}
    else if(!owned().includes(i)||!b)return true;
    else if(id==='bookRaise'&&b.g<3&&s.coin>=price(b)){
-     returnRaise=dlg.open;show('raise',title(names[i]+' · '+grades[b.g+1]+' phẩm','Nâng phẩm công pháp')+`<div class="daoBox"><p>${detail(i,{...b,g:b.g+1})} · Giới hạn mới ${Birth.realm(s.path,caps[b.g+1])}.</p><p>Còn ${s.coin-price(b)} linh thạch sau khi nâng. Giữ nguyên độ tinh thông.</p><div class="spread">${btn(returnRaise?'bookView:'+i:'close','Quay lại','back')}${btn('bookPay:'+i,'Trả '+price(b)+' linh thạch','coin','primary')}</div></div>`);return true
+     returnRaise=dlg.open;show('raise',title(names[i]+' · '+Glossary.grade(b.g+1),'Nâng phẩm công pháp')+`<div class="daoBox"><p>${detail(i,{...b,g:b.g+1})} · Giới hạn mới ${Birth.realm(s.path,caps[b.g+1])}.</p><p>Còn ${s.coin-price(b)} linh thạch sau khi nâng. Giữ nguyên độ tinh thông.</p><div class="spread">${btn(returnRaise?'bookView:'+i:'close','Quay lại','back')}${btn('bookPay:'+i,'Trả '+price(b)+' linh thạch','coin','primary')}</div></div>`);return true
    }else if(id==='bookPay'&&dlg.open&&modal==='raise'&&b.g<3&&s.coin>=price(b)){
      const bill=price(b);s.coin-=bill;b.g++;log('Nâng phẩm · '+names[i],grades[b.g]+' phẩm · −'+bill+' linh thạch.')
    }else return true;
@@ -422,6 +422,6 @@ const Dao=(()=>{
    if(id==='bookPay'&&returnRaise)inspect(i);
    return true
  }
- return {haloGoal,defense,regen,go,init,year,valid,heirloom,owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
+ return {grades,caps,ranks,haloGoal,defense,regen,go,init,year,valid,heirloom,owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
 })();
 

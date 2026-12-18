@@ -97,3 +97,17 @@ body .desk.d-train .paper .retreat27 button:first-child{background:#594322;borde
   body .desk.d-train .paper .caption27 b{font-size:17px}
  }
 }
+
+/* Free attribute points */
+dialog:has(.points27){width:min(94vw,460px);max-height:94dvh;overflow:auto;padding:clamp(12px,3vw,24px)}
+.points27 p{margin:10px 0;font-size:14px;line-height:1.45}
+.points27 h2{margin:0}
+.pointBalance27,.pointRow27{display:grid;align-items:center;gap:clamp(4px,1.3vw,10px);padding:6px 0;font-variant-numeric:tabular-nums}
+.pointBalance27{grid-template-columns:1fr auto;padding:7px 12px;background:#ab872d20;border-radius:6px}
+.pointBalance27 b{font-size:20px}
+.pointRow27{grid-template-columns:minmax(0,1fr) 3ch 38px 4ch 38px;border-bottom:1px solid #aa88503d;text-align:center}
+.pointRow27>span{text-align:left}
+.pointRow27 button:is([data-point-add],[data-point-sub]){padding:0;width:38px;height:38px;min-height:0;font-size:21px;touch-action:manipulation;transform:none!important}
+.pointRow27:has([data-point-sub]:enabled) :is(strong,output){color:#23845f;font-weight:bold}
+.points27 footer{display:flex;justify-content:space-between;gap:8px}
+@media(max-height:650px){.pointRow27{padding:3px 0}.points27 p{margin:6px 0;font-size:13px}}

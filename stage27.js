@@ -20,11 +20,64 @@ const Stage27=(()=>{
    s.fail27=0;s.refined27=false;s.debt27=0;s.insight27=0;s.perfect27=0;
    if(l>0)s.legacy27=l
  }
+ const perRealm=3;
+ const spent=a=>a.reduce((n,v)=>n+v,0);
+ const pointsLeft=()=>s.level*perRealm-spent(s.points27||[]);
+ const pointButton=()=>btn('points27','Cộng điểm · '+pointsLeft(),'','pointButton27'+(pointsLeft()?' hasPoints':''));
  function valid(r){
+   const a=r.points27;
+   if(a!==undefined&&(!Array.isArray(a)||a.length!==6||!Array.from(a).every(v=>sane(v,perRealm*r.level+1))||spent(a)>perRealm*r.level))return false;
    if(r.phase27===undefined)return true;
    return sane(r.root27??0,21)&&sane(r.phase27,3)&&sane(r.xp,goal(r.level,r.phase27)+1)&&sane(r.fail27,21)&&
     typeof r.refined27==='boolean'&&sane(r.debt27,4)&&sane(r.insight27,10)&&sane(r.perfect27,21)&&
     (r.legacy27===undefined||sane(r.legacy27,r.level+1))
+ }
+ let allocation=null;
+ function showPoints(){
+   if(dlg.open||!alive()||s.battle)return;
+   const pending=Stats.names.map(()=>0),values=Stats.values();
+   allocation={owner:s,pending};
+   modal='points27';
+   dlg.innerHTML=`<section class="points27">
+     <div class="spread"><h2>Cộng điểm</h2>${ib('close','close','Đóng')}</div>
+     <p>Mỗi lần đột phá đại cảnh giới thành công, bạn nhận ${perRealm} điểm tự do.</p>
+     <div class="pointBalance27" aria-live="polite">Còn lại <b>${pointsLeft()}</b></div>
+     ${Stats.names.map((n,i)=>`<div class="pointRow27">
+       <span>${Glossary.stat(i)}</span><strong>${values[i]}</strong>
+       <button type="button" data-point-sub="${i}" aria-label="Giảm ${n}" disabled>−</button>
+       <output>+0</output>
+       <button type="button" data-point-add="${i}" aria-label="Tăng ${n}">+</button>
+     </div>`).join('')}
+     <p>Bạn có thể để dành điểm. Điểm đã xác nhận sẽ cố định trong kiếp này.</p>
+     <footer>${btn('close','Để sau')}${btn('confirmPoints27','Xác nhận','','primary',true)}</footer>
+   </section>`;
+   const rows=dlg.querySelectorAll('.pointRow27'),balance=dlg.querySelector('.pointBalance27 b'),confirm=dlg.querySelector('[data-do="confirmPoints27"]');
+   function update(){
+     const used=spent(pending),left=pointsLeft()-used;
+     balance.textContent=left;
+     confirm.disabled=!used;
+     rows.forEach((row,i)=>{
+       row.querySelector('strong').textContent=values[i]+pending[i];
+       row.querySelector('[data-term]').dataset.preview=values[i]+pending[i];
+       row.querySelector('output').textContent='+'+pending[i];
+       row.querySelector('[data-point-sub]').disabled=!pending[i];
+       row.querySelector('[data-point-add]').disabled=left<=0
+     })
+   }
+   rows.forEach((row,i)=>{
+     row.querySelector('[data-point-sub]').onclick=()=>{if(pending[i]>0){pending[i]--;update()}};
+     row.querySelector('[data-point-add]').onclick=()=>{if(spent(pending)<pointsLeft()){pending[i]++;update()}}
+   });
+   update();dlg.showModal();dlg.scrollTop=0
+ }
+ function confirmPoints(){
+   if(!dlg.open||modal!=='points27'||allocation?.owner!==s||!alive()||s.battle)return;
+   const {pending}=allocation,used=spent(pending);
+   if(!used||used>pointsLeft())return;
+   s.points27=pending.map((v,i)=>v+(s.points27?.[i]||0));
+   allocation=null;dlg.close();modal='';
+   log('Cộng điểm tự do',pending.flatMap((v,i)=>v?[Stats.names[i]+' +'+v]:[]).join(' · ')+' · Còn '+pointsLeft()+' điểm.');
+   Desk.refresh()
  }
  const block=()=>major()&&Dao.blocked();
  const cost=()=>has(16)?0:major()?8+4*s.level:2+s.level+s.phase27;
@@ -63,7 +116,7 @@ const Stage27=(()=>{
    // The mind gain is already reflected in the six derived attributes.
    delta=delta.split(' · ').filter(x=>!x.startsWith('Ngộ tính ')).join(' · ');
    Stats.values().forEach((v,i)=>{if(v!==before[i])delta+=' · '+Stats.names[i]+' +'+(v-before[i])});
-   const note=big?Spirit26.unlock(s.level):s.phase27===1?'Kinh mạch vững hơn. Bế quan nhận thêm 2 tu vi mỗi năm.':'Đã mở rộng khí hải. Trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông.';
+   const note=big?'+'+perRealm+' điểm tự do tại Nhân vật → Cộng điểm. '+Spirit26.unlock(s.level):s.phase27===1?'Kinh mạch vững hơn. Bế quan nhận thêm 2 tu vi mỗi năm.':'Đã mở rộng khí hải. Trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông.';
    log((perfect?'Đột phá hoàn mỹ':'Đột phá')+' · '+title(),delta+' · '+lifeNote(life)+' · '+note+(forced?' · Căn cơ bất ổn trong 3 năm.':'')+(big&&has(37)?' · Đốn ngộ sẽ trả 9 tu vi ở lần nhận tu vi tiếp theo.':''))
  }
  function trial(force=false){
@@ -85,9 +138,9 @@ const Stage27=(()=>{
    dlg.innerHTML='<section class="trial27"><header><div><small>'+(a.storm?'ĐỘ LÔI KIẾP':a.big?'ĐẠI ĐỘT PHÁ':'ĐỘT PHÁ TIỂU KỲ')+'</small><h2>'+next()+'</h2></div>'+ib('close','close','Đóng')+'</header>'+
      '<div class="odds27"><b>'+a.chance+'%</b><span>Khả năng thành công<small>Hoàn mỹ · '+a.perfect+'% trên mỗi lần thử</small></span></div>'+
      '<p>'+title()+' → '+next()+'</p><p>Tu vi <strong>'+s.xp+' / '+required()+'</strong> · Sinh lực '+s.hp+' / '+s.max+'</p>'+
-     '<p>Trợ lực từ Căn cơ và Thần thức +'+a.foundation+' điểm %'+(a.fail?' · Thử lại +'+8*a.fail:'')+(a.support?' · Ấn hộ kiếp +12':'')+(s.refined27?' · Trọng tu +10':'')+(s.debt27?' · Bất ổn −10':'')+'.</p>'+
+     '<p>Trợ lực từ '+Glossary.stat(2)+' và '+Glossary.stat(5)+' +'+a.foundation+' điểm %'+(a.fail?' · Thử lại +'+8*a.fail:'')+(a.support?' · Ấn hộ kiếp +12':'')+(s.refined27?' · Trọng tu +10':'')+(s.debt27?' · Bất ổn −10':'')+'.</p>'+
      '<div class="risk27"><p><b>Thành công</b>　−'+cost()+' sinh lực'+(recovery()?' · hồi 12':'')+' · +'+g.max+' máu tối đa · +'+g.atk+' công lực · '+lifeNote(lifeGain())+'. Tu vi kỳ mới bắt đầu từ 0.</p>'+
-     '<p>'+(a.big?'Sáu chỉ số cùng tăng 1, Ngộ tính thêm 1. ':s.phase27===0?'Bế quan thêm 2 tu vi mỗi năm. ':'Trữ thêm 1 linh tức. Thần thông tăng 15% phần công lực. ')+'Hoàn mỹ cộng thêm '+(a.big?8:4)+' máu tối đa, hồi '+(a.big?8:4)+' sinh lực và thêm 1 công lực.</p>'+
+     '<p>'+(a.big?'Sáu chỉ số cùng tăng 1, Ngộ tính thêm 1. Nhận '+perRealm+' điểm tự do tại Nhân vật → Cộng điểm. ':s.phase27===0?'Bế quan thêm 2 tu vi mỗi năm. ':'Trữ thêm 1 linh tức. Thần thông tăng 15% phần công lực. ')+'Hoàn mỹ cộng thêm '+(a.big?8:4)+' máu tối đa, hồi '+(a.big?8:4)+' sinh lực và thêm 1 công lực.</p>'+
      '<p><b>Thất bại</b>　−'+a.wound+' sinh lực · −'+a.loss+' tu vi. Giữ nguyên kỳ, lần sau +8 điểm %.</p></div>'+
      (a.storm&&a.support?'<p>Ấn hộ kiếp sẽ tan sau lần thử này.</p>':'')+
      (full&&!why?'<label class="press27">'+btn('force27',force?'✓ Cưỡng ép':'Cưỡng ép','','',false)+'<span>+15 điểm % · Phản phệ gấp đôi nếu trượt. Căn cơ bất ổn 3 năm dù thành hay bại.</span></label>':'')+
@@ -113,6 +166,8 @@ const Stage27=(()=>{
    save();render();chime(win?1:0)
  }
  function handle(id){
+   if(mode==='play'&&id==='points27'){showPoints();return true}
+   if(mode==='play'&&id==='confirmPoints27'){confirmPoints();return true}
    if(modal==='break27'&&dlg.open&&['dao','tab-wander'].includes(id)){dlg.close();modal='';return false}
    if(!['level','roll27','force27','refine27'].includes(id)||mode!=='play')return false;
    if(id==='level')show();
@@ -134,7 +189,7 @@ const Stage27=(()=>{
    const row=(id,g,t,sub,off=false)=>btn(id,icon(g)+'<span><b>'+t+'</b><small>'+esc(sub)+'</small></span>','','act27',off);
    const badge=s.debt27?'Căn cơ bất ổn · '+s.debt27+' năm':s.refined27?'Đã trọng tu · +10 điểm %':s.phase27===2?'Khí hải mở rộng · +1 linh tức':s.phase27===1?'Bế quan +2 tu vi mỗi năm':'Căn cơ ổn định';
    const nextText=terminal?(ready?'Đạo hạnh viên mãn':'Viên mãn ở '+required()+' tu vi'):'Kế tiếp · '+next();
-   const chips=phases.map((n,i)=>'<div class="'+(i===s.phase27?'now':i<s.phase27?'past':'')+'"><b>'+n+'</b><small>'+(i<s.phase27?'✓ Đã qua':i===s.phase27?s.xp+' / '+goal(s.level,i):goal(s.level,i)+' tu vi')+'</small></div>').join('');
+   const chips=phases.map((n,i)=>'<div class="'+(i===s.phase27?'now':i<s.phase27?'past':'')+'"><b>'+Glossary.mark('phase'+i,n)+'</b><small>'+(i<s.phase27?'✓ Đã qua':i===s.phase27?s.xp+' / '+goal(s.level,i):goal(s.level,i)+' tu vi')+'</small></div>').join('');
    const motes=Array.from({length:20},(_,i)=>'<i style="left:'+(6+i*43%90)+'%;animation-delay:-'+(i*.39).toFixed(2)+'s;animation-duration:'+(4+i%5)+'s"></i>').join('');
    const extra=wMode()?p.options.slice(2).map((o,j)=>row('choose:'+(j+2),'book',esc(o.t),o.lock||o.sub||'1 năm',!!o.lock)).join(''):seaMode()?row('tab-deep','mountain','Tháp Chìm','Tầng '+s.sea.abyss+'/6'):'';
    return '<div class="hall27"><div class="sanctum27">'+
@@ -142,10 +197,10 @@ const Stage27=(()=>{
     '<div class="breath27"><i></i><i></i><i></i></div>'+
     (ready&&!terminal?btn('level','Đột Phá','','ascend27'):'')+
     '<div class="caption27"><b>'+esc(s.name)+'</b><small>'+esc(paths[s.path][0])+' · '+s.age+' / '+Stats.life()+' tuổi</small></div></section>'+
-    '<div class="practice27"><div class="realm27"><div><small>ĐẠI CẢNH GIỚI　'+(s.level+1)+' / 7</small><h2>'+Birth.realm(s.path,s.level)+' · '+phases[s.phase27]+'</h2></div>'+btn('spirit26','Đạo đồ','shard','grimoire27')+'</div>'+
-    '<div class="steps27">'+chips+'</div><div class="dest27"><span>'+nextText+'</span><span>Linh tức <b>'+Spirit26.energy()+' / '+cap+'</b></span></div>'+
+    '<div class="practice27"><div class="realm27"><div><small>ĐẠI CẢNH GIỚI　'+(s.level+1)+' / 7</small><h2>'+Glossary.mark('realm',Birth.realm(s.path,s.level)+' · '+phases[s.phase27])+'</h2></div>'+btn('spirit26','Đạo đồ','shard','grimoire27')+'</div>'+
+    '<div class="steps27">'+chips+'</div><div class="dest27"><span>'+nextText+'</span><span>'+Glossary.mark('breath','Linh tức')+' <b>'+Spirit26.energy()+' / '+cap+'</b></span></div>'+
     '<div class="status27">'+(ready&&!terminal?lock()||'Đã đầy tu vi · Chọn Đột Phá để xem xác suất.':badge)+'</div>'+
-    '<div class="retreat27"><h3>Bế quan</h3><small>'+(ready?'Đã đầy tu vi':'Năm tới +'+retreatGain()+' tu vi')+'</small><div>'+[1,3,5,10].map(n=>btn(n===1?(wMode()?'choose:0':seaMode()?'choose:2':'act:0'):'retreat:'+n,n+' năm','','',ready)).join('')+'</div></div>'+
+    '<div class="retreat27"><h3>'+Glossary.mark('rest','Bế quan')+'</h3><small>'+(ready?'Đã đầy tu vi':'Năm tới +'+retreatGain()+' tu vi')+'</small><div>'+[1,3,5,10].map(n=>btn(n===1?(wMode()?'choose:0':seaMode()?'choose:2':'act:0'):'retreat:'+n,n+' năm','','',ready)).join('')+'</div></div>'+
     '<div class="actions27">'+row(wMode()?'choose:1':seaMode()?'seaRest':'act:3','pill','Dưỡng thương',heal.label,!!heal.lock)+row('exercise','atk','Diễn võ','Mộc nhân bậc '+((s.chron.drills||0)+1)+' · 1 năm')+row('tab-study','leaf','Rèn căn cốt','Bồi dưỡng sáu chỉ số')+row('dao','book','Công pháp',s.dao.main<0?'Chưa chọn tu chính':Dao.names[s.dao.main])+
     (ready&&!terminal?row('refine27','back','Tán công trọng tu',s.refined27?'Đã trọng tu kỳ này':'Đổi tu vi kỳ này lấy +1 Căn cơ',s.refined27):'')+extra+'</div></div></div></div>'
  }
@@ -157,5 +212,5 @@ const Stage27=(()=>{
    b.max=b.hp=Math.min(99999,Math.round(b.max*hp[l]/hp[start]));
    b.power=Math.min(99999,Math.round(b.power*atk[l]/atk[start]))
  }
- return {init,valid,need:required,goal,title,next,last,major,thunder,block,cost,lock,panel,handle,show,trial,scale}
+ return {init,valid,need:required,goal,title,next,last,major,thunder,block,cost,lock,panel,handle,show,trial,scale,pointButton,pointsLeft}
 })();

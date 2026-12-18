@@ -196,16 +196,16 @@ const Gear=(()=>{
    const square=j=>{
      const it=items[p.worn[j]],name=slotsList[j];
      const tip=name+' · '+(it?it[0]+' · '+tier[it[2]]+' · '+desc(it)+' · +'+calc(it,Stats.values())+' '+effects[it[5]]:'Ô trống')+(j===6?' · '+haloLine(aura()):'');
-     return `<div class="socket s${j}">${btn('gearSlot:'+j,gem(category[j],p.worn[j])+'<i>'+(it?'✓':'+')+'</i>','','gearCell quality'+(it?it[2]:'Empty'),false,tip)}<span>${name}</span></div>`
+     return `<div class="socket s${j}">${btn('gearSlot:'+j,gem(category[j],p.worn[j])+'<i>'+(it?'✓':'+')+'</i>','','gearCell quality'+(it?it[2]:'Empty'),false,tip)}<span>${j===6?Glossary.mark('halo',name):j>=7?Glossary.mark('bond',name):name}</span></div>`
    };
    return `<section class="gearDeck">
      <div class="gearCaption"><h3>Trang bị</h3><span>${p.bag.length}/${items.length}</span>${btn('forge:0','Xưởng chế tác','store')}</div>
      <div class="paperDoll">${Avatar24.draw(p.worn,race,items)}
        ${[0,1,2,3,4,5,7,8].map(square).join('')}</div>
-     <div class="haloRow"><small>${aura()<0?'Tìm hào quang khi du ngoạn':haloLine(aura())}</small>${square(6)}<small>Bản mệnh<br><b>${items[bound()]?.[0]||'Chưa kết khế'}</b></small></div>
+     <div class="haloRow"><small>${aura()<0?'Tìm hào quang khi du ngoạn':haloLine(aura())}</small>${square(6)}<small>${Glossary.mark('bond','Bản mệnh')}<br><b>${items[bound()]?.[0]||'Chưa kết khế'}</b></small></div>
    </section>`
  }
- const roles=['Tăng sinh lực khi đột phá','Giành lượt đầu và né đòn','Tích lũy tu vi qua năm','Tăng tu vi khi bế quan','Tìm cơ duyên khi du ngoạn','Tăng thọ khi đột phá'];
+ const roles=['Tăng công khi giao đấu','Giành lượt đầu và né đòn','Tích lũy tu vi qua năm','Tăng tu vi khi bế quan','Tìm cơ duyên khi du ngoạn','Tăng thọ khi đột phá'];
  function biography(){
    const keys=['atk','good','coin','pill',...(s.campaign?['herb','ore']:['shard','mien','kha'])];
    const stash=keys.map(k=>[labels[k],s[k]]);
@@ -216,11 +216,11 @@ const Gear=(()=>{
    const books=[s.dao.main,s.dao.second].filter(i=>i>=0);
    return `<section class="bio17">
     <div class="bioHead17"><div><small>${Road.at()}　·　${s.age} / ${Stats.life()} tuổi</small>
-    <h3>${origins[s.origin][0]} · ${Stage27.title()}</h3>
-    <div>Tộc ${races[s.race??0]} · ${paths[s.path][0]} · ${roots[s.root][0]} linh căn</div></div>
+    <h3>${origins[s.origin][0]} · ${Glossary.mark('realm',Stage27.title())}</h3>
+    <div>${s.gender?esc(s.gender)+' · ':''}Tộc ${races[s.race??0]} · ${paths[s.path][0]} · ${roots[s.root][0]} linh căn</div></div>
     <div class="bioBooks17">${books.map(i=>Stock.bookArt(i)).join('')}<div><small>Công pháp</small><b>${books.map(i=>Dao.names[i]).join(' · ')||'Chưa học'}</b></div></div></div>
     ${attributeChart(Stats.values(),mods())}<div class="gearSection"><h3>Hành trang</h3><small>${esc(home)}</small></div>
-    <div class="gearStash">${stash.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+    <div class="gearStash">${stash.map(([k,v])=>`<div><span>${Glossary.resource(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
     <div class="gearSection"><h3>Thiên phú</h3></div>
     <div class="talentsList">${s.talents.map(i=>'<div><b>'+talents[i][0]+'</b><small>'+talentText(i,talents[i][2],s)+'</small></div>').join('')}</div>
     <p class="dedication">${origins[s.origin][1]} · ${origins[s.origin][2]}</p>
@@ -233,15 +233,15 @@ const Gear=(()=>{
    const xy=(i,r)=>[150+Math.sin(Math.PI*i/3)*r,110-Math.cos(Math.PI*i/3)*r].map(x=>x.toFixed(2));
    const poly=values=>values.map((n,i)=>xy(i,78*n/limit).join(',')).join(' ');
    return `<div class="compass19 ${details?"full24":"brief24"}">${details?`<div class="radar19">
-    <svg viewBox="0 0 300 220" role="img" aria-label="Chỉ số trước và sau khi mặc trang bị. Mỗi trục tối đa ${limit} điểm trên biểu đồ.">
+    <svg viewBox="0 0 300 220" role="group" aria-label="Chỉ số trước và sau khi mặc trang bị. Mỗi trục tối đa ${limit} điểm trên biểu đồ.">
     <g stroke="#c8b898" fill="none">${[1,2,3,4].map(n=>'<polygon points="'+poly(stats.map(()=>n*limit/4))+'"/>').join('')}
     ${stats.map((_,i)=>'<path d="M150,110L'+xy(i,78).join(',')+'"/>').join('')}</g>
     <polygon points="${poly(v)}" fill="#21846b40" stroke="#14664f" stroke-width="2.3" stroke-linejoin="round"/>
     <polygon points="${poly(v.map((x,i)=>x-m[i]))}" fill="#edb85b29" stroke="#af692e" stroke-width="1.7" stroke-dasharray="4 3"/>
-    ${v.map((x,i)=>{const [a,b]=xy(i,78*x/limit),[c,d]=xy(i,96);return `<circle cx="${a}" cy="${b}" r="4" stroke="#fff8df" stroke-width="1.5" fill="#12634e"/><text x="${c}" y="${d}" dy=".34em" text-anchor="${i%3===0?'middle':i>3?'end':'start'}">${stats[i]}</text>`}).join('')}
+    ${v.map((x,i)=>{const [a,b]=xy(i,78*x/limit),[c,d]=xy(i,96);return `<circle cx="${a}" cy="${b}" r="4" stroke="#fff8df" stroke-width="1.5" fill="#12634e"/><text ${Glossary.attrs('stat'+i)} x="${c}" y="${d}" dy=".34em" text-anchor="${i%3===0?'middle':i>3?'end':'start'}">${stats[i]}</text>`}).join('')}
     </svg>
     <div><span>Cơ bản</span><span>Đã trang bị</span></div></div>`:""}
-    <div class="values19">${stats.map((name,i)=>`<div><div><b>${name}</b><strong>${v[i]}</strong></div><small>${roles[i]}</small><span>${v[i]-m[i]-Orders.boost(i)} cơ bản${Orders.boost(i)?' +'+Orders.boost(i)+' môn phái':''}${m[i]?' <em>+'+m[i]+' trang bị</em>':''}</span></div>`).join('')}</div></div>`
+    <div class="values19">${stats.map((name,i)=>`<div ${Glossary.attrs('stat'+i)}><div><b>${name}</b><strong>${v[i]}</strong></div><small>${roles[i]}</small><span>${v[i]-m[i]-Orders.boost(i)} cơ bản${Orders.boost(i)?' +'+Orders.boost(i)+' môn phái':''}${m[i]?' <em>+'+m[i]+' trang bị</em>':''}</span></div>`).join('')}</div></div>`
  }
  function panel(){
    const v=Stats.values(),m=mods(),b=bonus(),n=Stage27.last()&&s.xp===Stage27.need()?0:Stage27.need(),cost=breakCost();
@@ -250,12 +250,12 @@ const Gear=(()=>{
     !n?'Đã đạt cảnh giới cao nhất.':s.xp<n?'Cần thêm '+(n-s.xp)+' tu vi để đột phá.':s.hp<=cost?'Hồi sinh lực trước khi đột phá.':'Đã đủ tu vi để đột phá.';
    const action=block?btn(main<0&&!hasBook?'tab-wander':'dao',main<0?(hasBook?'Học công pháp':'Du ngoạn giang hồ'):'Nâng phẩm','book','primary',lock):
     n&&s.xp<n?btn('tab-train','Tu hành','mountain','primary',lock):n&&!Stage27.last()?btn('level',(Stage27.thunder()?'Độ kiếp':'Đột phá')+' · −'+cost+' máu','mountain','primary',lock||s.hp<=cost||!!s.w?.marks||!!s.sea?.marks):'';
-   return `<div class="sectionHead"><h2>Nhân vật</h2><small>${icon('pin')} ${Road.at()} · ${s.age} / ${Stats.life()} tuổi</small></div>
-    <div class="identity"><div><b>${Stage27.title()} · ${paths[s.path][0]}</b><small>${races[s.race??0]} tộc · ${roots[s.root][0]} linh căn${s.campaign?' · '+professions[s.job][0]:''} · ${main<0?'Chưa học công pháp':Dao.names[main]}</small></div>${btn('profile','Mô tả','person','bioBtn17')}</div>
+   return `<div class="sectionHead"><h2>Nhân vật</h2><small>${icon('pin')} ${Road.at()} · ${Glossary.mark('age',s.age+' / '+Stats.life()+' tuổi')}</small></div>
+    <div class="identity"><div><b>${Glossary.mark('realm',Stage27.title())} · ${paths[s.path][0]}</b><small>${s.gender?esc(s.gender)+' · ':''}${races[s.race??0]} tộc · ${roots[s.root][0]} linh căn${s.campaign?' · '+professions[s.job][0]:''} · ${main<0?'Chưa học công pháp':Dao.names[main]}</small></div>${btn('profile','Mô tả','person','bioBtn17')}</div>
     <div class="mobileMeters19">${meter('Sinh lực',s.hp,s.max,'hp')}${n?meter('Tu vi',s.xp,n):'<b>Viên mãn</b>'}</div>
     <div class="goal19"><span>${icon('next')}${next}</span>${action}</div>
     ${attributeChart(v,m,false)}
-    <div class="row wrap gearControls">${btn('heal','Uống đan · +'+healing()+' máu','pill','',lock||!s.pill||s.hp>=s.max)}${btn('battleSettings','Tự động chiến đấu','atk')}${wMode()?btn('ledger','Gia phả & sổ đời','book'):''}${s.carry>=0?btn('echo','Tín vật','leaf'):''}${btn('files','Bản lưu','save')}</div>
+    <div class="row wrap gearControls">${Stage27.pointButton()}${btn('heal','Uống đan · +'+healing()+' máu','pill','',lock||!s.pill||s.hp>=s.max)}${btn('battleSettings','Tự động chiến đấu','atk')}${wMode()?btn('ledger','Gia phả & sổ đời','book'):''}${s.carry>=0?btn('echo','Tín vật','leaf'):''}${btn('files','Bản lưu','save')}</div>
     <div class="gearPassive">${icon('shard')}Trang bị · +${b.attack} công · +${b.defense} thủ · +${b.heal} máu/lượt địch</div>
 `;
  }
@@ -353,15 +353,15 @@ const Gear=(()=>{
    const arrow=!on&&it[1]===0&&old!==undefined&&powerDelta?` <em class="${powerDelta>0?'up':'down'}">(${powerDelta>0?'+':''}${powerDelta})</em>`:'';
    const statRows=names.map((n,k)=>{
      const a=from[k],b=to[k],delta=b-a;
-     return delta?`<div class="statDiff ${delta>0?'up':'down'}"><span>${n}</span><b>${a} → ${b}</b><strong>${delta>0?'+':''}${delta}</strong></div>`:''
+     return delta?`<div class="statDiff ${delta>0?'up':'down'}"><span>${k<6?Glossary.stat(k):n}</span><b>${a} → ${b}</b><strong>${delta>0?'+':''}${delta}</strong></div>`:''
    }).join('');
    const skill=gain?`<div class="ability ${on||prev>=0?'':'up'}"><b>${on?'Đang dùng':prev>=0?'Giữ lại':'＋'} · ${gain[0]}</b><small>${gain[1]}</small></div>`:'';
    const loss=lost&&!on?`<div class="ability down"><b>− Mất · <s>${lost[0]}</s></b><small>${lost[1]}</small></div>`:'';
    const dir=on?'Nếu tháo xuống':prev>=0?'Chuyển từ '+slotsList[prev]:make?'Nếu chế tác và trang bị':'Nếu trang bị';
    return `<article class="details15">
-     <div class="gearName"><span class="gearIcon quality${it[2]}">${gem(it[1],id)}</span><div><small>${tier[it[2]]} · ${slotsList[j]}</small><h3>${it[0]}</h3></div></div>
-     <div class="itemPower"><b>+${atk} ${effects[it[5]]}${arrow}</b><span>Theo ${stats[it[4]]}${weapons[id]?' và '+stats[weapons[id][0]]:''}</span></div>
-     <p>${desc(it)}</p>
+     <div class="gearName"><span class="gearIcon quality${it[2]}">${gem(it[1],id)}</span><div><small>${Glossary.gear(it[2])} · ${slotsList[j]}</small><h3>${it[0]}</h3></div></div>
+     <div class="itemPower"><b>+${atk} ${effects[it[5]]}${arrow}</b><span>Theo ${Glossary.stat(it[4])}${weapons[id]?' và '+Glossary.stat(weapons[id][0]):''}</span></div>
+     <p>${Glossary.equipment(desc(it))}</p>
      <div class="compareTitle">${dir}${!on&&old!==undefined?' · Thay '+items[old][0]:''}</div>
      <div class="changeList">${statRows||'<small>Chỉ số giữ nguyên</small>'}</div>
      ${skill}${loss}
@@ -451,9 +451,9 @@ const Gear=(()=>{
    box.setAttribute('aria-labelledby','haloTitle');
    box.style.setProperty('--light',['#78ebc3','#d6a1ff','#ff966f','#89d9ff','#ffda78'][ring]);
    box.innerHTML=`<div class="haloSeal" aria-hidden="true">${gem(5,id)}</div>
-    <div class="haloCaption">Đã nhận hào quang · ${tier[item[2]]}</div>
+    <div class="haloCaption">Đã nhận hào quang · ${Glossary.gear(item[2])}</div>
     <h2 id="haloTitle">${item[0]}</h2>
-    <p class="haloStats">${desc(item)}</p>
+    <p class="haloStats">${Glossary.equipment(desc(item))}</p>
     <section><b>${skill}</b><p>${fits?'Khi trang bị, cứ mỗi 3 lượt ra tay của ngươi sẽ kích hoạt.':'Chỉ tộc '+races[ring]+' kích hoạt được kỹ năng này. Ngươi vẫn nhận chỉ số khi trang bị.'}</p><p>${effect}</p></section>
     <p class="haloPlace">${held?'Túi đầy. Vòng đang được giữ hộ. Hãy dọn chỗ rồi nhận trong Túi đồ.':'Đã cất vào Túi đồ. Để đeo vòng, mở Nhân vật → Vòng hào quang.'}</p>
     <button type="button" autofocus>Xác nhận</button>`;

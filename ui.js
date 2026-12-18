@@ -21,7 +21,7 @@ function askGame(title,message,label='Đóng',accept=null){
  gamePrompt.showModal()
 }
 window.addEventListener('keydown',e=>{
- if(gamePrompt.open||el('haloAward')?.open)e.stopImmediatePropagation()
+ if(gamePrompt.open||el('haloAward')?.open||el('termCard').open)e.stopImmediatePropagation()
 },true);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const glyph={
@@ -66,6 +66,7 @@ function valid(m){
  if(m?.keys!==undefined&&(!Array.isArray(m.keys)||m.keys.length>180||!m.keys.every(v=>typeof v==='string'&&/^(origin|tal|path)\d{1,2}$/.test(v))))return false;
  if(m?.v!==1||(m.unlocked!==undefined&&(!Array.isArray(m.unlocked)||!m.unlocked.every(i=>sane(i,ends.length))))||!Array.isArray(m.book)||m.book.length>200||!sane(m.lives,1e7)||!sane(m.points,1e8)||!Array.isArray(m.gift)||m.gift.length!==3||!m.gift.every(i=>sane(i,6))||!m.book.every(x=>sane(x.n,ends.length)&&sane(x.age,2000)&&typeof x.name==='string'))return false;
  if(r===null)return true;
+ if(r?.gender!==undefined&&!['Nam','Nữ'].includes(r.gender))return false;
  if(!r||(r.stormMiss!==undefined&&!sane(r.stormMiss,21))||(r.battle?.poison!==undefined&&!sane(r.battle.poison,4))||(r.carry!==undefined&&!sane(r.carry+1,9))||typeof r.name!=='string'||r.name.length>40||!sane(r.origin,origins.length)||!sane(r.path,paths.length)||!sane(r.root,5)||!sane(r.land,4)||!sane(r.sect,4)||!sane(r.level,7)||!sane(r.age,2000)||r.age<16||!Array.isArray(r.talents)||r.talents.length!==3||!r.talents.every(i=>sane(i,talents.length))||!Array.isArray(r.seen)||!Array.isArray(r.log)||r.log.length>180||!r.log.every(x=>sane(x.age,2000)&&typeof x.title==='string'&&typeof x.body==='string'))return false;
  if(![...Object.keys(labels).filter(k=>!['bond','ore','herb'].includes(k)),'weapon','robe','won'].every(k=>Number.isSafeInteger(r[k]))||(r.event!==null&&!sane(r.event,24))||(r.ending!==null&&(!sane(r.ending,ends.length)||!sane(r.reward,1000))))return false;
  if(r.excursion!=null&&(!['wander','oath','event','tales','node','plot','deep','last'].includes(r.excursion.tab)||!sane(r.excursion.age,2000)||!sane(r.excursion.site,r.campaign===3?16:4)))return false;
@@ -103,7 +104,10 @@ function setup(){
  return `<div class="shell">${header('Kiếp thứ '+(meta.lives+1))}<section class="sheet setup"><div class="spread"><div><div class="eyebrow">Bước 0${step+1} / 0${d.campaign?4:3}</div><h2>${head}</h2></div>${btn('random','Gieo ngẫu nhiên','dice')}</div>${body}
  <div class="spread bottom">${btn('back','Quay lại','back')}<small>${['32 xuất thân · 4 nhóm','48 thiên phú · Bấm lại để bỏ chọn','6 đường tu · 5 linh căn'][step]}</small>${btn('forward',step===2&&!d.campaign?'Nhập thế':'Tiếp theo','next','primary',step===1&&sel.length!==3)}</div></section></div>`;
 }
-function meter(title,v,max,style=''){return `<div class="meter"><div class="spread"><b>${title}</b><span>${v} / ${max}</span></div><div class="bar ${style}"><div style="width:${Math.max(0,Math.min(100,100*v/max))}%"></div></div></div>`}
+function meter(title,v,max,style=''){
+ const key=({'Sinh lực':'hp','Tu vi':'xp','Kinh nghiệm':'exp'})[title];
+ if(key)title=Glossary.mark(key,title);
+ return `<div class="meter"><div class="spread"><b>${title}</b><span>${v} / ${max}</span></div><div class="bar ${style}"><div style="width:${Math.max(0,Math.min(100,100*v/max))}%"></div></div></div>`}
 const sects=['Chưa nhập môn','Thính Vân','Hội Đèn Sông','Tán tu'];
 function side(){
  if(seaMode())return oceanSide();const n=Stage27.need(),bc=breakCost();
@@ -176,7 +180,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
 <p><b>Người xuyên không</b> · Mở xuất thân ở nhóm Xuyên không bằng mảnh ký ức. ${Dao.haloGoal}</p>
 <p>Chọn Cốt truyện để tìm một thiên truyện, hoặc chọn Tu tiên tự do để khám phá 16 miền. Chọn chủng tộc, xuất thân, ba thiên phú và một đường tu. Bấm một chỉ số để xem các lựa chọn cộng điểm đó trong mọi nhóm. Bật Đã mở để ẩn thẻ khóa. Xóa lọc giữ nguyên những gì đã chọn. Bấm thẻ có ổ khóa để xem đúng lựa chọn trong Luân hồi các. Chỉ khi xác nhận mở mới mất mảnh ký ức.</p>
  <p>Đọc tin ở đầu trang để gặp người và xem chuyện trong năm. Ngươi có thể trở về Du ngoạn mà chưa cần quyết định. Khi qua năm, lựa chọn bỏ qua cũng để lại dấu vết trong Nhật ký. Từ năm 35 tuổi, có thể quy ẩn tại Du ngoạn. Hết thọ nguyên thì đời này khép lại.</p>
- <h3>Căn cốt và thọ nguyên</h3><p>Mở Nhân vật → Mô tả để so sánh điểm cơ bản (nét đứt) với tổng điểm khi mặc trang bị (nét liền). Nhục thân tăng máu tối đa khi đột phá. Thân pháp giúp né đòn. Căn cơ thêm tu vi mỗi năm. Ngộ tính giúp bế quan. Khí vận tăng cơ hội tìm hào quang và bạo kích. Đột phá từ Sơ kỳ lên Trung kỳ được thêm 2 năm, từ Trung kỳ lên Hậu kỳ thêm 3 năm. Khi lên đại cảnh giới, Thần thức giúp tăng thêm thọ nguyên. Có thể rèn từng chỉ số ở Du ngoạn → Tu hành. Bế quan dài sẽ dừng khi có tin mới hoặc vừa đủ tu vi đột phá.</p>
+ <h3>Căn cốt và thọ nguyên</h3><p>Mở Nhân vật → Mô tả để so sánh điểm cơ bản (nét đứt) với tổng điểm khi mặc trang bị (nét liền). Nhấn vào chữ có gạch chấm để xem giải thích. Nhục thân tăng công khi giao đấu. Thân pháp giúp né đòn. Căn cơ thêm tu vi mỗi năm. Ngộ tính giúp bế quan. Khí vận tăng cơ hội tìm hào quang và bạo kích. Đột phá từ Sơ kỳ lên Trung kỳ được thêm 2 năm, từ Trung kỳ lên Hậu kỳ thêm 3 năm. Khi lên đại cảnh giới, Thần thức giúp tăng thêm thọ nguyên. Có thể rèn từng chỉ số ở Du ngoạn → Tu hành. Bế quan dài sẽ dừng khi có tin mới hoặc vừa đủ tu vi đột phá.</p>
  <h3>Đường xa và vật phẩm</h3><p>Vào Du ngoạn → Du ngoạn giang hồ. Mỗi chuyến có thể gặp người lạ, nhận thư hoặc bị phục kích. Có trận buộc phải đánh. Nếu nhận lời Lạc Ninh, xem thời hạn trong Hẹn ước. Nơi lập ấn hào quang cực hiếm, không có mốc đảm bảo. Thu hái ở Mưu sinh khi chơi Tu tiên tự do. Tên màu xanh là chỉ số dùng để thử vận. Lựa chọn trung tính không cần gieo. Tổng bằng hoặc cao hơn mức yêu cầu là thành công. Mỗi vùng có một vòng hào quang. Khác tộc vẫn nhận mọi chỉ số, cùng tộc mở thêm kỹ năng mỗi ba lượt.</p>
  <p>Trong Nhân vật, bấm ô vuông và cuộn danh sách bên trái để chọn đồ. Màu xanh chỉ phần tăng, màu đỏ chỉ phần giảm, tên gạch ngang là kỹ năng sẽ mất. Vào Xưởng chế tác để làm đồ hoặc thuần dưỡng linh thú. Túi đồ có 30 ô. Mua nhẫn ở Phường thị để mở rộng. Phi chu đi một năm mỗi chặng, bộ hành gấp đôi, truyền tống mất nửa thời gian làm tròn xuống. Phường thị nhập hàng theo lịch riêng từng nơi sau 1–3 năm. Mỗi năm có thể bán hai lô.</p>
  <h3>Giao đấu tự động</h3><p>Đặt chiến thuật, tốc độ và ngưỡng dùng đan ở Nhân vật → Tự động chiến đấu hoặc trong trận. Khi máu thấp hơn ngưỡng, nhân vật uống một viên thay cho ra chiêu nếu còn đan. Mở Cài đặt sẽ tạm dừng trận. Vào Tu hành → Diễn võ để thử chiến thuật. Diễn võ và trận tái đấu trong Thư dưới gốc mai là tỷ thí, thua vẫn tiếp tục sống. Các trận khác có thể mất mạng.</p>
@@ -207,7 +211,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
 }
 function begin(){randomDraft();draft.origin=0;draft.talents=[];draft.path=0;draft.campaign=1;draft.race=0;draft.carry=-1;draft.job=0;draft.diff=1;step=-1;mode='setup'}
 function go(a){
- if(gamePrompt.open||el('haloAward')?.open)return;
+ if(gamePrompt.open||el('haloAward')?.open||el('termCard').open)return;
  
  if(!Receipt.begin(a.split(":")[0]))return;
  if(Accounts.handle(a))return;

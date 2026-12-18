@@ -162,30 +162,51 @@ const Birth=(()=>{
   const point=(i,r)=>[150+Math.sin(i*Math.PI/3)*r,91-Math.cos(i*Math.PI/3)*r];
   const points=r=>stat.map((_,i)=>point(i,r).join(',')).join(' ');
   const max=Math.max(8,...vals);
-  return `<svg class="birthRadar23" viewBox="0 0 300 185" role="img" aria-label="Lục thuộc tính: ${stat.map((n,i)=>n+' '+vals[i]).join(', ')}">
+  return `<svg class="birthRadar23" viewBox="0 0 300 185" role="group" aria-label="Lục thuộc tính: ${stat.map((n,i)=>n+' '+vals[i]).join(', ')}">
    ${[23,46,69].map(r=>`<polygon class="radarGrid23" points="${points(r)}"/>`).join('')}
    ${stat.map((_,i)=>{const [x,y]=point(i,69);return `<path class="radarGrid23" d="M150 91L${x} ${y}"/>`}).join('')}
    <polygon class="radarFill23" points="${vals.map((v,i)=>point(i,14+55*v/max).join(',')).join(' ')}"/>
-   ${stat.map((n,i)=>{const [x,y]=point(i,85);return `<text x="${x}" y="${y}" text-anchor="${i===0||i===3?'middle':i<3?'start':'end'}" dominant-baseline="middle">${n}</text>`}).join('')}
+   ${stat.map((n,i)=>{const [x,y]=point(i,85);return `<text ${Glossary.attrs('stat'+i)} x="${x}" y="${y}" text-anchor="${i===0||i===3?'middle':i<3?'start':'end'}" dominant-baseline="middle">${n}</text>`}).join('')}
   </svg>`
  }
  function aside(d){
   const vals=typeof Stats==='undefined'?mods(d):Stats.base(d);
   const o=origins[d.origin],p=paths[d.path];
   let extra=step===0?`<button class="originBio20" data-do="originBio">${icon('book')}<b>${o[1]}</b><span>Chi tiết ›</span></button>`:step===1?`<b>Thiên phú · ${d.talents.length}/3</b><div class="bTags">${d.talents.map(i=>btn('tal:'+i,talents[i][0]+' ×')).join('')||'Chọn ba thiên phú từ các nhóm bất kỳ.'}</div><small>Bấm lại vào thiên phú đã chọn để bỏ.</small>`:`<b>${p[0]} · ${p[2]}</b><p>${tiers[d.path].join(' → ')}</p><small>${d.talents.map(i=>talents[i][0]).join(' · ')}</small>`;
-  return `<aside class="bPreview"><small>${books[d.campaign][0]}　/　${races[d.race]} tộc</small><h3 id="bName">${esc(d.name||'Vô danh')}</h3><div>${o[0]} · ${p[0]} · ${d.root>=0?roots[d.root][0]+' linh căn':'Chưa trắc linh căn'}</div>${birthRadar(vals)}<div class="bStats">${stat.map((n,j)=>'<span class="'+(filters[step]?.attr===j?'selectedStat19':'')+'">'+n+' <b>'+vals[j]+'</b></span>').join('')}</div>${extra}</aside>`
+  return `<aside class="bPreview"><small>${books[d.campaign][0]}　/　${races[d.race]} tộc</small><h3 id="bName">${esc(d.name||'Vô danh')}</h3><div>${o[0]} · ${p[0]} · ${d.root>=0?roots[d.root][0]+' linh căn':'Chưa trắc linh căn'}</div>${birthRadar(vals)}<div class="bStats">${stat.map((n,j)=>'<span '+Glossary.attrs('stat'+j)+' class="'+(filters[step]?.attr===j?'selectedStat19':'')+'">'+n+' <b>'+vals[j]+'</b></span>').join('')}</div>${extra}</aside>`
+ }
+ const genders=['Nam','Nữ'];
+ function identity(d){
+  return `<div class="shell birthShell">${header(books[d.campaign][0])}
+   <section class="sheet birthSheet identitySheet">
+    <div><div class="eyebrow">Bước 1 / ${d.campaign?5:4}</div><h2>Đặt tên nhân vật</h2></div>
+    <div class="identityFields">
+     <label for="hero">Đạo danh</label>
+     <div class="identityName"><input class="input" maxlength="20" id="hero" value="${esc(d.name)}" placeholder="Nhập đạo danh">${ib('rename','dice','Gieo tên khác')}</div>
+     <div id="genderLabel">Giới tính</div>
+     <div class="identityOptions" role="group" aria-labelledby="genderLabel">${genders.map((g,i)=>pickButton('gender:'+i,g,g===d.gender)).join('')}</div>
+     <div id="raceLabel">Chủng tộc</div>
+     <div class="identityOptions" role="group" aria-labelledby="raceLabel">${races.map((r,i)=>{
+       const [a,b]=racePairs[i];
+       return '<div class="raceChoice">'+pickButton('race:'+i,'<b>'+r+' tộc</b>',i===d.race)+'<small><span>'+Glossary.stat(a)+' +2</span> · <span>'+Glossary.stat(b)+' +1</span></small></div>'
+     }).join('')}</div>
+     ${meta.lives?btn('echo',d.carry>=0?'Tín vật · '+memoriesOfLife[d.carry][0]:'Tín vật','leaf'):''}
+    </div>
+    <div class="bHead bBottom">${btn('back','Quay lại','back')}${btn('forward','Tiếp theo','next','primary')}</div>
+   </section></div>`
  }
  function setupPage(){
-  if(owner!==draft){owner=draft;filters=[freshFilter(),freshFilter()];choosingStory=false;Ritual.reset(draft);draft.race??=0}
+  if(owner!==draft){owner=draft;filters=[freshFilter(),freshFilter()];choosingStory=false;Ritual.reset(draft);draft.race??=0;draft.gender??=genders[0]}
+  if(step===-2)return identity(draft);
   if(step===-1)return chapters();
   if(step===3)return professionPick();
   const d=draft,k=Object.keys(kind)[step];
   const heading=['Chọn xuất thân','Chọn ba thiên phú','Trắc linh căn và chọn đường tu'][step];
   const labels=step===0?originGroups:step===1?talents.filter((_,i)=>i%6===0).map(t=>t[1]):[];
 
-  let top=step===0?`<div class="bStrip"><label for="hero">Đạo danh</label><input class="input" maxlength="20" id="hero" value="${esc(d.name)}">${ib('rename','dice','Gieo tên khác')}${meta.lives?btn('echo',d.carry>=0?memoriesOfLife[d.carry][0]:'Tín vật','leaf'):''}</div><div class="bStrip"><b>Chủng tộc</b>${races.map((r,i)=>pickButton('race:'+i,r,i===d.race)).join('')}<small>${effect(...racePairs[d.race],2,1)}</small></div>`:step===2?`<div class="chosenPath"><b>${paths[d.path][0]} · ${paths[d.path][2]}</b><small>${tiers[d.path].join(' → ')}</small></div>`:'';
+  const top=step===2?`<div class="chosenPath"><b>${paths[d.path][0]} · ${paths[d.path][2]}</b><small>${tiers[d.path].join(' → ')}</small></div>`:'';
   const items=labels.length?matching(k,d):prices[k].map((v,i)=>i);
-  return `<div class="shell birthShell">${header(books[d.campaign][0])}<section class="sheet birthSheet"><div class="bHead"><div><div class="eyebrow">Bước ${step+1} / ${d.campaign?4:3} · ${available(k).length}/${prices[k].length} đã mở</div><h2>${heading}</h2></div><div class="row wrap">${btn('birthShop','Luân hồi các · '+meta.points+' ◇','book')}${btn('random',step===2?'Ngẫu nhiên đường tu':'Gieo ngẫu nhiên','dice')}</div></div>
+  return `<div class="shell birthShell">${header(books[d.campaign][0])}<section class="sheet birthSheet"><div class="bHead"><div><div class="eyebrow">Bước ${step+2} / ${d.campaign?5:4} · ${available(k).length}/${prices[k].length} đã mở</div><h2>${heading}</h2></div><div class="row wrap">${btn('birthShop','Luân hồi các · '+meta.points+' ◇','book')}${btn('random',step===2?'Ngẫu nhiên đường tu':'Gieo ngẫu nhiên','dice')}</div></div>
    <div class="bBody"><div class="bChoices">${top}${labels.length?filterRow(labels,items):""}${shelf(k,items,d)}${k==='origin'&&filters[0].group===6&&items.length?`<div class="originPerks"><div><b>${icon('shard')} Ủy thác tùy chọn</b><small>Nhận hoặc bỏ qua. Chọn Nghịch mệnh để nhân đôi thưởng, đổi lại trễ hạn có thể mất mạng.</small></div><div><b>${icon('book')} Sáu thiên phú riêng</b><small>Mở bằng mảnh ký ức trong nhóm Xuyên không. Đa nhiệm cho phép luyện hai công pháp.</small></div><div><b>${icon('crown')} Hào quang Đảo thời</b><small>${Dao.haloGoal} Mỗi ba lượt tăng sát thương, hồi máu và chặn đòn.</small></div></div>`:''}</div>${step===2?Ritual.orb(d):aside(d)}</div>
    <div class="bHead bBottom">${btn('back','Quay lại','back')}<small>◇ Giá mở vĩnh viễn bằng mảnh ký ức</small>${btn('forward',step===2&&!d.campaign?'Nhập thế':'Tiếp theo','next','primary',(step===1&&d.talents.length!==3||step===2&&!Ritual.ready()))}</div></section></div>`
  }
@@ -309,14 +330,22 @@ const Birth=(()=>{
     choosingStory=id==='stories';render();window.scrollTo(0,0);return true
   }
   if(id==='campaign'){
-    choosingStory=i!==3;draft.campaign=i;step=0;tab=Math.floor(draft.origin/8);
+    choosingStory=i!==3;draft.campaign=i;step=-2;tab=Math.floor(draft.origin/8);
     render();window.scrollTo(0,0);return true
   }
+  if(id==='back'&&(step===0||step===-2)||id==='forward'&&step===-2){
+    if(id==='forward'){
+      draft.name=draft.name.trim()||pick(names);
+      step=0;tab=Math.floor(draft.origin/8)
+    }else step=step===0?-2:-1;
+    render();window.scrollTo(0,0);return true
+  }
+  if(id==='gender'){draft.gender=genders[i];refreshDraft();return true}
   if(id==='race'){draft.race=i;refreshDraft();return true}
   if(id==='random'&&step>=0&&step<3){
    const picks=step<2?matching(step?'tal':'origin',draft).filter(n=>unlocked(step?'tal':'origin',n)&&(!step||draft.origin===48||!exclusive(n))):[];
    if(step<2&&picks.length<(step?3:1)){notify('Không đủ lựa chọn đã mở. Hãy bỏ bớt điều kiện lọc.');return true}
-   if(step===0){draft.origin=pick(picks);if(draft.origin!==48)draft.talents=draft.talents.filter(n=>!exclusive(n));tab=Math.floor(draft.origin/8);draft.race=rand(4)}
+   if(step===0){draft.origin=pick(picks);if(draft.origin!==48)draft.talents=draft.talents.filter(n=>!exclusive(n));tab=Math.floor(draft.origin/8)}
    if(step===1){const open=picks;draft.talents=Array.from({length:3},()=>open.splice(rand(open.length),1)[0]);tab=-1}
    if(step===2){draft.path=pick(available('path'))}
    render();return true

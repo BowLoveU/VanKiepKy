@@ -11,7 +11,7 @@ const Stats=(()=>{
  const life=()=>s.chron?.limit||78;
  const values=()=>{
    const mods=Gear.mods();
-   return base(s).map((x,i)=>x+mods[i]+Orders.boost(i)+(i===2?s.root27||0:0)+s.level+(s.chron?.study[i]||0))
+   return base(s).map((x,i)=>x+mods[i]+Orders.boost(i)+(i===2?s.root27||0:0)+s.level+(s.chron?.study[i]||0)+(s.points27?.[i]||0))
  };
  const practice=()=>Math.floor(values()[3]*1.4)+7*s.level;
  const growth=()=>s.level>=6?0:[18,65,110,180,270,380][s.level]+Math.min(6,Math.floor(values()[5]/5));
@@ -146,7 +146,8 @@ const Life=(()=>{
    const skills=['Gánh nước lên núi','Bước trên bè trúc','Ôn dưỡng kinh mạch','Giải nghĩa cổ văn','Đọc điềm sao','Giữ tâm trong mộng'];
    return '<div class="sectionHead"><h2>Rèn căn cốt</h2><small>Mỗi lần một năm</small></div><p class="copy">Mỗi môn có thể tự rèn thêm 20 điểm trong một kiếp. Trang bị và đột phá vẫn tiếp tục cộng chỉ số.</p><div class="decisionList">'+Stats.values().map((v,i)=>{
     const cost=service(s.chron.study[i]*11+5);
-    return btn('practice:'+i,'<span class="number">'+v+'</span><span><b>'+Stats.names[i]+' +1</b><small>'+skills[i]+' · '+(cost?cost+' linh thạch':'Miễn phí')+'</small></span><em>'+(s.chron.study[i]>=20?'Tối đa':cost>s.coin?'Thiếu tiền':'Rèn')+'</em>','','decision',s.chron.study[i]>=20||s.coin<cost)
+    const lock=s.chron.study[i]>=20?'Tối đa':cost>s.coin?'Thiếu tiền':'';
+    return '<div class="statLesson"><span class="number">'+v+'</span><div><b>'+Glossary.stat(i)+' +1</b><small>'+skills[i]+' · '+cost+' linh thạch</small></div>'+btn('practice:'+i,lock||'Rèn','','decision',!!lock,'Rèn '+Stats.names[i])+'</div>'
    }).join('')+'</div><br>'+btn('tab-train','Về tu hành','back')
  }
  function go(id,i){

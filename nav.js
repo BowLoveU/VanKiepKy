@@ -10,7 +10,7 @@ function campaignPick(){
  <small>Hai thiên truyện dùng chung ký ức luân hồi. Bấm Nhập thế sẽ thay lượt đang chơi. Có thể lưu mốc trước khi đổi truyện.</small></section></div>`;
 }
 function professionPick(){
- return `<div class="shell">${header(draft.campaign===3?'Tu tiên tự do':draft.campaign===2?'Tứ Châu':'Biển Vong Triều')}<section class="sheet setup"><div class="spread"><div><div class="eyebrow">Bước 04 / 04</div><h2>Nghề mưu sinh</h2></div>${btn('random','Gieo ngẫu nhiên','dice')}</div>
+ return `<div class="shell">${header(draft.campaign===3?'Tu tiên tự do':draft.campaign===2?'Tứ Châu':'Biển Vong Triều')}<section class="sheet setup"><div class="spread"><div><div class="eyebrow">Bước 05 / 05</div><h2>Nghề mưu sinh</h2></div>${btn('random','Gieo ngẫu nhiên','dice')}</div>
  <div class="cards career">${(draft.campaign===3?Free.jobs():draft.campaign===2?wJobs():professions).map(([t,v],i)=>card('job:'+i,t,v,draft.job===i)).join('')}</div>
  <h3>Độ khó giao đấu</h3><div class="picks">${diffNames.map((t,i)=>btn('diff:'+i,t,'',i===draft.diff?'picked':'')).join('')}</div>
  <p class="preview">${['Địch giảm 20% máu và công. Hợp để tìm hiểu truyện.','Sức mạnh địch ở mức tiêu chuẩn. Có thể đi hết truyện bằng con đường hòa bình.','Địch tăng 32% máu và công. Thêm 1 mảnh ký ức khi kết kiếp.'][draft.diff]}</p>

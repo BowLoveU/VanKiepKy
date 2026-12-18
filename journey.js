@@ -124,7 +124,7 @@ const Stock=(()=>{
    });
    p.bag.forEach(id=>{
      const [name,t]=Gear.items[id],j=p.worn.indexOf(id);
-     row(group[t],art(id),name,info(id),btn('bagView:'+id,j<0?'Xem':'Đang đeo','',''+(j<0?'':'equipped16')))
+     row(group[t],art(id),name,Glossary.equipment(info(id)),btn('bagView:'+id,j<0?'Xem':'Đang đeo','',''+(j<0?'':'equipped16')))
    });
    if(!types.includes(bagTab))bagTab=0;
    return `<div class="sectionHead"><h2>Túi đồ</h2><small>${used()} / ${cap()} ô</small></div>

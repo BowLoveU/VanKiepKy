@@ -67,14 +67,14 @@ const Desk=(()=>{
  const n=Stage27.need();
  const vital=(label,value,max,kind)=>{
   const complete=!(max>0);
-  return `<div class="hud27-vital ${kind}"><span>${label}</span><progress aria-label="${label}" max="${complete?1:max}" value="${complete?1:value}"></progress><b>${complete?'Viên mãn':`${value}/${max}`}</b></div>`;
+  return `<div class="hud27-vital ${kind}"><span ${Glossary.attrs(kind==='health'?'hp':'xp')}>${label}</span><progress aria-label="${label}" max="${complete?1:max}" value="${complete?1:value}"></progress><b>${complete?'Viên mãn':`${value}/${max}`}</b></div>`;
  };
- const brief=Stats.values().map((value,i)=>'<span title="'+Stats.names[i]+'">'+['Thân','Pháp','Căn','Ngộ','Vận','Thức'][i]+' <b>'+value+'</b></span>').join('');
+ const brief=Stats.values().map((value,i)=>'<span '+Glossary.attrs('stat'+i)+' aria-label="'+Stats.names[i]+' '+value+'">'+['Thân','Pháp','Căn','Ngộ','Vận','Thức'][i]+' <b>'+value+'</b></span>').join('');
  return `<header class="hud hud27"><button data-do="home" class="crest" title="Về trang chủ">${seal}<span><b>Vạn Kiếp Ký</b><small>${Road.at()} · Kiếp ${meta.lives+Number(alive())}</small></span></button>
  <button data-do="tab-hero" class="who" title="${esc(s.name)}"><b>${esc(s.name)}</b></button>
- <div class="hud27-stage"><span>${esc(Stage27.title())}</span><small>${s.age} / ${Stats.life()} tuổi</small></div>
+ <div class="hud27-stage"><span ${Glossary.attrs('realm')}>${esc(Stage27.title())}</span><small ${Glossary.attrs('age')}>${s.age} / ${Stats.life()} tuổi</small></div>
  <div class="hud27-vitals">${vital('Sinh lực',s.hp,s.max,'health')}${vital('Tu vi',s.xp,n,'cultivation')}</div>
- <div class="spirit23" aria-label="Căn cốt">${brief}</div><div class="purse">${icon('coin')} ${s.coin}<small>Linh thạch</small></div>
+ <div class="spirit23" aria-label="Căn cốt">${brief}</div><div class="purse" ${Glossary.attrs('coin')}>${icon('coin')} ${s.coin}<small>Linh thạch</small></div>
  <div class="tools">${ib('files','save','Bản lưu')+ib('help','help','Cách chơi')+(s.carry>=0?ib('echo','leaf','Tín vật'):'')+tools()+ib('home','home','Trang chủ')}</div></header>`
  }
  function dock(){
@@ -123,9 +123,9 @@ const Desk=(()=>{
   const t=Bazaar.town(),options=Bazaar.goods(sub),buy=sub==='buy',sell=sub==='sell';
   const tabs=Object.keys(goodsTabs).slice(0,wMode()?5:seaMode()?4:3);
   return title('Phường thị',Road.at())+`<div class="tradeTabs">${tabs.map(k=>btn('mart-'+k,goodsTabs[k],'','mt-'+k+(sub===k?' active':''))).join('')}</div>
-   <div class="money">${[...['coin','pill'],...(s.campaign?['herb','ore']:[])].map(k=>'<span><b>'+s[k]+'</b> '+labels[k]+'</span>').join('')}</div>
+   <div class="money">${[...['coin','pill'],...(s.campaign?['herb','ore']:[])].map(k=>'<span><b>'+s[k]+'</b> '+Glossary.resource(labels[k])+'</span>').join('')}</div>
    <div role="status" class="cycle ${result?'dealDone':''}">${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới'+(result?'':' · Mỗi đợt kéo dài 1–3 năm'):sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Dùng tài nguyên đang có · Không mất năm'}</div>
-   ${Stock.shop(options,sub)}<div class="merchandise">${options.map((x,i)=>(buy||sell)&&!Stock.accept(x)?'':`<div class="itemLine"><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${esc(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,buy?'Mua · '+x.price:sell?'Bán · +'+x.price:sub==='house'?'Xây':sub==='relic'?'Rèn':'Thực hiện',buy||sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`).join('')}</div>`;
+   ${Stock.shop(options,sub)}<div class="merchandise">${options.map((x,i)=>(buy||sell)&&!Stock.accept(x)?'':`<div class="itemLine"><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${Glossary.equipment(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,buy?'Mua · '+x.price:sell?'Bán · +'+x.price:sub==='house'?'Xây':sub==='relic'?'Rèn':'Thực hiện',buy||sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`).join('')}</div>`;
  }
  function feed(){
   return title('Nhật ký',s.log.length+' ghi chép')+`<div class="row wrap">${wMode()?btn('ledger','Sổ đời','book'):''}${btn('archive','Luân hồi các','crown')+btn('files','Bản lưu','save')}</div>`+logs();

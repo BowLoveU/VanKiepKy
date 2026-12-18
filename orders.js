@@ -106,14 +106,14 @@ const Orders=(()=>{
  }
  function progress(){
    const g=get(),a=list()[g.id],n=thresholds[g.rank];
-   return `<div class="orderHead"><div><h3>${a[0]}</h3><span>${ranks[g.rank]} · ${Stats.names[a[2]]} +${g.rank}</span></div><div><b>${g.credit}</b> cống hiến</div></div>
+   return `<div class="orderHead"><div><h3>${a[0]}</h3><span>${ranks[g.rank]} · ${Glossary.stat(a[2])} +${g.rank}</span></div><div><b>${g.credit}</b> cống hiến</div></div>
     <div class="rank20">${ranks.slice(1).map((t,i)=>'<span class="'+(i<g.rank?'obtained':'')+'">'+(i<g.rank?'✓ ':'')+t+'</span>').join('')}</div>
     <div class="orderLine"><b>Công trạng · ${g.total}${n?' / '+n:''}</b><span>${n?'Lên '+ranks[g.rank+1]+' · Cần '+Birth.realm(s.path,g.rank-1)+' · Nộp '+fees[g.rank]+' cống hiến':'Đã lập '+g.works+' công trình'}</span></div>`
  }
  function side(){
   const g=get(),a=list()[g.id];
   return `<section class="orderSide"><h3>${a?a[0]:'Sơn môn'}</h3><p>${a?a[6]:'Mỗi người chỉ được theo một phái. Sứ giả nhận đệ tử tại mọi vùng. Bấm vào một phái để xem quyền lợi trước khi bái sư.'}</p>
-  ${a?'<small>Đại điện · '+Road.all()[a[1]]+'</small><p>'+Stats.names[a[2]]+' +'+g.rank+' · '+g.jobs+' việc đã xong</p>':''}
+  ${a?'<small>Đại điện · '+Road.all()[a[1]]+'</small><p>'+Glossary.stat(a[2])+' +'+g.rank+' · '+g.jobs+' việc đã xong</p>':''}
   ${g.parcel?'<p>Đưa thư đến '+Road.all()[g.parcel.to]+' trước khi bước sang tuổi '+(g.parcel.due+1)+'.</p>'+btn('tab-map','Xem đường đi','map'):''}</section>`
  }
  function card(id,name,detail,ic,label,lock=false){
