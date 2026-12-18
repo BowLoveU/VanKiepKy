@@ -181,11 +181,11 @@ const Dao=(()=>{
    if(!active().includes(selected))focus();
    const first=owned()[0];
    return '<div class="sectionHead"><h2>Công pháp</h2>'+bag()+'</div>'+
-     (d.main<0?`<div class="daoBox empty17"><section class="manual">
-       <small>TÀNG KINH CÁC　 /　 CHƯA TU CHÍNH</small><h2>${first==null?'Một trang còn khuyết':'Bí kíp chưa mở'}</h2>
-       <p>${first==null?'Ngươi nhận ra hàng chữ mờ trên mảnh lụa. “Ta để lại chân truyền nơi sơn thủy giao nhau. Nếu có duyên, ắt gặp.”':'Ngươi đang giữ '+owned().length+' bộ công pháp. Mở sách để xem ngũ hành và chọn bộ đầu tiên.'}</p></section>
-       ${first==null?'':`<button class="bookTile17" data-do="bookView:${first}">${bookArt(first)}<span><b>${names[first]} (Công pháp)</b><small>${element(first)} · ${detail(first,d.books[first])}</small></span><strong>Sử dụng →</strong></button>`}
-       <p>Để đột phá cảnh giới, hãy học một công pháp. Lần học đầu tiên không gây phản phệ.</p>
+     (d.main<0?`<div class="daoBox empty17">
+       <section class="unopened28"><h3>${first==null?'Chưa có bí kíp':'Bí kíp chưa mở'}</h3>
+       <span>${first==null?'Du ngoạn và chọn cảm ngộ để tìm công pháp.':'Chọn bí kíp để tu chính. Lần đầu học không gây phản phệ.'}</span></section>
+       ${first==null?'':`<button class="bookTile17" data-do="bookView:${first}">${bookArt(first)}<span><b>${names[first]}</b><small>${element(first)} · ${detail(first,d.books[first])}</small></span><strong>Sử dụng →</strong></button>`}
+       <small>Cần học một công pháp trước khi đột phá cảnh giới.</small>
        ${owned().length<6?`<div class="upgradeLine"><span>${searchText()}</span>${findMore()}</div>`:''}</div>`:library(selected))
  }
  function shelf(){
@@ -252,22 +252,47 @@ const Dao=(()=>{
    notify(id==='bookPause'?'Đã dừng tu phụ':s.log[0].title+' · '+s.log[0].body)
  }
  const canStudy=()=>active().some(j=>s.dao.books[j].r<4&&!ready(s.dao.books[j]))||here()&&s.dao.sys.busy&&s.dao.sys.id===3;
+ // A personal seal for each manual. Colours follow the elemental stance.
+ const emblems=[
+   '<path d="M40 72L76 27L94 16L88 37L49 79Z M30 63L58 88 M42 77L28 92 M21 90L30 99 M47 71L87 26"/><path d="M15 58Q36 38 60 34M60 73Q86 64 101 42" fill="none"/>',
+   '<path d="M28 78C48 53 25 28 60 28S72 53 92 78L98 85H22Z M51 28V25A9 9 0 0 1 69 25V28 M47 85Q60 107 73 85 M34 69H86M39 45H81"/><path d="M60 48L68 57L60 66L52 57Z M24 44Q15 55 21 66 M96 44Q105 55 99 66" fill="none"/>',
+   '<path d="M60 93Q60 49 92 27 M58 76C44 42 23 61 16 44Q20 81 58 76Z M62 63Q52 20 101 18Q100 61 62 63Z M60 93Q73 69 101 72Q91 95 60 93Z"/><path d="M31 58L58 76M62 62L86 33M39 93H80" fill="none"/>',
+   '<path d="M73 15L28 68H55L43 106L92 51H65Z"/><path d="M41 29Q13 41 16 74M79 91Q109 77 104 47M33 22Q9 35 8 54M88 98Q105 90 112 70" fill="none"/>',
+   '<path d="M12 81Q30 76 45 45C58 19 89 25 96 51Q82 40 74 53Q63 74 91 76L106 76Q77 101 42 89Q23 82 12 81Z"/><path d="M25 82Q45 79 55 53Q61 38 75 38M38 83Q52 84 61 69Q68 80 79 82M33 39L37 32 M22 58L25 52" fill="none"/>',
+   '<path d="M78 20A41 41 0 1 0 100 70A36 36 0 0 1 78 20Z"/><path d="M71 47C64 57 58 63 58 69A13 13 0 0 0 84 69C84 63 78 57 71 47Z M94 31V47M86 39H102"/>'
+ ];
+ function sealArt(i,b){
+   return `<div class="seal28">
+     <h3>${names[i]}</h3>
+     <div class="sigil28" aria-hidden="true">
+       <svg viewBox="0 0 120 120" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" fill-opacity=".2">
+         <circle cx="60" cy="60" r="58" stroke-width=".8" fill="none" opacity=".38"/>
+         <circle cx="60" cy="60" r="54" stroke-width="2" stroke-dasharray=".1 6" opacity=".6" fill="none"/>
+         ${emblems[i]}
+       </svg>
+       <i></i><i></i><i></i><i></i><i></i>
+     </div>
+     <div class="rank28"><b>${ranks[b.r]}</b>${btn('bookRanks:'+i,'Xem 5 cấp')}</div>
+   </div>`
+ }
  function library(i){
    const d=s.dao,b=d.books[i],main=d.main===i,m=rate(),max=b.r===4;
-   return `<div class="daoBox">
+   return `<div class="daoBox library28">
      ${m===3?`<div class="bookDuo17">${active().map(n=>btn('bookFocus:'+n,(n===d.main?'Chính':'Phụ')+' · '+names[n]+(ready(d.books[n])?' ◆':''),'',n===i?'primary':'')).join('')}</div>`:''}
-     <section class="manual">
-       <div class="spread"><div class="detailName">${bookArt(i)}<div><small>${main?'TU CHÍNH':'TU PHỤ'}　 /　${grades[b.g]} phẩm</small><h2>${names[i]} (Công pháp)</h2></div></div>
-       ${btn('bookElements:'+i,'Hệ '+element(i),'leaf','nature17')}</div>
-       <div class="steps">${ranks.map((n,k)=>'<span class="'+(k<=b.r?'mastered':'')+'">'+n+'</span>').join('')}</div>
-       <div class="spread"><p>${detail(i,b)}</p>${btn('bookRanks:'+i,'Xem 5 cấp','book','nature17')}</div>
-       ${max?'<b>Đã đạt Tông sư</b>':meter('Kinh nghiệm',Math.floor(b.x*m/3),goal[b.r]*m)}
-       <small>Giới hạn · ${Birth.realm(s.path,caps[b.g])} (bậc ${caps[b.g]+1}/7)　·　${m===3?'Song tu':'Đơn tu'}　·　${s.coin} linh thạch</small>
+     <section class="folio28 element28-${elements[i]}">
+       ${sealArt(i,b)}
+       <div class="facts28">
+         <div class="spread"><b>${main?'Tu chính':'Tu phụ'} · ${grades[b.g]} phẩm</b>${btn('bookElements:'+i,'Hệ '+element(i),'leaf')}</div>
+         <strong>${detail(i,b)}</strong>
+         ${max?'<b>Đã đạt Tông sư</b>':meter('Kinh nghiệm',Math.floor(b.x*m/3),goal[b.r]*m)}
+         <small>Giới hạn · ${Birth.realm(s.path,caps[b.g])} (${caps[b.g]+1}/7) · ${m===3?'Song tu':'Đơn tu'} · ${s.coin} linh thạch</small>
+       </div>
+       <div class="study28">
+         ${ready(b)?btn('bookBreak:'+i,b.g===3?'Đột phá · Độ kiếp':'Đột phá · '+ranks[b.r+1],'mountain','primary golden16'):''}
+         <div class="durations28"><b>Chuyên tu</b>${[1,5,10].map(n=>btn(n===1?'bookTrain':'bookTrain:'+n,n+' năm','',n===1?'primary':'',!canStudy())).join('')}</div>
+         <small>+${studyXP()} kinh nghiệm mỗi bộ · Qua năm +${2+5*has(67)} · Tu vi lần tới ${trainingRate()}%</small>
+       </div>
      </section>
-     <div class="row wrap">
-     ${ready(b)?btn('bookBreak:'+i,b.g===3?'Đột phá · Độ kiếp':'Đột phá · '+ranks[b.r+1],'mountain','primary golden16'):''}
-     ${[1,5,10].map(n=>btn(n===1?'bookTrain':'bookTrain:'+n,'Chuyên tu · '+n+' năm',n===1?'mountain':'',n===1?'primary':'',!canStudy())).join('')}
-     <small>+${studyXP()} kinh nghiệm mỗi bộ · Qua năm +${2+5*has(67)} · Tu vi lần tới ${trainingRate()}%</small></div>
      ${upgrade(i,b)}
      <small>Đủ điểm phải tự đột phá. Du ngoạn thêm 3–12 điểm. Thắng trận +${12+18*has(63)}. Song tu cần gấp 3 kinh nghiệm mỗi bộ.</small>
      ${dual()?'<small>Đã mở song tu · '+(d.physique?'Thể chất Song mạch':'Thiên phú')+'</small>':btn('awakening','Khai Song mạch · Cần Căn cơ và Thần thức cơ bản ≥ 19','leaf','',!eligible())}

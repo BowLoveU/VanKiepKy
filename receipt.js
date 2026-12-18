@@ -83,11 +83,8 @@ const Receipt=(()=>{
        }else misc.push(p)
      }
    }
-   const story=prose.flatMap(Reading.lines).map(p=>{
-     const words=p.split(/(\s+)/);
-     return '<p class="telling17">'+words.map((w,i)=>i%2?w:'<i>'+esc(w)+'</i>').join('')+'</p>'
-   }).join('');
-   const block=(k,list)=>list.length?'<div class="notes21"><b>'+k+'</b><span>'+[...new Set(list)].map(esc).join(' · ')+'</span></div>':'';
+   const story=prose.flatMap(Reading.lines).map(p=>'<p class="telling17">'+Reading.inline(p,true)+'</p>').join('');
+   const block=(k,list)=>list.length?'<div class="notes21"><b>'+k+'</b><span>'+[...new Set(list)].map(p=>Reading.inline(p)).join(' · ')+'</span></div>':'';
    const order=['Tu vi','Kinh nghiệm','Sinh lực','Linh thạch'];
    const rows=Array.from(groups).sort(([a],[b])=>(order.indexOf(a)+5)%5-(order.indexOf(b)+5)%5).map(([name,g])=>'<details><summary>'+esc(name)+' <strong class="'+(g.n<0?'minus21':'')+'">'+signed(g.n)+'</strong></summary>'+g.rows.map(row=>'<div>'+esc(row)+'</div>').join('')+'</details>').join('');
    if(compact)return '<div class="receipt21 combat21">'+story+(rows?'<div class="totals21">'+rows+'</div>':'')+block('Vật phẩm',items)+block('Ghi chú',misc)+'</div>';

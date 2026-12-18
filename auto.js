@@ -9,7 +9,7 @@ const Auto=(()=>{
   'Thủ thế trước đòn mạnh và dùng bùa hộ mệnh khi nguy cấp. Vẫn tung tuyệt kỹ khi đủ khí.'
  ];
  const pace=1500;
- let timerId,held=false;
+ let timerId,held=false,pendingStrike=null;
  function valid(r){
   const a=r.auto,b=r.battle,v=r.victory18;
   if(!Clash.valid(b)||!Clash.valid(v?.b))return false;
@@ -94,6 +94,16 @@ const Auto=(()=>{
   dlg.showModal();dlg.scrollTop=0
  }
  function go(id,i){
+  if(id==='battleDetail28'){
+   const b=s.battle;
+   if(!b||dlg.open)return true;
+   modal=id;
+   dlg.innerHTML='<div class="spread modalHead"><h2>Thế trận</h2>'+ib('close','close','Đóng')+'</div>'+
+    '<div class="readout28">'+Clash.banner(b)+insight()+
+    '<p>'+esc(document.querySelector('.score28 .trait18').textContent)+'</p><p><b>'+esc(b.name)+'</b> · '+
+    esc(Gear.forecast(b).replace(/^Địch · /,''))+'</p></div>';
+   dlg.showModal();dlg.scrollTop=0;return true
+  }
   if(id==='arts26'||id==='art26'){
    if(mode!=='play'||!alive()||!s.battle||!s.level)return true;
    if(id==='arts26'){
@@ -116,6 +126,12 @@ const Auto=(()=>{
  }
  function tick(){
   clearTimeout(timerId);
+  // Consume a resolved move once. Settings, pause and reload also rebuild the DOM.
+  const move=pendingStrike;
+  pendingStrike=null;
+  if(move&&mode==='play'&&(s.battle===move.b||s.victory18?.b===move.b)){
+   Arena28.play(move.actor,Math.min(990,pace/config().speed),move.hit)
+  }
   if(typeof mode==='undefined'||mode!=='play'||!alive()||!s.battle||s.battle.paused||document.hidden||dlg.open)return;
   const run=s,b=s.battle;
   const loop=()=>{
@@ -151,11 +167,28 @@ const Auto=(()=>{
    <div class="autoTip">Thay đổi được lưu ngay cho kiếp này.${s.battle?' Trận đấu dừng khi mở bảng này.':''}</div>
   </section>`
  }
+ // A defeat removes the battle immediately. Keep only the old, inert view for the last blow.
+ function showDefeat(){
+   if(!pendingStrike||s.battle||s.victory18||pendingStrike.actor!=='enemy'||!pendingStrike.hit)return false;
+   const desk=app.querySelector('.desk.d-duel');
+   if(!desk?.querySelector('.arena28')||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return false;
+   pendingStrike=null;
+   const duration=Math.min(800,pace/config().speed);
+   desk.inert=true;
+   Arena28.play('enemy',duration,true);
+   setTimeout(()=>{if(desk.isConnected)render()},duration);
+   return true
+ }
  // Capture the settled fight without putting a live enemy back into the turn loop.
  function resolve(i){
    const b=s.battle;if(!b)return;
    const trait=Gear.forecast(b),first=s.log[0],points=meta.points;
+   const ours=Clash.ours(b),turn=b.turn;
    strike(i);
+   const hit=b.note.split(' · ').some(part=>damageText.test(part));
+   if(b.turn>turn&&(!ours||i!==3||hit)){
+    pendingStrike={b,actor:ours?'player':'enemy',hit}
+   }
    if(b.hp!==0||s.battle)return;
    const entries=s.log.slice(0,s.log.indexOf(first)<0?10:s.log.indexOf(first)).reverse();
    const changes=entries.slice(1).flatMap(e=>[e.title,...e.body.split(/ • | · /)]);
@@ -165,6 +198,20 @@ const Auto=(()=>{
    s.victory18={b,trait,reward:earned.join('  ·  ')||'Đã hoàn tất thử thách',details};
    s.outcome16=null;s.excursion=null
  }
+ const damageText=/^(Gây|Bạo kích) (\d+) sát thương$/;
+ function roundLine(r,n,b){
+  const parts=r.split(' · '),actor=parts.shift();
+  const mine=actor==='Ngươi',enemy=actor==='Địch';
+  const side=mine?'mine22':enemy?'foe22':'';
+  const who=mine?s.name:enemy?b.name:actor;
+  if(enemy&&parts[0]==='Xuất chiêu'&&/sói|dạ lang/i.test(b.name))parts[0]='Cắn';
+  const text=parts.map(part=>{
+   const match=damageText.exec(part);
+   if(!match)return esc(part);
+   return (match[1]==='Bạo kích'?'Bạo kích ':'')+'→ <strong>'+esc(mine?b.name:s.name)+' −'+match[2]+' máu</strong>';
+  });
+  return '<div class="'+side+'"><b>Lượt '+n+'</b><span>'+[esc(who),...text].join(' · ')+'</span></div>'
+ }
  function arena(){
   const a=config(),v=s.victory18,b=s.battle||v.b,paused=!!b.paused,ring=Gear.aura();
   const legacy=!!v&&!b.flow22,flow=Clash.state(b),heroTurn=Clash.ours(b);
@@ -172,12 +219,14 @@ const Auto=(()=>{
   const aura=ring<0?'':!Gear.compatible(ring)?'Hào quang '+races[ring]+' · Chỉ nhận nội tại':skills[ring]+' · '+(heroTurn&&flow.hero%3===2?'Thi triển lượt này':'Kích hoạt khi ra tay lần '+(Clash.state(b).hero+3-Clash.state(b).hero%3));
   const timing=(b.turn?pace:Math.max(pace,1700))/a.speed,turn=b.turn;
   const trait=(v?v.trait:Gear.forecast(b)).replace(/^Địch · /,'');
-  const rounds=(b.rounds||[]).map((r,n)=>'<div class="'+(r.startsWith('Địch · ')?'foe22':r.startsWith('Ngươi · ')?'mine22':'')+'"><b>Lượt '+(turn-n)+'</b><span>'+esc(r)+'</span></div>').reverse().join('');
+  const rounds=(b.rounds||[]).map((r,n)=>roundLine(r,turn-n,b)).reverse().join('');
   return `<div class="duelBox${paused?' duelPause':''}" style="--duelPace:${timing}ms">
+    <div class="field28">${Arena28.draw(b)}${v?'':btn('battleDetail28','Thế trận','book','detail28')}</div>
+    <section class="score28">
     <div class="duelTools">
-     <h2>Giao đấu <small>· Lượt ${v?turn:b.turn+1}</small></h2>
+     <h2>Giao đấu <small>· Lượt ${turn||1}</small></h2>
      ${v?'<b class="won18">Đã kết thúc</b>':btn('pauseFight',paused?'Tiếp tục':'Tạm dừng','','autoPause')+speedBar(a)+btn('battleSettings','Cài đặt','pill','autoOpen')+
-     '<div class="pace18"><b>'+(paused?(heroTurn?'Lượt của ngươi':'Lượt của địch'):heroTurn?'Ngươi · '+name(choose(b)):'Địch · Xuất chiêu')+'</b><div class="duelProgress"><i></i></div></div>'}
+     '<div class="pace18"><b>'+(turn?'Kế tiếp · ':'Mở trận · ')+(heroTurn?'Ngươi':'Địch')+'</b><div class="duelProgress"><i></i></div></div>'}
     </div>
     ${Clash.banner(b)}
     <div class="duelBoard">
@@ -203,7 +252,8 @@ const Auto=(()=>{
      ${v?`<article class="reward18"><strong>${icon('crown')} Chiến thắng · Phần thưởng</strong>${Receipt.html({t:'Chiến thắng',body:[v.reward,v.details].filter(Boolean).join(' · ')},true)}</article>`:''}
     </div>
     ${v?btn('confirmFight','Xác nhận','next','primary confirmFight18'):''}
+    </section>
    </div>`
  }
- return {resolve,go,tick,arena,settings,modifiers,record,valid,choose,insight}
+ return {resolve,go,tick,arena,settings,modifiers,record,valid,choose,insight,showDefeat}
 })();

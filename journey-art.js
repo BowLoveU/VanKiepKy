@@ -21,6 +21,13 @@ function journeyArt(method){
   </g>`;
  }
  function walk(){
+  if(method==='air')return `<g class="ja-ship ja-air">
+   <g class="ja-float">
+    ${wake(195,124)}
+    <path d="M98 161Q182 158 272 151L304 151L274 157Z" fill="#c3f4fc"/>
+    <path d="M144 155L150 164M119 160L144 159" stroke="#e9bd76" stroke-width="3"/>
+    ${avatar()}
+   </g></g>`;
   return `<path d="M28 159Q220 156 412 159Q220 161 28 159" fill="#dfbd78" opacity=".28"/>
    <g class="ja-walker">
     <ellipse cx="220" cy="158" rx="42" ry="4" fill="#dfbd78" opacity=".22"/>

@@ -120,8 +120,10 @@ body:has(.world):before{background:linear-gradient(105deg,#092824bd,#0f3538cc 60
 .roadRow .resumeRoad{background:#973a27;border-color:#973a27}.routeList{margin-bottom:9px}.roadRow{padding:11px}.paper .roadRow small{font-size:14px}
 .dock{gap:0;border-top:1px solid #cfa460;border-bottom:none;background:#0e2e30;padding:0 2vw;box-shadow:0 -3px 14px #05222045}
 .dock button{position:relative;flex:1;max-width:172px;flex-direction:column;color:#eddcbc;gap:5px;padding:12px 3px;border:0;border-radius:0;border-top:3px solid transparent;font-size:16px}
-.dock svg{width:25px;height:25px}.dock button[aria-current],.dock button[aria-current]:hover{color:#ffda8b;background:linear-gradient(#d8ab5340,#c8994612);border-top:3px solid #f9cd72}
-.desk .dock button:not([aria-current]):hover:not(:disabled){border-top:3px solid transparent;background:#fff4d214;color:#fff5da;transform:none}.dock button:disabled{opacity:.5}.dock i{width:8px;height:8px;background:#ffb351;box-shadow:0 0 8px #ffcf79;position:absolute;top:12px;left:calc(50% + 16px);border-radius:50%}
+.dock svg{width:25px;height:25px}.dock button[aria-current]{color:#ffda8b;background:linear-gradient(#d8ab5340,#c8994612);border-top-color:#f9cd72}
+.desk .dock button{transition-property:color,background-color,border-color,box-shadow}
+.desk .dock button:hover:not(:disabled){transform:none}
+.desk .dock button:not([aria-current]):hover:not(:disabled){background:#fff4d214;color:#fff5da}.dock button:disabled{opacity:.5}.dock i{width:8px;height:8px;background:#ffb351;box-shadow:0 0 8px #ffcf79;position:absolute;top:12px;left:calc(50% + 16px);border-radius:50%}
 .askText{margin:24px 0;max-width:580px}.confirmRow{justify-content:flex-end;flex-wrap:wrap}
 @media(prefers-reduced-motion:no-preference){.enterPage{animation:arrive .23s ease-out}@keyframes arrive{from{opacity:.65;transform:translateY(5px)}}}
 @media(max-height:780px){
@@ -140,3 +142,13 @@ body:has(.world):before{background:linear-gradient(105deg,#092824bd,#0f3538cc 60
 .artTools{padding:0}.dock{display:grid;grid-template-columns:repeat(4,1fr);padding:0}.dock:has(button:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}.dock button{flex-direction:row;max-width:none;padding:8px 0;font-size:12px;border-top-width:2px}.dock svg{width:16px;height:16px}
 .money{gap:10px;font-size:14px}.tileIcon{width:31px;height:31px}.decision,.routeAction,.roadRow,.itemLine{gap:8px;padding:9px}.itemLine button,.roadRow button{min-width:0;padding:9px 7px;font-size:14px}.roadRow button svg,.itemLine button svg{display:none}.roadRow>div:last-child{min-width:91px}.askText{font-size:17px}.sectionHead h2{font-size:24px}.sectionHead small{max-width:43%}
 }
+
+#gamePrompt{width:min(440px,92vw);max-height:90dvh;padding:clamp(20px,4vw,30px);border-radius:10px;overflow-wrap:anywhere}
+#gamePrompt h2{font:700 clamp(21px,4vw,25px)/1.4 var(--serif);color:#552310;margin:0}
+#gamePrompt p{font:16px/1.6 system-ui;color:#382414;margin:12px 0 22px}
+#gamePrompt div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;border-top:1px solid #85502266;padding-top:16px}
+#gamePrompt button{min-height:44px;padding:9px 16px;font:600 16px/1.3 system-ui;transform:none}
+#gamePrompt button[hidden]{display:none}
+#gamePrompt button:not(.primary){color:#512916;background:#fff3d344;border:1px solid #966331}
+#gamePrompt button:hover{filter:brightness(1.15)}
+#gamePrompt button:focus-visible{outline:2px solid #452817;outline-offset:3px}

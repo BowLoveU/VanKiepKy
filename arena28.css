@@ -1,0 +1,55 @@
+.arena28 {
+ width:100%;height:100%;position:relative;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 24%,#719198,#334b60 56%,#192335);
+ pointer-events:none;
+}
+.arena28 .a28-moon {
+ position:absolute;left:50%;top:20%;width:12%;aspect-ratio:1;transform:translate(-50%,-50%);
+ background:#f1e8cf;border-radius:100%;box-shadow:0 0 30px #fff7ce99,0 0 60px #fff7ce44;
+}
+.arena28>svg.a28-land,.arena28>svg.a28-fight {
+ position:absolute;inset:0;width:100%;height:100%;display:block;stroke:none;fill:none;
+}
+.arena28 .a28-fight .avatar24>ellipse[cy="407"] {display:none}
+.arena28 .a28-spark,.arena28 .a28-cut,.arena28 .a28-wake {
+ opacity:0;filter:drop-shadow(0 0 4px #def8ff);
+}
+.arena28 .a28-step,.arena28 .a28-model {transform-origin:102px 221px}
+.arena28 .a28-model {transform-origin:0 221px}
+.arena28 .a28-model [data-worn="0"] {transform-origin:65px 219px}
+.arena28.a28-hit .a28-acts .a28-step {animation:a28-strike var(--strike28) ease-in-out}
+.arena28.a28-hit .a28-acts .a28-model [data-worn="0"] {animation:a28-weapon var(--strike28) ease-in-out}
+.arena28.a28-hit .a28-acts .a28-wake {animation:a28-wake var(--strike28) linear}
+.arena28.a28-hit .a28-acts .a28-cut {animation:a28-cut var(--strike28) ease-out}
+.arena28.a28-hit .a28-acts .a28-spark {animation:a28-burst var(--strike28) ease-out}
+.arena28.a28-hit .a28-fight>g:not(.a28-acts) .a28-model {animation:a28-recoil var(--strike28) ease-out}
+.arena28.a28-miss .a28-acts .a28-model {animation:a28-focus var(--strike28) ease-in-out}
+@keyframes a28-strike {
+ 14% {transform:translateX(-13px) rotate(-5deg)}
+ 42%,50% {transform:translate(177px,-5px) rotate(8deg)}
+ 83% {transform:translateX(-5px)}
+}
+@keyframes a28-weapon {
+ 15% {transform:rotate(45deg)}
+ 44%,51% {transform:rotate(-73deg)}
+}
+@keyframes a28-wake {0%,18%,47%,100%{opacity:0}35%{opacity:.85}}
+@keyframes a28-cut {
+ 0%,33% {opacity:0;transform:translate(-22px,-9px) scale(.6)}
+ 41%,49% {opacity:1;transform:none}
+ 63%,100% {opacity:0;transform:translate(10px,8px)}
+}
+@keyframes a28-burst {
+ 0%,40% {opacity:0;transform:scale(.2)}
+ 44% {opacity:1;transform:scale(.8)}
+ 62%,100% {opacity:0;transform:scale(1.3)}
+}
+@keyframes a28-recoil {
+ 0%,41% {transform:none}
+ 49% {transform:translate(-15px,-3px) rotate(-8deg);filter:brightness(1.9)}
+ 71% {transform:none;filter:none}
+}
+@keyframes a28-focus {40%{transform:translateY(-6px);filter:drop-shadow(0 0 7px #8cd4c7)}}
+@media(prefers-reduced-motion:reduce) {
+ .arena28 .a28-fight * {animation:none!important}
+}

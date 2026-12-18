@@ -95,12 +95,16 @@ function bookmarks(){
 }
 function slotAction(id,i){
  if(id==='mark'){
- if(!s||slotRead(i)&&!confirm('Ghi đè ô '+i+' bằng kiếp hiện tại?'))return true;
- try{localStorage.setItem(Accounts.scope()+'.slot.'+i,JSON.stringify(meta));pop('files')}catch{alert('Không thể ghi mốc. Hãy xuất bản lưu.')}
+ if(!s)return true;
+ const write=()=>{
+   try{localStorage.setItem(Accounts.scope()+'.slot.'+i,JSON.stringify(meta));pop('files')}catch{askGame('Không thể ghi mốc','Hãy xuất bản lưu để giữ tiến trình.')}
+ };
+ if(slotRead(i))askGame('Ghi đè ô '+i+'?','Kiếp hiện tại sẽ thay thế lượt chơi và ký ức đã lưu trong ô này.','Ghi đè',write);
+ else write();
  return true;
  }
  if(id==='restore'){
- const copy=slotRead(i);if(copy&&confirm('Quay về ô '+i+'? Tiến trình sau mốc này sẽ không còn trong bản tự lưu.')){restore26(copy,'Đã trở về ô '+i)}
+ const copy=slotRead(i);if(copy)askGame('Quay về ô '+i+'?','Tiến trình sau mốc này sẽ không còn trong bản tự lưu.','Mở mốc',()=>restore26(copy,'Đã trở về ô '+i));
  return true;
  }
  return false;

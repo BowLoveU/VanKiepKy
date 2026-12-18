@@ -116,7 +116,7 @@ const Life=(()=>{
    'Lạc Ninh thở phào. Giữa buổi chợ xuân, hai người mang tiền sính lễ mua sách cho trẻ trong thôn. Năm sau lại gặp, cả hai cùng bật cười khi nhớ vẻ mặt căng thẳng của mình hôm ấy.'
   ][n];
   return `<div class="sectionHead"><h2>Thư dưới gốc mai</h2><small>${oaths[n]}</small></div><div class="copy">${Reading.html(story)}</div>
-   ${n===0?'<p class="dedication">Nếu nhận lời, có thể tái đấu từ '+(s.age+30)+' đến hết năm '+(s.age+32)+' tuổi. Không đến cũng có đoạn kết riêng.</p>':n===1?'<p class="dedication">Đài mở từ '+c.due+' đến hết năm '+(c.due+2)+' tuổi · '+(pending()?'Lạc Ninh có 680 sinh lực, công lực 48.':'Còn '+(c.due-s.age)+' năm.')+'</p>':'<p class="dedication">Câu chuyện đã khép lại. Ngươi có thể tiếp tục tu hành.</p>'}
+   ${n===0?'<p class="dedication">Nếu nhận lời, <strong class="instruction28">có thể tái đấu từ '+(s.age+30)+' đến hết năm '+(s.age+32)+' tuổi.</strong> Không đến cũng có đoạn kết riêng.</p>':n===1?'<p class="dedication"><strong class="instruction28">Đài mở từ '+c.due+' đến hết năm '+(c.due+2)+' tuổi</strong> · '+(pending()?'Lạc Ninh có 680 sinh lực, công lực 48.':'Còn '+(c.due-s.age)+' năm.')+'</p>':'<p class="dedication">Câu chuyện đã khép lại. Ngươi có thể tiếp tục tu hành.</p>'}
    <div class="row wrap">${!n?btns(0,'Nhận lời · 1 năm','primary')+btns(1,'Gác lại hôn ước · 1 năm'):pending()?btns(2,'Tái đấu · 1 năm','primary'):''}${n?btn('leaveBranch','Về Du ngoạn','back'):''}</div>`
  }
  

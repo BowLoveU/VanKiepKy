@@ -1,5 +1,28 @@
 'use strict';
 const el=id=>document.getElementById(id),dlg=el('dlg'),app=el('app'),key='vankiepky.life.v12';
+// A separate top-layer dialog keeps the underlying save/skill panel intact on cancel.
+const gamePrompt=el('gamePrompt');
+function askGame(title,message,label='Đóng',accept=null){
+ if(gamePrompt.open)return;
+ el('promptTitle').textContent=title;
+ el('promptBody').textContent=message;
+ const [back,yes]=gamePrompt.querySelectorAll('button');
+ back.hidden=!accept;
+ yes.textContent=label;
+ function finish(agreed){
+   if(!gamePrompt.open)return;
+   back.onclick=yes.onclick=gamePrompt.oncancel=null;
+   gamePrompt.close();
+   if(agreed)accept?.()
+ }
+ back.onclick=()=>finish(false);
+ gamePrompt.oncancel=e=>{e.preventDefault();finish(false)};
+ yes.onclick=()=>finish(true);
+ gamePrompt.showModal()
+}
+window.addEventListener('keydown',e=>{
+ if(gamePrompt.open)e.stopImmediatePropagation()
+},true);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const glyph={
  bell25:'M4 17H20L18 14V10A6 6 0 0 0 6 10V14ZM10 20Q12 23 14 20M12 2V4',
@@ -181,6 +204,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
 }
 function begin(){randomDraft();draft.origin=0;draft.talents=[];draft.path=0;draft.campaign=1;draft.race=0;draft.carry=-1;draft.job=0;draft.diff=1;step=-1;mode='setup'}
 function go(a){
+ if(gamePrompt.open)return;
  
  if(!Receipt.begin(a.split(":")[0]))return;
  if(Accounts.handle(a))return;
@@ -211,7 +235,12 @@ function go(a){
  if(id==='forward'){
  if(!step)draft.name=draft.name.trim()||pick(names);
  if(step<2||(step===2&&draft.campaign)){step++;tab=step===1?-1:0}
- else{if(alive()&&!confirm('Nhập thế sẽ thay lượt đang chơi. Bạn có muốn tiếp tục?'))return;start(draft);mode='play';chime(1);save()}
+ else{
+   const enter=()=>{start(draft);mode='play';chime(1);save();render()};
+   if(alive())askGame('Bắt đầu kiếp mới?','Nhập thế sẽ thay lượt đang chơi của '+s.name+' ('+s.age+' tuổi) trong bản tự lưu. Ký ức và các ô lưu thủ công vẫn được giữ.','Nhập thế',enter);
+   else enter();
+   return
+ }
  }
  }else if(mode==='play'&&alive()){
  const before=s.age;
@@ -237,7 +266,7 @@ function restore26(copy,success){
    if(!save())throw Error('write');
  }catch{
    meta=prior.meta;s=prior.s;mode=prior.mode;render();
-   alert('Không thể mở hoặc ghi bản lưu. Tiến trình cũ được giữ nguyên. Hãy kiểm tra dung lượng trình duyệt.');
+   askGame('Không thể mở hoặc ghi bản lưu','Tiến trình cũ được giữ nguyên. Hãy kiểm tra dung lượng trình duyệt.');
    return false
  }
  notify(success);return true
@@ -246,8 +275,7 @@ el('file').addEventListener('change',async e=>{
  const who=Accounts.session();if(!who)return;const f=e.target.files[0];e.target.value='';if(!f)return;
  try{
  if(f.size>2000000)throw Error();const copy=JSON.parse(await f.text());if(who!==Accounts.session())return;if(!valid(copy))throw Error();
- if(!confirm('Thay lượt hiện tại và ký ức bằng bản nhập? Ba ô lưu thủ công vẫn được giữ.'))return;
- restore26(copy,'Đã nhập bản lưu');
- }catch{alert('Bản lưu không hợp lệ. Tiến trình cũ được giữ nguyên.')}
+ askGame('Nhập bản lưu?','Bản nhập sẽ thay lượt hiện tại và ký ức. Ba ô lưu thủ công vẫn được giữ.','Nhập bản lưu',()=>restore26(copy,'Đã nhập bản lưu'));
+ }catch{if(who===Accounts.session())askGame('Bản lưu không hợp lệ','Tiến trình cũ được giữ nguyên.')}
 });
 el('leaves').innerHTML=Array.from({length:15},(_,i)=>`<i style="left:${40+rand(76)}%;animation-delay:-${rand(20)}s;animation-duration:${13+rand(14)}s;scale:${.35+Math.random()}"></i>`).join('');

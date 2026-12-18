@@ -139,10 +139,14 @@ const Spirit26=(()=>{
    if(id==='sky26'){dlg.close();Desk.go('tab-map');return true}
    if(id==='drill26'){dlg.close();Desk.go('exercise');return true}
    const a=actions().find(x=>x.id===i);if(!a||a.lock)return true;
-   if(a.id>=11&&!confirm('Kết đạo quả '+a.title+'? Chỉ chọn một lần trong kiếp này.'))return true;
-   if(!spend(a.cost))return true;
-   const msg=a.run();log(a.title,msg+(a.cost?' · Linh tức −'+a.cost:''));
-   save();render();open(s.level,false,a.title+' · '+msg);notify(a.title+' · '+msg);return true
+   const cast=()=>{
+     if(!spend(a.cost))return;
+     const msg=a.run();log(a.title,msg+(a.cost?' · Linh tức −'+a.cost:''));
+     save();render();open(s.level,false,a.title+' · '+msg);notify(a.title+' · '+msg)
+   };
+   if(a.id>=11)askGame('Kết đạo quả '+a.title+'?','Chỉ được chọn một lần trong kiếp này.','Kết đạo quả',cast);
+   else cast();
+   return true
  }
  return {init,valid,cap,energy,spend,gain,year,rise,storm,useStorm,canRevive,revive,power,guard,unlock,banner,open,go}
 })();

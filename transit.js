@@ -1,14 +1,14 @@
 // The journey has already been resolved and saved. Skipping only affects presentation.
-function showTransit(method,from,destination,arrived,summary){
+function showTransit(method,methodName,from,destination,arrived,summary){
  const duration=2500;
  const box=document.createElement('dialog');
  box.className='journey';
  box.setAttribute('aria-labelledby','transit-route');
  box.style.setProperty('--journey-time',duration+'ms');
  box.innerHTML=`
-   <div class="journey-mode">${['Phi chu','Bộ hành','Truyền tống trận'][method]}</div>
+   <div class="journey-mode">${esc(methodName)}</div>
    <h2 id="transit-route">${esc(from)} <span>→</span> ${esc(destination)}</h2>
-   <div class="journey-stage" aria-hidden="true">${journeyArt(['boat','walk','gate'][method])}</div>
+   <div class="journey-stage" aria-hidden="true">${journeyArt(['boat','walk','gate','air'][method])}</div>
    <div class="journey-message" role="status"></div>
    <button type="button" class="journey-action" autofocus>
      <span class="journey-meter" aria-hidden="true"></span>Chạm để bỏ qua
@@ -21,7 +21,8 @@ function showTransit(method,from,destination,arrived,summary){
    box.classList.add('journey-done');
    message.textContent=arrived?'Đã tới nơi':'Tạm dừng hành trình';
    const detail=document.createElement('small');
-   detail.textContent=arrived?summary.split(' · ').slice(1).join(' · '):summary;
+   if(arrived)detail.textContent=summary.split(' · ').slice(1).join(' · ');
+   else detail.innerHTML=Reading.inline(summary);
    message.append(detail);
    action.textContent='Xác Nhận';
    action.focus({preventScroll:true});

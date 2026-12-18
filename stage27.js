@@ -115,11 +115,11 @@ const Stage27=(()=>{
    if(id==='level')show();
    if(id==='roll27')roll();
    if(id==='force27'&&dlg.open&&modal==='break27'&&!lock())show(!forced);
-   if(id==='refine27'&&alive()&&!Road.compulsory()&&!s.refined27&&!last()&&s.xp===required()&&!dlg.open&&
-      confirm('Tán công trọng tu? Mất toàn bộ '+s.xp+' tu vi của kỳ này, giữ nguyên cảnh giới. Căn cơ +1 vĩnh viễn và cơ hội đột phá kỳ này tăng 10 điểm phần trăm.')){
+   if(id==='refine27'&&alive()&&!Road.compulsory()&&!s.refined27&&!last()&&s.xp===required()&&!dlg.open)
+    askGame('Tán công trọng tu?','Mất toàn bộ '+s.xp+' tu vi của kỳ này, giữ nguyên cảnh giới. Căn cơ +1 trong kiếp này và cơ hội đột phá kỳ này tăng 10 điểm phần trăm.','Tán công',()=>{
      s.xp=0;s.refined27=true;s.debt27=0;s.root27=(s.root27||0)+1;
      log('Tán công trọng tu','Căn cơ +1 · Giữ nguyên '+title());Desk.refresh()
-   }
+   });
    return true
  }
  function formation(){

@@ -235,7 +235,8 @@ const Road=(()=>{
    dlg.showModal();dlg.scrollTop=0;
    dlg.querySelector('[data-do="close"]').focus({preventScroll:true})
  }
- return {mark,setLayer,all,at,here,last,length,compulsory,quote,walk,reset,chart,details,directory,region}
+ return {mark,setLayer,all,at,here,last,length,compulsory,quote,walk,reset,chart,details,directory,region,
+   methodName:m=>m===3?airMode()?.name:modes[m]}
 })();
 
 const Bazaar=(()=>{

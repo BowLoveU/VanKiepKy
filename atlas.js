@@ -92,7 +92,10 @@ const Atlas=(()=>{
      if(layer===1)return row(i,a[i],Orders.near(i).join(' · '),Orders.near(i).length+' phái','hall');
      return row(i,a[i],mail?'Giao thư tại đây':i===here?Orders.owner(i).name:q.years+' năm · '+q.cost+' linh thạch',i===here?'Ở đây':dist(i)+' chặng',mail?'letter':i===here?'pin':s.places20.includes(i)?'compass':'map')
    }).join('');
-   return `<aside class="routes21 routes23"><div class="where21"><small>VỊ TRÍ HIỆN TẠI</small><h2>${icon('pin')}${Road.at()}</h2><span>${Orders.owner(here).name} · ${s.age} tuổi</span></div><div class="tabs21">${titles.map((t,i)=>'<button data-do="viewMap:'+i+'" aria-pressed="'+(i===layer)+'">'+t+'</button>').join('')}</div>
+   const local=ev.find(x=>x.i===here&&!x.done);
+   const marker=local?'<i class="new23" aria-hidden="true"></i>':'';
+   const hint=local?' aria-label="'+esc('Chuyện · '+local.title+' tại '+a[here])+'"':'';
+   return `<aside class="routes21 routes23"><div class="where21"><small>VỊ TRÍ HIỆN TẠI</small><h2>${icon('pin')}${Road.at()}</h2><span>${Orders.owner(here).name} · ${s.age} tuổi</span></div><div class="tabs21">${titles.map((t,i)=>'<button data-do="viewMap:'+i+'" aria-pressed="'+(i===layer)+'"'+(i===2?hint:'')+'>'+t+(i===2?marker:'')+'</button>').join('')}</div>
     <p>${['Lộ phí dự kiến bằng phi chu','Tông môn theo địa bàn','Cơ duyên · Đổi sau '+left()+' năm','Nhật ký gần đây'][layer]}</p><div class="routeScroll21">${rows}</div>
     <div class="foot21">${btn('tab-guild','Tông môn','hall')}${btn('tab-roam','Du ngoạn','compass')}</div></aside>`
  }

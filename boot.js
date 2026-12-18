@@ -43,7 +43,11 @@ const Accounts=(()=>{
    return true
   }
   if(a!=='logout')return false;
-  if(!storage&&!confirm('Có tiến trình chưa lưu. Vẫn thoát hồ sơ?'))return true;
+  if(!storage)askGame('Thoát hồ sơ?','Tiến trình chưa lưu sẽ bị mất. Hãy xuất bản lưu nếu muốn chơi tiếp sau này.','Thoát hồ sơ',leave);
+  else leave();
+  return true
+ }
+ function leave(){
   if(dlg.open)dlg.close();dlg.innerHTML='';modal='';el('notice').textContent='';
   user=null;s=null;draft=null;meta=fresh();screen();Auto.tick();return true
  }

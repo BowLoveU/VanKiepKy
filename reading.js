@@ -23,10 +23,43 @@ const Reading=(()=>{
    }
    return out
  }
- function html(text){
-   return lines(text).map(x=>'<span class="verse212">'+esc(x)+'</span>').join(' ')
+ // Only complete instructions from the game. Keep ordinary dialogue and past events plain.
+ const instructions=[
+   /^Trong \d+ năm, tới [^.!?]+ và chọn Mưu sinh → Giao hàng\.$/,
+   /^(?:Đơn hàng tới|Khách đang chờ ở) [^.!?]+\.$/,
+   /^Còn \d+ năm(?: tới hạn, riêng đi đường đã mất \d+ năm)?\.$/,
+   /^Ngươi vào kho giao hàng trước đi(?=, cơm nước để ta lo\.$)/,
+   /^(?:Mở Địa đồ để di chuyển|Chọn Giao hàng tại [^.!?]+|Mở địa đồ để đi tiếp tới [^.!?]+)\.$/,
+   /^Giao tại mục Tông môn chậm nhất năm \d+ tuổi\.$/,
+   /^Đến [^.!?]+ rồi mở Tông môn để giao thư\.$/,
+   /^Hai người hẹn gặp lại lúc ngươi \d+ tuổi\.$/,
+   /^Hai năm nữa cổng trời sẽ mở\.$/,
+   /^Muốn sửa giao ước, ngươi phải bước qua người canh cổng đang chờ trước mặt\.$/,
+   /^Mở Công pháp sở hữu để học\.$/,
+   /^Rút lui để nhận vật tư\.$/,
+   /^Lựa chọn dưới đây sẽ khép lại kiếp này\.$/,
+   /^(?:Thắng trận, kể cả Diễn võ|Du ngoạn giang hồ|Rèn sáu chỉ số, chọn bất kỳ|Chuyên tu công pháp) ×\d+$/,
+   /^Hạn \d+ tuổi\.$/,
+   /^Chọn một (?:trong hai tâm pháp|tâm pháp đi theo ngươi đến hết kiếp)\.$/,
+   /^Triều đen sẽ nhấn chìm quần đảo năm ngươi \d+ tuổi\.$/,
+   /^Ngươi đã giữ \d+\/4 hải ấn\.$/,
+   /^Ngươi có thể tìm bốn hải ấn trước lúc ấy(?= hoặc đợi xem bến cảng đổi thay\.$)/
+ ];
+ function inline(text,animate=false){
+   // Journal entries can have rewards after a sentence, separated by a bullet.
+   const render=animate?str=>str.replace(/\S+/g,w=>'<i>'+esc(w)+'</i>'):esc;
+   return String(text??'').split(/(\s*[•·]\s*|(?<=[.!?])\s+)/).map(part=>{
+     for(const rule of instructions){
+       const match=rule.exec(part);
+       if(match)return '<strong class="instruction28">'+render(match[0])+'</strong>'+render(part.slice(match[0].length))
+     }
+     return render(part)
+   }).join('')
  }
- return {lines,html}
+ function html(text){
+   return lines(text).map(x=>'<span class="verse212">'+inline(x)+'</span>').join(' ')
+ }
+ return {lines,html,inline}
 })();
 
 // No read flags or timers. A marker goes away as soon as the action is unavailable.

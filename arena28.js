@@ -1,0 +1,117 @@
+'use strict';
+const Arena28=(()=>{
+ // Each fighter faces right in its own half of the same coordinate space.
+ const landscape=`<svg class="a28-land" viewBox="0 0 480 280" preserveAspectRatio="none">
+   <path fill="#48626b" d="M0 48L38 80 63 60 124 129 156 95 169 103 193 75 231 122 257 98 274 112 305 70 347 115 418 46 480 93V214H0Z"/>
+   <path fill="#c8d7d0" opacity=".32" d="M131 124L156 95 169 103 193 75 219 107 195 89 189 99 186 93 169 113 158 105ZM281 107L305 70 342 109 307 83 296 100 298 91Z"/>
+   <path fill="#314854" d="M0 107L49 71 120 124 146 115 217 151 280 125 295 128 333 105 355 116 423 66 480 90V224H0Z"/>
+   <path fill="#b3c4bd" opacity=".21" d="M5 119Q238 151 366 113L328 128 479 110V174H0ZM113 110Q197 119 290 110L214 120Z"/>
+   <path fill="#243643" d="M0 72L80 126 125 146 141 143 232 181 320 153 348 155 480 83V230H0Z"/>
+   <path fill="#15212c" d="M0 99L36 139 58 142 92 171 163 187 287 197 417 154 480 119V280H0Z"/>
+   <g fill="#111a24">${[9,24,42,64,424,451,473].map((x,i)=>`<path transform="translate(${x} 187) scale(${[1.4,.98,1.1,.67,.8,1,1.5][i]})" d="M-3 0V-26L-23 -22 -10 -36 -18 -34 -6 -51 -14 -49 -1 -78 13 -50 7 -51 20 -33 10 -35 24 -21 3 -26V0Z"/>`).join('')}</g>
+   <path fill="#1f3039" d="M0 202Q198 186 480 199V280H0Z"/>
+   <path fill="#101924" d="M0 232L86 241 158 238 126 251 289 263 402 232 480 234V280H0Z"/>
+   <path fill="none" stroke="#d3c090" opacity=".32" d="M0 217L87 212 137 218 199 213M80 235L137 218M401 235L357 217 460 211M200 245L259 236 320 241"/>
+  </svg>`;
+ function player(){
+   return Avatar24.draw(s.pack.worn,s.race||0,Gear.items)
+    .replaceAll('silk24','arenaSilk28')
+    .replace('<svg ','<svg x="-56" y="69" width="112" height="164.27" ');
+ }
+ function enemy(name){
+   if(/lang\b|sói|hồ ly|thú|lộc|hổ|báo/i.test(name)){
+     const deer=/lộc/i.test(name);
+     const coat=deer?'#d4bb8b':/hồ ly/i.test(name)?'#409890':'#667590';
+     return `<g fill="${coat}" stroke="#111625" stroke-width="2" stroke-linejoin="round">
+      <path fill="#364355" d="M-38 179L-44 206 -58 220H-35L-12 181M29 183L24 220H41L36 211 49 178"/>
+      <path d="M-39 160Q-65 156 -77 130Q-94 159 -66 175L-74 178Q-54 185 -39 176Z"/>
+      <path d="M-42 163L-26 154 7 158 21 132 35 126 35 106 54 124 68 111 63 138 79 150 74 158 53 163 54 180 45 176 56 216 61 221H40L22 188 12 193 -13 188 -25 205 -15 221H-36L-46 195Z"/>
+      <path fill="#e3e6df" stroke="none" d="M19 143L36 156 49 152 78 150 74 157 50 162 52 175 42 169 42 184 30 175 29 180 12 163 27 167Z"/>
+      <path d="M42 137L56 141 52 145 46 143Z" fill="#ffb876"/><path d="M72 148L80 150 77 155Z"/>
+      ${deer?'<path d="M49 130Q20 109 26 74M30 102L11 94 4 82M25 87L39 75M58 126L70 99 69 81M71 97L85 82" stroke="#f5d596" stroke-width="5" fill="none"/>':''}</g>`;
+   }
+   if(/hạc|ưng|nha tinh|điểu|chim/i.test(name)){
+    return `<g fill="${/lửa/i.test(name)?'#db7950':'#8394ab'}" stroke="#1d1e30" stroke-width="2">
+     <path d="M-12 154Q-9 87 34 67L31 90 45 78 32 135M-36 154L-82 200 0 175"/>
+     <path d="M-62 161Q-6 159 26 123Q47 106 61 128L40 137Q12 193 -62 161Z"/>
+     <path d="M12 152L-64 131 -49 128 -80 105 -63 106 -81 83Q-12 92 12 152Z"/>
+     <path stroke="#d8dbca" stroke-width="3" fill="none" d="M-54 101L-11 132M-30 127L-4 145M15 172L8 192 22 190"/>
+     <path fill="#ffc06c" d="M51 124L79 136 49 134Z"/><circle cx="43" cy="124" fill="#fff2cf" r="3"/></g>`;
+   }
+   if(/xà|long|ngư|rắn|giao/i.test(name)){
+    return `<path d="M-78 156Q-73 206 26 196Q-96 172 21 125" fill="none" stroke="#4e9797" stroke-width="28" stroke-linecap="round"/>
+     <path d="M-75 164Q-52 211 21 205Q-86 177 21 132" stroke="#f6db9e" stroke-width="6" fill="none"/>
+     <path d="M-22 137L-44 99 5 107 -18 73 34 109 60 116 79 141 54 146 30 139 12 148Z" fill="#4e9797" stroke="#153448" stroke-width="2"/>
+     <path d="M23 116L48 123 42 129ZM64 146L61 156 57 144Z" fill="#ffdd94"/>`;
+   }
+   if(/khôi|mộc nhân|cự thần|thạch/i.test(name)){
+    return `<g stroke="#171827" stroke-width="4" fill="#95765e">
+      <path d="M-31 169L-43 220H-16L0 178 16 220H44L33 169ZM-27 124L-46 152 -65 134 -51 111ZM42 131L71 109 75 141 54 157Z"/>
+      <path d="M-48 111L-17 95 28 95 52 121 31 176H-29ZM-23 96L-18 66 31 66 36 96Z"/>
+      <path d="M2 111L17 139 2 164 -14 139ZM0 79H32V86H4Z" fill="#ffce73"/></g>`;
+   }
+   const blossom=/đào/i.test(name),wood=/trúc|tùng/i.test(name);
+   const cloak=blossom?'#bf6076':wood?'#428274':'#824353';
+   return `<g stroke="#161b2c" stroke-width="2" stroke-linejoin="round">
+     <path d="M-34 214L-28 181H28L41 219H11L2 191 -12 220H-39Z" fill="#101527"/>
+     <path d="M-25 124Q-37 95 -6 74Q28 72 36 111L22 129 37 139 56 177 36 176 48 206 14 213 0 173 -56 199 -35 167 -55 171Z" fill="${cloak}"/>
+     <path d="M-26 107L-31 78 -8 92 35 100 21 123 2 130Z" fill="#182032"/>
+     <path d="M-12 100L33 105 12 115 9 123 4 109Z" fill="#f7d4a2"/>
+     <path d="M-15 128L18 151 30 130M-21 157L27 154M-40 188L-17 174" stroke="#d6a765" fill="none" stroke-width="4"/>
+     ${blossom||wood?`<path d="M-30 129L-53 94 -46 62M-48 99L-69 92M-51 80L-30 65" stroke="#6e4734" stroke-width="6" fill="none"/>
+       <g fill="${wood?'#88ccac':'#ffa3b6'}" stroke="none">${[[-53,61],[-35,68],[-70,91],[-25,84],[35,92]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0 0Q-21 -24 2 -10Q20 -25 10 0Q21 15 2 10Q-18 19 -10 2Z"/>`).join('')}</g>`:
+       '<path d="M44 157L64 78 67 92 52 159Z" fill="#e1ecee"/><path d="M33 149L63 157M47 155L44 170" stroke="#e7c578" stroke-width="5"/>'}
+     </g>`;
+ }
+ function strike(id){
+   const slash='M-49 -57Q47 -26 18 48Q23 -23 -49 -57Z';
+   const marks={
+    0:'M-47 -56L17 48 11 11Z',
+    1:'M-56 -45Q8 -14 11 43M-44 -51Q19 -21 22 27M-22 -49Q23 -29 30 4',
+    2:slash,
+    3:'M-44 -28Q-5 0 -44 28M-22 -40Q22 0 -22 40M0 -50Q43 0 0 50',
+    4:'M7 -81L-13 -9H4L-14 43 30 -19 9 -17 31 -79',
+    5:'M-49 -38Q44 -2 -26 46Q13 -4 -49 -38Z',
+    38:'M-24 -73Q23 -34 9 -19L21 -26Q32 15 -14 46Q14 -1 -24 -73Z',
+    39:'M-103 11L48 -6 -100 1M-58 19L4 6',
+    40:slash+'M-49 44Q42 10 11 -52Q14 6 -49 44Z',
+    41:'M-42 21L-7 -23 18 2 44 -58M-45 -53L-9 -27 -3 27 34 49',
+    42:'M-74 -28Q34 -59 26 30Q16 -35 -74 -28Z',
+    43:slash+'M-39 -66Q66 -18 21 46Q57 -16 -39 -66Z',
+    claw:'M-33 -39L7 24M-15 -45L19 13M-46 -23L-9 34'
+   };
+   return `<path class="a28-cut" d="${marks[id]||slash}" fill="${[1,3,41,'claw'].includes(id)?'none':'#fff'}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+ }
+ function fighter(side,figure,id){
+   return `<g class="a28-${side}" transform="${side==='enemy'?'translate(480 0) scale(-1 1)':''}">
+      <g class="a28-step"><ellipse cx="102" cy="222" rx="57" ry="6" fill="#080c19" opacity=".62"/>
+       <path class="a28-wake" d="M97 136L-72 145 106 143ZM97 162L-116 167 94 170ZM76 184L-49 191 87 188Z" fill="#fff"/>
+       <g transform="translate(102 0)"><g class="a28-model">${figure}</g></g>
+      </g>
+      <g transform="translate(345 158)">${strike(id)}
+        <g class="a28-spark" fill="#fff"><circle r="10"/>
+        ${Array.from({length:9},(_,i)=>`<path transform="rotate(${i*40})" d="M-2 -9L0 -${i%2?28:46} 3 -10Z"/>`).join('')}</g>
+      </g></g>`;
+ }
+ function draw(b){
+   return `<div class="arena28" aria-hidden="true">
+     <div class="a28-moon"></div>${landscape}
+     <svg class="a28-fight" viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet">
+       ${fighter('player','<g transform="scale(-1 1)">'+player()+'</g>',s.pack.worn[0])}
+       ${fighter('enemy',enemy(b.name),'claw')}
+     </svg></div>`;
+ }
+ function play(actor,ms,hit){
+   const stage=document.querySelector('.arena28');
+   if(!stage)return;
+   const moving=stage.querySelector('.a28-'+actor);
+   stage.classList.remove('a28-hit','a28-miss');
+   stage.querySelectorAll('.a28-acts').forEach(el=>el.classList.remove('a28-acts'));
+   stage.style.setProperty('--strike28',Math.min(ms,920)+'ms');
+   moving.parentNode.append(moving);
+   void stage.offsetWidth;
+   moving.classList.add('a28-acts');
+   stage.classList.add(hit?'a28-hit':'a28-miss');
+ }
+ return {draw,play};
+})();

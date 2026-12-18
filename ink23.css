@@ -235,3 +235,6 @@ body .desk.d-hero .values19>div>span{color:#a6bdc3}
 body .desk .artColumn .artTools>button{border-radius:6px}
 .desk .paper .dispatch23 .threadLink.event212{padding-right:13px}
 .desk .paper .dispatch23 .event212::after{right:0;top:7px}
+strong.instruction28{color:#921f12;font-weight:700}
+.journey-message strong.instruction28,.desk .speaker strong.instruction28,.desk .combat21 strong.instruction28,.desk .routes23 strong.instruction28,
+.desk:is(.d-work,.d-journal,.d-train,.d-guild):not(.report21) .paper strong.instruction28{color:#8debc7}

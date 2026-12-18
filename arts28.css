@@ -1,0 +1,78 @@
+.d-manual .paper {container-type:inline-size}
+.desk.d-manual .paper :is(.empty17,.library28) {
+  gap:10px; grid-template-columns:minmax(0,1fr); font:14px/1.45 system-ui,sans-serif;
+}
+.desk.d-manual .paper :is(.empty17,.library28) small {font-size:13px}
+.desk.d-manual .paper .unopened28 {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 16px;
+  padding:11px 15px; background:#b19a5810; border-left:2px solid #ba985a;
+}
+.desk.d-manual .paper .unopened28 h3 {font:700 17px/1.45 var(--serif);margin:0}
+.desk.d-manual .paper .unopened28 span {font-size:14px;color:#d7c9ad}
+.desk.d-manual .paper .empty17 button.bookTile17 {padding:10px 12px; gap:10px}
+.desk.d-manual .paper .empty17 button.bookTile17 b {font-size:16px}
+.desk.d-manual .paper .empty17 button.bookTile17 strong {font-size:13px}
+.desk.d-manual .paper :is(.empty17,.library28) .upgradeLine {padding:9px 12px;flex-wrap:wrap}
+.folio28 {
+  display:grid; grid-template-columns:minmax(210px,34%) minmax(0,1fr);
+  gap:10px; color:#e8dbc2;
+}
+.element28-0 {--glow28:#f1dca7}
+.element28-1 {--glow28:#9ce1bd}
+.element28-2 {--glow28:#8ad7f4}
+.element28-3 {--glow28:#ff9376}
+.element28-4 {--glow28:#e9b970}
+.folio28>div {border:1px solid #645639; border-radius:9px; min-width:0}
+.seal28 {
+  position:relative; isolation:isolate; overflow:hidden; grid-row:span 2;
+  display:grid; grid-template-rows:auto 1fr auto; gap:10px; align-items:center;
+  padding:15px; background:linear-gradient(160deg,#201f1a,#101319); color:var(--glow28);
+  box-shadow:inset 0 0 0 4px #181712,inset 0 0 0 5px #d7b77533;
+}
+.seal28::before {
+  content:""; position:absolute; inset:0; z-index:-1; opacity:.19;
+  background:radial-gradient(ellipse at 50% 49%,currentColor,transparent 69%);
+}
+.desk.d-manual .paper .seal28 h3 {color:#ffedc8;font-size:clamp(18px,3cqw,23px); margin:0; text-align:center}
+.sigil28 {margin:auto;width:min(74%,145px);position:relative}
+.sigil28 svg {display:block;width:100%;height:auto;filter:drop-shadow(0 0 10px currentColor)}
+.sigil28 i {
+  position:absolute; top:70%; left:-10%; width:4px; height:4px; border-radius:50%;
+  background:currentColor; box-shadow:0 0 7px 1px; animation:drift28 4.5s ease-in-out infinite;
+}
+.sigil28 i:nth-of-type(2) {top:31%;left:1%;animation-delay:-1.3s}
+.sigil28 i:nth-of-type(3) {top:84%;left:94%;animation-delay:-2.2s}
+.sigil28 i:nth-of-type(4) {top:34%;left:112%;animation-delay:-3.7s}
+.sigil28 i:nth-of-type(5) {top:99%;left:21%;animation-delay:-.6s}
+@keyframes drift28 {
+  0%,100% {opacity:0;transform:translateY(12px)}
+  45% {opacity:.85}
+  99% {opacity:0;transform:translate(5px,-28px)}
+}
+@media(prefers-reduced-motion:reduce){.sigil28 i{animation:none;opacity:.55}}
+.rank28 {display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap}
+.rank28 b {font:700 15px/1.4 var(--serif)}
+.facts28,.study28 {display:grid; align-content:center; gap:8px; padding:13px 16px; background:#1b1d1b}
+.facts28 .spread {flex-wrap:wrap;gap:4px}
+.facts28 .spread>b {color:var(--glow28);font-weight:600}
+.facts28 strong {font:600 16px/1.45 var(--serif)}
+.desk.d-manual .paper .facts28 .meter {margin:2px 0 0; color:#eddec3;font-size:13px}
+.desk.d-manual .paper .facts28 .bar {height:7px;margin:5px 0 0;background:#10100d}
+.desk.d-manual .paper .facts28 .bar>div {background:var(--glow28)}
+.study28 {background:linear-gradient(110deg,#2b251b,#1e1d19)}
+.durations28 {display:flex; align-items:center; flex-wrap:wrap; gap:7px}
+.durations28 b {margin-right:6px; color:#ebc683}
+.desk.d-manual .paper .library28 button {padding:7px 11px;font-size:14px;min-height:36px;white-space:normal}
+.desk.d-manual .paper .library28 :is(.rank28,.facts28) button {min-height:32px; padding:5px 9px; font-size:13px}
+.durations28 button {flex:1; min-width:65px}
+@container (max-width:610px) {
+  .folio28 {grid-template-columns:minmax(0,1fr);gap:7px}
+  .seal28 {grid-template-columns:32% minmax(0,1fr);grid-template-rows:auto auto;padding:12px;gap:4px 12px}
+  .desk.d-manual .paper .seal28 h3 {text-align:left;align-self:end}
+  .sigil28 {grid-area:1/1/3/2;width:min(95%,95px)}
+  .rank28 {align-self:start;justify-content:start;gap:4px 12px}
+  .facts28,.study28 {padding:10px;gap:6px}
+  .durations28 b {width:100%}
+  .desk.d-manual .paper .durations28 button {padding-inline:5px}
+  .desk.d-manual .paper .upgradeLine button {white-space:normal}
+}

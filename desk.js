@@ -111,7 +111,7 @@ const Desk=(()=>{
   let badge=still?'Đang tìm hiểu · '+p.title.split(' • ')[0]:tag()+'　/　'+(tab==='roam'?'Du ngoạn':Road.at());
   if(tab==='map')badge=tag()+' · Vị trí hiện tại';
   return `<aside class="artColumn"><div class="${scenePic(p)}"><div class="vLabel"><small>${esc(badge)}</small><h1>${esc(caption)}</h1><div>${esc(below)}</div></div></div>
-   ${v?`<div class="speaker">${tab==='folk'&&s.w.folk.view>=0?profileFace(s.w.folk.view,true):''}<div><b>${esc(v[0])}</b><p>“${esc(v[1])}”</p></div></div>`:''}
+   ${v?`<div class="speaker">${tab==='folk'&&s.w.folk.view>=0?profileFace(s.w.folk.view,true):''}<div><b>${esc(v[0])}</b><p>“${Reading.inline(v[1])}”</p></div></div>`:''}
    ${tab==='duel'&&Auto.insight?Auto.insight():tab==='event'||tab==='duel'||tab==='end'?'<div class="speaker"><div><b>'+esc(Road.at())+' · '+s.age+' tuổi</b><p>'+esc(Stage27.title())+' · '+esc(paths[s.path][0])+' · '+s.pill+' linh đan</p></div></div>':''}
    ${tab==='hero'?Gear.slots():tab==='map'?Road.directory():tab==='guild'&&!wMode()?Orders.side():Life.voice(tab)}
    ${tab==='tales'||tab==='node'||tab==='plot'||tab==='deep'||tab==='last'?'<div class="speaker"><div><b>'+esc(tag())+'</b><p>'+esc(wMode()?Tales.summary():seaMode()?'Hải ấn '+seals()+'/4 · '+(s.age>52?'Sau đại triều':(52-s.age)+' năm trước đại triều'):'Mảnh chuông '+s.shard+'/3')+'</p></div></div>':''}
@@ -220,12 +220,12 @@ const Desk=(()=>{
   let anew=screenKey!==k;screenKey=k;
   const receipt=!!s.outcome16&&alive()&&!s.battle&&!s.victory18;
   const storyMode=receipt||['roam','wander','event','oath','tales','plot','node','deep','last','folk','end'].includes(tab);
-  const wide=receipt||['bag','manual','train','study','guild','work','market'].includes(tab);
+  const wide=receipt||['bag','manual','train','study','guild','work','market','duel'].includes(tab);
   const side=wide?'':tab==='map'?Road.directory():intro(p);
   return `<div class="desk d-${tab} ${wide?'wide21':''} ${receipt?'report21':''}">${hud()}<div class="deskBody ${anew?'enterPage':''}">${side}<section class="paper sheet ${storyMode?'folio23':''}">${page(p)}</section></div>${dock()}</div>`
  }
 function confirmPage(t,msg,yes,op){
-  ask=op;dlg.innerHTML=`<div class="modalHead spread"><h2>${esc(t)}</h2>${ib('close','close','Đóng')}</div><p class="askText">${esc(msg)}</p><div class="row confirmRow">${btn('close','Quay lại','back')+btn('accept',yes,'next','primary')}</div>`;
+  ask=op;dlg.innerHTML=`<div class="modalHead spread"><h2>${esc(t)}</h2>${ib('close','close','Đóng')}</div><p class="askText">${Reading.inline(msg)}</p><div class="row confirmRow">${btn('close','Quay lại','back')+btn('accept',yes,'next','primary')}</div>`;
   dlg.showModal()
  }
  function after(id,i){
@@ -263,7 +263,9 @@ function confirmPage(t,msg,yes,op){
     else if(!s.battle&&id!=='hit')notify(n);
   }else if(!s.battle){result=null;s.lastNotice=null}
   if((old==='event'||old==='duel')&&roadResume()&&!Road.compulsory()&&alive()){tab='map';previous='roam'}
-  save();render();if(showDie)showDie();
+  save();
+  if(id==='hit'&&Auto.showDefeat())return;
+  render();if(showDie)showDie();
  }
  function roadResume(){return s.roadTarget!=null&&s.roadTarget!==Road.here()}
  function goDesk(id,i){
@@ -337,11 +339,11 @@ function confirmPage(t,msg,yes,op){
   if(id==='journey'){
     if(dlg.open&&modal==='province'){
       const to=Math.floor(i/10),method=i%10,from=Road.at();
+      const methodName=Road.methodName(method);
       const route=Road.walk(to,method);
       if(route){
         s.excursion=null;dlg.close();tab=auto();save();render();
-        if(method===3)notify(route.body);
-        else showTransit(method,from,Road.all()[to],Road.here()===to,route.body);
+        showTransit(method,methodName,from,Road.all()[to],Road.here()===to,route.body);
       }
     }
     return true

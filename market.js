@@ -39,7 +39,7 @@ function wWork(area){
   c('Tuần sơn','Giao đấu · Nhận quặng và linh thạch',()=>wDuel(['Yêu đèn','Trúc tinh','Hỏa thử','Thủy quỷ'][a],75+s.level*43,10+s.level*3,'patrol'));
   go('Đi tìm linh thú','Một chú hươu trắng theo ngươi xuống núi. Nó hồi 5 máu sau mỗi lượt địch.',{herb:-6,coin:-40,xp:40},()=>s.pet=true,s.pet?'Bạch Lộc đang đi cùng ngươi':'');
  }else if(area==='craft'){
-  p.title='Mưu sinh';p.body='Phồn thịnh '+n+'/100. '+(w.cargo?'Đơn hàng tới '+wTitles[w.cargo.to]+'. Còn '+w.cargo.left+' năm. Mở Địa đồ để di chuyển.':'Chuyển hàng lấy lãi theo vùng. Nhận đơn và giao hàng mỗi việc mất một năm.');
+  p.title='Mưu sinh';p.body='Phồn thịnh '+n+'/100. '+(w.cargo?'Đơn hàng tới '+wTitles[w.cargo.to]+'. Còn '+w.cargo.left+' năm. '+(a===w.cargo.to?'Chọn Giao hàng tại '+wTitles[a]+'.':'Mở Địa đồ để di chuyển.'):'Chuyển hàng lấy lãi theo vùng. Nhận đơn và giao hàng mỗi việc mất một năm.');
   const pay=34+Math.floor(n/5)+18*(s.job===0)+22*(a===0)+25*(h===3)+22*has(22);
   go('Hộ tống','Thuyền đến chợ khi trời vừa sáng.',{coin:pay,xp:17,atk:1},()=>w.region[a]+=2);
   const more=Number(n>=65);
@@ -51,7 +51,7 @@ function wWork(area){
     const pay=114+Math.floor(w.region[to]*.58)+29*(s.job===0)+13*has(22),good=to%2?'ore':'herb';
     c('Nhận đơn tới '+wTitles[to],'Cọc 59 · Góp 2 '+labels[good].toLowerCase()+' · Nhận '+income(pay)+' · Đi đường '+Math.abs(to-a)+' năm',()=>{
       w.cargo={to,pay,left:6};
-      wYear('Nhận đơn tới '+wTitles[to],'Trong 5 năm, tới nơi và chọn Mưu sinh → Giao hàng.',{coin:-59,[good]:-2,xp:16})
+      wYear('Nhận đơn tới '+wTitles[to],'Trong 5 năm, tới '+wTitles[to]+' và chọn Mưu sinh → Giao hàng.',{coin:-59,[good]:-2,xp:16})
     },allowed({coin:-59,[good]:-2}));
   }
   c('Xưởng chế tác và chợ','Không mất năm',()=>pop('shop'));
