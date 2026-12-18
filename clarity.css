@@ -1,0 +1,125 @@
+/* 1.9 • Chọn chỉ số và xem trước nhân vật */
+.filter19{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.filter19>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.filter19 strong{display:flex;align-items:center;gap:6px;color:#255449;font-size:15px;min-width:67px}
+.filter19 svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linejoin:round}
+.filter19 button,.filter19 select{padding:7px 10px;font:600 14px/1.25 'Segoe UI',Arial,sans-serif;white-space:nowrap}
+.filter19 select,.filter19 button[aria-pressed=false]{color:#18453f;background:#fffbf0;border:1px solid #cbbb9b;cursor:pointer}
+.filter19 select{max-width:50%;min-height:33px}
+.filter19 button:hover:not(:disabled){border-color:#357066}
+.filter19 [role=group] button{flex:1}
+.filterMeta small{margin-left:auto;color:#495e54;font-weight:600}
+.filterMeta button.plain{color:#94452a;padding:5px}
+.filterMeta .plain svg{width:14px}
+.bStats .selectedStat19{color:#ffe69f;background:#fff2ad15;box-shadow:0 0 0 4px #fff2ad15;border-radius:5px}
+.bStats .selectedStat19 b{color:#ffe69f}
+.bTile .gain19{font:600 13px/1.3 'Segoe UI',sans-serif;color:#11634e;padding:2px 7px;background:#e0ede0;border-radius:6px;align-self:start}
+.bTile[aria-pressed=true] .gain19,.b-origin.outsider19 .bTile:only-child .gain19{color:#bcffdd;background:#33715c}
+.noMatch19{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-size:15px;color:#695a43}
+.noMatch19 b{font:700 22px var(--serif);color:#18453f}
+.birthSheet:has(.filter19) :is(.b-origin,.b-tal){align-content:start;overflow-y:auto;scrollbar-color:#b49860 #efe3ca;scrollbar-width:thin;scrollbar-gutter:stable;padding:2px 7px 3px 2px;flex:1 1 0;min-height:0;height:auto}
+.birthSheet:has(.filter19) .bTile{justify-content:center;padding:10px 13px;gap:4px}
+.birthSheet:has(.filter19) .bTile.bLocked{background:#f3e9d6}
+.birthSheet:has(.filter19) :is(.bPreview,.bBody,.bChoices){min-height:0}
+.birthSheet:has(.filter19) .bPreview{overflow:auto;scrollbar-width:thin}
+.birthSheet:has(.filter19) .bChoices:has(.originPerks){overflow:auto}
+.birthSheet:has(.filter19) .bChoices:has(.originPerks) .b-origin{flex:none}
+@media(min-width:911px){
+ .birthShell:has(.filter19){height:100dvh;max-height:1080px;display:flex;flex-direction:column;padding-block:clamp(8px,1.5vh,22px)}
+ .birthSheet:has(.filter19){flex:1;grid-template-rows:auto minmax(0,1fr) auto;min-height:490px;gap:clamp(9px,1.35vh,16px);padding:clamp(14px,2vh,24px) clamp(18px,1.8vw,30px)}
+ .birthSheet:has(.filter19) .bChoices{gap:8px}
+ .birthSheet:has(.filter19) .filter19{padding:8px 0 0}
+ .birthSheet:has(.filter19) .bBottom{padding-top:9px}
+}
+@media(max-height:800px),(max-width:1200px){
+ .filter19 button,.filter19 select{font-size:13px;padding:6px 8px}
+ .filter19 .filterMeta{gap:6px}
+ .filter19 strong{min-width:auto}
+ .birthSheet:has(.filter19) .bTile{padding:8px 11px}
+}
+@media(max-width:910px){
+ .birthSheet:has(.filter19) :is(.b-origin,.b-tal){flex:auto;max-height:48dvh;min-height:145px}
+ .birthSheet:has(.filter19) .bBottom{position:sticky;bottom:0;background:#fff5e2;padding:9px 0;z-index:2}
+}
+@media(max-width:600px){
+ .filter19>div:first-child{display:grid;grid-template-columns:repeat(3,1fr)}
+ .filter19 strong{grid-column:1/-1}
+ .filter19>div{gap:5px}
+ .filter19 .filterMeta{flex-wrap:wrap}
+ .filter19 .filterMeta small{font-size:12px}
+ .birthSheet:has(.filter19) .bBottom small{display:none}
+}
+/* 1.9 • Nhân vật */
+.d-hero .sectionHead small,.d-map .chartFoot b,.goal19,.goal19 span,.atlasTitle19,.values19>div>div,.radar19>div{display:flex;align-items:center;gap:6px}
+.d-hero .sectionHead svg,.d-map .chartFoot svg,.goal19 span svg{width:18px;height:18px;flex:none}
+.goal19{padding:9px 12px;background:#efe5c9a8;border:1px solid #cdaf79;border-radius:12px;justify-content:space-between;color:#59472c}
+.goal19 span{font-size:15px;font-weight:600}
+.goal19 button{font-size:15px;white-space:nowrap;padding:9px 14px}
+.compass19{display:grid;grid-template-columns:35% 1fr;gap:16px;align-items:center;margin:clamp(13px,2vh,26px) 0}
+.radar19 svg{width:100%;height:auto;max-height:clamp(178px,27vh,285px);display:block;stroke:none;fill:#183f36;font:600 13px 'Segoe UI',sans-serif}
+.radar19>div{justify-content:center;gap:15px;font-size:13px;color:#6b543b;margin-top:7px}
+.radar19 span:before{content:"";display:inline-block;width:15px;border-top:2px dashed #af692e;vertical-align:middle;margin-right:6px}
+.radar19 span+span:before{border-top:3px solid #14664f}
+.values19{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.values19>div{border:1px solid #d6c39d;background:#fffaf0ab;border-radius:12px;padding:9px 14px}
+.values19>div>div{justify-content:space-between;font:700 clamp(17px,1.38vw,23px) var(--serif)}
+.values19 strong{color:#145f4b;font-size:1.26em}
+.values19 :is(small,span){display:block;color:#655742;font-size:clamp(13px,1vw,16px);line-height:1.4}
+.values19 span{margin-top:4px;color:#796344;font-size:clamp(12px,.94vw,15px)}
+.values19 em{font-weight:600;font-style:normal;color:#146449}
+.d-hero .gearPassive{margin-bottom:0}
+@media(max-height:820px),(max-width:1100px){
+ .compass19{gap:10px;margin:10px 0}
+ .values19{gap:7px}
+ .values19>div{padding:6px 11px}
+ .values19 span{margin:0}
+ .d-hero .identity{margin:9px 0}
+ .goal19{padding:6px 10px}
+ .goal19 button{padding:7px 12px}
+}
+@media(max-width:970px){
+ .compass19{grid-template-columns:1fr}
+ .radar19 svg{max-height:210px}
+}
+@media(max-width:520px){
+ .goal19,.d-hero .sectionHead{align-items:start;flex-direction:column}
+ .goal19 button{width:100%}
+ .values19>div{padding:7px}
+ .values19 span{font-size:11px}
+}
+/* 1.9 • Địa đồ */
+.d-map .artColumn .vista{--h:clamp(118px,21vh,236px);flex:none}
+.d-map .artColumn .vLabel small{letter-spacing:.09em;font-weight:700;color:#ffdea5;text-transform:uppercase}
+.atlasTitle19{justify-content:space-between;margin:15px 5% 6px;color:#f9d292}
+.atlasTitle19 small{font-size:13px;color:#d5caac}
+.atlasTitle19 h3{font:700 22px var(--serif)}
+.atlasList19{display:flex;flex-direction:column;gap:4px;overflow:auto;padding:0 4% 4px;scrollbar-color:#b49860 transparent;scrollbar-width:thin;min-height:150px;flex:1}
+.atlasList19 button{justify-content:start;gap:7px;flex:0 0 auto;color:#fff5df;background:#fffbdf08;box-shadow:none;border:1px solid #fff5dc20;padding:clamp(7px,1.03vh,14px) 8px}
+.atlasList19 svg{width:16px;height:16px;color:#dcb878;flex:none}
+.atlasList19 button b{font:600 clamp(15px,5.3cqw,19px) var(--serif);text-align:left}
+.atlasList19 small{margin-left:auto;font:500 clamp(12px,4.3cqw,15px) 'Segoe UI',sans-serif;color:#e6d5ad;white-space:nowrap}
+.atlasList19 button.track19,.atlasList19 button:hover:not(:disabled){background:#236157;border-color:#e6ba74;color:#ffedbf;transform:none}
+.d-map .map16 .route19{stroke:#a33219;stroke-width:4px;stroke-dasharray:9 6;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 .22px #fff7e3)}
+.d-map .map16 .area16.track19{background:#ffed9d38;transform:none}
+.d-map .area16.track19:not(.current16) span{background:#13483f;color:#fff4d8;box-shadow:0 4px 16px #3b24168c,inset 0 0 0 3px #13483f,inset 0 0 0 4px #d2b174}
+.d-map .map16 .current16 span{background:#99391f;color:#fff6dc}
+.d-map .chartFoot{font-size:clamp(14px,1.08vw,18px)}
+@media(max-width:760px){
+ .d-map .atlasTitle19,.d-map .atlasList19,.d-map .artTools{display:none}
+ .d-map .artColumn .vista{--h:120px}
+ .d-map .chartFoot{gap:5px}
+}
+.birthSheet:has(.filter19) .bTile>span{flex-wrap:wrap;row-gap:3px}
+.birthSheet:has(.filter19) .bTile>span b{margin-right:auto}
+.bTile .gain19{white-space:nowrap;align-self:center}
+.mobileMeters19{display:none}
+.d-map .chartFoot small{color:#156248;font-size:14px}
+@media(max-width:760px){
+ .mobileMeters19{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+ .mobileMeters19 .meter{font-size:12px}
+ .d-map .map16 .area16 b{font-size:13px}
+ .d-map .map16 .area16 span{white-space:normal;width:32%;padding:8px 5px}
+ .d-map .nine17 .area16 span{width:28%}
+ .d-map .chartTitle h2{font-size:22px}
+ .d-map .chartTitle button{white-space:nowrap}
+}

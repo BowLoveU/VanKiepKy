@@ -1,0 +1,129 @@
+body .desk .hud.hud27 {
+  grid-template-columns: auto minmax(0, max-content) minmax(220px, 36rem) auto auto;
+  grid-template-areas: "crest who vitals purse tools" "crest stage stats purse tools";
+  gap: 2px clamp(10px, 1.9vw, 32px);
+  padding-block: 6px;
+}
+
+body .desk .hud27 .who {
+  align-self: end;
+  max-width: clamp(142px, 16vw, 242px);
+  padding: 0;
+}
+
+.hud27-stage {
+  grid-area: stage;
+  align-self: start;
+  font: 600 12px/1.4 system-ui, sans-serif;
+  color: #dec597;
+}
+
+.hud27-stage small {
+  font: 400 11px/1.4 system-ui, sans-serif;
+  color: #a99372;
+  white-space: nowrap;
+}
+
+.hud27-vitals {
+  grid-area: vitals;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-self: end;
+  gap: 2px 8px;
+  font: 600 12px/1.35 system-ui, sans-serif;
+}
+
+.hud27-vital {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.hud27-vital.health {
+  --vital-text: #7bddae;
+  --vital-fill: linear-gradient(90deg, #11774e, #55d699);
+}
+
+.hud27-vital.cultivation {
+  --vital-text: #8acdf4;
+  --vital-fill: linear-gradient(90deg, #1a609f, #65c6f4);
+}
+
+.hud27-vital > span {
+  color: var(--vital-text);
+}
+
+.hud27-vital b {
+  color: #e3d4b8;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hud27-vital progress {
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: #26282d;
+}
+
+.hud27-vital progress::-webkit-progress-bar {
+  border-radius: 10px;
+  background: #26282d;
+}
+
+.hud27-vital progress::-webkit-progress-value {
+  border-radius: 10px;
+  background: var(--vital-fill);
+}
+
+.hud27-vital progress::-moz-progress-bar {
+  border-radius: 10px;
+  background: var(--vital-fill);
+}
+
+.desk .hud27 .spirit23 {
+  align-self: start;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+}
+
+.hud27 .spirit23 > span {
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  body .desk .hud.hud27 {
+    grid-template-columns: minmax(0, max-content) minmax(220px, 1fr) auto auto;
+    grid-template-areas: "who vitals purse tools" "stage stats purse tools";
+  }
+}
+
+@media (max-width: 760px) {
+  body .desk .hud.hud27 {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "who purse tools" "stage stage stage" "vitals vitals vitals" "stats stats stats";
+    gap: 3px 6px;
+  }
+
+  body .desk .hud27 .who {
+    align-self: center;
+    max-width: none;
+  }
+
+  .hud27-stage {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 8px;
+    font-size: 11px;
+  }
+
+  .hud27-vitals {
+    font-size: 11px;
+  }
+}

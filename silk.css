@@ -1,0 +1,43 @@
+/* Vạn Kiếp Ký 1.7 · a shared radius for controls, inset panels and larger sheets */
+:root{--edge17:10px;--sheet17:15px}
+body :is(button,input,select,textarea):not(.area16,.bTags button,.types16 button,.orbFace,.spotFree17){border-radius:var(--edge17)}
+body :is(dialog,.sheet,.paper,.artColumn,.bPreview,.campaign,.volume,.birthSheet,.archiveBox,.place16,.scene,.page,.confirmation,.setupBox,.battleBox,.orbStage,.manual){border-radius:var(--sheet17)}
+body :is(.gearAttributes>div,.gearSection+div>div,.preview,.money,.cycle,.slot small,.bStats>div,.orbCard,.rankRow,.bProduct,.bTile,.choice,.identity,.gearPassive,.storyCall,.decision,.waypoint,.map16,.schoolArt,.timeline>div,.chosenPath,.mini,.gearItem,.talentsList>div,.dedication,.enemyLine,.daoBox,.manual,.practiceBox,.entry,.badge,.itemLine,.bagCard,.bagTop,.bStrip,.chapter,.bTabs,.heroMeters,.storyNote,.tip,.campaign .blurb strong){border-radius:var(--edge17)}
+body .dock button{border-radius:10px 10px 0 0}
+body :is(.campaign,.artColumn,.sheet,.paper,.birthSheet,.volume){background-clip:padding-box}
+body .campaign .cover{border-radius:10px}
+body .medal:has(.gearIcon){background:none;border:none;border-radius:9px}
+.gearIcon.painted17{background:#022728 url(goods.png) no-repeat;background-size:600% 600%;border:1px solid #b79253;border-radius:9px;box-shadow:0 1px 3px #34160024;display:inline-block;vertical-align:middle;width:48px;height:48px;flex:0 0 auto}
+.gearIcon.second17{background-image:url(keepsakes.png);background-size:400% 400%}
+.endGrid b .painted17{margin-right:9px}
+.shelfOpen17{display:flex;justify-content:flex-start;margin-top:10px}
+.shelfOpen17 button{font-size:16px;padding:9px 16px}
+.bio17{display:grid;gap:12px;margin:4px 0 18px;color:#143b39}
+.bio17 .gearSection{margin:0}
+.bioHead17,.bioBooks17{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bioHead17{justify-content:space-between;background:linear-gradient(115deg,#103c39,#205852);color:#fdf4da;padding:18px 22px;border-radius:11px;border:1px solid #987944}
+.bioHead17 h3{color:#fff6df;margin:4px 0 7px}
+.bioHead17 small{display:block;color:#efd4a3}
+.bio17 .talentsList>div{border:1px solid #ddcda9;padding:12px 14px;background:#fff8e8}
+.bio17 .dedication{background:#f3e7cd;margin:0}
+.bio17 .enemyLine{margin:0}
+.bio17 .gearStash>div{border-radius:0}
+.bioBtn17{border-color:#bb9851;background:#fff7de;white-space:nowrap}
+dialog:has(.bio17){width:min(92vw,925px)}
+@media (max-height:790px) and (min-width:960px){
+.d-hero .gearAttributes>div{padding:8px 12px}
+.d-hero .gearSection{margin-block:10px}
+.d-hero .gearControls button{padding:9px 13px}
+.d-hero .gearPassive{margin:11px 0}
+.d-hero .gearAttributes{gap:8px}
+}
+.bio17 .talentsList small{display:block;line-height:1.4;margin-top:5px}
+.bio17 .talentsList{margin:0}
+.bio17 .talentsList b{font:700 18px var(--serif)}
+.bio17 .enemyLine{padding:12px}
+.bio17 .gearStash>div{padding:7px 0}
+.bio17 .gearStash b{overflow-wrap:anywhere}
+.bio17 .bioBooks17 .painted17{box-shadow:0 0 0 1px #efdaa3}
+.d-hero .gearControls {gap:10px}
+.d-hero .gearControls .primary{min-width:160px}
+.d-hero .gearPassive {border-radius:10px}

@@ -1,0 +1,107 @@
+const diffNames=['Ngắm cảnh','Hành đạo','Nghịch thiên'];
+function validSea(r){
+ if(r.campaign===3)return Free.valid(r);if(r.campaign===2)return !r.sea&&wValid(r);if(r.w)return false;if(!r.campaign)return !r.sea&&r.age<2000;
+ const z=r.sea,arr=(v,n,h)=>Array.isArray(v)&&v.length===n&&v.every(x=>sane(x,h));
+ return r.campaign===1&&z&&sane(r.job,6)&&sane(r.diff,3)&&sane(r.ore,10000)&&sane(r.herb,10000)&&arr(z.steps,4,4)&&arr(z.friends,4,5000)&&arr(z.base,3,3)&&sane(z.abyss,7)&&sane(z.marks,r.level+1)&&sane(z.comp+1,5)&&sane(z.gear+1,7)&&sane(z.trade,2000)&&sane(z.loot,2000)&&Array.isArray(z.flags)&&z.flags.every(x=>typeof x==='string')&&Array.isArray(z.arts)&&z.arts.every(i=>sane(i,12))&&Array.isArray(z.inv)&&z.inv.every(i=>sane(i,6))&&['port','life','plot','deep','last'].includes(z.route)&&!(z.route==='plot'&&z.steps[r.land]===3)&&(!r.battle||sane(r.battle.pattern,5)&&(r.battle.tag==='exercise'||r.battle.tag==='road24'||r.battle.tag==='promise30'||['seal','tower','last'].includes(r.battle.type)))
+}
+function campaignPick(){
+ return `<div class="shell">${header('Chọn thiên truyện')}<section class="sheet chooser"><div class="spread"><div><div class="eyebrow">Khởi đầu · Kiếp ${meta.lives+1}</div><h2>Kiếp này, ngươi đi đâu?</h2></div>${btn('back','Quay lại','back')}</div>
+ <div class="campaigns">${[[1,'Biển Vong Triều','36 năm · Tự do khám phá','Triều đen sẽ nhấn chìm bốn đảo. Ngươi có thể tự tay rèn một thành nổi, lập liên minh hoặc theo tiếng hát xuống đáy biển.','6 nghề · 4 đảo · 6 tầng tháp · 8 kết cục riêng'],[0,'Làng Dâu','24 năm · Cốt truyện phân nhánh','Sau một tiếng chuông, cả làng biến mất khỏi ký ức của mọi người. Cùng Miên và Kha lần theo dấu tích một giao ước cũ.','24 kỳ ngộ · 2 cố nhân · 8 kết cục riêng']].map(([i,t,k,d,x])=>btn('campaign:'+i,`<div class="cover ${i?'tidePic l3':'l0'}"><div class="place"><small>${k}</small><h2>${t}</h2></div></div><div class="blurb"><p>${d}</p><small>${x}</small><strong>Chọn thiên truyện　→</strong></div>`,'','campaign')).join('')}</div>
+ <small>Hai thiên truyện dùng chung ký ức luân hồi. Bấm Nhập thế sẽ thay lượt đang chơi. Có thể lưu mốc trước khi đổi truyện.</small></section></div>`;
+}
+function professionPick(){
+ return `<div class="shell">${header(draft.campaign===3?'Tự do du hành':draft.campaign===2?'Tứ Châu':'Biển Vong Triều')}<section class="sheet setup"><div class="spread"><div><div class="eyebrow">Bước 04 / 04</div><h2>Nghề mưu sinh</h2></div>${btn('random','Gieo ngẫu nhiên','dice')}</div>
+ <div class="cards career">${(draft.campaign===3?Free.jobs():draft.campaign===2?wJobs():professions).map(([t,v],i)=>card('job:'+i,t,v,draft.job===i)).join('')}</div>
+ <h3>Độ khó giao đấu</h3><div class="picks">${diffNames.map((t,i)=>btn('diff:'+i,t,'',i===draft.diff?'picked':'')).join('')}</div>
+ <p class="preview">${['Địch giảm 20% máu và công. Hợp để tìm hiểu truyện.','Sức mạnh địch ở mức tiêu chuẩn. Có thể đi hết truyện bằng con đường hòa bình.','Địch tăng 32% máu và công. Thêm 1 mảnh ký ức khi kết kiếp.'][draft.diff]}</p>
+ <div class="spread bottom">${btn('back','Quay lại','back')}<small>${esc(draft.name)} · ${paths[draft.path][0]} · ${professions[draft.job][0]}</small>${btn('forward','Nhập thế','next','primary')}</div></section></div>`
+}
+function talentText(i,v,d){if(d.campaign===3)return ({25:'Người quen ở bến tặng thêm 16 linh thạch',26:'Bạn cũ tặng thêm 16 linh thạch',28:'Ghi địa chí thêm 9 linh thạch',17:'Thắng thú thêm '+xpGain(20)+' tu vi',30:'Thắng thú thêm 12 linh thạch'}[i]||v);if(d.campaign===2)return ({17:'Thắng trận thêm 10 tu vi',22:'Hộ tống thêm 17 linh thạch',23:'Tĩnh dưỡng tăng 5 sinh lực tối đa',25:'+25 hảo cảm với Mộc Miên',26:'+25 hảo cảm với Đỗ Khả',28:'Thăm và gửi thư thêm 4 hảo cảm',30:'Thắng trận thêm 12 linh thạch'}[i]||v);return !d.campaign?v:({17:'Thắng trận nhận thêm 10 tu vi',22:'Chở hàng thu thêm 17 linh thạch',25:'+2 tình nghĩa với Hải Đường',26:'+2 tình nghĩa với Nghi',30:'Thắng trận nhận thêm 12 linh thạch'}[i]||v)}
+function guideSea(){return `<h3>Biển Vong Triều · Đại triều năm 52 tuổi</h3><p>Mở Địa đồ để chọn đảo. Mỗi chặng mất một năm. Tùy ý theo câu chuyện trên mỗi đảo qua ba hồi để lấy ấn. Mỗi hành động có kết quả trong nhật ký sẽ qua một năm, trừ đột phá, mua sắm, chế tạo, đổi trang bị và dùng đan ngoài trận.</p>
+ <p><b>Đi đường hòa bình</b> · Chọn Mưu sinh → Gặp người trên đảo. Đổi đảo mất 1–3 năm. Đạt 6 tình nghĩa để nhờ họ giải quyết hồi cuối. Hoặc chuẩn bị 207 linh thạch cho Bến Lụa, 11 sen và 2 đan cho Liên Trì, 12 quặng và 57 linh thạch cho Xích Nham, 13 ngộ tính và 55 tu vi cho Vực Lam.</p>
+ <p><b>Đi đường chiến đấu</b> · Mỗi đường tu có một bí chiêu dùng một lần mỗi trận, không tốn khí. · Bế quan, đột phá và chọn tâm pháp. Đánh thủ lĩnh đảo để lấy pháp bảo. Thắng trong Tháp Chìm để tích chiến lợi phẩm rồi đổi thành tài nguyên. Chọn người và pháp bảo cùng đi trong Hồ sơ. Mỗi trận có thể trải qua nhiều lượt nhưng chỉ mất một năm.</p>
+ <p><b>Chuẩn bị kết cục</b> · Thu đủ 4 ấn có thể gọi đại triều sớm. Nếu muốn liên minh, hãy chở hàng ít nhất ba chuyến và giữ lại 300 linh thạch. Để xây thành nổi, nâng cả ba công trình lên bậc 2. Xem những con đường khác trong mục Đích đến. Năm 52, nếu bỏ qua lời gọi đại triều, những người còn sống sẽ dựng bến mới và ngươi tiếp tục cuộc đời.</p>`}
+function oceanSide(){
+ const n=Stage27.need(),z=island(),bc=breakCost();
+ return `<aside class="sheet side oceanSide"><div class="spread"><h2>${esc(s.name)}</h2><span class="badge">${Stage27.title()}</span></div><small>${professions[s.job][0]} · ${paths[s.path][0]} · ${roots[s.root][0]} linh căn</small>
+ ${meter('Sinh lực',s.hp,s.max,'hp')}${n?meter('Tu vi',s.xp,n):'<p>Độ Kiếp · '+s.xp+' tu vi</p>'}
+ <div class="stats">${['atk','mind','good','coin','herb','ore','pill'].map(k=>`<div class="stat spread"><span>${icon(k==='herb'?'leaf':k==='ore'?'shard':k)} ${labels[k]}</span><b>${s[k]}</b></div>`).join('')}<div class="stat spread"><span>${icon('crown')} Hải ấn</span><b>${seals()}/4</b></div></div>
+ <div class="col">${n?btn('level',s.xp>=n?(s.hp<=bc?'Cần hồi máu':'Đột phá · −'+bc+' máu'):'Cần '+(n-s.xp)+' tu vi','mountain','primary wide',!alive()||!!s.battle||s.hp<=bc||s.xp<n||!!z.marks):''}
+ ${btn('heal','Dùng đan · +'+healing()+' máu','pill','wide',!!s.battle||!alive()||!s.pill||s.hp>=s.max)}
+ ${btn('profile','Hồ sơ & đồng hành','person','wide')}</div>
+ <div class="slot"><small>${z.gear>=0?relics[z.gear][0]:'Chưa có pháp bảo'}</small><small>${z.comp>=0?isles[z.comp][1]:'Độc hành'}</small>${s.pet?'<small>Bạch Lộc</small>':''}</div>
+ <div class="spread"><small>Tâm pháp · ${z.arts.length}</small><small>Tháp · ${z.abyss}/6</small></div></aside>`;
+}
+function oceanPlay(){
+ const b=s.battle,z=island(),p=alive()&&!b?seaPage():null;
+ const land=b?.type==='last'||!alive()?3:p?.land??s.land,title=!alive()?ends[s.ending][0]:b?'Giao đấu · Lượt '+(b.turn+1):p.title;
+ const intro=!alive()?'KẾT KIẾP':b?'THỦY CHIẾN':z.marks?'ĐỘT PHÁ':s.age===52||z.route==='last'?'HỒI CUỐI':mainYears.includes(s.age)?'BIẾN CỐ':isles[land][1].toUpperCase()+'　·　TÌNH NGHĨA '+z.friends[land];
+ const inner=!alive()?`<div class="ending"><div class="eyebrow">Kết cục ${s.ending+1}/26 · +${s.reward} mảnh ký ức</div><p class="story">${ends[s.ending][1]}</p><p>${Stage27.title()} · ${seals()} hải ấn · Thắng ${s.won} trận</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')}</div></div>`:b?arena():`<p class="story">${p.body}</p><div class="choices ${p.options.length>=5&&s.age<52&&z.route!=='last'?'two':''}">${p.options.map((v,i)=>choice('choose',i,v.t,v.sub,v.lock)).join('')}</div>`;
+ return `<div class="shell ocean">${header('Biển Vong Triều · Kiếp '+(meta.lives+Number(alive())),true)}
+ <div class="grid">${oceanSide()}<section class="sheet scene"><div class="painting tidePic l${land}"><div class="stamp">${s.age} tuổi</div><div class="place"><small>${intro}</small><h2>${title}</h2></div></div>
+ <div class="countdown">${btn('goals','Đích đến','crown','plain')}<div class="steps">${isles.map((x,i)=>`<span title="${x[0]} · ${z.steps[i]}/3" class="${z.steps[i]===3?'lit':''}">${z.steps[i]===3?'◆':'◇'}</span>`).join('')}</div><b>${alive()?'Còn '+(52-s.age)+' năm':'Đã khép lại'}</b></div>
+ <div class="text">${inner}</div></section><aside class="sheet diary"><div class="spread"><h3>Nhật ký hải trình</h3>${ib('log','book','Đọc nhật ký')}</div>
+ <div class="goal"><b>${isles[s.land][0]} · ${z.steps[s.land]===3?'Đã giữ ấn':z.steps[s.land]+'/3 hồi'}</b>${!alive()?'Mở Luân hồi các để nâng chỉ số.':b?'Thủ thế tích khí trước đòn lớn. Xem dự báo sát thương.':z.marks?'Chọn một tâm pháp cho kiếp này.':s.xp>=Stage27.need()?'Đã đủ tu vi. Hãy đột phá khi còn đủ máu.':z.steps[s.land]===3?'Chọn Địa đồ để thăm đảo khác hoặc xem Đích đến.':isles[s.land][3]+'.'}</div>
+ ${logs()}</aside></div></div>`;
+}
+function oceanDialog(type){
+ if(mode!=='play'||!seaMode()||!['goals','shop','profile','map'].includes(type))return false;
+ const z=island();let title,body;
+ if(type==='map'){
+ title='Hải đồ · Chọn đảo';body=`<p>Đổi đảo mất 1–3 năm. Mỗi đảo có ba hồi. Biến cố chính diễn ra theo tuổi.</p><br><div class="choices two">${isles.map(([t,n,,,q],i)=>btn('land:'+i,`<div class="mini tidePic l${i}"></div><b>${t}${s.land===i?' · Hiện tại':''}　${z.steps[i]===3?'◆':'◇ '+z.steps[i]+'/3'}</b><small>${q}<br>${n} · Tình nghĩa ${z.friends[i]}<br>${isles[i][3]}</small>`,'','card land '+(s.land===i?'picked':''))).join('')}</div>`;
+ }
+ if(type==='goals'){
+ title='Đích đến · '+seals()+'/4 hải ấn';
+ const list=[['Liên minh hải cảng',z.trade+' / 3 chuyến hàng　·　'+s.coin+' / 300 linh thạch',z.trade>=3&&s.coin>=300],['Thành nổi','Ba công trình bậc 2　·　'+z.base.join(' / '),Math.min(...z.base)===2],['Đồng ca','Mỗi người bạn cần 4 tình nghĩa　·　'+z.friends.join(' / '),Math.min(...z.friends)>=4],['Bá chủ','Công đức không dương　·　Hiện có '+s.good,s.good<=0],['Bí mật kiếp trước','Nhớ người viết thư năm 16 tuổi · Công đức '+s.good+'/8',z.flags.includes('memory')&&s.good>=8],['Thần triều','Thắng trận cuối　·　'+enemyStats('last')[0]+' máu',true]];
+ body=`<div class="col"><p class="preview">Có thể kiếm hải ấn, chọn một kết cục sớm hoặc sống tiếp sau đại triều.</p>${list.map(([n,t,ok])=>`<div class="product"><b>${ok?'◆':'◇'} ${n}</b><br><small>${t}</small></div>`).join('')}${guideSea()}</div>`;
+ }
+ if(type==='shop'){
+ title='Xưởng & thương hội';body=`<div class="resources">${s.coin} linh thạch　·　${s.herb} sen　·　${s.ore} quặng　·　${s.pill} đan</div><div class="endGrid">${offers().map(([n,e,,lock,v],i)=>btn('make:'+i,`<b>${n}</b><small>${lock||gains(e)}${v?'<br>'+v:''}</small>`,'','card',!!(lock||allowed(e)))).join('')}</div><p><small>Đơn giá thay đổi theo mùa. Giao dịch và xây dựng không mất năm.</small></p>`;
+ }
+ if(type==='profile'){
+ title='Mô tả · '+esc(s.name)+' · '+diffNames[s.diff];body=`${Gear.biography()}<div class="col"><div class="preview"><b>${origins[s.origin][0]} · ${paths[s.path][0]} · ${professions[s.job][0]}</b><br>${paths[s.path][1]} ${professions[s.job][1]}<br>${roots[s.root][0]} · ${roots[s.root][1]}　|　Thắng ${s.won} trận</div>
+ <p><b>${techniques[s.path][0]}</b> · ${techniques[s.path][1]}</p><h3>Đồng hành</h3><small>Đạt 4 tình nghĩa để mời một người. Có thể thay đổi ngoài trận.</small><div class="endGrid">${isles.map((x,i)=>card('comp:'+i,x[1]+' · '+z.friends[i],['Chở hàng thêm 9 linh thạch','Hồi thêm 4 máu mỗi năm','Tăng 6 công trong trận','Khởi đầu trận thêm 1 khí'][i],z.comp===i,z.friends[i]<4||!!s.battle||!alive())).join('')}</div>
+ <h3>Pháp bảo · ${z.inv.length}/6</h3><small>Thắng thủ lĩnh từng đảo hoặc chinh phục tháp tầng 3 và 6. Chỉ dùng một món mỗi trận.</small><div class="endGrid">${z.inv.map(i=>card('gear:'+i,Stock.supply(relics[i][0])+relics[i][0],relics[i][1],z.gear===i,!!s.battle||!alive())).join('')}</div>
+ <h3>Tâm pháp</h3>${z.arts.map(i=>'<p><b>'+arts[i][0]+'</b> · '+arts[i][1]+'</p>').join('')}<small>Vũ khí +${s.weapon} · Pháp y +${s.robe}</small></div>`
+ }
+ const pos=dlg.open?dlg.scrollTop:0;modal=type;
+ dlg.innerHTML=`<div class="spread modalHead"><h2>${title}</h2>${ib('close','close','Đóng')}</div>${body}`;if(!dlg.open)dlg.showModal();dlg.scrollTop=pos;return true;
+}
+function navAction(id,i){
+ if(id==='campaign'){draft.campaign=i;step=0;tab=0;render();return true}
+ if(id==='job'||id==='diff'){draft[id]=i;render();return true}
+ if(id==='goals'){pop('goals');return true}
+ if(id==='make'){transact(i);save();render();pop('shop');return true}
+ if(id==='comp'||id==='gear'){island()[id]=island()[id]===i?-1:i;save();render();pop('profile');return true}
+ return false;
+}
+
+function skillChoice(){
+ if(!seaMode()&&!wMode())return '';
+ const [t,v]=techniques[s.path];
+ return choice('hit',4,t,'Một lần mỗi trận · '+v,s.battle.used?'Đã dùng trong trận này':'')+(wMode()?choice('hit',5,'Bùa hộ mệnh','Đánh, đỡ 50%, tích 1 khí · Còn '+s.w.plus,s.w.plus?'':'Cần chế bùa ở chợ'):'');
+}
+function slotRead(i){
+ try{const raw=Accounts.read('.slot.'+i);if(raw){const copy=JSON.parse(raw);if(valid(copy))return copy}}catch{}return null;
+}
+function bookmarks(){
+ let rows='';
+ for(let i=1;i<=3;i++){
+ const b=slotRead(i),r=b?.run;
+ const info=r?esc(r.name)+' · '+r.age+' tuổi · '+(r.campaign===3?'Tự do du hành':r.campaign===2?'Tứ Châu':r.campaign?'Biển Vong Triều':'Làng Dâu'):'Chưa dùng';
+ rows+='<div class="spread wrap product"><div><b>Ô '+i+'</b>　'+info+'</div><div class="row">'+btn('mark:'+i,'Ghi','','',!s||!storage)+btn('restore:'+i,'Mở','','',!r)+'</div></div>';
+ }
+ return '<div class="col"><h3>Ba mốc lưu thủ công</h3>'+rows+'<small>Mỗi mốc giữ cả lượt chơi và ký ức tại thời điểm ghi. Mở mốc sẽ thay bản tự lưu. Xuất JSON chỉ sao lưu tiến trình đang mở.</small><h3>Bản tự lưu</h3></div>';
+}
+function slotAction(id,i){
+ if(id==='mark'){
+ if(!s||slotRead(i)&&!confirm('Ghi đè ô '+i+' bằng kiếp hiện tại?'))return true;
+ try{localStorage.setItem(Accounts.scope()+'.slot.'+i,JSON.stringify(meta));pop('files')}catch{alert('Không thể ghi mốc. Hãy xuất bản lưu.')}
+ return true;
+ }
+ if(id==='restore'){
+ const copy=slotRead(i);if(copy&&confirm('Quay về ô '+i+'? Tiến trình sau mốc này sẽ không còn trong bản tự lưu.')){restore26(copy,'Đã trở về ô '+i)}
+ return true;
+ }
+ return false;
+}

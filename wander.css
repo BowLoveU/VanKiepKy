@@ -1,0 +1,9 @@
+.d-wander{--a:#246157}.wandering .wanderOdds{min-width:58px;color:#fff3da;background:#1f6156;display:block;padding:6px 9px;border-radius:4px;text-align:center;font-weight:700;white-space:nowrap}
+.wandering .decision .wanderOdds{font-size:16px}.wandering .wanderSafe .wanderOdds{background:#efe3c9;color:#78511f;font-size:14px}
+.wandering .decision strong{font-weight:600;color:#9a3e25}.wandering .wanderPath{margin-top:15px;padding:12px 14px;background:#206a5810;border-left:3px solid #4f846f}
+.wandering .wanderPath b{font:700 18px var(--serif)}.wandering .wanderPath svg{width:18px;height:18px;vertical-align:text-bottom}
+.wandering .wanderPath p{font-size:14px;margin:5px 0}.wandering .wanderPath>div{display:flex;flex-wrap:wrap;gap:4px 12px;color:#63563e;margin-bottom:6px;font-size:14px}
+.wandering .wanderPath .isNear{color:#943818;font-weight:700}.wandering .wanderPath small{font-size:13px}
+.wandering.hasHalo{--a:#874321}.wandering.hasHalo .wanderPath{background:#ce8b221a;border-color:#b37b30}.wandering.hasHalo .sectionHead h2{color:#923c20}
+@media(max-width:1050px){.wandering .decision{gap:8px;padding:10px}.wandering .decision .number{width:22px;height:24px}.wandering .decision small{font-size:13px}.wandering .wanderOdds{padding:5px;font-size:14px;min-width:42px}}
+@media(max-width:540px){.wandering .decision .number{display:none}.wandering .decision .wanderOdds{font-size:13px}.wandering .decision .wanderOdds{max-width:65px;white-space:normal}}

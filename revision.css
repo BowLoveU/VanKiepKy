@@ -1,0 +1,79 @@
+.gate{min-height:100dvh;display:flex;align-items:center;padding:4vh 8vw;background:linear-gradient(90deg,#091f2461,transparent 62%)}
+.gateCard{width:min(416px,100%);border:1px solid #bf9a60;box-shadow:0 18px 55px #122b2f54,inset 0 0 0 5px #fff5dd,inset 0 0 0 6px #bf9a6080;padding:32px 34px 19px;background:linear-gradient(145deg,#fff7e7f7,#f8e9cffa);border-radius:18px}
+.gateCard h1{font:700 42px/1.14 var(--serif);letter-spacing:-.04em;margin:3px 0}
+.gateCard .seal{height:59px;width:49px;margin-right:5px}
+.gateCard .eyebrow{font-size:11px}
+.gateTabs{display:flex;border-bottom:1px solid var(--line);margin:18px 0}
+.gateTabs button{flex:1;border:0;background:none;padding:10px 0;color:#71624b}
+.gateTabs button[aria-pressed=true]{color:#114b44;box-shadow:0 2px #15534c;border-radius:0!important}
+.gate form,.gate label{display:grid;gap:12px}
+.gate label{gap:5px;font-weight:600;font-size:14px}
+.gate input{min-width:0;padding:11px;border:1px solid #bfab82;background:#fffdf6ea;font-weight:400;font-size:16px}
+.gate .primary{padding:13px}
+.gateCard>small{display:block;text-align:center;margin:15px 0 4px}
+.gate .plain{width:100%;font-size:14px;color:#1a5b51}
+#authError{font-size:14px;color:#982e18}
+#authError:empty{display:none}
+.homeTools .logout{width:auto;max-width:43vw;padding:9px 14px;overflow-wrap:anywhere;height:auto}
+@media(max-width:540px){.gate{padding:15px}.gateCard{padding:24px 18px 12px}.gateCard h1{font-size:34px}}
+@media(min-width:761px){
+ .desk[class] .deskBody,.desk.d-hero .deskBody,.desk:is(.d-market,.d-map,.d-bag,.d-manual) .deskBody{grid-template-columns:clamp(235px,23%,375px) minmax(0,1fr);width:min(96%,1760px);gap:clamp(10px,1vw,19px)}
+ .desk:not(.d-hero) .vista{--h:clamp(142px,min(30vh,65cqw),268px)}
+ .desk .speaker{padding:4% 5%}
+ .desk .speaker p{font-size:clamp(15px,4.85cqw,18px);margin-top:5px}
+ .desk .vLabel{padding:45px 5% 13px}
+ .desk .vLabel small{letter-spacing:.04em;font-size:clamp(11px,4cqw,14px);text-transform:none}
+ .desk .artTools{flex-wrap:wrap;gap:1px}
+ .desk .artTools button{gap:4px;padding:6px 3px;font-size:clamp(12px,4.1cqw,14px)}
+ .artTools svg{width:16px;height:16px}
+ .desk .sheet{padding:clamp(14px,1.4vw,24px)}
+}
+.exit18{padding:4px 9px;font-size:14px;margin:0 0 9px}
+.total18{margin-top:5px;font-size:17px;color:#fff0cf;visibility:hidden}
+.total18 b{font-size:21px;color:var(--state)}
+.settled .total18{visibility:visible}
+.fortune .dieStage{width:clamp(105px,20vh,176px)}
+.fortune .dieScale{margin:33px auto 35px;width:min(90%,620px)}
+.fortune .poly strong{color:#fff2c5}
+.fortune .diceTop small{color:#ffdf98}
+.paper .fortune{padding-block:16px}
+@media(max-height:760px){.paper .fortune .dieStage{width:115px}.fortune h2{font-size:26px}.paper .fortune{padding-block:13px}}
+.d-duel .paper{display:flex;flex-direction:column;padding:clamp(10px,1.2vw,22px)}
+.d-duel .duelBox{min-height:0;flex:1;display:flex;flex-direction:column;gap:9px}
+.duelBox>*{flex-shrink:0}
+.duelTools h2{font-size:clamp(22px,1.9vw,32px);margin-right:auto}
+.duelTools .autoPause,.duelTools button,.duelTools .autoSet .autoOption{padding:6px 11px;min-height:34px;width:auto;min-width:36px;font-size:14px}
+.pace18{width:clamp(105px,12vw,178px);text-align:right;font-size:14px;color:#853a22}
+.pace18 .duelProgress{margin:4px 0;height:4px}
+.duelBox .duelBoard{padding:11px 14px;border-radius:11px;align-items:stretch}
+.duelBoard .duelSide{display:flex;flex-direction:column}
+.duelSide strong{font-size:clamp(19px,1.5vw,25px);margin:0 0 3px}
+.trait18{font-size:clamp(13px,1vw,16px);line-height:1.35;color:#f4dba8;flex:auto}
+.duelBox .duelSide .meter{margin:6px 0 0;flex:none;font-size:14px}
+.duelBoard .bar{height:6px;margin:3px 0}
+.duelBoard .duelThreat,.duelBoard .qiTrack{margin-top:2px;font-size:13px}
+.duelBoard .duelDivider{align-self:center}
+.diaryHead18{display:flex;align-items:center;gap:8px;color:#884022;font-size:21px}
+.duelNotes{flex:1 1 0;min-height:100px;overflow:auto;overscroll-behavior:contain;border:1px solid #c5ac7e80;border-radius:10px;background:#fffdf5ac;scrollbar-color:#bd9f62 transparent}
+.duelBox .duelNotes>div{font-size:clamp(15px,1.13vw,18px);color:#544331;background:transparent;font-weight:400;padding:9px 13px}
+.duelBox .duelNotes>div b{color:#256154;min-width:62px}
+.duelNotes>div:last-of-type{background:#e0ead8;color:#153e37;font-weight:600}
+.reward18{margin:10px;padding:12px 18px;background:linear-gradient(105deg,#123f38,#19574b);border:2px solid #c3984d;box-shadow:inset 0 0 0 3px #123f38,inset 0 0 0 4px #dfc68c70;border-radius:10px;color:#ffefbe;display:grid;gap:5px}
+.reward18 strong{font:700 23px var(--serif);color:#ffcf73}
+.reward18 b{white-space:normal;color:#fff7de;font-size:17px}
+.reward18 small{color:#e5ecda;line-height:1.4}
+.confirmFight18{min-width:210px;align-self:center;padding:10px 30px}
+@media(max-height:740px){.duelBox .duelBoard{padding:9px}.d-duel .duelBox{gap:6px}.reward18{padding:10px 14px}}
+@media(max-width:760px){.d-duel .duelBox{min-height:530px}.duelNotes{max-height:45vh}.duelTools h2{width:100%}.duelSide .trait18{font-size:12px}}
+@media(min-width:960px){
+ .desk .hud{gap:clamp(12px,1.8vw,34px);padding:8px 1.35vw}
+ .hud .crest small,.hud .who small{white-space:nowrap;font-size:13px}
+ .hud .who{min-width:150px;max-width:min(18vw,270px);overflow-wrap:anywhere}
+ .hud .gauges{width:min(28vw,450px);gap:16px}
+ .hud .crest b{font-size:21px}
+ .hud .tools button{padding:7px}
+ .d-wander .exit18,.d-tales .exit18,.d-node .exit18,.d-deep .exit18,.d-plot .exit18,.d-last .exit18{float:right;margin:0 0 5px 16px}
+ .desk .paper .sectionHead{gap:8px}
+ .d-wander .wanderPath{margin-top:12px}
+}
+@media(min-width:960px) and (max-width:1150px){.hud .who{min-width:120px}.hud .gauges{width:30vw}.hud .tools button{padding:5px}}

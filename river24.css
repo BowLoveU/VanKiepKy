@@ -1,0 +1,83 @@
+/* 2.4 */
+body .desk .river24 .promise24{grid-column:1/-1}
+body .desk .river24 .event212{border:1px solid #a73a1b;background:#f8d492}
+body .desk .river24 .event212 b:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#b52a13;margin:0 7px 2px 0}
+body .desk .foe24{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:#742912;border-block:1px solid #83502952;padding:12px 4px;font-size:15px;margin:14px 0}
+.foe24 svg{width:20px;height:20px}
+body .desk .paper .wandering button[data-do^="wildPick"]{grid-template-columns:auto minmax(0,1fr)}
+body .desk .paper .wandering button[data-do="wildPick:0"] small{color:#9b311d}
+body .desk .paper .wandering button[data-do="wildPick:1"] small{color:#195635}
+body .desk .paper .wandering button[data-do^="wildPick"]:enabled:hover small{color:inherit}
+body .desk.d-train .paper .exit18{float:right;margin:0 0 0 10px}
+body .desk.d-hero .artColumn .artTools{display:none}
+body .desk.d-hero .gearDeck{--side:clamp(70px,17cqw,111px);--sq:clamp(43px,7.2vh,76px);padding:8px 4% 10px;gap:7px;background:radial-gradient(ellipse at 50% 46%,#4a4650 0%,#242433 40%,#14161f 77%)}
+body .desk.d-hero .gearCaption{padding-bottom:7px}
+body .desk.d-hero .paperDoll{gap:4px 0;min-height:clamp(280px,42vh,450px);padding:4px 0}
+body .desk.d-hero .paperDoll:after{display:none}
+body .desk.d-hero .paperDoll .avatar24{display:block;position:absolute;inset:0;margin:auto;width:calc(100% - 2 * var(--side) + 14px);height:100%;max-width:none;max-height:none;pointer-events:none;filter:drop-shadow(0 5px 6px #03071166);z-index:-1}
+body .desk.d-hero .haloRow{padding-top:7px}
+body .desk.d-hero .socket{gap:3px}
+body .desk.d-hero .brief24{display:block;margin:12px 0;padding:12px 0}
+body .desk.d-hero .gearControls{flex-wrap:wrap;gap:7px}
+body .desk.d-hero .gearControls button{font-size:14px;padding:8px 10px}
+body .desk.d-hero .gearPassive{margin:10px 0;padding:9px 12px}
+body .desk.d-hero .identity{gap:8px;padding:10px 12px}
+body .desk.d-hero .goal19{flex-wrap:wrap}
+body .desk.d-hero .goal19 span{flex:1;min-width:12em}
+body .desk.d-hero .values19>div{padding:8px 12px}
+body .desk.d-hero .values19>div small{font-size:13px;color:#c2b698}
+body .desk.d-hero .values19>div>span{font-size:12px}
+body .desk.d-hero .artColumn>.vista{min-height:0;flex:0 0 clamp(72px,12vh,112px);height:clamp(72px,12vh,112px)}
+body .desk.d-hero .artColumn .vLabel{padding:6px 4%}
+body .desk.d-hero .artColumn .vLabel h1{font-size:clamp(20px,3.1vh,31px);margin:1px 0}
+body .desk.d-hero .artColumn .vLabel :is(small,div){font-size:13px}
+dialog .bio17 .full24{grid-template-columns:40% minmax(0,1fr);gap:10px}
+dialog .bio17 .values19>div{background:#fff9;border:1px solid #a6845363;padding:7px 9px;color:#49351c}
+dialog .bio17 .values19>div :is(b,strong,small,span){color:#473218}
+dialog .bio17 .values19>div em{color:#157058}
+dialog .bio17 .radar19{background:#fff1d4;border-radius:12px;padding:10px}
+dialog .bio17 .radar19 text{fill:#312c21}
+dialog .bio17 .radar19 span{color:#48351c}
+@media(min-width:801px){
+ body .desk.d-hero:not(.wide21) .deskBody{display:grid;grid-template-columns:minmax(345px,42%) minmax(0,1fr);gap:16px;width:min(95%,1480px);margin:1.6vh auto}
+ body .desk.d-hero .paper{padding:clamp(16px,2.5vh,32px) clamp(16px,2vw,38px)}
+ body .desk.d-hero .sectionHead{margin-bottom:12px;padding-bottom:10px}
+ body .desk.d-hero .sectionHead h2{font-size:clamp(23px,2vw,34px)}
+}
+@media(max-width:930px){
+ dialog .bio17 .full24{grid-template-columns:1fr}
+ body .desk.d-hero .values19{gap:6px}
+ body .desk.d-hero .values19>div{padding:6px}
+ body .desk.d-hero .values19>div>div{font-size:14px}
+ body .desk.d-hero .values19>div strong{font-size:18px}
+ body .desk.d-hero .values19>div small{display:none}
+}
+@media(max-width:800px){
+ body .desk.d-hero:not(.wide21) .deskBody{display:block;width:96%;overflow:auto;margin:6px auto}
+ body .desk.d-hero .deskBody :is(.artColumn,.paper){overflow:visible;height:auto;margin-bottom:8px;scrollbar-gutter:auto}
+ body .desk.d-hero .artColumn>.vista{flex-basis:78px}
+ body .desk.d-hero .paperDoll{min-height:320px}
+ body .desk.d-hero .gearDeck{--sq:52px;--side:66px}
+ body .desk.d-hero .goal19 span{font-size:14px}
+ body .desk.d-hero .gearControls button{font-size:12px}
+ body .desk.d-hero .artColumn .vLabel{display:block}
+ body .desk.d-hero .paper{padding:13px}
+ body .desk.d-hero .identity{flex-wrap:wrap}
+ body .desk .river24{display:grid;grid-template-columns:minmax(0,1fr)}
+ body .desk.d-train .paper .exit18{float:none;margin:0 0 6px}
+}
+body .desk .river24 .routeAction.promise24 em,body .desk .river24 .routeAction[data-do="tab-wander"] em{display:block;flex:none;white-space:nowrap}
+body .desk .river24 .routeAction.promise24 em{font-weight:700;color:#76240f}
+@media(min-width:931px) and (max-height:820px){
+ body .desk.d-hero .paper .values19>div{padding:5px 10px}
+ body .desk.d-hero .brief24{padding:8px 0;margin:9px 0}
+ body .desk.d-hero .brief24 .values19{gap:6px}
+ body .desk.d-hero .goal19{padding:6px 10px}
+ body .desk.d-hero .identity{margin-block:8px}
+ body .desk.d-hero .goal19 span{font-size:14px}
+ body .desk.d-hero .gearPassive{margin:8px 0;padding:7px 10px}
+}
+@media(max-width:450px){
+ body .desk .river24 .routeAction.promise24 em{font-size:12px}
+ body .desk .river24 .routeAction.promise24{padding-inline:8px;gap:6px}
+}

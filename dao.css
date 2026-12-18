@@ -1,0 +1,119 @@
+/* 1.4 · Bản mệnh */
+.itemArt{display:block;width:100%;height:100%;border-radius:inherit;background-size:400% 400%;background-color:#08272b}
+.atlas0{background-image:url(icons0.png)}.atlas1{background-image:url(icons1.png)}
+.atlas2{background-image:url(icons2.png)}.atlas3{background-image:url(icons3.png)}
+.gearIcon{display:block;width:54px;height:54px;box-shadow:0 0 0 2px #224e49}
+.gearCell .itemArt{width:93%;height:93%;border-radius:6px}
+.quality0{--gem:#acd5be}.quality1{--gem:#7ad7ff}.quality2{--gem:#e0acff}.quality3{--gem:#ffd57a}
+.gearDeck{--sq:clamp(42px,min(15cqw,calc(20vh - 99px)),78px);gap:7px;padding-block:7px}
+.paperDoll{grid-template-rows:repeat(4,1fr);row-gap:6px}
+.s7{grid-column:1}.s8{grid-column:3}.s7 span,.s8 span{color:#ffda8c}
+.s7 .gearCell.qualityEmpty,.s8 .gearCell.qualityEmpty{border:1px dashed #e0b777;background:#393b30;--gem:#ffdb95}
+.gearCaption button{font-size:14px;color:#fde3b1;background:#d7ae5815;border-color:#ceaa78;padding:6px 9px}
+.gearCaption button:hover:not(:disabled){background:#496356;color:#fff}.gearCaption{align-items:center}
+.socket>span{font-size:clamp(12px,3cqw,15px)}.socket{gap:2px}
+.haloRow small{font-size:13px}.haloRow b{color:#ffdf9a}
+.lootGrid{max-height:30vh;padding:4px;overflow-y:auto;grid-template-columns:repeat(auto-fit,minmax(117px,1fr));scrollbar-width:thin;scrollbar-color:#a98a55 transparent}
+.lootTile{padding:8px 3px;font-size:14px}.itemPreview{padding:11px 15px}.itemPreview .skillNote,.skillNote{font-size:14px;background:#f3e4c5;padding:6px 9px;border-left:3px solid #ad7345}
+dialog:has(.lootGrid){width:min(880px,94vw);padding:18px 24px}
+dialog:has(.lootGrid) .bTabs{display:grid;grid-template-columns:repeat(7,1fr)}
+dialog:has(.lootGrid) .bTabs button{font-size:14px}
+dialog:has(.lootGrid) .gearFunds{margin:9px 0 5px}
+.bTabs.talTabs{grid-template-columns:.9fr repeat(6,1fr)}
+.wrongOrigin{background:#efe4d0}
+.b-origin:has(:only-child){align-content:start}
+.b-origin.outsider19>.bTile:only-child{grid-column:1/-1;min-height:145px;background:linear-gradient(90deg,#102c37 0%,#1a3b49e8 50%,#081d2326 100%),url(sea.png) 100% 100%/201% auto;color:#ffdf9a;padding:25px;justify-content:center}
+.b-origin.outsider19>.bTile:only-child b{font-size:28px}
+.b-origin.outsider19>.bTile:only-child small{color:#fff3db;max-width:70%;font-size:16px}
+.sysBar,.daoBrief,.upgradeLine,.enemyLine{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #c6a878;border-radius:7px;padding:10px 14px;margin:10px 0}
+.sysBar,.sysIntro,.manual{color:#ffeac2;background:linear-gradient(115deg,#142e45,#224354 60%,#144b4a);box-shadow:inset 0 0 0 3px #12353b,inset 0 0 0 4px #c9a36f88}
+.sysBar{margin-top:0;font-size:15px}.sysBar svg{vertical-align:middle;margin-right:5px}
+.sysBar button,.daoBrief button,.upgradeLine button{white-space:nowrap;font-size:14px;padding:8px 10px}
+.sysBar button{background:#f5d299;color:#213533}
+.daoBrief{background:#f6ead1;margin:12px 0}.daoBrief b,.daoBrief span,.upgradeLine small{display:block}
+.daoBrief b{font:600 18px var(--serif);margin-top:4px}
+.daoBrief span,.daoBox .loss{color:#983f28;font-size:14px}
+.daoBox{display:grid;gap:13px}
+.sysIntro,.manual{padding:19px 22px;border-radius:8px}
+.sysIntro small,.manual small,.manual .meter{color:#ffe7b9}
+.sysIntro p{margin-top:8px;color:#fff1d5;font:18px/1.45 var(--serif)}
+.pacts,.manuals,.steps{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr))}
+.pacts section{background:#eaf1e4;border:1px solid #94aea0;border-radius:7px;padding:14px;display:grid;gap:8px;font-size:15px}
+.pacts .danger{color:#773a23;border-color:#cb9976;background:#f9e1c9}
+.pacts .danger button{background:#8e3b26;color:#fff4d7}
+.manuals{grid-template-columns:repeat(3,1fr)}
+.manuals .bPick{display:grid;padding:8px;gap:3px;border-radius:7px}
+.manuals b{font:bold 18px var(--serif)}.manuals small{font-size:14px;font-weight:400}.manuals [aria-pressed=true] small{color:#f8db9f}
+.manual{background:linear-gradient(125deg,#12373b,#205445);display:grid;gap:8px}
+.manual p{font-size:15px}.manual .meter{margin:0}.manual .bar{margin:5px 0;background:#061f20}.manual .bar i{background:#f7ce8b}
+.steps{grid-template-columns:repeat(5,1fr);gap:4px}.steps span{background:#132f30;color:#ddd9c2;text-align:center;padding:5px 2px;font-size:14px;border-radius:3px}
+.steps .mastered{background:#f1d599;color:#143330;font-weight:bold}
+.upgradeLine{margin:0;background:#f4e7c9}
+.daoBox button:disabled{opacity:1;color:#765437;background:#ece2cb}
+.daoBox small{font-size:14px}.enemyLine{margin:7px 0;background:#f7e8cb;font-size:14px}
+dialog:has(.daoBox){width:min(820px,94vw);padding:20px 25px}
+@media(max-height:800px){
+ .desk.d-hero .vista{--h:94px}.d-hero .gearDeck{--sq:clamp(42px,calc(18vh - 82px),61px);gap:6px;padding-block:5px}
+ .socket>span{font-size:12px}.gearCaption button{padding:4px 8px}.paperDoll{row-gap:4px}
+ .daoBox{gap:8px}.manual,.sysIntro{padding:14px 18px}.manual{gap:5px}
+ dialog:has(.daoBox){padding:14px 20px}.daoBox .bPick{padding:6px}
+ dialog:has(.daoBox) .modalHead,dialog:has(.lootGrid) .modalHead{padding-bottom:8px;margin-bottom:9px}
+ .lootGrid{max-height:26vh}.lootTile .gearIcon{width:42px;height:42px}
+}
+@media(max-width:1150px){.talTabs button{font-size:12px;padding-inline:2px}.bTabs.talTabs{gap:4px}}
+@media(max-width:800px){.bTabs.talTabs,dialog:has(.lootGrid) .bTabs{grid-template-columns:repeat(4,1fr)}.manuals{grid-template-columns:repeat(2,1fr)}.sysBar,.upgradeLine,.daoBrief{flex-wrap:wrap}.steps span{font-size:12px}}
+
+.originPerks{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:4px}
+.originPerks>div{display:grid;align-content:start;gap:7px;padding:13px 12px;border:1px solid var(--line);background:#fff9ebad;border-radius:8px}
+.originPerks b{font:bold 17px var(--serif)}.originPerks svg{color:#946023;vertical-align:middle}
+.originPerks small{line-height:1.4;font-size:14px}
+.bChoices:has(.originPerks) .bShelf{flex:0}
+.detailName{display:flex;align-items:center;gap:9px}
+.detailName .gearIcon{width:54px;height:54px;margin-right:4px;flex:none}
+@media(min-height:730px){.lootGrid{max-height:33vh}}
+@media(max-height:800px){.d-hero .gearDeck{--sq:clamp(40px,calc(18vh - 84px),60px)}.gearDeck .socket>span{line-height:1.15}.d-hero .artTools button{padding-block:3px}}
+@media(max-width:650px){.originPerks{grid-template-columns:1fr}.detailName{flex-wrap:wrap}}
+/* 1.7 — Tàng kinh các */
+.daoBox .bookTile17{display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;white-space:normal;padding:14px;color:#153d39;background:#fff9eb;border:1px solid #cabb94;border-radius:12px}
+.bookTile17>span:not(.gearIcon){display:grid;gap:4px}
+.bookTile17 b{font:bold 19px var(--serif)}
+.bookTile17 strong{font-size:14px;white-space:nowrap;margin-left:auto}
+.daoBox .bookTile17.on17,.daoBox .bookTile17:hover:not(:disabled){background:#145342;color:#ffefc7;border-color:#38765b}
+.bookTile17:hover small,.bookTile17.on17 small{color:#fff0ce}
+.bookTile17 .gearIcon,.manual .detailName>.gearIcon{flex:none;width:50px;height:50px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #c8ab6c}
+.bookDuo17,.shelf17{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inspect17>.spread small{display:block;margin-top:5px}
+.elem17,.levels17{display:grid;gap:5px}
+.elem17>div,.levels17>div{display:grid;align-items:center;grid-template-columns:68px 1fr 1fr 26px;gap:8px;padding:10px 14px;border-radius:9px;border:1px solid #d5c49e;background:#fff8e7a3;font-size:15px;line-height:1.35}
+.elem17 b,.levels17 b{font:700 18px var(--serif)}
+.elem17 span{color:#105446}
+.elem17 span+span{color:#8b381e}
+.elem17 strong{text-align:center;font-size:20px}
+.levels17>div{grid-template-columns:120px 1fr minmax(100px,auto);padding:14px}
+.elem17>div.this17,.levels17>div.this17{background:#146449;color:#fff7d9;border-color:#356449;box-shadow:inset 0 0 0 2px #146449,inset 0 0 0 3px #d4c483}
+.elem17 .this17 span{color:#f6ffed}
+.elem17 .this17 span+span,.this17 strong{color:#ffe3a9}
+.backlash17{background:#ddebd7;border-radius:8px;padding:9px 14px;font-size:15px;color:#184534;font-weight:600}
+.backlash17.warn17{color:#823819;background:#f5ddc3}
+.empty17{margin-top:20px;gap:16px}
+.empty17 .manual{padding:32px}
+.empty17 p{font:19px/1.6 var(--serif)}
+.manual button.nature17{font-size:14px;background:#ffffff0c;color:#ffdf9e;padding:6px 12px;border-radius:9px;border-color:#f6dca075}
+.manual button.nature17:hover{background:#ffdf9e;color:#173e34}
+.manual .detailName h2{font-size:clamp(20px,2vw,30px)}
+.manual .detailName small{font-size:13px;letter-spacing:.07em;display:block;margin-bottom:3px}
+.manual .spread,.daoBox .spread,.inspect17 .spread{flex-wrap:wrap;gap:8px}
+.sectionHead .owned17{color:#fff4d0;background:#185745;white-space:nowrap;border-color:#8f764b}
+@media(max-height:800px){
+.elem17>div{padding:6px 12px;font-size:14px}
+.inspect17 .upgradeLine{padding:7px 12px}
+.inspect17 .row button{padding:9px 12px}
+.backlash17{padding:6px 12px}
+}
+@media(max-width:800px){
+ .shelf17{grid-template-columns:1fr}
+ .elem17>div,.levels17>div{grid-template-columns:68px 1fr;gap:2px}
+ .elem17 span+span{grid-column:2}
+ .elem17 strong{grid-row:2;grid-column:1;text-align:left}
+ .levels17 strong{grid-column:2}
+}

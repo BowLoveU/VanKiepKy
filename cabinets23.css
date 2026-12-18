@@ -1,0 +1,72 @@
+/* Vạn Kiếp Ký · lacquer cabinets and brass library leaves. */
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper{background:linear-gradient(145deg,#181713,#0e1010 75%);color:#e8d7b2;border:1px solid #75603b;box-shadow:inset 0 0 0 4px #111310,inset 0 0 0 5px #9a7a3a25,0 12px 36px #0007;--line:#675334;--a:#ebbd63;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(h2,h3,h4,.sectionHead b){color:#ebbd63;font-family:var(--serif);text-shadow:0 2px 8px #0008;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(small,.muted,.sectionHead small,.storeMeta){color:#bcad90;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(.bagCard,.itemLine,.decision,.routeAction,.roadRow,.practiceBox,.entry,.chapter,.identity,.sysIntro,.manual,.bookTile17,.pacts>section,.talentsList>div,.timeline>div){background:linear-gradient(120deg,#25241e,#191c1a);color:#e8d7b2;border:1px solid #665333;box-shadow:inset 0 1px #eac3770b;border-radius:3px;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(.bagTop,.money,.sysBar){background:linear-gradient(100deg,#2c291d,#171d19);color:#e8d7b2;border:1px solid #897044;border-radius:3px;box-shadow:none;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(.bagTop,.money,.sysBar) b{color:#f3cb7a;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(.tip,.cycle,.dedication,.upgradeLine,.daoBrief,.storyNote,.lifeNews,.backlash17){background:#c69a4710;color:#d4c19c;border-color:#8a6d3a;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(.decision,.routeAction,.itemLine,.roadRow) small{color:#bcae94;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(.itemLine em,.decision em,.routeAction em,.bagCard em,.daoBrief span){color:#deb56a;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper button{background:linear-gradient(#302d23,#211f19);color:#e8d7b2;border:1px solid #80663c;border-radius:3px;box-shadow:inset 0 1px #ffe4a50d;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper button:hover:not(:disabled){background:linear-gradient(#4a3c24,#302919);color:#ffdfa1;border-color:#d0a351;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(button.primary,button[aria-pressed=true],button.active,.bookTile17.on17,.golden16){background:linear-gradient(120deg,#735526,#42351e);color:#ffe1a0;border-color:#ddb05d;box-shadow:inset 0 0 0 2px #18181188,0 0 12px #bb8b2420;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(button:disabled,.daoBox button:disabled){background:#1d201d;color:#817c6c;border-color:#474333;opacity:1;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(button[aria-pressed=true],button.active,.bookTile17.on17) small{color:#e4c78e;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper .daoBox>.row b{color:#e6c17a;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper .bagCard>svg{background:#3a3120;color:#eac37b;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper .bagCard .equipped16{background:#213e32;color:#a2d5ac;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper .bar{background:#080c0a;border:1px solid #665334;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper .bar i{background:linear-gradient(90deg,#80622f,#e1ba66);}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(.blocked,.loss,.warn17){color:#e6a18a;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper .check16{color:#a7d9ad;}
+:is(.d-bag,.d-manual,.d-guild,.d-market,.d-train,.d-study,.d-work,.d-journal):not(.report21) .paper :is(input,select,textarea){background:#111612;color:#e8d7b2;border-color:#80663c;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)){background:linear-gradient(145deg,#24231b,#111512);color:#e8d7b2;border:1px solid #a08249;--line:#675334;--a:#ebbd63;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(h2,h3,h4,.sectionHead b){color:#ebbd63;font-family:var(--serif);text-shadow:0 2px 8px #0008;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(small,.muted,.sectionHead small,.storeMeta){color:#bcad90;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(.bagCard,.itemLine,.decision,.routeAction,.roadRow,.practiceBox,.entry,.chapter,.identity,.sysIntro,.manual,.bookTile17,.pacts>section,.talentsList>div,.timeline>div){background:linear-gradient(120deg,#25241e,#191c1a);color:#e8d7b2;border:1px solid #665333;box-shadow:inset 0 1px #eac3770b;border-radius:3px;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(.bagTop,.money,.sysBar){background:linear-gradient(100deg,#2c291d,#171d19);color:#e8d7b2;border:1px solid #897044;border-radius:3px;box-shadow:none;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(.bagTop,.money,.sysBar) b{color:#f3cb7a;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(.tip,.cycle,.dedication,.upgradeLine,.daoBrief,.storyNote,.lifeNews,.backlash17){background:#c69a4710;color:#d4c19c;border-color:#8a6d3a;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(.decision,.routeAction,.itemLine,.roadRow) small{color:#bcae94;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(.itemLine em,.decision em,.routeAction em,.bagCard em,.daoBrief span){color:#deb56a;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) button{background:linear-gradient(#302d23,#211f19);color:#e8d7b2;border:1px solid #80663c;border-radius:3px;box-shadow:inset 0 1px #ffe4a50d;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) button:hover:not(:disabled){background:linear-gradient(#4a3c24,#302919);color:#ffdfa1;border-color:#d0a351;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(button.primary,button[aria-pressed=true],button.active,.bookTile17.on17,.golden16){background:linear-gradient(120deg,#735526,#42351e);color:#ffe1a0;border-color:#ddb05d;box-shadow:inset 0 0 0 2px #18181188,0 0 12px #bb8b2420;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(button:disabled,.daoBox button:disabled){background:#1d201d;color:#817c6c;border-color:#474333;opacity:1;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(button[aria-pressed=true],button.active,.bookTile17.on17) small{color:#e4c78e;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) .daoBox>.row b{color:#e6c17a;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) .bagCard>svg{background:#3a3120;color:#eac37b;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) .bagCard .equipped16{background:#213e32;color:#a2d5ac;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) .bar{background:#080c0a;border:1px solid #665334;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) .bar i{background:linear-gradient(90deg,#80622f,#e1ba66);}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(.blocked,.loss,.warn17){color:#e6a18a;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) .check16{color:#a7d9ad;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(input,select,textarea){background:#111612;color:#e8d7b2;border-color:#80663c;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(.elem17>div,.levels17>div){background:#20271f;color:#e8d7b2;border-color:#695c3a;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) :is(.elem17>div.this17,.levels17>div.this17){background:#3c3520;border-color:#dfb15c;box-shadow:inset 0 0 0 2px #1b2018;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) .elem17 span{color:#a7d9ad;}
+dialog:has(:is(.daoBox,.lootGrid,.bagList)) .elem17 span+span{color:#e6a18a;}
+/* Contrast on the smaller status labels and next-rank requirements. */
+.desk.d-guild:not(.report21) .paper :is(.schoolText span,.orderHint,.orderLine,.orderTask em),.desk.d-study:not(.report21) .paper .copy,.desk.d-journal .paper .log .verse212{color:#dac7a6}
+.desk.d-guild .paper :is(.orderLine b,.orderHint b),.desk.d-journal .paper .log article b{color:#eabc74}
+.desk.d-guild .paper .schoolText strong{color:#96d1b1}
+.desk.d-guild .paper .schoolPic small{color:#fff0bb;text-shadow:0 1px 3px #100700}
+.desk.d-guild .paper .orderHead{background:linear-gradient(120deg,#422e20,#221e1a);border:1px solid #835b31}
+.desk.d-guild .paper .rank20 span,.desk.d-manual .manual .steps span{background:#302a21;border:1px solid #8a703959;color:#d8c5a1}
+.desk.d-guild .paper .rank20 span.obtained,.desk.d-manual .manual .steps span.mastered{background:#594329;border-color:#b28540;color:#ffe0a1}
+.desk.d-train .paper .ladder21>div{background:#242119;border:1px solid #645237;color:#d8c29a}
+.desk.d-train .paper .ladder21>div.now21{background:#4b3922;border-color:#d9ac5d;color:#ffe5a0}
+.desk.d-train .paper .ladder21>div.past21{background:#1f3029;color:#98d8b1;border-color:#3b614b}
+.desk.d-train .paper .ladder21>div small{color:#cbb796}
+body .desk :is(.d-study,.d-train,.d-work) .decision .number,.desk:not(.report21):is(.d-work,.d-study,.d-train,.d-guild) .paper :is(.decision .number,.routeAction .tileIcon,.orderTask .tileIcon){background:#302718;color:#e9bf70;border-color:#ab814573}
+.desk:is(.d-study,.d-train,.d-work,.d-guild) .paper button:is(.decision,.routeAction,.orderTask):not(:disabled):hover{background:#453728;border-color:#bd8a4b}
+.desk .paper .orderTasks .orderTask em{color:#e6be76}
+.desk .paper .orderTasks .orderTask:disabled :is(small,b,em){color:#ad9f89}
+.desk.d-hero .paper .mobileMeters19{display:none}
+.desk .paper .ladder21 b{overflow-wrap:anywhere}
+.desk .paper .log article{border-color:#a981465e}
+.desk .paper .manual .meter .bar>div,.desk.d-train .paper .bar>div{background:linear-gradient(90deg,#8f4e24,#e8b75c)}
+body .desk:is(.d-hero,.d-guild,.d-train,.d-work,.d-market,.d-manual,.d-bag,.d-journal,.d-study):not(.report21) .paper .lifeNews{background:#2c2419;color:#edd1a2;border:1px solid #81603e}
+body .desk .paper:not(.folio23) .lifeNews .threadLink{color:#ffe3ad;background:#692318;border:1px solid #aa6240}
+body .desk .paper:not(.folio23) .lifeNews small{color:#e3bf91}

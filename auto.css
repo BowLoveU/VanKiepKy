@@ -1,0 +1,99 @@
+/* Chiến đấu tự động */
+.duelBox,.autoConfig{color:#173f3d;font:16px/1.45 'Segoe UI',Arial,sans-serif}
+.duelBox{display:grid;gap:14px}
+.autoInsight{padding:18px 5%;color:#fef2d7}
+.autoInsight>div{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-bottom:14px;border-bottom:1px solid #eace9940;margin-bottom:14px}
+.autoInsight span+span{border-left:1px solid #eace9940}
+.autoInsight span{font-size:14px}
+.autoInsight b{color:#f2ce8e;font:bold 19px var(--serif)}
+.autoInsight span b{display:block;margin-top:3px;font-size:23px}
+.autoInsight p{font:17px/1.45 var(--serif);margin-top:6px}
+.d-duel .artTools button:disabled{background:transparent!important;color:#c4c6b7!important;border-color:transparent!important}
+.duelTools,.autoSet,.autoField,.duelNext>div:not(.duelProgress){display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.autoSet{gap:5px;justify-content:flex-start}
+.autoSet .autoOption,.duelTools button{min-height:41px;padding:8px 14px;font-size:15px;color:#163f3b;background:#fffbef}
+.autoSet .autoOption{min-width:47px;flex:1 0 auto;white-space:nowrap}
+.autoSet .autoSelected,.autoSet .autoSelected:hover:not(:disabled),.duelBox .autoPause{color:#ffefc8;background:#174d46;border-color:#164a45}
+.duelBox .autoPause{width:146px}
+.duelBox .autoPause:hover:not(:disabled){background:#277266;color:#fff}
+.duelPause .autoPause{background:#91391e;border-color:#9c422a}
+.duelBoard{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;border:1px solid #ad894e;background:linear-gradient(114deg,#0e413f,#1c3738 53%,#4e3026);box-shadow:inset 0 0 0 3px #193938,inset 0 0 0 4px #c6a56766;color:#fff6df;border-radius:4px;padding:17px 20px}
+.duelSide{min-width:0;padding:0 6px}
+.duelSide strong,.duelSide small{display:block;overflow-wrap:anywhere}
+.duelSide strong{font:bold 23px/1.23 var(--serif);margin:3px 0 12px}
+.duelSide small,.duelThreat,.qiTrack{font-size:14px;color:#ebcf95}
+.duelSide small{text-transform:uppercase;letter-spacing:.1em}
+.duelSide.other{text-align:right}
+.duelSide .bar{background:#ffffff26;height:9px}
+.duelSide .bar>div{background:#6fcfb4}
+.duelSide .bar.hp>div{background:#ed936e}
+.duelSide .meter .spread{flex-wrap:wrap;gap:3px 10px}
+.duelThreat,.qiTrack{margin-top:9px}
+.qiTrack{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.qiTrack i{display:block;width:9px;height:9px;transform:rotate(45deg);border:1px solid #e9c78375}
+.qiTrack i.lit{background:#ffdb86;box-shadow:0 0 7px #ffcf7888}
+.qiTrack span{margin-left:4px}
+.duelDivider{width:30px;height:30px;justify-self:center;display:grid;place-items:center;color:#efcc87;transform:rotate(45deg);border:1px solid #c49c5b}
+.duelDivider svg{transform:rotate(-45deg)}
+.duelNext{border:1px solid var(--line);background:#fffaf0b8;padding:11px 15px}
+.duelNext span,.duelNotes h3{font:600 20px var(--serif);color:#8f361e}
+.duelProgress{height:4px;border-radius:3px;background:#d6c09770;margin:9px 0 8px;overflow:hidden}
+.duelProgress i{display:block;width:100%;height:100%;background:linear-gradient(100deg,#26786c,#cb9d52);transform-origin:0 50%;animation:transitDuel var(--duelPace) linear}
+@keyframes transitDuel{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.duelPause .duelProgress i,body:has(dialog[open]) .duelProgress i{animation-play-state:paused}
+.duelPause .duelProgress i{animation:none;background:#bc8547}
+.duelNext small svg{width:17px;height:17px;margin-right:3px}
+.duelNotes h3{border-bottom:1px solid var(--line);padding:0 0 7px;margin:0}
+.duelNotes>div,.duelNotes>p{display:flex;gap:15px;padding:7px 9px;font-size:15px;color:#5f513f;border-bottom:1px solid #ba985c45}
+.duelNotes>div:first-of-type{background:#e4ead6;color:#1a5145;font-weight:600}
+.duelNotes b{white-space:nowrap}
+.autoConfig{min-width:min(450px,78vw);max-width:585px}
+.autoConfig .autoField{border-top:1px solid var(--line);padding-top:14px;margin:16px 0 11px}
+.autoConfig .autoField:first-child{border-top:0;padding-top:0}
+.autoField>b{font:bold 20px var(--serif)}
+.autoConfig p{margin:12px 0;color:#554630;line-height:1.5}
+.autoLimits{display:grid;grid-template-columns:repeat(5,1fr)}
+.autoTip{font-size:14px;background:#e7ebd9;border-left:3px solid #54806d;padding:11px 14px}
+@media(max-height:780px),(max-width:1140px){
+.duelBoard{padding:12px}.duelBox{gap:9px}
+.duelSide strong{font-size:20px;margin-bottom:8px}
+.duelNext{padding:8px 12px}.duelNotes>div{font-size:14px;padding:6px 8px}
+.duelTools button,.duelTools .autoOption{font-size:14px;min-width:36px;padding:7px 10px}
+.duelTools .autoPause{width:127px}
+}
+@media(max-width:940px){
+.duelSide .meter b,.duelDivider,.duelTools .autoOpen svg{display:none}
+.duelBoard{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.duelBoard .other .spread{justify-content:flex-end}
+.duelTools .autoPause{width:auto}
+.duelThreat,.qiTrack{font-size:13px}
+.autoSet .autoOption{min-width:0;padding:8px}
+}
+@media(max-width:470px){
+.duelTools{gap:4px}
+.duelTools button,.duelTools .autoOption{padding:5px 6px;font-size:13px}
+.duelTools .autoPause svg{display:none}
+.duelSide strong{font-size:18px}
+.autoSet .autoOption{padding:6px 5px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.duelProgress i{animation:none}}
+.duelHead26,.artBar26,.artMenu26 button>span:first-child{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 10px}
+.artBar26{margin-left:auto;color:#9adfcb;font-size:14px}
+.d-duel .duelHead26 .artOpen26{min-height:38px;padding:6px 14px;background:#31241b;color:#ffe5a4;border:1px solid #ba894b;font:bold 16px/1.3 var(--serif)}
+.d-duel .duelHead26 .armed26,.d-duel .duelHead26 .artOpen26:hover:enabled{background:#183c37;color:#b8ffe7;border-color:#8acfb6}
+.artHint26{font:16px/1.5 system-ui;margin:0 0 14px}
+.artMenu26{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+dialog .artMenu26 button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;padding:12px 14px;min-width:0;text-align:left;white-space:normal;font:15px/1.44 system-ui;color:#f0dec6;background:linear-gradient(115deg,#212028,#16161c);border:1px solid #856642}
+.artMenu26 button b{font:bold 19px/1.3 var(--serif);color:#ffdf9c}
+.artMenu26 button small{font-size:13px;color:#e1ba83}
+dialog .artMenu26 button:is([aria-pressed=true],:hover:enabled){background:#183c37;color:#d4fff0;border-color:#73b59f}
+dialog .artMenu26 button:disabled{opacity:.62}
+@media(max-width:580px){
+ .artMenu26{grid-template-columns:minmax(0,1fr);gap:7px}
+ dialog .artMenu26 button{padding:9px 11px;font-size:14px;gap:3px}
+ .artMenu26 button b{font-size:17px}
+ .duelHead26 .diaryHead18{font-size:16px}
+ .duelHead26 .diaryHead18 svg{display:none}
+ .d-duel .duelHead26 .artOpen26{font-size:14px;padding:7px 10px;min-height:42px}
+ .artBar26{font-size:13px}
+}
