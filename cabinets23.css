@@ -70,3 +70,117 @@ body .desk :is(.d-study,.d-train,.d-work) .decision .number,.desk:not(.report21)
 body .desk:is(.d-hero,.d-guild,.d-train,.d-work,.d-market,.d-manual,.d-bag,.d-journal,.d-study):not(.report21) .paper .lifeNews{background:#2c2419;color:#edd1a2;border:1px solid #81603e}
 body .desk .paper:not(.folio23) .lifeNews .threadLink{color:#ffe3ad;background:#692318;border:1px solid #aa6240}
 body .desk .paper:not(.folio23) .lifeNews small{color:#e3bf91}
+
+/* Thương Hội Vạn Bảo */
+.vbEntry{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;align-items:center;gap:10px;padding:14px;margin-bottom:16px;
+ background:radial-gradient(ellipse at top left,#30403a70,transparent 80%),#15191a;border:1px solid #b895514f;border-radius:9px}
+.vbEntry h3{font-size:1.2rem;margin-bottom:4px}
+.vbEntry button{align-self:stretch;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;padding:10px 12px;font:700 1.075rem/1.35 var(--serif)}
+.vbEntry button svg{grid-row:span 2;color:#edc680}
+.vbEntry small,.vbPanel small{font:400 .875rem/1.45 system-ui;display:block}
+.vbStash{width:100%;margin:8px auto;white-space:normal}
+.vbJewel{width:38px;height:38px;filter:drop-shadow(0 0 6px #ffdf8140)}
+:is(.gearIcon,.gearCell) .vbJewel{width:85%;height:85%}
+#dlg:has(.vbPanel){width:min(644px,95vw);max-height:94dvh;padding:0;border:1px solid #a48a57;border-radius:12px;
+ background:radial-gradient(ellipse at top left,#24332e,transparent 55%),#101416;color:#e1daca;box-shadow:0 16px 75px #000b;scrollbar-color:#927544 transparent}
+.vbPanel{padding:clamp(13px,3vw,24px);font:400 1rem/1.5 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.vbPanel :is(header,.vbQuote,.vbCut,.vbBook,.vbTrade,.vbGrades article>div,.vbActions){display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vbPanel :is(h2,h3,b,strong){color:#edcc88}
+.vbPanel h2{font:700 1.7rem/1.4 var(--serif)}
+.vbPanel h3{font:700 1.16rem/1.4 var(--serif)}
+.vbPanel header small{color:#dfbd7b;letter-spacing:.09em;font-size:.8125rem}
+.vbPanel small{color:#b6b7ae}
+.vbPanel p{font-size:.9375rem;margin:3px 0;color:inherit;line-height:1.5}
+.vbPanel button{background:#272825;color:#efdab1;border:1px solid #aa894c85;padding:9px 12px;min-height:38px;white-space:normal;border-radius:6px;box-shadow:none}
+.vbPanel button:is(.primary,[aria-pressed=true]){background:linear-gradient(#61411e,#352718);border-color:#d4aa5a;color:#ffeaaa}
+.vbPanel button:enabled:hover{border-color:#ffe299;background:#4b3924;color:#ffeab2;transform:none}
+.vbPanel button:disabled{opacity:.52}
+.vbPanel header button{padding:8px}
+.vbBalance{color:#f4cd73;border-bottom:1px solid #94703970;padding:6px 0 10px;margin-bottom:12px}
+.vbBalance svg{width:16px;height:16px}
+.vbPanel .vbResult{color:#ffe4aa;background:#31291b;border-left:3px solid #e1b457;padding:8px 12px;margin-bottom:12px}
+.vbPanel .vbCut{margin-bottom:6px}
+.vbCut button{flex:none}
+.vbPanel .vbSub{margin:18px 0 8px}
+.vbGrades,.vbCompanies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+.vbGrades article,.vbPrize{background:#0b1012a6;border:1px solid #82776655;border-top:2px solid var(--tone);padding:12px;border-radius:7px}
+.vbGrades article>div:first-child{justify-content:flex-start;margin-bottom:6px}
+.vbGrades article b,.vbPrize h3{color:var(--tone)}
+.vbPrize{text-align:center}
+.vbPrize .vbJewel{width:64px;height:64px}
+.vbPanel .vbActions{margin:10px 0 4px;flex-wrap:wrap;justify-content:center}
+.vbActions button{flex:1 1 auto}
+.vbCompanies{grid-template-columns:repeat(3,minmax(0,1fr));margin-block:14px}
+.vbCompanies button{display:grid;grid-template-columns:1fr;gap:1px;padding:8px 3px}
+.vbCompanies b{font-size:1.12rem}
+.vbPower summary{cursor:pointer;color:#edcc88;font-size:.94rem;font-weight:600}
+.vbPanel:has(.vbChart){padding:clamp(10px,2vw,18px);line-height:1.35}
+.vbPanel:has(.vbChart) .vbBalance{padding:3px 0 6px;margin-bottom:6px}
+.vbPanel .vbCompanies{margin:8px 0}
+.vbPanel .vbNews{padding:6px 9px;margin-block:6px}
+.vbPanel .vbUp{color:#74e0b4}
+.vbPanel .vbDown{color:#ff9085}
+.vbQuote{flex-wrap:wrap;font-size:.875rem}
+.vbChart{position:relative;background:#080d11;border-radius:7px;padding:7px 15px 6px 40px;margin:7px 0}
+.vbChart svg{width:100%;height:clamp(98px,15dvh,165px);display:block}
+.vbAxis{position:absolute;left:6px;top:9%;bottom:26%;display:flex;flex-direction:column;justify-content:space-between;color:#c5baa2;font-size:.8rem}
+.vbYears{height:2.9em;position:relative;font-size:.8125rem;color:#a7b1ac}
+.vbYears span{position:absolute;text-align:center;transform:translateX(-50%);display:grid}
+.vbYears span:last-child{transform:translateX(-75%)}
+.vbAnnual{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;max-height:12em;overflow:auto;padding:6px 0;font-size:.9rem}
+.vbAnnual span{display:flex;justify-content:space-between;padding:4px 8px;background:#101b1b;color:#d5d4bc}
+.vbAnnual b{color:#f4d186}
+.vbPanel .vbBook{padding:6px 0;margin:6px 0;border-block:1px solid #90734e50;flex-wrap:wrap;font-size:.9375rem}
+.vbBook b{display:block;font-size:1.12rem}
+.vbTrade{margin-bottom:5px}
+.vbTrade button{flex:1}
+.vbTrade input{background:#0a1011;color:#ffe6af;border:1px solid #9e845d70;border-radius:5px;padding:7px;font-size:16px;width:94px}
+@media(max-width:860px){
+ .vbEntry{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}
+ .vbEntry>div,.vbEntry button:last-child{grid-column:1/-1}
+ .vbEntry button:last-child{flex-direction:row;gap:8px}
+ .vbEntry button{display:flex;flex-direction:column;gap:4px;text-align:center;font-size:1rem;padding:8px 4px}
+ .vbEntry button svg{height:18px}
+ .vbPanel .vbCut{align-items:stretch;flex-direction:column}
+ .vbPanel .vbActions{flex-direction:column;align-items:stretch}
+ .vbGrades{grid-template-columns:1fr}
+ .vbCompanies{gap:4px}
+ .vbCompanies button{line-height:1.28;padding-block:6px;font-size:.9375rem}
+ .vbPanel:has(.vbChart) h2{font-size:1.35rem}
+ .vbPanel:has(.vbChart) h3{font-size:1.025rem}
+ .vbPanel:has(.vbChart) small,.vbPanel .vbNews{font-size:.8125rem;line-height:1.4}
+ .vbPanel:has(.vbChart) .vbBook b{font-size:1rem}
+ .vbPanel .vbTrade{flex-wrap:wrap}
+ .vbTrade input{width:78px}
+ .vbChart{padding-inline:30px 12px}
+ .vbYears,.vbAxis{font-size:var(--fine-print)}
+ .vbPanel .vbQuote{gap:3px}
+}
+
+.desk .storyArt,.desk .honours,.chapterSeal{border:1px solid #9e825464;border-radius:8px;padding:10px 12px;margin:10px 0;background:linear-gradient(110deg,#24352f,#18191a);color:#dfd5bc}
+.storyArt,.chapterSeal{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.storyArt>button{flex:none}
+.desk .storyArt h3{font-size:1.125rem;margin:3px 0}
+.desk .storyArt p,.desk .honours p,.chapterSeal p{font-size:.9375rem;color:#d1c5ac;margin:4px 0}
+.storyArt summary,.honours summary{cursor:pointer;color:#e8bf78;font-size:.9375rem}
+.honours button{display:flex;justify-content:space-between;flex-wrap:wrap;width:100%;margin-top:5px;padding:6px 10px}
+.honours button:disabled{opacity:.85}
+.honours button small{color:inherit;font-size:.8125rem}
+.honours summary svg{height:15px}
+.chapterSeal{justify-content:flex-start}
+.chapterSeal b{color:#ffd481}
+@media(max-width:620px){
+ .storyArt{display:block}
+ .storyArt>button{margin-top:8px;width:100%}
+}
+
+.vbNews{font:400 .875rem/1.46 system-ui;color:#ded5b8;background:#20312b;border:1px solid #54776778;padding:8px 10px;border-radius:6px;margin-block:8px}
+.vbNews svg{width:17px;height:17px;color:#89dcbb}
+.vbSurvey article,.vbSpecimen{padding:15px;background:#0c1616;border-radius:8px;margin-top:12px}
+.vbSurvey article p{margin:10px 0}
+.vbSpecimen{display:flex;gap:15px;align-items:center}
+.vbSpecimen svg{flex:none;width:72px;height:72px}
+.vbSeal{display:inline-block;border:2px double #dc725c;color:#ffc2a4;background:#70251d;padding:3px 7px;border-radius:4px;overflow-wrap:anywhere;font:700 .9375rem/1.4 var(--serif);margin:5px 9px 5px 0}
+.atlas23 .area21 .tradeDot{position:absolute;top:0;right:calc(50% + 12px);display:grid;place-items:center;color:#85ffd0;border:1px solid #679b83;border-radius:50%;background:#132a24;width:17px;height:17px}
+.atlas23 .area21 .tradeDot svg{width:12px;height:12px}
+.atlas23 .legend21 .tradeKey svg{color:#85ffd0;width:16px;height:16px}

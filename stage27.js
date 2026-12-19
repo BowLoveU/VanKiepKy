@@ -5,12 +5,13 @@ const Stage27=(()=>{
  const total=l=>need[l]??16000;
  const goal=(l,p)=>total(l)*[3,3,4][p]/10;
  const required=()=>goal(s.level,s.phase27);
- const last=()=>s.level===6&&s.phase27===2;
+ const last=()=>s.level===6;
  const major=()=>s.phase27===2&&s.level<6;
  const thunder=()=>major()&&s.level>=2;
  const name=(l,p)=>Birth.realm(s.path,l)+' · '+phases[p]+' ('+(l+1)+'/7)';
- const title=()=>name(s.level,s.phase27);
- const next=()=>last()?'':major()?name(s.level+1,0):name(s.level,s.phase27+1);
+ const landName=(l,d)=>Birth.realm(s.path,l)+' · '+InnerWorld.name(l)+' '+d+' ('+(l+1)+'/7)';
+ const title=()=>Haven.active()?landName(s.level,Haven.grade()):name(s.level,s.phase27);
+ const next=()=>last()?'':Haven.active()?landName(s.level+Number(major()),Haven.grade()+1):major()?s.level===1?landName(2,1):name(s.level+1,0):name(s.level,s.phase27+1);
  function init(){
    if(s.phase27!==undefined)return;
    // Pre-2.7 XP was an aggregate. Existing terminal lives keep their completed status.
@@ -86,25 +87,27 @@ const Stage27=(()=>{
    if(last())return 'Đã đạt kỳ cuối';
    if(s.xp<required())return 'Còn thiếu '+(required()-s.xp)+' tu vi';
    if(block())return s.dao.main<0?'Cần học một công pháp':'Cần nâng phẩm công pháp đang tu';
+   if(Haven.lock())return Haven.lock();
    if(s.hp<=cost())return 'Cần hơn '+cost()+' sinh lực';
    return ''
  }
- function growth(){
-   if(!major())return {max:4+2*s.level,atk:1+Math.floor(s.level/3),mind:0};
+ function growth(land=Haven.active()){
+   if(!major())return {max:land?Haven.extraHP():4+2*s.level,atk:1+Math.floor(s.level/3),mind:0};
    const l=s.level;
-   return {max:Math.round(s.max*[30,40,60,80,100,150][l]/100),atk:Math.round(s.atk*[20,30,45,60,80,100][l]/100)+3*has(34),mind:1}
+   return {max:Math.round(s.max*[30,40,60,80,100,150][l]/100)+(land?Haven.extraHP():0),atk:Math.round(s.atk*[20,30,45,60,80,100][l]/100)+3*has(34),mind:1}
  }
  const recovery=()=>major()&&s.job===5&&(seaMode()||wMode()||Free.active())?12:0;
- const lifeGain=()=>Life.extension(last()?0:major()?Stats.growth():2+s.phase27);
+ const lifeGain=(land=Haven.active())=>Life.extension(last()?0:land?Haven.life():major()?Stats.growth():2+s.phase27);
  const lifeNote=years=>years?'Thọ nguyên +'+years+' năm':'Thọ nguyên đã đạt giới hạn';
- function ascend(perfect,forced){
-   const big=major(),g=growth(),life=lifeGain();
+ function ascend(perfect,land,forced){
+   const big=major(),g=growth(land),life=lifeGain(land);
    const paid=cost(),restore=recovery(),before=Stats.values();
+   if(land)Haven.consume(Haven.cost());
    if(big){
-     s.level++;s.phase27=0;
+     s.level++;s.phase27=land&&s.level===6?2:0;
      if(wMode())s.w.marks++;else if(seaMode())island().marks++;
      s.stormMiss=0;
-   }else s.phase27++;
+   }else s.phase27=land?2:s.phase27+1;
    Life.extend(life);
    s.xp=0;s.fail27=0;s.refined27=false;
    if(perfect){s.perfect27++;g.max+=big?8:4;g.atk++}
@@ -117,7 +120,10 @@ const Stage27=(()=>{
    delta=delta.split(' · ').filter(x=>!x.startsWith('Ngộ tính ')).join(' · ');
    Stats.values().forEach((v,i)=>{if(v!==before[i])delta+=' · '+Stats.names[i]+' +'+(v-before[i])});
    const note=big?'+'+perRealm+' điểm tự do tại Nhân vật → Cộng điểm. '+Spirit26.unlock(s.level):s.phase27===1?'Kinh mạch vững hơn. Bế quan nhận thêm 2 tu vi mỗi năm.':'Đã mở rộng khí hải. Trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông.';
-   log((perfect?'Đột phá hoàn mỹ':'Đột phá')+' · '+title(),delta+' · '+lifeNote(life)+' · '+note+(forced?' · Căn cơ bất ổn trong 3 năm.':'')+(big&&has(37)?' · Đốn ngộ sẽ trả 9 tu vi ở lần nhận tu vi tiếp theo.':''))
+   Haven.init();
+   const extra=!big||s.level<2?'':s.level===2?' Phúc địa động thiên đã mở. Từ đây, tích tu vi, vật tư và linh tủy để thăng cấp.':
+    ' Phúc địa tiến hóa thành '+InnerWorld.unlock(s.level)+'.';
+   log((land?(perfect?'Thăng Phúc địa hoàn mỹ':'Thăng Phúc địa'):perfect?'Đột phá hoàn mỹ':'Đột phá')+' · '+title(),delta+' · '+lifeNote(life)+' · '+note+extra+(forced?' · Căn cơ bất ổn trong 3 năm.':'')+(big&&has(37)?' · Đốn ngộ sẽ trả 9 tu vi ở lần nhận tu vi tiếp theo.':''))
  }
  function trial(force=false){
    const v=Stats.values(),big=major(),storm=thunder(),fail=storm?(s.stormMiss||0):s.fail27;
@@ -134,25 +140,26 @@ const Stage27=(()=>{
    if(!alive()||s.battle||s.outcome16||s.victory18||s.wander?.scene24||Road.compulsory()||last())return;
    const a=trial(force),why=lock(),g=growth(),full=s.xp===required();
    forced=force;modal='break27';
-   const assist=block()?btn(s.dao.main<0&&!Dao.owned().length?'tab-wander':'dao',s.dao.main<0&&!Dao.owned().length?'Tìm bí kíp':'Mở công pháp','book','primary'):btn('close','Trở lại','back');
-   dlg.innerHTML='<section class="trial27"><header><div><small>'+(a.storm?'ĐỘ LÔI KIẾP':a.big?'ĐẠI ĐỘT PHÁ':'ĐỘT PHÁ TIỂU KỲ')+'</small><h2>'+next()+'</h2></div>'+ib('close','close','Đóng')+'</header>'+
+   const assist=Haven.lock()?btn('tab-haven','Vào Phúc địa','mountain','primary'):block()?btn(s.dao.main<0&&!Dao.owned().length?'tab-wander':'dao',s.dao.main<0&&!Dao.owned().length?'Tìm bí kíp':'Mở công pháp','book','primary'):btn('close','Trở lại','back');
+   dlg.innerHTML='<section class="trial27"><header><div><small>'+(Haven.active()?'THĂNG PHÚC ĐỊA · '+Haven.title(Haven.grade()+1).toUpperCase():a.storm?'ĐỘ LÔI KIẾP':a.big?'ĐẠI ĐỘT PHÁ':'ĐỘT PHÁ TIỂU KỲ')+'</small><h2>'+next()+'</h2></div>'+ib('close','close','Đóng')+'</header>'+
      '<div class="odds27"><b>'+a.chance+'%</b><span>Khả năng thành công<small>Hoàn mỹ · '+a.perfect+'% trên mỗi lần thử</small></span></div>'+
      '<p>'+title()+' → '+next()+'</p><p>Tu vi <strong>'+s.xp+' / '+required()+'</strong> · Sinh lực '+s.hp+' / '+s.max+'</p>'+
+     (Haven.active()?'<p>Kho hiện có · '+(Haven.describe(Haven.init().store)||'Trống')+'<br>Chỉ tiêu hao khi thành công · '+Haven.describe(Haven.cost())+(a.big?'<br>Tiến hóa thành '+InnerWorld.unlock(s.level+1):'')+'</p>':'')+
      '<p>Trợ lực từ '+Glossary.stat(2)+' và '+Glossary.stat(5)+' +'+a.foundation+' điểm %'+(a.fail?' · Thử lại +'+8*a.fail:'')+(a.support?' · Ấn hộ kiếp +12':'')+(s.refined27?' · Trọng tu +10':'')+(s.debt27?' · Bất ổn −10':'')+'.</p>'+
      '<div class="risk27"><p><b>Thành công</b>　−'+cost()+' sinh lực'+(recovery()?' · hồi 12':'')+' · +'+g.max+' máu tối đa · +'+g.atk+' công lực · '+lifeNote(lifeGain())+'. Tu vi kỳ mới bắt đầu từ 0.</p>'+
-     '<p>'+(a.big?'Sáu chỉ số cùng tăng 1, Ngộ tính thêm 1. Nhận '+perRealm+' điểm tự do tại Nhân vật → Cộng điểm. ':s.phase27===0?'Bế quan thêm 2 tu vi mỗi năm. ':'Trữ thêm 1 linh tức. Thần thông tăng 15% phần công lực. ')+'Hoàn mỹ cộng thêm '+(a.big?8:4)+' máu tối đa, hồi '+(a.big?8:4)+' sinh lực và thêm 1 công lực.</p>'+
+     '<p>'+(a.big?'Sáu chỉ số cùng tăng 1, Ngộ tính thêm 1. Nhận '+perRealm+' điểm tự do tại Nhân vật → Cộng điểm. ':Haven.active()?'Khí hải mở rộng, trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông. ':s.phase27===0?'Bế quan thêm 2 tu vi mỗi năm. ':'Trữ thêm 1 linh tức. Thần thông tăng 15% phần công lực. ')+'Hoàn mỹ cộng thêm '+(a.big?8:4)+' máu tối đa, hồi '+(a.big?8:4)+' sinh lực và thêm 1 công lực.</p>'+
      '<p><b>Thất bại</b>　−'+a.wound+' sinh lực · −'+a.loss+' tu vi. Giữ nguyên kỳ, lần sau +8 điểm %.</p></div>'+
      (a.storm&&a.support?'<p>Ấn hộ kiếp sẽ tan sau lần thử này.</p>':'')+
      (full&&!why?'<label class="press27">'+btn('force27',force?'✓ Cưỡng ép':'Cưỡng ép','','',false)+'<span>+15 điểm % · Phản phệ gấp đôi nếu trượt. Căn cơ bất ổn 3 năm dù thành hay bại.</span></label>':'')+
      (why?'<p class="lock27">'+why+'</p>':'')+
-     '<footer>'+(why?assist:btn('close','Để sau','back'))+btn('roll27',a.storm?'Đón thiên lôi':'Đột Phá','mountain','primary',!!why)+'</footer></section>';
+     '<footer>'+(why?assist:btn('close','Để sau','back'))+btn('roll27',Haven.active()?'Thăng Phúc địa':a.storm?'Đón thiên lôi':'Đột Phá','mountain','primary',!!why)+'</footer></section>';
    if(!dlg.open)dlg.showModal();dlg.scrollTop=0
  }
  function roll(){
    if(!dlg.open||modal!=='break27'||lock())return;
    const a=trial(forced),target=next(),face=1+rand(100),win=face<=a.chance,perfect=face<=a.perfect;
    if(a.storm)Spirit26.useStorm();
-   if(win)ascend(perfect,forced);
+   if(win)ascend(perfect,Haven.active(),forced);
    else{
      if(a.storm)s.stormMiss=Math.min(20,(s.stormMiss||0)+1);else s.fail27=Math.min(20,s.fail27+1);
      if(forced)s.debt27=3;
@@ -162,13 +169,13 @@ const Stage27=(()=>{
    dlg.close();modal='';
    const row=s.log[0];
    row.body+=' · Gieo '+face+'/100 · Cần từ 1 đến '+a.chance+'.';
-   s.outcome16={t:row.title,body:row.body,destination:'train',...(win&&a.big?{rise26:s.level}:{})};
+   s.outcome16={t:row.title,body:row.body,destination:Desk.is('haven')?'haven':'train',...(win&&a.big?{rise26:s.level}:{})};
    save();render();chime(win?1:0)
  }
  function handle(id){
    if(mode==='play'&&id==='points27'){showPoints();return true}
    if(mode==='play'&&id==='confirmPoints27'){confirmPoints();return true}
-   if(modal==='break27'&&dlg.open&&['dao','tab-wander'].includes(id)){dlg.close();modal='';return false}
+   if(modal==='break27'&&dlg.open&&['dao','tab-wander','tab-haven'].includes(id)){dlg.close();modal='';return false}
    if(!['level','roll27','force27','refine27'].includes(id)||mode!=='play')return false;
    if(id==='level')show();
    if(id==='roll27')roll();
@@ -189,17 +196,17 @@ const Stage27=(()=>{
    const row=(id,g,t,sub,off=false)=>btn(id,icon(g)+'<span><b>'+t+'</b><small>'+esc(sub)+'</small></span>','','act27',off);
    const badge=s.debt27?'Căn cơ bất ổn · '+s.debt27+' năm':s.refined27?'Đã trọng tu · +10 điểm %':s.phase27===2?'Khí hải mở rộng · +1 linh tức':s.phase27===1?'Bế quan +2 tu vi mỗi năm':'Căn cơ ổn định';
    const nextText=terminal?(ready?'Đạo hạnh viên mãn':'Viên mãn ở '+required()+' tu vi'):'Kế tiếp · '+next();
-   const chips=phases.map((n,i)=>'<div class="'+(i===s.phase27?'now':i<s.phase27?'past':'')+'"><b>'+Glossary.mark('phase'+i,n)+'</b><small>'+(i<s.phase27?'✓ Đã qua':i===s.phase27?s.xp+' / '+goal(s.level,i):goal(s.level,i)+' tu vi')+'</small></div>').join('');
+   const chips=Haven.active()?['Sơ kỳ','Trung kỳ','Hậu kỳ'].map((v,i)=>'<div class="'+(Math.ceil(Haven.grade()/3)-1===i?'now':i<Math.ceil(Haven.grade()/3)-1?'past':'')+'"><b>'+v+'</b><small>Cấp '+(i*3+1)+'–'+(i*3+3)+'</small></div>').join(''):phases.map((n,i)=>'<div class="'+(i===s.phase27?'now':i<s.phase27?'past':'')+'"><b>'+Glossary.mark('phase'+i,n)+'</b><small>'+(i<s.phase27?'✓ Đã qua':i===s.phase27?s.xp+' / '+goal(s.level,i):goal(s.level,i)+' tu vi')+'</small></div>').join('');
    const motes=Array.from({length:20},(_,i)=>'<i style="left:'+(6+i*43%90)+'%;animation-delay:-'+(i*.39).toFixed(2)+'s;animation-duration:'+(4+i%5)+'s"></i>').join('');
    const extra=wMode()?p.options.slice(2).map((o,j)=>row('choose:'+(j+2),'book',esc(o.t),o.lock||o.sub||'1 năm',!!o.lock)).join(''):seaMode()?row('tab-deep','mountain','Tháp Chìm','Tầng '+s.sea.abyss+'/6'):'';
    return '<div class="hall27"><div class="sanctum27">'+
     '<section class="sun27" aria-label="Nhân vật đang ngồi thiền"><div class="mist27">'+motes+'</div><div class="altar27">'+formation()+Avatar24.draw(s.pack.worn,s.race||0,Gear.items,true)+'</div>'+
     '<div class="breath27"><i></i><i></i><i></i></div>'+
-    (ready&&!terminal?btn('level','Đột Phá','','ascend27'):'')+
+    (ready&&!terminal?btn('level',Haven.active()?'Thăng cấp':'Đột Phá','','ascend27'):'')+
     '<div class="caption27"><b>'+esc(s.name)+'</b><small>'+esc(paths[s.path][0])+' · '+s.age+' / '+Stats.life()+' tuổi</small></div></section>'+
-    '<div class="practice27"><div class="realm27"><div><small>ĐẠI CẢNH GIỚI　'+(s.level+1)+' / 7</small><h2>'+Glossary.mark('realm',Birth.realm(s.path,s.level)+' · '+phases[s.phase27])+'</h2></div>'+btn('spirit26','Đạo đồ','shard','grimoire27')+'</div>'+
+    '<div class="practice27"><div class="realm27"><div><small>ĐẠI CẢNH GIỚI　'+(s.level+1)+' / 7</small><h2>'+Glossary.mark('realm',Birth.realm(s.path,s.level)+' · '+(Haven.active()?InnerWorld.name()+' '+Haven.grade():phases[s.phase27]))+'</h2></div>'+btn('spirit26','Đạo đồ','shard','grimoire27')+'</div>'+
     '<div class="steps27">'+chips+'</div><div class="dest27"><span>'+nextText+'</span><span>'+Glossary.mark('breath','Linh tức')+' <b>'+Spirit26.energy()+' / '+cap+'</b></span></div>'+
-    '<div class="status27">'+(ready&&!terminal?lock()||'Đã đầy tu vi · Chọn Đột Phá để xem xác suất.':badge)+'</div>'+
+    '<div class="status27">'+(ready&&!terminal?lock()||(Haven.active()?'Đã đủ điều kiện · Chọn Thăng cấp.':'Đã đầy tu vi · Chọn Đột Phá để xem xác suất.'):badge)+'</div>'+
     '<div class="retreat27"><h3>'+Glossary.mark('rest','Bế quan')+'</h3><small>'+(ready?'Đã đầy tu vi':'Năm tới +'+retreatGain()+' tu vi')+'</small><div>'+[1,3,5,10].map(n=>btn(n===1?(wMode()?'choose:0':seaMode()?'choose:2':'act:0'):'retreat:'+n,n+' năm','','',ready)).join('')+'</div></div>'+
     '<div class="actions27">'+row(wMode()?'choose:1':seaMode()?'seaRest':'act:3','pill','Dưỡng thương',heal.label,!!heal.lock)+row('exercise','atk','Diễn võ','Mộc nhân bậc '+((s.chron.drills||0)+1)+' · 1 năm')+row('tab-study','leaf','Rèn căn cốt','Bồi dưỡng sáu chỉ số')+row('dao','book','Công pháp',s.dao.main<0?'Chưa chọn tu chính':Dao.names[s.dao.main])+
     (ready&&!terminal?row('refine27','back','Tán công trọng tu',s.refined27?'Đã trọng tu kỳ này':'Đổi tu vi kỳ này lấy +1 Căn cơ',s.refined27):'')+extra+'</div></div></div></div>'

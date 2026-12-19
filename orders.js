@@ -159,7 +159,7 @@ const Orders=(()=>{
      }
      return true
    }
-   if(id==='oLeave')confirm('Rời '+a[0]+'?','Mất chức vị, điểm cộng của phái, công trạng, cống hiến và thư chưa giao. Bí kíp đã đổi vẫn thuộc về ngươi.','Rời phái · 1 năm',()=>{
+   if(id==='oLeave')confirm('Rời '+a[0]+'?','Mất chức vị, điểm cộng của phái, công trạng, cống hiến và thư chưa giao. Cũng mất sư đồ, công trình, giải đấu và ủy thác tại đây. Bí kíp đã đổi vẫn thuộc về ngươi.','Rời phái · 1 năm',()=>{
      s.order20=blank(-1);if(!s.campaign)s.sect=3;done('Rời '+a[0],'Ngươi trao lại lệnh bài, trở về làm tán tu.',{})
    });
    if(id==='oWork'){earn(8);g.jobs++;done(a[4],a[5]+' +8 cống hiến.',{coin:20,xp:10})}

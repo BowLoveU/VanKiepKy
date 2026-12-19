@@ -48,7 +48,7 @@ const Life=(()=>{
    s.chron={limit:cap,study:[0,0,0,0,0,0],oath:0,due:0,read:false,echo:'',crossed:!s.campaign&&s.age===40};
    if(wMode())s.w.limit=cap;
   }
-  Gear.init();Dao.init();Stock.init();Orders.init();Road.mark();Spirit26.init()
+  Gear.init();Dao.init();Stock.init();Orders.init();Road.mark();Spirit26.init();Haven.init()
  }
  function valid(r){
   if(r.practiceChain!==undefined&&!sane(r.practiceChain,5))return false;
@@ -61,7 +61,7 @@ const Life=(()=>{
   return calendar[s.campaign||0].includes(age)&&!(age===40&&!s.campaign&&!s.chron.crossed)
  }
  function pending(){return s.chron.oath===1&&s.age>=s.chron.due&&s.age<=s.chron.due+2}
- function crossing(){return upcoming()||pending()&&s.age===s.chron.due}
+ function crossing(){return Haven.imminent()||upcoming()||pending()&&s.age===s.chron.due}
  function advance(healingYear=false){
   const c=s.chron,then=s.age-1,mode=s.campaign||0;
   let details=[];
@@ -81,7 +81,7 @@ const Life=(()=>{
     c.oath=4;details.push('Lạc Ninh rời đài sau ba mùa mưa. Trong lá thư cuối, người ấy chúc ngươi đi hết con đường mình đã chọn.');
   }
   if(details.length)s.log[0].body+=' • '+details.join(' ');
-  Orders.annual();Dao.year(healingYear);if(s.age>=c.limit)finish(outcome());
+  Orders.annual();Cloister.annual();Fate.annual();Haven.annual();Dao.year(healingYear);if(s.age>=c.limit)finish(outcome());
  }
  function outcome(){
    if(Free.active()&&Free.count()===Free.sites.length)return offset+6;
@@ -96,14 +96,16 @@ const Life=(()=>{
  function ribbon(tab){
    if(!alive()||Road.compulsory()||['event','duel','end'].includes(tab))return '';
    const open=upcoming(),due=pending()&&tab!=='roam'&&tab!=='oath';
-   if(!open&&!due&&s.roadTarget==null)return '';
+   const warning=tab!=='haven'&&Haven.imminent();
+   if(!open&&!due&&!warning&&s.roadTarget==null)return '';
    const link=(id,t)=>btn(id,t,'next','threadLink'+(id==='tab-oath'||id==='tab-event'?' event212':''));
-   return '<div class="lifeNews">'+(open?link('tab-event',s.age+' tuổi · '+(s.age===52?'Đại triều':s.age===25?'Kỷ vật quê nhà':'Chuyện năm nay')):'')+(due?link('tab-oath','Lạc Ninh đang đợi'):'')+(s.roadTarget!=null&&tab!=='map'?link('tab-map','Đi tiếp tới '+Road.all()[s.roadTarget]):'')+(open?'<small>Tùy chọn · Qua năm, câu chuyện tự rẽ nhánh</small>':'')+'</div>'
+   return '<div class="lifeNews">'+(warning?link('tab-haven',Haven.notice()+' · Dựng hộ trận'):'')+(open?link('tab-event',s.age+' tuổi · '+(s.age===52?'Đại triều':s.age===25?'Kỷ vật quê nhà':'Chuyện năm nay')):'')+(due?link('tab-oath','Lạc Ninh đang đợi'):'')+(s.roadTarget!=null&&tab!=='map'?link('tab-map','Đi tiếp tới '+Road.all()[s.roadTarget]):'')+(open?'<small>Tùy chọn · Qua năm, câu chuyện tự rẽ nhánh</small>':'')+'</div>'
  }
  function branches(row){
    const c=s.chron,wait=c.due-s.age,ready=pending(),canBreak=Notices.realmReady();
    const meet=c.oath===1;
-   return row('tab-wander','Du ngoạn giang hồ',Wander.hint(),'compass','1 năm',false,'prominent')+
+   return (Fate.notice()?row('tab-heart','Tình duyên · '+Fate.notice(),'Một lựa chọn có thể thay đổi cả kiếp này','pair','Hồi đáp',false,'event212'):'')+
+     row('tab-wander','Du ngoạn giang hồ',Wander.hint(),'compass','1 năm',false,'prominent')+
      row('tab-train','Tu hành',canBreak?'Đã đủ tu vi để đột phá':'Bế quan, dưỡng thương, rèn căn cốt','leaf',canBreak?'Đột phá':'Vào tu luyện',false,canBreak?'event212':'')+
      (c.oath?row('tab-oath','Hẹn ước', 'Lạc Ninh · Thư dưới gốc mai'+(meet?' · '+c.due+'–'+(c.due+2)+' tuổi':''),'book',meet?(ready?'Đã tới hẹn':('Còn '+wait+' năm')):oaths[c.oath],false,'promise24'+(ready?' event212':'')):'')
  }
@@ -129,6 +131,7 @@ const Life=(()=>{
   Desk.refresh()
  }
  function exercised(win){
+  if(s.battle?.contest29)return Cloister.settle(win);
   const n=(s.chron.drills||0)+1;
   if(win){s.chron.drills=n;s.won++}
   s.battle=null;s.hp=Math.max(1,s.hp);

@@ -239,6 +239,7 @@ strong.instruction28{color:#921f12;font-weight:700}
 .journey-message strong.instruction28,.desk .speaker strong.instruction28,.desk .combat21 strong.instruction28,.desk .routes23 strong.instruction28,
 .desk:is(.d-work,.d-journal,.d-train,.d-guild):not(.report21) .paper strong.instruction28{color:#8debc7}
 
+.desk.wide21:is(.d-roam,.d-wander,.d-oath) .deskBody{max-width:1040px}
 .tools .textSize{font:700 1rem/1 var(--serif);letter-spacing:-.05em}
 .homeTools .logout{gap:5px;white-space:nowrap}
 .homeTools .logout span:first-of-type{overflow:hidden;text-overflow:ellipsis}

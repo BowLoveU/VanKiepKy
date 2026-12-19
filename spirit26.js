@@ -53,11 +53,11 @@ const Spirit26=(()=>{
  }
  function power(){
   const z=s.spirit26;
-  return (z.base===0?1.18:1)*(z.field===0?1.35:z.field===1?.9:1)*(z.fruit===0?1.5:1)
+  return (InnerWorld.star(0)?1.12:1)*(z.base===0?1.18:1)*(z.field===0?1.35:z.field===1?.9:1)*(z.fruit===0?1.5:1)
  }
  function guard(){
   const z=s.spirit26;
-  return (z.base===1?.78:1)*(z.field===0?1.15:z.field===1?.65:1)*(z.fruit===1?.6:1)
+  return (InnerWorld.star(1)?.88:1)*(z.base===1?.78:1)*(z.field===0?1.15:z.field===1?.65:1)*(z.fruit===1?.6:1)
  }
  const unlock=l=>'Mở '+names[l]+' · '+Lore26(s.path,l);
  const label=l=>Birth.realm(s.path,l);

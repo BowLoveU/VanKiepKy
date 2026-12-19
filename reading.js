@@ -79,9 +79,12 @@ const Notices=(()=>{
    if(s.wander?.open)add('roam','Đại cơ duyên · Du ngoạn giang hồ');
    if(s.origin===48&&s.dao.sys.busy&&s.dao.sys.due-s.age<=1)add('roam','Ủy thác Hệ thống sắp đến hạn');
    const local=Atlas.localEvent();
-   if(local)add('map',local.title+' · '+Road.at());
-   if(s.roadTarget!=null&&s.roadTarget!==Road.here())add('map','Tiếp tục đến '+Road.all()[s.roadTarget]);
+   if(local)add('roam',local.title+' · '+Road.at());
+   if(s.roadTarget!=null&&s.roadTarget!==Road.here())add('roam','Tiếp tục đến '+Road.all()[s.roadTarget]);
    if(Orders.target()===Road.here())add('guild','Đã đến nơi giao thư');
+   if(Haven.notice())add('haven',Haven.notice());
+   if(Fate.notice())add('heart',Fate.notice());
+   if(Cloister.notice())add('guild',Cloister.notice());
    if(Orders.promotion())add('guild','Có thể khảo hạch thăng chức');
    if(wMode()&&s.w.cargo?.to===s.land&&s.w.cargo.left>0)add('work','Đã đến nơi giao hàng');
    if(Dao.canBreak())add('manual','Có thể đột phá công pháp');

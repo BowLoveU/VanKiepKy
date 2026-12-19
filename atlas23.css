@@ -67,3 +67,21 @@
 @media(max-width:365px){
  .atlas23 .scene21:not(.few21) button.area21 b{font-size:var(--fine-print)}
 }
+
+/* Islands, contour lines and the live travel route use the same landmark positions. */
+.atlas23 .scene21{background:radial-gradient(ellipse at 55% 48%,#101e23,#05090c 75%);box-shadow:inset 0 0 45px #0009}
+.atlas23 .land21 polygon[data-site]{stroke-width:1.2;stroke-opacity:.8;filter:none}
+.atlas23 .land21 polygon.contour{fill:none;stroke:currentColor;stroke-width:.8;stroke-opacity:.2;filter:none;pointer-events:none}
+.atlas23 .land21 path{stroke:#f7d085;opacity:.8;stroke-width:1.5;stroke-dasharray:5 5}
+.atlas23 .land21 polyline{stroke:#ffdc74;opacity:1;stroke-width:2.3;stroke-dasharray:6 4}
+.atlas23 .scene21 button.area21:before{inset:0 -6% -5%;background:radial-gradient(ellipse,#071013 14%,#081117b0 48%,transparent 72%)}
+.atlas23 .scene21 button.area21 small{line-height:1.25;color:#e1d7b9}
+.atlas23 .area21 b{color:#ffdf9d}
+.atlas23 .few21 button.area21{max-width:28%}
+@media(max-width:980px){
+ .d-map.desk .paper.sheet:has(.atlas23){height:clamp(490px,67dvh,640px)}
+ .atlas23 .scene21{min-height:405px}
+ .atlas23 .scene21:not(.few21) button.area21{width:21%}
+ .atlas23 .scene21:not(.few21) button.area21 b{white-space:normal;text-wrap:balance}
+ .atlas23 .area21 em{left:calc(50% + 9px)}
+}

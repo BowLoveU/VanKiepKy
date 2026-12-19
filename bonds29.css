@@ -1,0 +1,62 @@
+/* The story and guild use the same spacing and readable three-size scale as the HUD. */
+body .desk.d-heart:not(.report21) .paper{
+ background:radial-gradient(ellipse at 20% 15%,#47252c70,transparent 60%),linear-gradient(145deg,#20191c,#0c0e12);
+ border-color:#93634990;color:#eadcc3;box-shadow:inset 0 0 0 1px #8f615a55
+}
+.d-heart .paper,.hall29{font:400 1rem/1.55 system-ui;overflow-wrap:anywhere}
+.d-heart:not(.report21) .paper h2,.d-heart:not(.report21) .paper h3,.hall29 h3{color:#ffdaa0;font-family:var(--serif)}
+.d-heart:not(.report21) .paper h2{font-size:1.55rem;margin:0}
+.d-heart:not(.report21) .paper h3,.hall29 h3{font-size:1.22rem;margin:6px 0}
+body .desk.d-heart:not(.report21) .paper button{
+ background:#37292a;color:#ffe0b8;border:1px solid #9865589c;min-height:38px;padding:8px 12px;border-radius:7px;box-shadow:none;white-space:normal
+}
+body .desk.d-heart:not(.report21) .paper button:is(.primary,[aria-pressed=true],:enabled:hover){border-color:#e5a67b;background:#633132}
+body .desk.d-heart:not(.report21) .paper button:disabled{opacity:.65}
+.threadHead,.threadTools,.threadNote,.fatePast,.fateHero,.threadTabs,.fateStages{display:flex;align-items:center;gap:10px}
+.threadHead,.threadNote{justify-content:space-between}
+.threadHead,.threadTools,.fateHero{flex-wrap:wrap}
+.threadHead{color:#ebc184;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #a579463d}
+.threadHead span,.threadTools small,.threadBody small,.fateHero small,.threadChoices small,.fatePast small,.threadTabs small{display:block;font:400 .9rem/1.5 system-ui;color:#d4baa3}
+.threadHead svg,.hallBadge svg{height:1.2em;width:1.2em;vertical-align:-.2em;margin-right:4px}
+.hall29{margin-bottom:10px}
+.hall29 article,.threadBody article{border:1px solid #95714155;background:#0b0c0c82;border-radius:9px;padding:clamp(12px,1.6vw,22px);margin-block:10px}
+.hall29 article p,.threadBody article p,.fateEmpty p{margin:5px 0 12px;font:400 1rem/1.62 system-ui;color:#ddd1bc}
+.threadTabs,.fateStages{align-items:stretch;gap:6px;margin:8px 0 12px}
+.threadTabs button,.fateStages span{flex:1 1 0;min-width:0;text-align:center}
+body .desk .hall29 .threadTabs button{font:600 .95rem/1.4 system-ui;padding:8px 4px;white-space:normal;min-height:38px}
+.threadNote,.threadBody article .threadNote{padding:8px 10px;border-left:3px solid #d1a266;background:#60452d47;color:#ffe6b8;font-size:.9375rem;margin-block:8px}
+.threadNote button{flex:none;padding:5px 9px;font-size:.875rem}
+.threadChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:9px;margin:10px 0 16px}
+body .desk .paper .threadChoices button.threadChoice{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:4px;padding:12px 14px;line-height:1.45;white-space:normal}
+.threadChoice b{font:700 1.05rem/1.45 var(--serif);color:#ffda9b}
+.threadChoice strong{font:700 1.22rem/1.3 system-ui;color:#82e2c2}
+.threadChoice .risk{color:#ff9e91}
+.hallBadge{color:#ffdc94}
+.threadTools{margin:12px 0}
+.fateEmpty{min-height:315px;display:grid;place-items:center;text-align:center;background:linear-gradient(#21161dc7,#171219e6),url(rooms.png) right bottom/202% 202%;border:1px solid #a971605e;border-radius:10px;padding:18px}
+.fateEmpty>div{max-width:530px}
+.fateEmpty>div>svg{height:55px;width:55px;color:#efb28e}
+.fateEmpty b{display:block;color:#ffdeb4;margin:12px 0}
+.fateEmpty button,.threadBody article>button{margin:4px}
+.fateHero{background:linear-gradient(98deg,#271c21 20%,#29171cbc),url(atlas.png) left 96%/202% 202%;padding:16px;gap:16px;border:1px solid #81594488;border-radius:9px}
+.fateHero .face.large{flex:none;float:none;width:84px;height:84px;margin:0}
+.fateHero span,.fatePast{font-size:.94rem}
+.threadMeter{margin-left:auto;min-width:155px}
+.threadMeter progress{display:block;accent-color:#df907e;width:100%;height:9px;margin-top:6px}
+.fateStages span{font-size:.9rem;color:#b49e89;padding:6px 2px;border-bottom:2px solid #685243}
+.fateStages span.lit{color:#ffdb94;border-color:#edac67}
+.threadPast{border-top:1px solid #946b484f;padding-top:10px;margin-top:16px}
+.threadPast summary{color:#e9b492;cursor:pointer}
+.fatePast{padding:10px 4px}
+@media(max-width:600px){
+ .fateHero{padding:11px;gap:8px}
+ .fateHero .face.large{width:55px;height:55px}
+ .fateHero>div:first-of-type{flex:1;min-width:0}
+ .threadMeter{min-width:100%}
+ .threadTabs,.fateStages{gap:3px}
+ .fateStages span{font-size:.81rem}
+ body .desk .hall29 .threadTabs button{font-size:.875rem;padding-inline:2px}
+ .threadHead{gap:4px}
+ .threadChoices{gap:6px}
+ body .desk .paper .threadChoices button.threadChoice{padding:9px 10px}
+}

@@ -20,7 +20,7 @@ const Receipt=(()=>{
    }
    return true
  }
- const pages=['train','study','work','guild','folk','manual','map','wander','roam','hero','bag','market','tales','plot','node','deep','journal'];
+ const pages=['train','study','work','guild','folk','manual','map','heart','haven','wander','roam','hero','bag','market','tales','plot','node','deep','journal'];
  function remember(){
    if(s?.battle&&before?.player===s&&!s.battle.origin21){
      s.battle.origin21={from21:before.tab==='wander'?'roam':pages.includes(before.tab)?before.tab:'roam',at21:before.at}

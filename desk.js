@@ -1,7 +1,7 @@
 'use strict';
 const Desk=(()=>{
- const titles={bag:'Túi đồ',manual:'Công pháp',wander:'Du ngoạn giang hồ',study:'Rèn căn cốt',oath:'Thư dưới gốc mai',hero:'Nhân vật',roam:'Du ngoạn',train:'Tu hành',guild:'Tông môn',folk:'Nhân duyên',work:'Mưu sinh',market:'Phường thị',journal:'Nhật ký',event:'Biến cố',map:'Địa đồ',node:'Địa mạch',tales:'Kỳ ngộ',deep:'Tháp Chìm',plot:'Hải ấn',last:'Kết kiếp',duel:'Giao đấu',end:'Kết cục'};
- const symbols={bag:'bag',manual:'book',hero:'person',roam:'compass',train:'leaf',guild:'hall',folk:'pair',work:'coin',market:'store',journal:'book',map:'map',tales:'book',node:'mountain',plot:'crown',deep:'mountain',last:'crown',event:'crown',end:'book',duel:'atk'};
+ const titles={haven:'Phúc địa',heart:'Tình duyên',bag:'Túi đồ',manual:'Công pháp',wander:'Du ngoạn giang hồ',study:'Rèn căn cốt',oath:'Thư dưới gốc mai',hero:'Nhân vật',roam:'Du ngoạn',train:'Tu hành',guild:'Tông môn',folk:'Nhân duyên',work:'Mưu sinh',market:'Phường thị',journal:'Nhật ký',event:'Biến cố',map:'Địa đồ',node:'Địa mạch',tales:'Kỳ ngộ',deep:'Tháp Chìm',plot:'Hải ấn',last:'Kết kiếp',duel:'Giao đấu',end:'Kết cục'};
+ const symbols={haven:'mountain',heart:'pair',bag:'bag',manual:'book',hero:'person',roam:'compass',train:'leaf',guild:'hall',folk:'pair',work:'coin',market:'store',journal:'book',map:'map',tales:'book',node:'mountain',plot:'crown',deep:'mountain',last:'crown',event:'crown',end:'book',duel:'atk'};
  const routes={guild:'guild',folk:'folk',train:'train',work:'craft',roam:'main',node:'node',tales:'tales',last:'close'};
  const goodsTabs={buy:'Mua hàng',sell:'Bán đồ',forge:'Chế tác',house:'Công trình',relic:'Pháp khí'};
  let owner=null,tab='roam',sub='buy',result=null,ask=null,screenKey='',previous='roam';
@@ -29,7 +29,7 @@ const Desk=(()=>{
  }
  function sync(){
   if(owner!==s){owner=s;tab=auto();sub='buy';result=null;previous='roam';ask=null;
-   if(alive()&&!s.battle&&!s.victory18&&(['hero','bag','manual','journal','market','map','wander','oath','study'].includes(s.screen)||(!wMode()&&!Road.compulsory()&&['work','train','guild'].includes(s.screen))))tab=s.screen;
+   if(alive()&&!s.battle&&!s.victory18&&(Free.active()&&s.screen==='heart'||['haven','hero','bag','manual','journal','market','map','wander','oath','study'].includes(s.screen)||(!wMode()&&!Road.compulsory()&&['work','train','guild'].includes(s.screen))))tab=s.screen;
    if(!Road.compulsory()&&!s.outcome16&&!s.victory18){
      if(s.wander?.scene24)tab=s.wander.scene24==='letter'?'oath':'wander';
      else if(tab==='wander'){Wander.begin(true)}
@@ -41,11 +41,12 @@ const Desk=(()=>{
   if(!alive()||s.battle||s.victory18)tab=auto();
   Bazaar.init();Stock.init();
  }
- const navs=()=>wMode()?['hero','bag','roam','map','manual','guild','folk','work','market','journal']:['hero','bag','roam','map','manual','guild','work','market','journal'];
+ const navs=()=>['hero','bag','roam','haven','manual','guild',...(wMode()?['folk']:Free.active()?['heart']:[]),'work','market','journal'];
  function active(){
-  if(tab==='study'||tab==='train')return 'roam';return ['wander','oath','event','tales','node','deep','plot','last','duel','end'].includes(tab)?'roam':tab
+  if(tab==='study'||tab==='train'||tab==='map')return 'roam';return ['wander','oath','event','tales','node','deep','plot','last','duel','end'].includes(tab)?'roam':tab
  }
  function swap(to){
+  if(to==='heart'&&!Free.active())return;
   if(!alive()||s.battle){if(to==='journal')pop('log');if(to==='hero')pop('profile');return}
   if(Road.compulsory()&&!['journal','market','hero','bag','map'].includes(to))to='event';
   if(to==='event'&&!Road.compulsory()){if(!Life.upcoming())to='roam';else Road.reset()}s.chron.read=to==='event'&&!Road.compulsory();if(tab!==to)result=null;
@@ -83,8 +84,8 @@ const Desk=(()=>{
     const on=active()===k,blocked=!s.outcome16&&!s.victory18&&((!alive()||!!s.battle)&&!['hero','journal','roam'].includes(k)||alive()&&!s.battle&&Road.compulsory()&&!['hero','bag','market','journal','roam'].includes(k));
     const label=k==='roam'&&Road.compulsory()?titles[auto()]:titles[k];
     const why=blocked?'':(alerts[k]||[]).join(' · ');
-    const note=why?'title="'+esc(why)+'" aria-label="'+esc(label+' · '+why)+'"':'';
-    return `<button data-do="tab-${k}" ${on?'aria-current="page"':''} ${blocked?'disabled title="Hoàn tất biến cố trước khi tiếp tục"':note}>${icon(symbols[k])}<span>${label}</span>${why?'<i class="dot212" aria-hidden="true"></i>':''}</button>`
+    const note=k==='haven'?('title="Phúc địa động thiên · '+(Haven.active()?why||Haven.title(Haven.grade()):'Mở ở cảnh giới 3/7')+'" aria-label="Phúc địa động thiên"'):why?'title="'+esc(why)+'" aria-label="'+esc(label+' · '+why)+'"':'';
+    return `<button data-do="tab-${k}" ${on?'aria-current="page"':''} ${blocked?'disabled title="Hoàn tất biến cố trước khi tiếp tục"':note}>${icon(k==='haven'&&!Haven.active()?'lock':symbols[k])}<span>${label}</span>${why?'<i class="dot212" aria-hidden="true"></i>':''}</button>`
   }).join('')+'</nav>';
  }
  function scenePic(p){
@@ -137,7 +138,7 @@ const Desk=(()=>{
   const here=Road.here(),places=Road.all();
   const entries=Atlas.news().filter(x=>!x.done).sort((x,y)=>Road.length(here,x.i)-Road.length(here,y.i));
   const news=Life.ribbon('roam');
-  const n=entries.length+(news?Number(Life.upcoming())+Number(s.roadTarget!=null):0);
+  const n=entries.length+(news?Number(Life.upcoming())+Number(Haven.imminent())+Number(s.roadTarget!=null):0);
   const cards=entries.map(x=>btn('newsTrip:'+x.i,icon(x.glyph)+'<span><b>'+esc(x.title)+'</b><small>'+esc(places[x.i])+'</small></span><em>'+(x.i===here?'Ở đây':Road.length(here,x.i)+' chặng')+'</em>'+icon('next'),'', 'newsItem25'+(x.i===here?' close25':''))).join('');
   const menu=`<details class="news25"><summary>${icon('bell25')}Tin Tức${n?'<b>'+n+'</b>':''}</summary>
    <div class="digest25"><div class="issue25"><strong>Tin giang hồ</strong><small>Đổi tin sau ${Atlas.left()} năm</small></div>
@@ -155,19 +156,19 @@ const Desk=(()=>{
  function explore(){
    if(Free.active())return Free.explore(row);
    if(wMode()){
-    return row('tab-map','Lên đường','Tới một trong ba vùng khác','map','0–6 năm')+
+    return row('tab-map','Địa đồ','Tới một trong ba vùng khác','map','0–6 năm')+
      row('tab-tales','Kỳ ngộ',Tales.summary(),'book','Theo truyện')+
      row('tab-node','Địa mạch',s.w.sites[s.land]?'Đã liền mạch · Giúp dân phục hồi':'Vá mạch, cứu tế hoặc gặp thủ hộ','mountain',s.w.sites.reduce((a,b)=>a+b,0)+'/4')+
      row('ledger','Sổ đời','Tìm người quen và xem chuyện cũ','pair','Xem')
    }
    if(seaMode()){
     let z=island(),a=s.land;
-    return row('tab-map','Lên thuyền','Chọn đảo và xem ngày cập bến','map','0–6 năm')+
+    return row('tab-map','Địa đồ','Chọn đảo và xem ngày cập bến','map','0–6 năm')+
      row('choose:0',z.steps[a]===3?'Tu sửa bến cảng':isles[a][4],z.steps[a]===3?'Cần 3 quặng · Tốn 1 năm':islandPlots[a][z.steps[a]][0],'crown',z.steps[a]+'/3',!!current().options[0].lock)+
      row('tab-deep','Tháp Chìm','Thách đấu hoặc đổi chiến lợi phẩm','mountain',z.abyss+'/6')+
      (seals()===4?row('tab-last','Chọn kết cục biển','Xem những kết cục có thể chọn','next','4 ấn'):row('goals','Bốn hải ấn','Theo dõi đồng minh và hướng kết thúc','book',seals()+'/4'))
    }
-   return row('tab-map','Lên đường','Đến vùng khác để tìm cơ duyên','map','0–6 năm')+
+   return row('tab-map','Địa đồ','Đến vùng khác để tìm cơ duyên','map','0–6 năm')+
     row('act:1','Tìm kỳ ngộ',lands[s.land][1],'book','Khám phá')+
     row('act:4','Tìm Miên','Kết giao · +1 công đức','pair','1 năm')+row('act:5','Gặp Kha','Kết giao · +1 công đức','pair','1 năm')
  }
@@ -193,17 +194,20 @@ const Desk=(()=>{
   }).join('')}</div>`
  }
  function main(p){
-  if(tab==='guild'&&!wMode())return Orders.panel();
+  if(tab==='guild')return Cloister.panel(()=>wMode()?options(p):Orders.panel());
+  if(tab==='haven')return Haven.panel();
+  if(tab==='heart')return Fate.panel();
   switch(tab){
    case 'hero':return Gear.panel();case 'oath':return Life.oath();case 'study':return Life.school();case 'wander':return Wander.panel();
    case 'journal':return feed();
+   case 'work':return VanBao.entry()+(wMode()?options(p):routine()||options(p));
    case 'market':return market();
    case 'map':return Road.chart();case 'manual':return Dao.panel();case 'bag':return Stock.panel();
    case 'roam':return daybook()+(s.age>=35?btn('restLife','Quy ẩn · Chọn đoạn kết','book','plain'):'' );
-   case 'end':return title(ends[s.ending][0],'Kết cục '+(s.ending+1)+'/'+ends.length)+`<p class="copy finale">${Reading.html(ends[s.ending][1])}</p>${Life.epilogue()}<p class="dedication">${s.age} tuổi · ${Stage27.title()} · +${s.reward} mảnh ký ức</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')}</div>`;
+   case 'end':return title(ends[s.ending][0],'Kết cục '+(s.ending+1)+'/'+ends.length)+`<p class="copy finale">${Reading.html(ends[s.ending][1])}</p>${Life.epilogue()}${Fate.ending()}${Cloister.ending()}${Chronicle.earned(s.ending)}<p class="dedication">${s.age} tuổi · ${Stage27.title()} · +${s.reward} mảnh ký ức</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')}</div>`;
    case 'duel':return Auto.arena();
    case 'train':return title('Tu hành',Road.at())+Stage27.panel(p);
-   default:return (!wMode()&&tab==='work'?routine()||options(p):options(p))+(tab==='event'&&s.event!==null?'<br>'+btn('passEncounter','Đi tiếp · 1 năm','back'):tab==='event'&&!Road.compulsory()?'<br>'+btn('leaveBranch','Để sau · Trở về du ngoạn','back'):'');
+   default:return options(p)+(tab==='event'&&s.event!==null?'<br>'+btn('passEncounter','Đi tiếp · 1 năm','back'):tab==='event'&&!Road.compulsory()?'<br>'+btn('leaveBranch','Để sau · Trở về du ngoạn','back'):'');
   }
  }
  function page(p){
@@ -211,6 +215,7 @@ const Desk=(()=>{
    const exit=['train','tales','plot','node','deep','last'].includes(tab)
      ?btn('leaveBranch','Về Du ngoạn','back','exit18'):'';
    if(s.wander?.scene24&&['wander','oath'].includes(tab))return main(p);
+   if((tab==='manual'||tab==='map')&&Haven.imminent())return Life.ribbon(tab)+main(p);
    return (['map','manual','bag','market','duel'].includes(tab)?'':Dao.banner(tab)+(['roam','wander'].includes(tab)?'':Life.ribbon(tab)))+exit+main(p)
  }
  function html(){
@@ -220,7 +225,7 @@ const Desk=(()=>{
   let anew=screenKey!==k;screenKey=k;
   const receipt=!!s.outcome16&&alive()&&!s.battle&&!s.victory18;
   const storyMode=receipt||['roam','wander','event','oath','tales','plot','node','deep','last','folk','end'].includes(tab);
-  const wide=receipt||['bag','manual','train','study','guild','work','market','duel'].includes(tab);
+  const wide=receipt||['roam','wander','oath','bag','manual','train','study','guild','heart','haven','work','market','duel'].includes(tab);
   const side=wide?'':tab==='map'?Road.directory():intro(p);
   return `<div class="desk d-${tab} ${wide?'wide21':''} ${receipt?'report21':''}">${hud()}<div class="deskBody ${anew?'enterPage':''}">${side}<section class="paper sheet ${storyMode?'folio23':''}">${page(p)}</section></div>${dock()}</div>`
  }
@@ -271,6 +276,7 @@ function confirmPage(t,msg,yes,op){
  function goDesk(id,i){
   if(mode!=='play'||!s)return false;
   sync();
+  if(Haven.go(id,i,tab)||Fate.go(id,i,tab,confirmPage)||Cloister.go(id,i,tab,confirmPage)||Chronicle.go(id,i,tab)||VanBao.go(id,i,tab))return true;
   if(tab==='map'&&Atlas.go(id,i))return true;
   if(Orders.go(id,i,confirmPage))return true;
   if(['localGuild','localRoam','localRecord','localNode'].includes(id)&&tab==='map'&&dlg.open&&modal==='province'){
@@ -353,7 +359,7 @@ function confirmPage(t,msg,yes,op){
    if(id==='choose'&&tab==='guild'&&wMode()&&i===0&&['charter','leave'].includes(s.w.guild.view)){
     const joining=s.w.guild.view==='charter';
     const t=joining?Guild.page().title.split(' • ')[0]:guildStatus().split(' · ')[0];
-    confirmPage(joining?'Bái nhập '+t+'?':'Rời tông môn?',joining?'Ngươi đang là tán tu. Lễ nhập môn mất 1 năm. Sau đó ngươi sẽ là đệ tử ngoại môn của '+t+'.':'Ngươi sẽ mất chức vị và công trạng đang có. Rời môn phái mất 1 năm.',joining?'Xác nhận bái sư':'Xác nhận rời phái',()=>after(id,i));
+    confirmPage(joining?'Bái nhập '+t+'?':'Rời tông môn?',joining?'Ngươi đang là tán tu. Lễ nhập môn mất 1 năm. Sau đó ngươi sẽ là đệ tử ngoại môn của '+t+'.':'Ngươi sẽ mất chức vị và công trạng đang có. Rời môn phái mất 1 năm. Sư đồ, công trình, giải đấu và ủy thác tại đây cũng sẽ mất.',joining?'Xác nhận bái sư':'Xác nhận rời phái',()=>after(id,i));
     return true;
    }
    after(id,i);return true;

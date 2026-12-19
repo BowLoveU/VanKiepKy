@@ -26,7 +26,7 @@ const Stock=(()=>{
      const typeHome=l%4;
      for(const id of [typeHome,4+typeHome,8+typeHome,(typeHome+1+pick(3))%4,4+(typeHome+1+pick(3))%4])add(id,1+pick(3));
      for(const type of [0,1,2,3,4,6,7]){
-       const pool=Gear.items.flatMap((x,i)=>x[1]===type?[i]:[]);
+       const pool=Gear.items.flatMap((x,i)=>x[1]===type&&!Gear.jewels.includes(i)?[i]:[]);
        const home=(l+s.campaign*4)%pool.length;
        add(100+pool[home],1);
        if(type<3||l===2&&type===6||l===3&&type===4)add(100+pool[(home+1+pick(pool.length-1))%pool.length],1)
@@ -79,12 +79,12 @@ const Stock=(()=>{
      const sold=()=>{s.fair.sales++;if(wMode())s.w.sales=s.fair.sales};
      x.count.forEach((qty,i)=>{
        if(!qty)return;
-       const [name,icon,base]=wares[i],price=Math.floor(base*.36);
+       const [name,icon,base]=wares[i],price=VanBao.local(Math.floor(base*.36));
        out.push({name,icon,price:income(price),lock,tag:'Có '+qty,desc:'Bán một vật phẩm',cat:i>=4&&i<8?2:1,e:{coin:price},run:()=>{x.count[i]--;sold()}})
      });
      for(const id of p.bag){
        const [name,k]=Gear.items[id];if(p.worn.includes(id)||k===5||id===28&&s.pet)continue;
-       const price=Math.floor(gearCost(id)*.31);
+       const price=VanBao.local(Math.floor(gearCost(id)*.31));
        out.push({name,price:income(price),lock,tag:'',cat:group[k],art:art(id),desc:info(id),e:{coin:price},run:()=>{p.bag.splice(p.bag.indexOf(id),1);sold()}})
      }
      return out
@@ -103,7 +103,7 @@ const Stock=(()=>{
        [name,icon,base]=wares[id];cat=id>=4&&id<8?2:1;
        desc=gains(wares[id][3])+' · Cất vào túi';lock=!x.count[id]&&full()?'Túi đầy':'';run=()=>x.count[id]++
      }
-     const price=service(Math.ceil(base*row.p/100*(has(20)?.7:1)));
+     const price=VanBao.local(service(Math.ceil(base*row.p/100*(has(20)?.7:1))));
      return {name,icon,desc,price,cat,art:pic,tag:'Còn '+row.n,e:{coin:-price},lock:!row.n?'Đã hết':lock|| (s.coin<price?'Thiếu '+(price-s.coin):''),run:()=>{run();row.n--}}
    })
  }
@@ -112,7 +112,7 @@ const Stock=(()=>{
    if(!['buy','sell'].includes(sub))return '';
    const types=rows.map(x=>x.cat);
    if(!types.includes(shopTab))shopTab=0;
-   return `<div class="storeMeta"><b>${Free.active()?Free.sites[s.free.site][2]:specialties[s.land]} · ${Road.at()}</b><span>Túi ${used()}/${cap()} ô</span></div>`+filters('shopFilter',shopTab,types)
+   return VanBao.newsAt(Road.here())+`<div class="storeMeta"><b>${Free.active()?Free.sites[s.free.site][2]:specialties[s.land]} · ${Road.at()}</b><span>${VanBao.power()} · Túi ${used()}/${cap()} ô</span></div>`+filters('shopFilter',shopTab,types)
  }
  function panel(){
    const p=s.pack,x=s.storage,buttons=[],types=[];
@@ -131,6 +131,7 @@ const Stock=(()=>{
     <div class="bagTop">${ringIcon(x.ring)}<div><b>${x.ring?'Nhẫn trữ vật · '+grades[x.ring]:'Túi vải bố'}</b><small>Đồ cùng loại xếp chồng. Linh đan, sen và quặng có ngăn riêng.</small></div>${btn('rings','Mua nhẫn','store','',x.ring===4)}</div>
     ${p.reserve.map(i=>btn('claimGear:'+i,'Nhận '+Gear.items[i][0]+' · Đang giữ hộ','bag','',full())).join('')}
     ${full()?'<p class="blocked">Túi đã đầy. Bán đồ hoặc mua nhẫn trước khi nhận thêm. Đồ thường nhặt được sẽ đổi lấy 32 linh thạch.</p>':''}
+    ${VanBao.bag()}
     <div class="shelfOpen17">${Dao.bag()}</div>
     ${filters('bagFilter',bagTab,types)}
     <div class="bagList">${buttons.filter(([type])=>!bagTab||type===bagTab).map(r=>r[1]).join('')}</div>`

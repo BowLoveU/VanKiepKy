@@ -221,7 +221,7 @@ const Road=(()=>{
    dlg.innerHTML=`<section class="destination25" aria-label="Thông tin địa điểm">
     <div class="land25">
      <div class="banner16 routePic panorama25 ${photo}"><div><small>${icon('pin')}${status}${Orders.target()===i?' · Điểm giao thư':''}</small><h2>${esc(dest)}</h2></div></div>
-     <div class="narrative25"><p>${esc(story)}</p><div class="perk25">${icon('leaf')}<span>${esc(compactPerk)}</span></div></div>
+     <div class="narrative25">${VanBao.newsAt(i)}<p>${esc(story)}</p><div class="perk25">${icon('leaf')}<span>${esc(compactPerk)}</span></div></div>
      ${info}
     </div>
     <aside class="journey25">
@@ -258,6 +258,7 @@ const Bazaar=(()=>{
  }
  function init(){
   if(!s)return;
+  VanBao.init();
   if(!s.fair){
    const val=Array.from(s.name+'-'+s.origin+'-'+s.path+'-'+s.root+'-'+s.campaign).reduce((a,v)=>(Math.imul(33,a)+v.codePointAt(0))>>>0,s.fairSeed||1979);
    s.fair={age:s.age,sales:wMode()?s.w.sales||0:0,towns:Road.all().map((_,i)=>generate((val+Math.imul(i,2246822519))>>>0,s.age,i))};
@@ -292,7 +293,7 @@ const Bazaar=(()=>{
   if(tab==='buy')return t.stock.map((x,i)=>{
    const [name,icon,base,gain]=list[x.id];
    let v=x.id===1||x.id===2?3*(q[x.id-1]+6):base;
-   const price=service(Math.max(1,Math.round(v*x.percent/100*(has(20)?.7:1))));
+   const price=VanBao.local(service(Math.max(1,Math.round(v*x.percent/100*(has(20)?.7:1)))));
    return {name,icon,cat:x.id===0||x.id===8?2:1,e:{coin:-price,...gain},desc:gains(gain)+(x.id===0?' · Ngăn đan':s.campaign&&[1,2].includes(x.id)?' · Nguyên liệu':' · Dùng ngay'),tag:'Còn '+x.n,price,lock:!x.n?'Đã hết':s.coin<price?'Thiếu '+(price-s.coin):x.id===7&&s.hp===s.max?'Đầy máu':x.id===5&&(!Stage27.need()||s.xp>=Stage27.need())?'Đầy tu vi':'',run:()=>x.n--}
   }).concat(Stock.goods(tab));
   if(tab==='sell'){
@@ -300,7 +301,7 @@ const Bazaar=(()=>{
    if(s.campaign)offers.push(['herb',3,'Giỏ sen','leaf',3*q[0]],['ore',3,'Quặng thô','shard',3*q[1]]);
    return offers.map(([k,n,name,icon,base],i)=>{
     const wanted=Math.floor((base+(s.campaign&&s.job===0&&i?6:0))*t.bid/100);
-    const price=Math.min(wanted,Math.floor(goods('buy')[i].price*4/5)-1);
+    const price=Math.min(VanBao.local(wanted),Math.floor(goods('buy')[i].price*4/5)-1);
     return {name,icon,cat:k==='pill'?2:1,e:{[k]:-n,coin:price},price:income(price),desc:'Bán '+n+' '+labels[k].toLowerCase()+' mỗi lần',tag:'Có '+s[k],lock:s.fair.sales>=2?'Đã đủ hai lô':s[k]<n?'Không đủ hàng':'',run:()=>{s.fair.sales++;if(wMode())s.w.sales=s.fair.sales}}
    }).concat(Stock.goods(tab))
   }

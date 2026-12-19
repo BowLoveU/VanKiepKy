@@ -143,6 +143,7 @@ const Guild = (() => {
     const state = g();
     const name = current().name;
     state.standing[state.member] = Math.max(-4, state.standing[state.member] - 2);
+    delete state.hall29;
     state.member = -1;
     state.rank = 0;
     state.merit = 0;

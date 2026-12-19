@@ -81,6 +81,13 @@ const Gear=(()=>{
  ['Người xuyên không',5,4,[2,2,2,5,4,5],5,0]
 
  ];
+ // The original 64 IDs are fixed in the save format and icon sheets.
+ const jewels=[
+   ['Bội Sương Mai',2,0,[0,1,0,0,2,0],4,2],
+   ['Nhẫn Lưu Vân',2,1,[0,2,0,0,3,1],4,2],
+   ['Trâm Tinh Hà',2,2,[0,0,3,2,4,1],4,1],
+   ['Ấn Nhật Nguyệt',2,3,[2,2,0,3,6,3],4,0]
+ ].map(item=>items.push(item)-1);
  const validId=i=>Number.isInteger(i)&&i>=0&&i<items.length;
  function valid(r){
    const p=r.pack;
@@ -106,7 +113,7 @@ const Gear=(()=>{
      const cash=income(80);s.coin+=cash;
      return 'Hào quang trùng cộng hưởng · +'+cash+' linh thạch'
    }
-   const pool=items.map((_,i)=>i).filter(i=>items[i][1]!==5&&!p.bag.includes(i));
+   const pool=items.map((_,i)=>i).filter(i=>items[i][1]!==5&&!jewels.includes(i)&&!p.bag.includes(i));
    const id=pool[Math.floor(Math.random()*pool.length)];
    if(id===undefined){
      const cash=income(24);s.coin+=cash;
@@ -188,7 +195,7 @@ const Gear=(()=>{
   'M22 14C11 5 3 5 3 5l6 16-3 7 16 12 16-12-3-7 6-16s-8 0-19 9zM7 10l9 8-7 3m28-11-9 8 7 3M14 25l4 2m12-2-4 2m-6 4h4l-2 3zM22 16v6',
   'M22 1l4 7 7-2-1 7 9 2-5 7 5 7-8 1 1 8-8-2-4 7-4-7-8 2 1-8-8-1 5-7-5-7 9-2-1-7 7 2zM22 10a12 12 0 1 0 .01 0M22 15l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'
  ];
- const gem=(t,id)=>validId(id)?`<span class="itemArt atlas${Math.floor(id/16)}" style="background-position:${id%4*100/3}% ${Math.floor(id%16/4)*100/3}%" aria-hidden="true"></span>`:`<svg class="gearGem" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${pathsSVG[t]||[pathsSVG[3],pathsSVG[0]][t-6]}"/></svg>`;
+ const gem=(t,id)=>jewels.includes(id)?VanBao.jewel(items[id][2]):validId(id)?`<span class="itemArt atlas${Math.floor(id/16)}" style="background-position:${id%4*100/3}% ${Math.floor(id%16/4)*100/3}%" aria-hidden="true"></span>`:`<svg class="gearGem" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${pathsSVG[t]||[pathsSVG[3],pathsSVG[0]][t-6]}"/></svg>`;
  const desc=it=>(it===items[28]?'Hồi thêm '+(s.bond?10:5)+' máu/lượt địch · ':'')+it[3].map((v,k)=>v?stats[k]+' +'+v:'').filter(Boolean).join(' · ');
  const haloLine=id=>id<0?'Tìm cơ duyên khi du ngoạn':(compatible(id)?'Đã khai mở · ':'Chỉ hưởng chỉ số · ')+arts[id][0]+(compatible(id)?'':id===4?' cần Người xuyên không':' cần tộc '+races[id]);
  function slots(){
@@ -249,9 +256,10 @@ const Gear=(()=>{
    const next=block?(main<0?(hasBook?'Chọn một bí kíp để bắt đầu tu luyện.':'Tìm bí kíp khi du ngoạn để học công pháp.'):'Công pháp đã chạm giới hạn cảnh giới.'):
     !n?'Đã đạt cảnh giới cao nhất.':s.xp<n?'Cần thêm '+(n-s.xp)+' tu vi để đột phá.':s.hp<=cost?'Hồi sinh lực trước khi đột phá.':'Đã đủ tu vi để đột phá.';
    const action=block?btn(main<0&&!hasBook?'tab-wander':'dao',main<0?(hasBook?'Học công pháp':'Du ngoạn giang hồ'):'Nâng phẩm','book','primary',lock):
-    n&&s.xp<n?btn('tab-train','Tu hành','mountain','primary',lock):n&&!Stage27.last()?btn('level',(Stage27.thunder()?'Độ kiếp':'Đột phá')+' · −'+cost+' máu','mountain','primary',lock||s.hp<=cost||!!s.w?.marks||!!s.sea?.marks):'';
+    n&&s.xp<n?btn('tab-train','Tu hành','mountain','primary',lock):n&&!Stage27.last()?btn('level',(Haven.active()?'Thăng Phúc địa':Stage27.thunder()?'Độ kiếp':'Đột phá')+' · −'+cost+' máu','mountain','primary',lock||s.hp<=cost||!!s.w?.marks||!!s.sea?.marks):'';
    return `<div class="sectionHead"><h2>Nhân vật</h2><small>${icon('pin')} ${Road.at()} · ${Glossary.mark('age',s.age+' / '+Stats.life()+' tuổi')}</small></div>
     <div class="identity"><div><b>${Glossary.mark('realm',Stage27.title())} · ${paths[s.path][0]}</b><small>${s.gender?esc(s.gender)+' · ':''}${races[s.race??0]} tộc · ${roots[s.root][0]} linh căn${s.campaign?' · '+professions[s.job][0]:''} · ${main<0?'Chưa học công pháp':Dao.names[main]}</small></div>${btn('profile','Mô tả','person','bioBtn17')}</div>
+    ${Chronicle.identity()}
     <div class="mobileMeters19">${meter('Sinh lực',s.hp,s.max,'hp')}${n?meter('Tu vi',s.xp,n):'<b>Viên mãn</b>'}</div>
     <div class="goal19"><span>${icon('next')}${next}</span>${action}</div>
     ${attributeChart(v,m,false)}
@@ -261,7 +269,7 @@ const Gear=(()=>{
  }
  function recipe(i){
    const [name,t,r]=items[i];
-   if(t===5)return null;
+   if(t===5||jewels.includes(i))return null;
    let coin=[15,42,92,168][r],ore=0,herb=0;
    if(s.campaign){
      if(t<2||t>=6)ore=[0,2,5,9][r];
@@ -359,7 +367,7 @@ const Gear=(()=>{
    const loss=lost&&!on?`<div class="ability down"><b>− Mất · <s>${lost[0]}</s></b><small>${lost[1]}</small></div>`:'';
    const dir=on?'Nếu tháo xuống':prev>=0?'Chuyển từ '+slotsList[prev]:make?'Nếu chế tác và trang bị':'Nếu trang bị';
    return `<article class="details15">
-     <div class="gearName"><span class="gearIcon quality${it[2]}">${gem(it[1],id)}</span><div><small>${Glossary.gear(it[2])} · ${slotsList[j]}</small><h3>${it[0]}</h3></div></div>
+     <div class="gearName"><span class="gearIcon quality${it[2]}">${gem(it[1],id)}</span><div><small>${Glossary.gear(it[2])} · ${slotsList[j]}</small><h3>${it[0]}</h3>${jewels.includes(id)?VanBao.seal():''}</div></div>
      <div class="itemPower"><b>+${atk} ${effects[it[5]]}${arrow}</b><span>Theo ${Glossary.stat(it[4])}${weapons[id]?' và '+Glossary.stat(weapons[id][0]):''}</span></div>
      <p>${Glossary.equipment(desc(it))}</p>
      <div class="compareTitle">${dir}${!on&&old!==undefined?' · Thay '+items[old][0]:''}</div>
@@ -399,7 +407,7 @@ const Gear=(()=>{
  const groups=['Vũ khí','Giáp','Phụ kiện','Cổ vật','Linh thú',null,'Pháp bảo','Pháp khí'];
  function forge(t,id,message=''){
    modal='forge';currentSlot=category.indexOf(t);
-   const p=init(),ids=items.flatMap((it,n)=>it[1]===t&&!p.bag.includes(n)&&!p.reserve.includes(n)?[n]:[]);
+   const p=init(),ids=items.flatMap((it,n)=>it[1]===t&&!jewels.includes(n)&&!p.bag.includes(n)&&!p.reserve.includes(n)?[n]:[]);
    chosen=ids.includes(id)?id:ids[0]??-1;
    const money=s.coin+' linh thạch'+(s.campaign?' · '+s.ore+' quặng · '+s.herb+' sen':'');
    catalogue('Xưởng chế tác & thuần dưỡng',ids,currentSlot,message||'Vật tư',money,true)
@@ -470,5 +478,5 @@ const Gear=(()=>{
    document.body.append(box);box.showModal();chime(1)
  }
  document.addEventListener('close',showHalo,true);
- const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,gem,tier,desc,open,category,slotsList,weaponRound,compatible,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid,showHalo};
+ const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,jewels,gem,tier,desc,open,category,slotsList,weaponRound,compatible,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid,showHalo};
 })();

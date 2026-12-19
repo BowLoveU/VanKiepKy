@@ -101,7 +101,7 @@ const Auto=(()=>{
    dlg.innerHTML='<div class="spread modalHead"><h2>Thế trận</h2>'+ib('close','close','Đóng')+'</div>'+
     '<div class="readout28">'+Clash.banner(b)+insight()+
     '<p>'+esc(document.querySelector('.score28 .trait18').textContent)+'</p><p><b>'+esc(b.name)+'</b> · '+
-    esc(Gear.forecast(b).replace(/^Địch · /,''))+'</p></div>';
+    esc(Gear.forecast(b).replace(/^Địch · /,'')+Clash.arsenal(b))+'</p></div>';
    dlg.showModal();dlg.scrollTop=0;return true
   }
   if(id==='arts26'||id==='art26'){
@@ -241,7 +241,7 @@ const Auto=(()=>{
      <div class="duelSide other ${!v&&!heroTurn?'turn22':''}">
       <strong>${esc(b.name)}</strong>
       <div class="stats22">${realms[flow.level]} · Bậc ${flow.level+1}/7 · Thân pháp ${flow.step}</div>
-      <div class="trait18">${esc(trait)}</div>
+      <div class="trait18">${flow.counter?'Kính Hồi Quang '+(flow.counter.ready?'· Chắn sẵn':'· Bậc '+flow.counter.tier)+' · ':''}${esc(trait)}</div>
       ${meter('Sinh lực',b.hp,b.max,'hp')}
       <div class="duelThreat">${v?'Đã bị đánh bại':'Đòn tới · '+intent()+' sát thương'}</div>
      </div>

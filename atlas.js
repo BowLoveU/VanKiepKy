@@ -33,7 +33,28 @@ const Atlas=(()=>{
    s.atlas21.taken.push(i);s.excursion=null;Life.year(x.action,x.story,x.e);Desk.refresh(true);return true
  }
  const order=()=>Free.active()?Free.layout:[0,1,2,3];
- const coords=()=>Free.active()?[[13,13],[38,17],[62,11],[86,15],[14,37],[38,42],[62,34],[86,39],[13,61],[38,66],[63,58],[87,64],[13,87],[37,86],[62,83],[87,88]]:[[16,62],[37,27],[63,66],[83,34]];
+ // Fixed landmarks keep routes recognisable across visits. Only the coastline is procedural.
+ const wideMap=matchMedia('(min-width:981px)');
+ const coords=()=>!Free.active()?[[15,49],[45,23],[55,77],[84,43]]:wideMap.matches?[
+   [39,10],[59,19],[78,11],[90,34],
+   [19,21],[41,37],[63,44],[81,58],
+   [10,46],[28,55],[49,61],[65,79],
+   [14,80],[30,79],[47,87],[86,87]
+ ]:[
+   [11,17],[34,10],[57,16],[80,11],
+   [19,39],[42,36],[68,42],[89,33],
+   [11,61],[32,55],[55,63],[81,59],
+   [17,87],[40,83],[65,90],[89,82]
+ ];
+ wideMap.addEventListener('change',()=>{
+   const scene=document.querySelector('.atlas23 .scene21:not(.few21)');
+   if(!scene||!Free.active())return;
+   const pos=coords();
+   scene.querySelector('.land21').outerHTML=terrain(+scene.dataset.layer);
+   scene.querySelectorAll('.area21').forEach((button,k)=>{
+     button.style.left=pos[k][0]+'%';button.style.top=pos[k][1]+'%'
+   })
+ });
  const tone=i=>Free.active()?Free.sites[i][1]:i;
  const dist=i=>Road.length(Road.here(),i);
  function path(i){
@@ -41,44 +62,46 @@ const Atlas=(()=>{
    while(j!==i&&p.length<=16){j=Free.active()?Free.next(i,j):j+Math.sign(i-j);p.push(j)}
    return p.map(k=>coords()[order().indexOf(k)].join(',')).join(' ')
  }
+ function shore(pos,k){
+   const [x,y]=pos[k],size=pos.length===4?18.8:9.7;
+   let seed=1937+101*k+73*(s.campaign||0);
+   function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+   const phase=noise()*6.28,skew=.74+noise()*.52;
+   return Array.from({length:96},(_,n)=>{
+     const a=n*Math.PI/48,dx=Math.cos(a)*skew,dy=Math.sin(a)/skew;
+     let radius=size*(.96+.15*Math.sin(3*a+phase)+.09*Math.cos(5*a-phase)+.05*Math.sin(9*a+phase)+.055*(noise()-.5));
+     // Stop each ray short of its neighbours' bisectors so clickable regions never overlap.
+     for(const [u,v] of pos){
+       const dot=(u-x)*dx+(v-y)*dy;
+       if(dot>0)radius=Math.min(radius,(.425+.015*noise())*((u-x)**2+(v-y)**2)/dot)
+     }
+     for(const [start,d] of [[x,dx],[y,dy]])if(d)radius=Math.min(radius,((d>0?99:1)-start)/d*(.97+.03*noise()));
+     return [(x+radius*dx).toFixed(2),(y+radius*dy).toFixed(2)]
+   }).join(' ')
+ }
  function terrain(layer){
-   const arr=order(),pos=coords(),big=Free.active(),w=big?4:2;
-   const cells=big?[
-    [[0,0],[26,0],[47,0],[71,0],[100,0]],
-    [[0,24],[24,29],[46,28],[69,22],[100,29]],
-    [[0,55],[23,52],[48,55],[74,46],[100,57]],
-    [[0,77],[25,76],[46,74],[72,75],[100,81]],
-    [[0,100],[27,100],[48,100],[73,100],[100,100]]
-   ]:[[[0,0],[51,0],[100,0]],[[0,24],[48,52],[100,76]],[[0,100],[45,100],[100,100]]];
-   function edge(a,b){
-     const [x,y]=a,[u,v]=b;
-     if(x===u||y===v)return [a,b];
-     const t=x>u||x===u&&y>v;if(t)return edge(b,a).reverse();
-     return [a,...[.22,.37,.56,.78].map((f,k)=>[x+(u-x)*f+(v-y)*[.085,-.04,.04,-.08][k],y+(v-y)*f+(u-x)*[-.08,.04,-.06,.05][k]]),b]
-   }
+   const arr=order(),pos=coords();
    let out='',trails='';
    arr.forEach((i,k)=>{
-     let r=Math.floor(k/w),c=k%w;
-     if(!big&&k%2===0)r=1;else if(!big)r=0;
-     const a=cells[r][big?c:k>>1],b=cells[r][(big?c:k>>1)+1],d=cells[r+1][big?c:k>>1],e=cells[r+1][(big?c:k>>1)+1];
-     const [cx,cy]=pos[k],rx=big?10:17,ry=big?8:18;
-     const pts=Array.from({length:12},(_,n)=>{const t=n*Math.PI/6,j=n%3===0?.88:1;return [Math.max(1,Math.min(99,cx+Math.cos(t)*rx*j)),Math.max(1,Math.min(99,cy+Math.sin(t)*ry*j))]}).join(' ');
-     const f=Orders.owner(i),here=Road.here()===i;
-     const tint=here?'#bb792d':colors[layer===1?f.id%4:tone(i)];
-     out+='<polygon data-site="'+i+'" points="'+pts+'" fill="'+tint+'" fill-opacity="'+(here?.24:layer===1?.14:.055)+'" stroke="'+(here?'#e8b55c':layer===1?colors[f.id%4]:'#937343')+'"/>';
+     const here=Road.here()===i,f=Orders.owner(i);
+     const tint=here?'#eab15e':colors[layer===1?f.id%4:tone(i)];
+     const pts=shore(pos,k),[x,y]=pos[k];
+     out+='<g style="color:'+tint+'"><polygon data-site="'+i+'" points="'+pts+'" fill="currentColor" fill-opacity="'+(here?.34:layer===1?.25:.14)+'" stroke="currentColor"/>';
+     for(const r of [.91,.72])out+='<polygon class="contour" transform="translate('+x+' '+y+') scale('+r+') translate('+(-x)+' '+(-y)+')" points="'+pts+'"/>';
+     out+='</g>';
      for(let j=0;j<k;j++)if(Road.length(i,arr[j])===1)trails+='M'+pos[j]+'L'+pos[k]
    });
-   return '<svg class="land21" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+out+'<path d="'+trails+'"/><polyline points="'+(s.roadTarget!=null?path(s.roadTarget):'')+'"/></svg>'
+   return '<svg class="land21" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="'+trails+'"/>'+out+'<polyline points="'+(s.roadTarget!=null?path(s.roadTarget):'')+'"/></svg>'
  }
  function view(layer){
-   const a=Road.all(),stories=news(),pos=coords();
+   const a=Road.all(),stories=news(),pos=coords(),trade=VanBao.bulletin();
    return `<div class="atlas21 atlas23"><div class="heading21"><h2>Thiên hạ đồ</h2><span>${['Làng Dâu','Biển Vong Triều','Tứ Châu','Tu tiên tự do'][s.campaign||0]}　·　${s.places20.length}/${a.length} đã đến</span></div>
-   <div class="pan21"><div class="scene21 ${Free.active()?'':'few21'}">${terrain(layer)}${order().map((i,k)=>{
+   <div class="pan21"><div data-layer="${layer}" class="scene21 ${Free.active()?'':'few21'}">${terrain(layer)}${order().map((i,k)=>{
      const here=i===Road.here(),f=Orders.owner(i),x=stories.find(t=>t.i===i&&!t.done),mail=Orders.target()===i;
      const sub=layer===1?f.name:layer===2&&x?x.title:here?'Đang ở đây':mail?'Giao thư':(layer===2&&Free.active()?Free.stamped(i)?'Đã ghi':'Địa chí':dist(i)+' chặng');
-     return `<button data-do="trip:${i}" data-site="${i}" class="area21 ${here?'here21':''} ${mail?'mail20':''} ${s.places20.includes(i)?'been21':''}" style="left:${pos[k][0]}%;top:${pos[k][1]}%;--tint:${colors[tone(i)]}"><i>${icon(here?'pin':layer===1?'hall':['boat','mountain','leaf','atk'][tone(i)])}</i><b>${a[i]}</b><small>${sub}</small>${mail||x?'<em title="'+(mail?'Thư cần giao':x.title)+'">'+icon(mail?'letter':x.glyph)+'</em><span class="signal23"></span>':''}</button>`
+     return `<button data-do="trip:${i}" data-site="${i}" class="area21 ${here?'here21':''} ${mail?'mail20':''} ${s.places20.includes(i)?'been21':''}" style="left:${pos[k][0]}%;top:${pos[k][1]}%;--tint:${colors[tone(i)]}"><i>${icon(here?'pin':layer===1?'hall':['boat','mountain','leaf','atk'][tone(i)])}</i><b>${a[i]}</b><small>${sub}</small> ${trade.site===i?'<span class="tradeDot" title="'+esc(VanBao.newsText())+'">'+icon('store')+'</span>':''}${mail||x?'<em title="'+(mail?'Thư cần giao':x.title)+'">'+icon(mail?'letter':x.glyph)+'</em><span class="signal23"></span>':''}</button>`
    }).join('')}</div></div>
-   <div class="legend21"><b>${icon('pin')} ${Road.at()}</b><span><i class="new23"></i> Cơ duyên</span><span>Chọn địa danh · xem hành trình</span></div></div>`
+   <div class="legend21"><b>${icon('pin')} ${Road.at()}</b><span><i class="new23"></i> Cơ duyên</span><span class="tradeKey">${icon('store')} Tin thương lộ</span></div></div>`
  }
  function board(layer){
    const here=Road.here(),a=Road.all(),ev=news();
@@ -96,7 +119,7 @@ const Atlas=(()=>{
    const marker=local?'<i class="new23" aria-hidden="true"></i>':'';
    const hint=local?' aria-label="'+esc('Chuyện · '+local.title+' tại '+a[here])+'"':'';
    return `<aside class="routes21 routes23"><div class="where21"><small>VỊ TRÍ HIỆN TẠI</small><h2>${icon('pin')}${Road.at()}</h2><span>${Orders.owner(here).name} · ${s.age} tuổi</span></div><div class="tabs21">${titles.map((t,i)=>'<button data-do="viewMap:'+i+'" aria-pressed="'+(i===layer)+'"'+(i===2?hint:'')+'>'+t+(i===2?marker:'')+'</button>').join('')}</div>
-    <p>${['Lộ phí dự kiến bằng phi chu','Tông môn theo địa bàn','Cơ duyên · Đổi sau '+left()+' năm','Nhật ký gần đây'][layer]}</p><div class="routeScroll21">${rows}</div>
+    <p>${['Lộ phí dự kiến bằng phi chu','Tông môn theo địa bàn','Cơ duyên · Đổi sau '+left()+' năm','Nhật ký gần đây'][layer]}</p><div class="routeScroll21">${layer===2?row(VanBao.bulletin().site,'Tin thương lộ',VanBao.newsText(),VanBao.bulletin().left+' năm','store'):''}${rows}</div>
     <div class="foot21">${btn('tab-guild','Tông môn','hall')}${btn('tab-roam','Du ngoạn','compass')}</div></aside>`
  }
  function show(i){

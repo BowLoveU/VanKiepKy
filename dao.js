@@ -177,7 +177,7 @@ const Dao=(()=>{
    selected=i??active().find(n=>ready(s.dao.books[n]))??active().find(n=>caps[s.dao.books[n].g]<=s.level&&s.level<6)??s.dao.main
  }
  let returnRaise=false,inspected=-1;
- const studyXP=()=>18+Math.floor(Stats.values()[3]*.45);
+ const studyXP=()=>18+(InnerWorld.law(1)?8:0)+Math.floor(Stats.values()[3]*.45);
  const bookArt=i=>Stock.bookArt(i);
  const bag=()=>btn('bookShelf','Công pháp sở hữu · '+owned().length,'book','owned17');
  const searchText=()=>owned().length===names.length?'Đã thu thập đủ sáu bộ.':'Chọn phương án cảm ngộ thêm tối đa '+((owned().length?5:2)-s.dao.seek)+' lần để có thêm một bộ.';
@@ -186,7 +186,7 @@ const Dao=(()=>{
    const d=s.dao;
    if(!active().includes(selected))focus();
    const first=owned()[0];
-   return '<div class="sectionHead"><h2>Công pháp</h2>'+bag()+'</div>'+
+   return '<div class="sectionHead"><h2>Công pháp</h2>'+bag()+'</div>'+Chronicle.manual()+
      (d.main<0?`<div class="daoBox empty17">
        <section class="unopened28"><h3>${first==null?'Chưa có bí kíp':'Bí kíp chưa mở'}</h3>
        <span>${first==null?'Du ngoạn và chọn cảm ngộ để tìm công pháp.':'Chọn bí kíp để tu chính. Lần đầu học không gây phản phệ.'}</span></section>

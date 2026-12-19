@@ -40,7 +40,7 @@ function apply(e){
 }
 function finish(n){
  if(!alive())return;
- s.ending=n;s.battle=null;s.event=null;
+ Chronicle.claim();s.ending=n;s.battle=null;s.event=null;
  meta.unlocked??=[...new Set(meta.book.map(x=>x.n))];const points=1+Number((seaMode()||wMode()||Free.active())&&s.diff===2)+Math.floor((s.age-16)/8)+2*has(35)+Number(!meta.unlocked.includes(n));if(!meta.unlocked.includes(n))meta.unlocked.push(n);
  s.reward=points;meta.lives++;meta.points+=points;
  meta.book.unshift({n,name:s.name,age:s.age,level:s.level,origin:s.origin});
@@ -56,7 +56,7 @@ function retreatGain(preview=true){
  const score=wMode()?29+Stats.practice()+s.mind+16*has(14)+18*(s.land===3)+16*(s.w.weather===1)+14*(s.job===5)+(wBonus().xp||0)+7*art(4)+3*s.w.estate[2]:
    seaMode()?study()+5+7*art(4):meditation();
  const bonus=Math.floor((score+annualPractice()-22)/16)-(s.practiceChain||0);
- return Math.min(20+Math.min(5,Math.max(0,bonus))+Spirit26.gain()+(preview?s.insight27||0:0),Math.max(0,(Stage27.need()||0)-s.xp))
+ return Math.min(20+Math.min(5,Math.max(0,bonus))+Spirit26.gain()+(InnerWorld.law(1)?20:0)+(preview?s.insight27||0:0),Math.max(0,(Stage27.need()||0)-s.xp))
 }
 function year(title,body,e={},passiveCoin=0){
  body=LongTale(title,body);
@@ -150,11 +150,18 @@ const Clash=(()=>{
  function state(b){
    if(!b.flow22){
      const {level,step}=foeStats(b),mine=Stats.values()[1];
-     if(b.newFoe28&&!b.turn&&b.hp===b.max)Object.assign(b,preview(b.max,b.power,b.tag));
+     const freshFoe=b.newFoe28&&!b.turn&&b.hp===b.max;
+     if(freshFoe)Object.assign(b,preview(b.max,b.power,b.tag));
      else Stage27.scale(b,level);
      delete b.newFoe28;
      // A completed turn in a legacy save comprised one action on each side.
      b.flow22={level,step,mine,first:mine>=step,hero:b.turn||0,foe:b.turn||0,shield:1};
+     // Only equip new peers. Snapshot quality before the first turn, never on resume.
+     if(freshFoe&&level===s.level&&level>=2){
+       const quality=Gear.init().worn.reduce((n,id)=>n+(id<0?0:1+Gear.items[id][2]),0);
+       const tier=[10,19,27].filter(q=>quality>=q).length;
+       if(tier)b.flow22.counter={tier,ready:false}
+     }
    }
    return b.flow22
  }
@@ -163,6 +170,7 @@ const Clash=(()=>{
    return f==null||sane(f.level,7)&&sane(f.step,10000)&&sane(f.mine,10000)&&typeof f.first==='boolean'&&
     sane(f.hero,100000)&&sane(f.foe,100000)&&[0,1].includes((f.hero-f.foe)*(f.first?1:-1))&&
     Number.isFinite(f.shield)&&f.shield>=0&&f.shield<=2&&
+    (f.counter===undefined||f.counter&&[1,2,3].includes(f.counter.tier)&&typeof f.counter.ready==='boolean')&&
     (f.blocker===undefined||typeof f.blocker==='string'&&f.blocker.length<=100)
  }
  function ours(b){
@@ -179,15 +187,36 @@ const Clash=(()=>{
    const pressure=gap?(gap>0?'Ngươi':'Địch')+' hơn '+n+' đại cảnh giới · Sát thương +'+45*n+'% · Giảm sát thương nhận '+Math.round((1-guard(n))*100)+'%':'Đồng cảnh giới · Không có uy áp';
    return '<div class="pressure22 '+(gap<0?'lower22':'')+'"><b>'+(f.first?'Ngươi':'Địch')+' đánh trước'+(f.step===f.mine?' · Bằng Thân pháp':'')+'</b><span>'+pressure+'</span></div>'
  }
+ function arsenal(b){
+   const c=b.flow22?.counter;
+   if(!c)return '';
+   return ' · Kính Hồi Quang '+(c.ready?'[đã dựng chắn] ':'')+'chặn '+(20+c.tier*10)+'% đòn kế sau khi trúng bạo kích'+
+    (c.tier>=2?' · Giáp Hộ Mạch giảm 12% đòn thứ 3, 6, 9…':'')+
+    (c.tier===3?' · Kích Phá Trận tăng 15% công mỗi lượt địch thứ 3':'')
+ }
+ function intercept(f,hit,m){
+   const c=f.counter;
+   if(!c||!hit)return hit;
+   if(c.ready){
+     const block=Math.floor(hit*(20+c.tier*10)/100);
+     hit-=block;c.ready=false;m.notes.push('Kính Hồi Quang chặn '+block)
+   }
+   if(c.tier>=2&&f.hero%3===2){
+     const block=Math.floor(hit*.12);hit-=block;m.notes.push('Giáp Hộ Mạch chặn '+block)
+   }
+   if(m.critical){c.ready=true;m.notes.push('Địch dựng Kính Hồi Quang')}
+   return hit
+ }
  function raw(b){
    const turn=state(b).foe;
    if(has(32)&&turn===0||art(10)&&turn===2)return 0;
    const cycle=(seaMode()||wMode())?(patterns[b.pattern]||patterns[0]):[1,1.75,.65,1.25];
-   return Math.floor(b.power*cycle[turn%4])
+   const spear=b.flow22.counter?.tier===3&&turn%3===2;
+   return Math.floor(b.power*cycle[turn%4]*(spear?1.15:1))
  }
  function threat(b){
    const f=state(b),w=Gear.duel(b),boost=f.foe%3===0&&w.edge!==1&&w.enemy===0?1.25:1;
-   const factor=f.shield*Dao.defense()*boost*Arts26.ward(b)*Spirit26.guard();
+   const factor=f.shield*Dao.defense()*boost*Arts26.ward(b)*Spirit26.guard()*Chronicle.guard();
    const armor=Math.floor(Gear.bonus().defense+Stats.values()[2]/8)+4*has(2)+3*(s.path===2)+9*has(45)*(s.hp*2<s.max)+6*art(7)+8*relic(2);
    return damage(Math.floor(factor*raw(b))-armor,f.level-s.level)
  }
@@ -201,6 +230,7 @@ const Clash=(()=>{
  }
  function enemy(b){
    const f=state(b),w=Gear.duel(b),lines=['Xuất chiêu'],prior=b.hp;
+   if(f.counter?.tier===3&&f.foe%3===2&&raw(b))lines.push('Kích Phá Trận');
    if(f.foe%3===0&&w.edge!==1&&w.enemy!==1){
      lines.push(w.foe);
      if(w.enemy===2)b.hp=Math.min(b.max,b.hp+6+3*f.level)
@@ -213,7 +243,7 @@ const Clash=(()=>{
    lines.push(dodge?'Ngươi né đòn':taken?'Gây '+taken+' sát thương':f.shield===0||!raw(b)?'Bị vô hiệu hóa'+(source?' bởi '+source:''):'Ngươi đỡ trọn đòn');
    f.shield=1;delete f.blocker;
    if(s.hp>0){
-      const hp=s.hp;apply({hp:Math.floor(Gear.bonus().heal)+8*relic(1)+Dao.regen()});
+      const hp=s.hp;apply({hp:Math.floor(Gear.bonus().heal)+8*relic(1)+Dao.regen()+Chronicle.heal(f.foe)});
       if(s.hp>hp)lines.push('Ngươi hồi '+(s.hp-hp))
    }
    record(b,false,lines);
@@ -221,7 +251,7 @@ const Clash=(()=>{
    if(!s.hp&&b.tag==='promise30'){Life.rematchEnd(false);return}
    check()
  }
- return {state,foeStats,preview,valid,ours,banner,raw,threat,damage,record,enemy}
+ return {state,foeStats,preview,valid,ours,banner,raw,threat,damage,record,enemy,arsenal,intercept}
 })();
 function intent(){return Clash.threat(s.battle)}
 function strike(i){
@@ -259,12 +289,13 @@ function strike(i){
  if(m.aura===4){hit+=atk;factor=0;apply({hp:Math.ceil(s.max*.15)})}
  ;[hit,factor]=Dao.combat(b,i,m,hit,factor);
  ;[hit,factor]=Gear.weaponRound(b,i,m,hit,factor);
+ hit+=Chronicle.attack(f.hero,i,m.notes);
  if(s.level>=3&&f.hero%4===3){hit+=10*s.level;m.notes.push('Lôi Kiếm +'+10*s.level)}
  const art26=Arts26.modify(b,i,atk);
  hit=Math.floor((hit+art26.hit)*Spirit26.power());factor*=art26.shield;if(art26.note)m.notes.push(art26.note);
  f.shield=factor*(i===1?.2:1);
  if(!f.shield)f.blocker=m.blocker||(m.aura===4?'Đảo thời':m.aura===3?'Thanh giới':art26.note.split(' · ')[0]);
- hit=Math.min(Clash.damage(hit,s.level-f.level),b.hp);b.hp-=hit;
+ hit=Math.min(Clash.intercept(f,Clash.damage(hit,s.level-f.level),m),b.hp);b.hp-=hit;
  if(m.drain&&hit)apply({hp:Math.floor(m.drain*hit)});
  Auto.record(b,i,m,hit,s.hp-hpBefore);
  if(!b.hp){

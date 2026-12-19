@@ -246,7 +246,7 @@ const Birth=(()=>{
    }).join('')+'</div>';
    if(page===3){
      const hints=['Khi sinh lực cạn','Đi theo đường sông','Đạt cảnh giới thứ 6','Một cái tên đổi lấy nhiều người','Lời hứa với Miên','Cuốn sổ của Kha','Quyền lực và cấm thuật','Ký ức từ kiếp trước','Thất thủ trước triều','Đưa người đi sơ tán','Thương hội','Bốn người bạn','Kiến thiết thành nổi','Thắng thần triều','Độc chiếm hải ấn','Biển gọi tên làng',...worldEnd.map(x=>x[2]),...Life.lines.map(x=>x[2])];
-     body=`<p>Đã khám phá ${found.filter(Boolean).length} / ${ends.length} đoạn kết</p><div class="shopGrid">${ends.map(([name,desc],i)=>`<div class="bTile"><span><b>${String(i+1).padStart(2,'0')} · ${found[i]?name:'Chưa khám phá'}</b>${found[i]?'✓':icon('lock')}</span><small>${found[i]?desc:hints[i]}</small></div>`).join('')}</div>`
+     body=Chronicle.collection()+`<h3>Các đoạn kết</h3><p>Đã khám phá ${found.filter(Boolean).length} / ${ends.length} đoạn kết</p><div class="shopGrid">${ends.map(([name,desc],i)=>`<div class="bTile"><span><b>${String(i+1).padStart(2,'0')} · ${found[i]?name:'Chưa khám phá'}</b>${found[i]?'✓':icon('lock')}</span><small>${found[i]?desc:hints[i]}</small></div>`).join('')}</div>`
    }
    if(page===4)body=meta.book.map(x=>`<div class="rankRow"><b>${esc(x.name)} · ${x.age} tuổi</b><span>${ends[x.n][0]}</span></div>`).join('')||'<p>Chưa có kiếp nào khép lại. Khi kết kiếp, tên và đoạn kết của nhân vật sẽ được ghi ở đây.</p>';
    return `<div class="archiveBox"><header><div class="spread"><h2>Luân hồi các</h2>${btn('close',mode==='setup'?'Về tạo nhân vật':'Quay lại','back')}</div>
