@@ -53,10 +53,20 @@ const Chronicle=(()=>{
  }
  function identity(){
    const i=chapter(s),t=tales[i],ids=meta.titles||[];
-   return `<details class="honours"><summary>${icon('crown')} ${tales[meta.title]?.[4]||'Danh hiệu'} · ${ids.length}/4</summary>
-    <p>${t[0]} · ${progress(s)}/${t[3]} ${t[2]}</p>
-    ${tales.map(([place,,,goal,title],j)=>`<button data-do="wearTitle:${j}" aria-pressed="${meta.title===j}" ${ids.includes(j)?'':'disabled'}>${title} <small>${ids.includes(j)?meta.title===j?'Đang dùng':'Chọn':place+' · '+goal+' '+tales[j][2]}</small></button>`).join('')}
-    ${meta.title>=0?btn('wearTitle:-1','Ẩn danh hiệu'):''}</details>`
+   const equipped=tales[meta.title]?.[4];
+   return `<details class="honours"><summary>${icon('crown')}
+    <span><b>Danh hiệu</b>${equipped?`<small>${equipped}</small>`:''}</span>
+    <span class="honourCount">${ids.length}/${tales.length} đã mở</span></summary>
+    <p class="honourProgress">${t[0]} · ${progress(s)}/${t[3]} ${t[2]}</p>
+    <div class="honourList">${tales.map(([place,,unit,goal,title],j)=>{
+      const unlocked=ids.includes(j),active=meta.title===j;
+      return `<button class="honourRow" data-do="wearTitle:${j}" aria-pressed="${active}" ${unlocked?'':'disabled'}>
+        <b class="honourName">${title}</b>
+        <span class="honourState">${unlocked?(active?'Đang dùng':'Chọn'):icon('lock')+' Chưa mở'}</span>
+        ${unlocked?'':`<small>${place} · ${goal} ${unit}</small>`}
+      </button>`
+    }).join('')}</div>
+    ${equipped?btn('wearTitle:-1','Ẩn danh hiệu','','honourHide'):''}</details>`
  }
  function manual(){
    if(chapter(s)===3)return '';

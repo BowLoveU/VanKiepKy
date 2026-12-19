@@ -137,9 +137,9 @@ const Auto=(()=>{
    const ms=Math.min(990,pace/config().speed),stage=document.querySelector('.arena28');
     if(stage&&move.defense)stage.dataset.defense=move.defense;
    if(move.pet&&move.actor==='player'){
-    Arena28.play('player',ms*.5,move.hit);
+    Arena28.play('player',ms*.5,move.hit,move.critical);
     setTimeout(()=>{if(stage?.isConnected)Arena28.play('pet',ms*.5,true)},ms*.5)
-   }else Arena28.play(move.actor,ms,move.hit)
+   }else Arena28.play(move.actor,ms,move.hit,move.critical)
   }
   if(typeof mode==='undefined'||mode!=='play'||!alive()||!s.battle||s.battle.paused||document.hidden||dlg.open||el('termCard').open)return;
   const run=s,b=s.battle;
@@ -199,7 +199,9 @@ const Auto=(()=>{
    if(b.turn>turn&&(!ours||i!==3||hit||pet)){
     const defense=ours?'':parts.includes('Ngươi né đòn')?'dodge':
       parts.some(t=>/^(Khiên chặn |Ngươi đỡ trọn đòn|Bị vô hiệu hóa)/.test(t))?'guard':'';
-    pendingStrike={b,actor:!ours?'enemy':i===3&&!hit?'pet':'player',hit:hit||i===3&&pet,pet,defense}
+    const critical=ours&&parts.find(t=>t.startsWith('Bạo kích ')&&damageText.test(t));
+    pendingStrike={b,actor:!ours?'enemy':i===3&&!hit?'pet':'player',hit:hit||i===3&&pet,pet,defense,
+      critical:critical?damageText.exec(critical)[2]:null}
    }
    if(b.hp!==0||s.battle)return;
    const entries=s.log.slice(0,s.log.indexOf(first)<0?10:s.log.indexOf(first)).reverse();
@@ -239,7 +241,10 @@ const Auto=(()=>{
   const details=[];
   for(const part of parts){
     const damage=damageText.exec(part),assist=petText.exec(part);
-    if(damage)main+=' gây <strong class="damage28">'+damage[2]+' máu</strong>'+(damage[1]==='Bạo kích'?' (bạo kích)':'');
+    if(damage){
+      const crit=damage[1]==='Bạo kích';
+      main+=' gây <strong class="damage28'+(crit?' critical28':'')+'">'+damage[2]+(crit?Arena28.burst:'')+' máu</strong>'
+    }
     else if(assist)pet=row('mine22 pet28','Linh thú '+esc(assist[1])+' ra đòn, gây <strong class="damage28">'+assist[2]+' máu</strong>.');
     else if(/^Hồi \d+$/.test(part))main+=', '+effectText(part);
     else details.push(effectText(part))

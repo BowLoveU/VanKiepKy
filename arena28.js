@@ -113,7 +113,25 @@ const Arena28=(()=>{
        <g transform="translate(349 160)">${strike('claw')}<circle class="a28-spark" r="33" fill="none" stroke="#9dfcf0" stroke-width="4"/></g></g>`:''}
      </svg></div>`;
  }
- function play(actor,ms,hit){
+ // A single three-point flash at the shoulder of the damage number.
+ const rays='<path d="M3 16 6 2 14 12 29 5 22 18 34 18 14 30Z" fill="#ff5927" stroke="#3e1516" stroke-width="3" stroke-linejoin="round"/>'+
+   '<path d="M3 16 6 2 14 12 29 5 22 18 34 18 14 30Z" fill="none" stroke="#ffdf74" stroke-width="1.8" stroke-linejoin="round"/>'+
+   '<path d="M8 14 9 9 14 16 23 11 18 21 25 20 14 27Z" fill="#fff2a4"/>';
+ const burst='<svg class="critMark28" viewBox="0 0 37 33" role="img" aria-label="Bạo kích">'+rays+'</svg>';
+ function criticalHit(stage,value,ms){
+   if(!/^\d+$/.test(value))return;
+   const layer=stage.querySelector('.a28-fight');
+   const width=value.length*32,scale=Math.min(1,176/width);
+   // Use the sky above the 480×280 scene when the arena has extra height.
+   const sky=Math.max(0,240*stage.clientHeight/Math.max(1,stage.clientWidth)-140);
+   layer.insertAdjacentHTML('beforeend',`<g transform="translate(326 ${Math.max(43,82-sky)}) rotate(-9) scale(${scale})">
+    <g class="a28-critical" style="--crit-time:${Math.min(920,ms)}ms">
+     <defs><linearGradient id="critGold28" x2="0" y2="1"><stop stop-color="#fffbc9"/><stop offset=".48" stop-color="#ffda58"/><stop offset="1" stop-color="#ff762b"/></linearGradient></defs>
+     <text text-anchor="middle" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="url(#critGold28)" stroke="#511916" stroke-width="8" stroke-linejoin="round" paint-order="stroke">${value}</text>
+     <g transform="translate(${width/2-3} -53) scale(1.16)">${rays}</g>
+    </g></g>`);
+ }
+ function play(actor,ms,hit,critical){
    const stage=document.querySelector('.arena28');
    if(!stage)return;
    const moving=stage.querySelector('.a28-'+actor);
@@ -127,6 +145,7 @@ const Arena28=(()=>{
    void stage.offsetWidth;
    moving.classList.add('a28-acts');
    stage.classList.add(hit?'a28-hit':'a28-miss');
+   if(hit&&actor==='player'&&critical)criticalHit(stage,critical,ms);
  }
- return {draw,play};
+ return {draw,play,burst};
 })();

@@ -37,10 +37,10 @@ const Stock=(()=>{
      for(let i=0;i<wares.length;i+=4)add(i+typeHome,4+pick(7));
      sample([...wares.keys()],Math.max(0,13-lines.filter(x=>x.id<100).length),0,()=>3+pick(6));
      for(const type of [0,1,2,3,4,6,7]){
-       const pool=Gear.items.flatMap((x,i)=>x[1]===type&&Gear.craftable(i)?[i]:[]);
+       const pool=Gear.items.flatMap((x,i)=>x[1]===type&&(Gear.craftable(i)||Gear.isPet(i))?[i]:[]);
        const current=lines.filter(x=>pool.includes(x.id-100)).length;
        sample(pool,[9,8,7,4,4,4,3][type>5?type-1:type]-current,100);
-       sample(pool.filter(id=>!s.pack.plans.includes(id)&&!s.pack.bag.includes(id)),type<2?3:1,300)
+       if(type!==4)sample(pool.filter(id=>!s.pack.plans.includes(id)&&!s.pack.bag.includes(id)),type<2?3:1,300)
      }
      for(const id of Gear.plans().filter(i=>i>=100&&i<110))add(300+id,1);
      if(wMode())sample(relics.map((_,i)=>110+i),3,300);
@@ -57,7 +57,7 @@ const Stock=(()=>{
      !pending.every(i=>[34,35,36,37,63].includes(i)&&(q?.includes(i)||Array.isArray(r.pack.bag)&&r.pack.bag.includes(i)))))return false;
    if(!r.fair)return true;
    return Array.isArray(r.fair.towns)&&r.fair.towns.every(t=>t&&(t.extra===undefined||Array.isArray(t.extra)&&t.extra.length<=86&&t.extra.every(a=>a&&Number.isInteger(a.id)&&sane(a.p-88,25)&&
-     (sane(a.id,wares.length)?sane(a.n,11):sane(a.n,2)&&(Gear.craftable(a.id-100)||sane(a.id-201,4)||Gear.validPlan(a.id-300,r.campaign))))))
+     (sane(a.id,wares.length)?sane(a.n,11):sane(a.n,2)&&(Gear.craftable(a.id-100)||sane(a.id-201,4)||Gear.validPlan(a.id-300,r.campaign)||Gear.isPet(a.id-100)||Gear.isPet(a.id-300))))))
  }
  function storeRare(id){
    const name=Gear.items[id][0];
@@ -99,14 +99,21 @@ const Stock=(()=>{
      for(const id of p.bag){
        const [name,k]=Gear.items[id];if(p.worn.includes(id)||k===5||id===28&&s.pet)continue;
        const price=VanBao.local(Math.floor(gearCost(id)*.31));
-       out.push({name,price:income(price),lock,tag:'',cat:group[k],art:art(id),desc:info(id),e:{coin:price},run:()=>{p.bag.splice(p.bag.indexOf(id),1);sold()}})
+       out.push({name,gear:id,price:income(price),lock,tag:'',cat:group[k],art:art(id),desc:info(id),e:{coin:price},run:()=>{p.bag.splice(p.bag.indexOf(id),1);sold()}})
      }
      return out
    }
-   return t.extra.map(row=>{
+   // Old town inventories may contain a second, blueprint-priced row for one species.
+   return t.extra.filter(row=>!Gear.isPet(row.id-300)||!t.extra.some(other=>other.id===row.id-200)).map(row=>{
      let name,icon,base,desc,cat,pic,lock,run,gear;
      const id=row.id;
-     if(id>=300){
+     const pet=id>=300?id-300:id-100;
+     if(Gear.isPet(pet)){
+       gear=pet;name=Gear.eggName(pet);base=gearCost(pet);cat=7;pic=Gear.eggArt();
+       desc='Linh thú · Ấp 1 năm · '+info(pet);
+       lock=p.eggs.some(e=>e.id===pet)?'Đã có trong ổ ấp':Gear.hasPet(pet)?'Đã sở hữu':'';
+       run=()=>Gear.giveEgg(pet)
+     }else if(id>=300){
        const j=id-300,plan=Gear.plan(j);
        name=plan.name;base=[9,22,48,88][plan.grade];cat=9;pic=painted(5);desc=plan.detail;
        if(j<100)gear=j;
@@ -142,6 +149,10 @@ const Stock=(()=>{
    x.count.forEach((qty,i)=>{
      if(qty){const [n,sym,,gain]=wares[i];row(wareCat(i),wareArt(i),n+' ×'+qty,gains(gain),btn('consume:'+i,'Dùng','','primary',!useful(gain)))}
    });
+   for(const egg of p.eggs){
+     const ready=egg.since!==null&&s.age>egg.since;
+     row(7,Gear.eggArt(ready),ready?Gear.items[egg.id][0]:Gear.eggName(egg.id),Gear.eggState(egg),btn('openEgg:'+egg.id,ready?'Đến nhận':'Ổ ấp','',ready?'primary':''))
+   }
    p.bag.forEach(id=>{
      const [name,t]=Gear.items[id],j=p.worn.indexOf(id);
      row(group[t],art(id),name,Glossary.equipment(info(id)),btn('bagView:'+id,j<0?'Xem':'Đang đeo','',''+(j<0?'':'equipped16')))
@@ -158,8 +169,9 @@ const Stock=(()=>{
  }
  const useful=e=>Object.keys(e).some(k=>k==='hp'?s.hp<s.max:k==='xp'?s.xp<Stage27.need():true);
  function go(id,i){
-   if(id==='shopPlans'&&alive()&&!s.battle){
-     if(dlg.open)dlg.close();Desk.go('tab-market');Desk.go('mart-buy');shopTab=9;render();return true
+   if((id==='shopPlans'||id==='shopEggs')&&alive()&&!s.battle){
+     if(dlg.open)dlg.close();Desk.go('tab-market');Desk.go('mart-buy');
+     shopTab=id==='shopEggs'?7:9;Desk.searchShop(id==='shopPlans'&&Number.isInteger(i)?Gear.groups[i]||'':'');render();return true
    }
    if(!['shopFilter','bagFilter','bagView','consume','claimGear','rings'].includes(id))return false;
    if(!alive()||s.battle||dlg.open)return true;
@@ -183,7 +195,7 @@ const Stock=(()=>{
    const lock=items[i]>=99999?'Đã đủ số lượng':!items[i]&&full()?'Túi đầy':'';
    return {name,lock,detail:gains(effect),add(){items[i]++;return 'Đã cất '+name+' vào Túi đồ.'}}
  }
- return {reward,bookArt,supply,init,valid,full,storeRare,goods,shop,panel,go,accept:x=>!shopTab||x.cat===shopTab,reset:()=>shopTab=0}
+ return {reward,bookArt,supply,init,valid,full,storeRare,goods,shop,panel,go,categoryName:i=>cats[i]||'',filter:()=>shopTab,accept:x=>!shopTab||x.cat===shopTab,reset:()=>shopTab=0}
 })();
 
 // Native dialogs capture pointer events over their backdrop. Never let a dismiss click hit the page below.

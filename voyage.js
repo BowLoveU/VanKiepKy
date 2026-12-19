@@ -20,7 +20,7 @@ function allowed(e){
 function voyageYear(t,r,e={},flag=''){
  const z=island(),a=s.land;
  if(allowed(e))return;
- if(flag)z.flags.push(flag);if(flag==='deer')s.pet=true;
+ if(flag)z.flags.push(flag);if(flag==='deer')r+=' • '+(Gear.giveEgg(28)||'Ngươi đã có Bạch Lộc hoặc trứng trong ổ.');
  let effects={...e};
  if(e.bond){
   const f=z.friends[a],v=e.bond+has(28)+Number(s.job===4);z.friends[a]+=v;
@@ -67,7 +67,7 @@ function seaPage(){
  }
  if(s.age===20){
  p.title='Chiếc thuyền đầy hạt giống';p.body='Nước lên sớm, tràn qua bậc đá trước khi dân làng kịp chuyển hết đồ lên cao. Chiếc thuyền chở hạt giống cuối cùng đã dạt vào kho của thương hội, cửa đóng kín và lính canh đứng thành hàng dưới mái hiên. Sau cánh cửa, ngươi nghe tiếng móng hươu cào lên gỗ, mỗi lúc một gấp. Những bao giống ấy có thể nuôi cả đảo qua mùa tới; cũng có thể bị nước cuốn mất nếu chần chừ. Mùi bùn mặn dâng lên quanh chân, còn người trên bờ đang chờ ngươi quyết định.';
- y('Phá khóa, để hươu dẫn dân làng vào kho','Bạch Lộc theo ngươi từ hôm đó. Nó hồi 5 máu sau mỗi lượt địch.',{hp:-12,good:2},'deer');
+ y('Phá khóa, để hươu dẫn dân làng vào kho','Bạch Lộc dẫn mọi người vào kho, rồi chỉ ngươi một ổ trứng dưới mái hiên.',{hp:-12,good:2},'deer');
  y('Mua lại hạt giống','Chủ kho giao cả chìa khóa. Có cả hạt sen đỏ và đá núi lửa trong bao.',{coin:-84,ore:5,herb:7,good:2},'seed');
  y('Dẫn thương hội đến bán đấu giá','Ngươi được chia phần đầu tiên.',{coin:90,good:-2},'guild');
  }

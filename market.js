@@ -37,7 +37,7 @@ function wWork(area){
   go('Luận đạo cùng môn sinh','Sư đệ viết bài giảng lên tường. Sáng hôm sau cả con phố dừng chân đọc.',{xp:36+24*(s.path===4),mind:1,coin:-38},()=>Guild.credit(2));
   c('Tháp Cửu Vấn · '+Math.min(9,tower+1)+'/9','Đấu sinh tử · '+wOpponent(95+tower*66,13+tower*5).hp+' máu',()=>wDuel(['Thạch hầu','Dư ảnh','Sư tổ mù','Hỏa hồ','Kẻ gác kinh','Ngọc hổ','Vân xà','Mộng ma','Người mở trời'][tower],95+tower*66,13+tower*5,'climb'),tower===9?'Đã vượt tháp':'');
   c('Tuần sơn','Giao đấu · Nhận quặng và linh thạch',()=>wDuel(['Yêu đèn','Trúc tinh','Hỏa thử','Thủy quỷ'][a],75+s.level*43,10+s.level*3,'patrol'));
-  go('Đi tìm linh thú','Một chú hươu trắng theo ngươi xuống núi. Nó hồi 5 máu sau mỗi lượt địch.',{herb:-6,coin:-40,xp:40},()=>s.pet=true,s.pet?'Bạch Lộc đang đi cùng ngươi':'');
+  go('Tìm trứng Bạch Lộc','Ngươi tìm thấy một quả trứng ấm dưới tán cây. Mở Túi đồ → Linh thú để ấp.',{herb:-6,coin:-40,xp:40},()=>Gear.giveEgg(28),Gear.hasPet(28)?'Đã có Bạch Lộc hoặc trứng trong ổ':'');
  }else if(area==='craft'){
   p.title='Mưu sinh';p.body='Phồn thịnh '+n+'/100. '+(w.cargo?'Đơn hàng tới '+wTitles[w.cargo.to]+'. Còn '+w.cargo.left+' năm. '+(a===w.cargo.to?'Chọn Giao hàng tại '+wTitles[a]+'.':'Mở Địa đồ để di chuyển.'):'Chuyển hàng lấy lãi theo vùng. Nhận đơn và giao hàng mỗi việc mất một năm.');
   const pay=34+Math.floor(n/5)+18*(s.job===0)+22*(a===0)+25*(h===3)+22*has(22);

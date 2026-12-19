@@ -175,12 +175,31 @@ body .desk .paper:not(.folio23) .lifeNews small{color:#e3bf91}
 .storyArt,.chapterSeal{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .storyArt>button{flex:none}
 .desk .storyArt h3{font-size:1.125rem;margin:3px 0}
-.desk .storyArt p,.desk .honours p,.chapterSeal p{font-size:.9375rem;color:#d1c5ac;margin:4px 0}
-.storyArt summary,.honours summary{cursor:pointer;color:#e8bf78;font-size:.9375rem}
-.honours button{display:flex;justify-content:space-between;flex-wrap:wrap;width:100%;margin-top:5px;padding:6px 10px}
-.honours button:disabled{opacity:.85}
-.honours button small{color:inherit;font-size:.8125rem}
-.honours summary svg{height:15px}
+.desk .storyArt p,.chapterSeal p{font-size:.9375rem;color:#d1c5ac;margin:4px 0}
+.storyArt summary{cursor:pointer;color:#e8bf78;font-size:.9375rem}
+.desk .honours{padding:0;border-color:#8f754b}
+.honours summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto 10px;align-items:center;gap:8px;min-height:44px;padding:8px 10px;color:#f5d799;cursor:pointer;list-style:none}
+.honours summary::-webkit-details-marker{display:none}
+.honours summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.honours[open] summary::after{transform:rotate(225deg) translate(-1px,-1px)}
+.honours summary small{display:block;color:#ded3bb;font-size:.875rem;overflow-wrap:anywhere}
+.honourCount{padding:3px 7px;border:1px solid #8f754b;border-radius:5px;background:#211e17;color:#f5d799;font:600 .8125rem/1.4 system-ui,sans-serif}
+.desk .honourProgress{margin:0 10px 8px;padding:8px 0 0;border-top:1px solid #8f754b;color:#ded3bb;font-size:.9375rem}
+.honourList{display:grid;gap:6px;margin:0 10px 10px}
+.desk .honours .honourRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;width:100%;min-height:44px;padding:8px;text-align:left;background:#1d302a;color:#f2e9d3;border:1px solid #729487;border-radius:5px;box-shadow:none}
+.desk .honours .honourRow:disabled{background:#242826;color:#f2e9d3;border-color:#747970;opacity:1}
+.desk .honours .honourRow[aria-pressed=true]{background:#3c3020;color:#ffe8b6;border-color:#dcb778}
+.desk .honours .honourRow:enabled:hover{background:#32433a;border-color:#e8bf78;transform:none}
+.desk .honours .honourRow[aria-pressed=true]:hover{background:#4b3b25}
+.honourName{overflow-wrap:anywhere}
+.honourRow small{grid-column:1/-1;color:#d7cfbd;font-size:.875rem}
+.honourState{display:flex;align-items:center;gap:3px;justify-self:end;padding:2px 5px;border:1px solid #729487;border-radius:4px;background:#172923;color:#c6edda;font:600 .8125rem/1.4 system-ui,sans-serif}
+.honourRow:disabled .honourState{background:#1a1e1c;color:#d7cfbd;border-color:#747970}
+.honourRow[aria-pressed=true] .honourState{background:#2d2214;color:#ffe8b6;border-color:#dcb778}
+.honourState svg{width:13px;height:13px}
+.honours .honourHide{min-height:44px;margin:0 10px 10px}
+.honours :is(summary,button):focus-visible{outline:2px solid #f5d799;outline-offset:2px}
+.honours summary:focus-visible{outline-offset:-3px;border-radius:7px}
 .chapterSeal{justify-content:flex-start}
 .chapterSeal b{color:#ffd481}
 @media(max-width:620px){

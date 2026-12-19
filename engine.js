@@ -98,7 +98,8 @@ function select(i){
    if(!trial.win){year('Trượt khảo hạch nhập môn',trial.text,{hp:-trial.loss});return}
    c.r=trial.text+' '+c.r
  }
- if(c.set)Object.assign(s,c.set);
+ if(c.set?.deerEgg)c.r+=' • '+(Gear.giveEgg(28)||'Ngươi đã có Bạch Lộc hoặc trứng trong ổ.');
+ else if(c.set)Object.assign(s,c.set);
  const e={...c.e};if(s.event!==null){const note=Dao.insight(null,true,false);if(note)c.r+=' · '+note}if(e.shard&&s.shard>=3)c.r+=" Ba mảnh đã đủ. Dư âm hóa thành 18 tu vi.";if(s.event!==null)for(const [k,v] of Object.entries(roam()))e[k]=(e[k]||0)+v;
  year(c.t,c.r,e);
 }

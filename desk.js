@@ -123,7 +123,9 @@ const Desk=(()=>{
  let order=null;
  function product(x,i,attr){
    const skill=Gear.ability(x.gear);
-   const body=`<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${skill?'<small class="productSkill">'+esc(skill.join(' · '))+'</small>':''}
+   const kind=x.gear!=null?Gear.groups[Gear.items[x.gear][1]]:'';
+   const badge=x.cat===7?'<small class="shopKind">Trứng linh thú · 1 năm</small>':x.cat===9&&kind?'<small class="shopKind">'+esc(kind)+'</small>':'';
+   const body=`${badge}<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${skill?'<small class="productSkill">'+esc(skill.join(' · '))+'</small>':''}
     <span><strong>${x.price} linh thạch</strong><small>${esc(x.lock||x.tag)}</small></span>`;
    return '<article class="marketProduct" '+attr+'>'+btn('counter:'+i,body,'','productInfo')+(x.limit>1?btn('bulk:'+i,'Mua sỉ','','productBulk'):'')+'</article>'
  }
@@ -132,7 +134,7 @@ const Desk=(()=>{
    modal='purchase';order={stock:x.stock,i};
    const quantity=bulk?'<label>Số lượng <select id="orderCount">'+Array.from({length:x.limit-1},(_,j)=>'<option>'+(j+2)+'</option>').join('')+'</select></label>':'';
    const details=x.gear!=null?Gear.preview(x.gear):'<div class="gearName">'+(x.art||Stock.supply(x.name)||icon(x.icon))+'<b>'+esc(x.desc)+'</b></div>';
-   const plan=x.cat===9?'<p>Học một lần, dùng suốt kiếp.'+(x.gear!=null?' Tại xưởng cần thêm '+Gear.plan(x.gear).cost+'.':'')+'</p>':'';
+   const plan=x.cat===7?'<p>Trứng được giữ tại ổ ấp. Bắt đầu ấp trong Túi đồ → Linh thú. Sau một năm, nhận vào túi rồi trang bị.</p>':x.cat===9?'<p>Học một lần, dùng suốt kiếp.'+(x.gear!=null?' Tại xưởng cần thêm '+Gear.plan(x.gear).cost+'.':'')+'</p>':'';
    dlg.innerHTML=`<div class="spread modalHead"><h2>${esc(x.name)}</h2>${ib('close','close','Đóng')}</div>
     <section class="inventory15 purchase"><div class="productDetails">${plan}${details}</div>
     <div class="orderLine"><span>Đơn giá ${x.price} linh thạch · ${x.tag}</span>${quantity}</div>
@@ -147,7 +149,7 @@ const Desk=(()=>{
      const reason=x.lock||(s.coin<total?'Thiếu '+(total-s.coin)+' linh thạch':'');
      const short=e.hp>s.max+(e.max||0)-s.hp||e.xp&&xpGain(e.xp)>Stage27.need()-s.xp;
      const {coin,...gain}=e;
-     const note=Object.keys(gain).length?gains(gain)+(short?' · Phần hồi máu hoặc tu vi vượt mức tối đa sẽ mất.':''):x.cat===9?'Học bản vẽ':x.cat===8?'Thay túi hiện tại':'Vào túi · '+esc(x.name)+' ×'+n;
+     const note=Object.keys(gain).length?gains(gain)+(short?' · Phần hồi máu hoặc tu vi vượt mức tối đa sẽ mất.':''):x.cat===7?'Nhận trứng · Chưa ấp':x.cat===9?'Học bản vẽ':x.cat===8?'Thay túi hiện tại':'Vào túi · '+esc(x.name)+' ×'+n;
      dlg.querySelector('.orderBill').innerHTML=`<span>${note}</span>${rate?'<span>Giảm '+rate+'% · Tiết kiệm '+(retail-total)+' linh thạch tại '+esc(Road.at())+'</span>':''}
        <strong>Tổng ${total} linh thạch · ${reason?esc(reason):'Còn '+(s.coin-total)+' sau khi mua'}</strong>`;
      confirm.disabled=!!reason
@@ -158,14 +160,23 @@ const Desk=(()=>{
  // The query belongs to this view only. Product IDs always refer to the original stock.
  let shopQuery='',shopOwner=null;
  const folded=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/đ/g,'d').trim().replace(/\s+/g,' ');
+ function searchShop(value){shopOwner=s;shopQuery=value}
+ function searchKey(x){
+   const it=Gear.items[x.gear];
+   const kind=it?Gear.groups[it[1]]:'';
+   const category=Stock.categoryName(x.cat);
+   return folded([x.name,category,kind,it?Gear.tier[it[2]]:'',it&&[3,6,7].includes(it[1])?'Bảo vật':''].filter(Boolean).join(' '))
+ }
+ function matchesShop(key,q){return q.split(' ').every(word=>key.includes(word))}
  function searchField(total,matches){
    return `<div class="shopSearch" role="search">
      <div class="shopField">
        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
-       <input id="shopQuery" type="search" maxlength="80" inputmode="search" autocomplete="off" spellcheck="false" aria-label="Tìm theo tên vật phẩm" aria-controls="shopGoods" placeholder="Tìm tên vật phẩm…" value="${esc(shopQuery)}">
+       <input id="shopQuery" type="search" maxlength="80" inputmode="search" autocomplete="off" spellcheck="false" aria-label="Tìm theo tên vật phẩm" aria-controls="shopGoods" placeholder="Tìm tên, loại hoặc phẩm…" value="${esc(shopQuery)}">
        <button type="button" id="shopClear" aria-label="Xóa tìm kiếm" ${shopQuery?'':'hidden'}>×</button>
      </div>
      <span role="status" aria-live="polite" aria-atomic="true">${shopCount(total,matches)}</span>
+     ${Stock.filter()&&['buy','sell'].includes(sub)?'<button type="button" class="allGoods" data-do="shopFilter:0" '+(matches?'hidden':'')+'>Tìm trong tất cả</button>':''}
    </div>`
  }
  function shopCount(total,n){
@@ -176,10 +187,11 @@ const Desk=(()=>{
    shopQuery=input.value;
    const q=folded(shopQuery);let matches=0;
    for(const row of rows){
-     row.hidden=!row.dataset.shopName.includes(q);
+     row.hidden=!matchesShop(row.dataset.shopName,q);
      if(!row.hidden)matches++
    }
    box.querySelector('#shopClear').hidden=!shopQuery;
+   const all=box.querySelector('.allGoods');if(all)all.hidden=matches>0;
    box.querySelector('[role=status]').textContent=shopCount(rows.length,matches)
  }
  document.addEventListener('input',e=>{
@@ -199,15 +211,15 @@ const Desk=(()=>{
   const rows=options.map((x,i)=>{
    if((buy||sell)&&!Stock.accept(x))return '';
    total++;
-   const name=folded(x.name),visible=name.includes(q);
+   const name=searchKey(x),visible=matchesShop(name,q);
    if(visible)matches++;
    const attr='data-shop-name="'+esc(name)+'"'+(visible?'':' hidden');
    return buy?product(x,i,attr):`<div class="itemLine" ${attr}><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${Glossary.equipment(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,sell?'Bán · +'+x.price:sub==='house'?'Xây':sub==='relic'?'Rèn':'Thực hiện',sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`
   }).join('');
   return title('Phường thị',Road.at())+`<div class="tradeTabs">${tabs.map(k=>btn('mart-'+k,goodsTabs[k],'','mt-'+k+(sub===k?' active':''))).join('')}</div>
    <div class="money">${[...['coin','pill'],...(s.campaign?['herb','ore']:[])].map(k=>'<span><b>'+s[k]+'</b> '+Glossary.resource(labels[k])+'</span>').join('')}</div>
-   <div role="status" class="cycle ${result?'dealDone':''}">${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới'+(result?'':' · Mỗi đợt kéo dài 1–3 năm'):sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Dùng tài nguyên đang có · Không mất năm'}</div>
-   ${sub==='forge'?btn('forge:0','Xưởng chế tác · Trang bị và linh thú','store'):''}
+   <div role="status" class="cycle ${result?'dealDone':''}">${icon(buy?'store':'bag')} ${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới'+(result?'':' · Mỗi đợt kéo dài 1–3 năm'):sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Chế tác ngay · Trứng linh thú cần 1 năm để nở'}</div>
+   ${sub==='forge'?'<div class="shopWorkshop">'+btn('forge:0','Xưởng chế tác','store')+btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf')+'</div>':buy&&(Stock.filter()===7||s.pack.eggs.length)?btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf','openNest'):''}
    ${!options.length&&['forge','relic'].includes(sub)?Gear.emptyPlans():''}
    ${filters}${options.length?searchField(total,matches):''}<div id="shopGoods" class="merchandise ${buy?'productGrid':''}">${rows}</div>`;
  }
@@ -505,7 +517,7 @@ function confirmPage(t,msg,yes,op,details){
    }else if(result)notify(result.t);
    save();render()
  }
- return {currentTab:()=>tab,is:k=>tab===k,html,remember,refresh,go:goDesk,key:keydown,guard}
+ return {searchShop,currentTab:()=>tab,is:k=>tab===k,html,remember,refresh,go:goDesk,key:keydown,guard}
 })();
 document.addEventListener('click',Desk.guard,true);
 document.addEventListener('click',e=>{

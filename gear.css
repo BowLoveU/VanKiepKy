@@ -145,3 +145,51 @@ dialog .purchase footer button{flex:1;white-space:normal}
 .d-market .shopSearch [role=status]{font:500 .9rem/1.45 system-ui}
 .d-market #shopGoods>[hidden],.d-market #shopClear[hidden]{display:none!important}
 @media(max-width:540px){.d-market .shopField{flex-basis:100%}.d-market .shopSearch [role=status]{font-size:max(13px,.86rem)}}
+
+/* Egg inventory and workshop share a persistent, save-backed nursery. */
+#dlg:has(.nursery){width:min(960px,95vw)}
+#dlg .nursery{display:block}
+#dlg .nursery .forgeTabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px}
+#dlg .nursery .forgeTabs .bPick[aria-pressed]{min-height:44px;white-space:normal;padding:7px 5px;font-size:max(13px,.9rem)}
+#dlg .eggNest{display:grid;grid-template-columns:minmax(155px,32%) 1fr;align-items:center;gap:clamp(12px,3vw,30px);padding:clamp(16px,3vw,32px);margin:16px 0;border:1px solid #ad945a;border-radius:12px;background:radial-gradient(ellipse at 18% 50%,#2b5d50 0%,transparent 43%),linear-gradient(108deg,#0e2f30,#12211f 74%);color:#ffedc9}
+#dlg .eggNest .eggArt,#dlg .eggNest .hatchedPet{width:100%;height:auto;max-width:210px;justify-self:center;display:block;aspect-ratio:180/158}
+#dlg .eggNest .hatchedPet{display:grid;place-items:center;aspect-ratio:1;max-width:154px;border-radius:50%;border:2px solid #e2bd73;box-shadow:0 0 0 6px #b4975430,0 0 40px #ffd36e33;overflow:hidden}
+#dlg .hatchedPet .itemArt{width:100%;height:100%}
+#dlg .eggNest .eggCopy{min-width:0}
+#dlg .eggNest .eggCopy>small{font:650 max(13px,.85rem)/1.55 system-ui;letter-spacing:.07em;text-transform:uppercase;color:#99dbc4}
+#dlg .eggNest h3{margin:5px 0;color:#ffdc92;font:700 clamp(22px,2vw,29px)/1.28 var(--serif)}
+#dlg .eggNest p{margin:8px 0 14px;color:#f3e8cc;font-size:max(14px,1rem);line-height:1.58}
+#dlg .eggNest p.eggTraits{padding-top:10px;border-top:1px solid #cfb2754d;font-size:max(13px,.92rem);color:#b8e5d9}
+#dlg .eggActions,.shopWorkshop{display:flex;gap:10px;flex-wrap:wrap}
+#dlg .nursery .eggActions button,.d-market .shopWorkshop button,.d-market button.openNest{min-height:44px;margin:0;padding:10px 16px;font-size:max(14px,.95rem);white-space:normal}
+#dlg .nursery .eggActions button.primary:enabled{background:linear-gradient(#ffe2a1,#e5b865);color:#332311;border:1px solid #ffe09a;text-shadow:none}
+#dlg .eggList{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}
+#dlg .eggPick{flex:1 1 128px;text-align:left;padding:9px 13px;min-height:48px}
+#dlg .eggPick[aria-pressed=true]{border-color:#e6c787;background:#20463d;color:#ffdf9f}
+#dlg .eggPick small{display:block;color:#dddbc6;font-size:max(13px,.86rem);font-weight:500}
+#dlg .nursery button:focus-visible,.d-market .shopSearch .allGoods:focus-visible{outline:2px solid #ffd68e;outline-offset:2px}
+.bagCard>.eggArt{width:44px;height:44px;border-radius:9px;background:#173e39}
+.d-market .paper .marketProduct .productInfo small.shopKind{font-size:max(12px,.82rem);color:#a7e0c8;font-weight:650;letter-spacing:.04em}
+.d-market .shopSearch .allGoods{min-height:42px;padding:5px 12px}
+.d-market .shopSearch .allGoods[hidden]{display:none!important}
+.d-market button.openNest,.d-market .shopWorkshop{margin-top:12px}
+.d-market .shopField #shopQuery{font-size:max(16px,1rem)}
+@media(max-width:580px){
+ .d-market .money u{display:inline-block;min-width:24px;min-height:24px;line-height:24px;text-align:center}
+ #dlg .nursery .forgeTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #dlg .nursery .forgeTabs .bPick[aria-pressed]{padding:6px 2px;min-width:0;font-size:13px}
+ #dlg .eggNest{grid-template-columns:1fr;gap:5px;padding:14px;margin:10px 0;background:radial-gradient(ellipse at 50% 0,#28554a,#112725 75%)}
+ #dlg .eggNest .eggArt,#dlg .eggNest .hatchedPet{width:104px}
+ #dlg .eggCopy{text-align:center}
+ #dlg .eggActions button{flex:1 1 100%}
+ #dlg .eggList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:142px;overflow:auto;padding:3px;margin-top:8px}
+ #dlg .eggPick{white-space:normal;padding:6px;font-size:14px;flex-direction:column;gap:3px}
+ #dlg .eggPick:only-child{grid-column:1/-1;flex-direction:row;gap:14px}
+ #dlg .eggNest p{margin:6px 0 10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #dlg .eggNest .eggShell{transform-origin:90px 125px;animation:nestRock 3.6s ease-in-out infinite}
+ #dlg .eggNest .eggCopy,#dlg .hatchedPet{animation:nestIn .3s ease-out}
+ @keyframes nestRock{0%,28%,45%,100%{transform:rotate(0)}33%{transform:rotate(-4deg)}39%{transform:rotate(3deg)}}
+ @keyframes nestIn{from{opacity:0;translate:0 5px}}
+}
