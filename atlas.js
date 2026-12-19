@@ -25,7 +25,36 @@ const Atlas=(()=>{
     return {i,title,action,story,e,glyph,done:s.atlas21?.cycle===c&&s.atlas21.taken.includes(i)}
   })
  }
+ const tasks={
+   boat:'Thắp đèn dẫn thuyền qua doi cát, đưa khách về bến an toàn trong sương.',
+   leaf:'Canh nụ hoa quý qua đêm và hứng giọt sương đầu tiên khi hoa nở.',
+   crown:'Lần theo tiếng chuông đến nền chùa cũ, giúp vị tăng quét sân và lắng nghe nhịp thở.',
+   hall:'Nấu cháo ở chân đê rồi đẩy xe đến những lều có người già và trẻ nhỏ.',
+   moon:'Soi chiếc chén sứ dưới trăng, tìm dấu vết để phân biệt đồ thật và đồ giả.',
+   shard:'Tìm viên đá vừa rơi xuống sau đồi và quan sát đường đi của các vì sao.'
+ };
+ const fame=x=>x.e.good?Math.min(100-s.reputation,2*x.e.good):0;
+ const prize=x=>gains(x.e)+(fame(x)?' · Thanh danh +'+fame(x):'');
+ function preview(i){
+   const x=news().find(a=>a.i===i);if(!x)return;
+   const local=i===Road.here(),back=modal==='province'&&dlg.open;
+   const deadline=x.done?'Đã hoàn thành':'Còn '+left()+' năm · Bắt đầu trước tuổi '+(s.age+left());
+   const travel=local?'':Road.length(Road.here(),i)+' chặng · Cần đến nơi trước khi tin hết hạn.';
+   modal='atlasPreview';
+   dlg.innerHTML=`<section class="event33" aria-labelledby="eventName33">
+    <header><small>${icon(x.glyph)} ${esc(Road.all()[i])} · ${deadline}</small>${ib(back?'trip:'+i:'close','close','Đóng')}</header>
+    <h2 id="eventName33">${x.title}</h2>
+    <b>${x.action} · 1 năm</b><p>${tasks[x.glyph]}</p>
+    ${x.done?'':'<div><small>Phần thưởng</small><strong>'+esc(prize(x))+'</strong></div>'}
+    ${travel&&!x.done?'<p>'+travel+'</p>':''}
+    <footer>${btn('trip:'+i,local?'Xem địa điểm':'Xem đường đi',local?'pin':'map')}
+    ${local&&!x.done?btn('atlasTake:'+i,'Tham gia · 1 năm','next','primary',Road.compulsory()):''}</footer>
+   </section>`;
+   if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+   dlg.querySelector('header button').focus({preventScroll:true})
+ }
  function go(id,i){
+   if(id==='atlasPreview'){preview(i);return true}
    if(id==='atlasList'){
      const body=app.querySelector('.d-map .deskBody');
      if(!body||dlg.open)return true;
@@ -41,12 +70,13 @@ const Atlas=(()=>{
      return true
    }
    if(id!=='atlasTake')return false;
-   if(!dlg.open||modal!=='province'||Road.compulsory()||i!==Road.here())return true;
+   if(!dlg.open||modal!=='atlasPreview'||Road.compulsory()||i!==Road.here())return true;
    const x=news().find(a=>a.i===i&&!a.done);if(!x)return true;
    dlg.close();if(s.atlas21?.cycle!==cycle())s.atlas21={cycle:cycle(),taken:[]};
    s.atlas21.taken.push(i);s.excursion=null;
    const market={boat:'festival',leaf:'flower',shard:'meteor'};
-   VanBao.adventure(market[x.glyph],true,x.action,x.story,x.e);Desk.refresh(true);return true
+   const delta=changeReputation(fame(x));
+   VanBao.adventure(market[x.glyph],true,x.action,x.story+(delta?' · Thanh danh +'+delta:''),x.e);Desk.refresh(true);return true
  }
  const order=()=>Free.active()?Free.layout:[0,1,2,3];
  // Fixed landmarks keep routes recognisable across visits. Only the coastline is procedural.
@@ -121,11 +151,11 @@ const Atlas=(()=>{
  }
  function board(layer){
    const here=Road.here(),a=Road.all(),ev=news();
-   const row=(i,title,note,badge,glyph)=>`<button data-do="trip:${i}" data-site="${i}" class="dest21 ${i===here?'local21':''}">${icon(glyph)}<span><b>${title}</b><small>${note}</small></span><strong>${badge}</strong></button>`;
+   const row=(i,title,note,badge,glyph,cmd='trip')=>`<button data-do="${cmd}:${i}" data-site="${i}" class="dest21 ${i===here?'local21':''}">${icon(glyph)}<span><b>${title}</b><small>${note}</small></span><strong>${badge}</strong></button>`;
    const sorted=a.map((_,i)=>i).sort((i,j)=>dist(i)-dist(j));
    let rows='';
    if(layer===3)rows=s.log.slice(0,20).map(x=>'<details><summary>'+x.age+' tuổi · '+esc(x.title)+'</summary>'+Reading.html(x.body||'')+'</details>').join('');
-   else if(layer===2)rows=ev.map(x=>row(x.i,x.title,a[x.i]+' · '+(x.done?'Đã xong':gains(x.e)),x.done?'✓':left()+' năm',x.glyph)).join('')+'<h4>Việc trong vùng</h4>'+sorted.map(i=>row(i,a[i],Free.active()?(Free.stamped(i)?'Đã ghi địa chí':Free.sites[i][4]):Road.region(i)[1],dist(i)?dist(i)+' chặng':'Ở đây','book')).join('');
+   else if(layer===2)rows=ev.map(x=>row(x.i,x.title,a[x.i]+' · '+(x.done?'Đã xong':prize(x)),x.done?'✓':left()+' năm',x.glyph,'atlasPreview')).join('')+'<h4>Việc trong vùng</h4>'+sorted.map(i=>row(i,a[i],Free.active()?(Free.stamped(i)?'Đã ghi địa chí':Free.sites[i][4]):Road.region(i)[1],dist(i)?dist(i)+' chặng':'Ở đây','book')).join('');
    else rows=sorted.map(i=>{
      const q=Road.quote(i,0),mail=Orders.target()===i;
      if(layer===1)return row(i,a[i],Orders.near(i).join(' · '),Orders.near(i).length+' phái','hall');
@@ -147,5 +177,5 @@ const Atlas=(()=>{
    if(!e.target.closest?.(".d-map"))return;
    const el=e.target.closest?.('[data-site]');show(el?+el.dataset.site:s.roadTarget)
  });
- return {view,board,go,valid,news,left,localEvent:()=>news().find(x=>x.i===Road.here()&&!x.done)}
+ return {view,board,go,valid,news,left,prize,localEvent:()=>news().find(x=>x.i===Road.here()&&!x.done)}
 })();

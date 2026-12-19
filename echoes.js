@@ -56,7 +56,33 @@ const Soundscape=(()=>{
   ['Vọng nguyệt',196,.62,[2,0,3,1],['7...65.3..2.3...','4.5.76..5..3..2.','3.2..1.02..4..3.','6.5..3.21...0...']],
   ['Kiếm khí Trường Phong',246.94,.26,[0,0,3,1],['0.30.50.3.60.53.','1.41.61.4.71.64.','2.52.72.5.82.75.','3.53.65.43.21.0.']]
  ];
- let selected=-1,clock,bus;
+ const volumeKey='vankiepky.volume';
+ let selected=-1,clock,bus,master,effects,volume=75;
+ try{
+   const stored=localStorage.getItem(volumeKey);
+   if(stored!==null&&/^\d+$/.test(stored)&&Number(stored)<=100)volume=Number(stored)
+ }catch{}
+ function audio(){
+   if(!ctx){
+     ctx=new AudioContext();
+     master=ctx.createGain();master.gain.value=volume/100;
+     const limiter=ctx.createDynamicsCompressor();
+     limiter.threshold.value=-10;limiter.knee.value=10;limiter.ratio.value=6;
+     master.connect(limiter);limiter.connect(ctx.destination);
+     effects=ctx.createGain();effects.gain.value=sound?2.6:0;effects.connect(master)
+   }
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+ }
+ function setVolume(value){
+   if(!sane(value,101))return volume;
+   volume=value;
+   if(master)master.gain.setTargetAtTime(volume/100,ctx.currentTime,.02);
+   try{localStorage.setItem(volumeKey,String(volume))}catch{}
+   return volume
+ }
+ function syncEffects(){
+   if(effects)effects.gain.setTargetAtTime(sound?2.6:0,ctx.currentTime,.015)
+ }
  function options(){
    return `<option value="-1" ${selected===-1?'selected':''}>Tắt nhạc nền</option>`+
     songs.map(([name],i)=>`<option value="${i}" ${i===selected?'selected':''}>${name}</option>`).join('')
@@ -74,7 +100,7 @@ const Soundscape=(()=>{
  }
  function play(id){
  try{
-  ctx??=new AudioContext();ctx.resume();const mixer=bus=ctx.createGain();mixer.gain.value=.24;mixer.connect(ctx.destination);
+  audio();const mixer=bus=ctx.createGain();mixer.gain.value=.70;mixer.connect(master);
   const [,base,step,bass,melody]=songs[id];
   const notes=[0,2,4,7,9,12,14,16,19,21,24];
   const phrases=[[2,3,4,-1,3,2,1,-1,0,-1,2,3,4,-1,-1,-1],[3,5,6,5,4,-1,2,-1,1,2,3,-1,2,-1,-1,-1],[4,5,7,-1,6,5,3,2,3,-1,5,-1,4,-1,-1,-1],[3,4,2,-1,1,0,1,-1,2,1,0,-1,0,-1,-1,-1]];
@@ -112,8 +138,8 @@ const Soundscape=(()=>{
  function effect(kind){
    if(!sound||document.hidden)return;
    try{
-     ctx??=new AudioContext();if(ctx.state==='suspended')ctx.resume();
-     const t=ctx.currentTime,play=(a,b,d,v,delay=0,type)=>tone(a,b,d,v,t+delay,ctx.destination,type);
+     audio();
+     const t=ctx.currentTime,play=(a,b,d,v,delay=0,type)=>tone(a,b,d,v,t+delay,effects,type);
      if(kind==='tab'){play(560,625,.09,.035);play(850,900,.14,.02,.035)}
      else if(kind==='click')play(830,315,.065,.035,0,'triangle');
      else if(kind==='stone'){for(let i=0;i<3;i++)play(330+90*i,90,.15,.075,i*.16,'triangle')}
@@ -127,9 +153,18 @@ const Soundscape=(()=>{
      }
    }catch{sound=false}
  }
+ function chime(start){
+   if(!sound||document.hidden)return;
+   try{
+     audio();
+     [330,495,660,990].slice(0,start?4:1).forEach((freq,i)=>{
+       tone(freq,freq,.65,.038,ctx.currentTime+.12*i,effects)
+     })
+   }catch{sound=false}
+ }
  document.addEventListener('click',e=>{
    const b=e.target.closest?.('button:enabled');if(!b||b.dataset.do==='sound')return;
    effect(/^(tab-|hallPage|viewMap|hvPage|vbStock|fatePath)/.test(b.dataset.do||'')?'tab':'click')
  });
- return {effect,options,select,current:()=>songs[selected]?.[0]}
+ return {effect,chime,options,select,syncEffects,setVolume,volume:()=>volume,current:()=>songs[selected]?.[0]}
 })();

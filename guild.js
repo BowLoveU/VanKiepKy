@@ -127,6 +127,9 @@ const Guild = (() => {
 
   function join(i) {
     const state = g();
+    if(state.rank||state.view!=='charter'||state.target!==i)return;
+    const trial=Admission.test(i);if(!trial)return;
+    if(!trial.win){go('hall');wYear('Trượt khảo hạch · '+sects[i].name,trial.text,{hp:-trial.loss});return}
     state.member = i;
     state.rank = 1;
     state.merit = 0;
@@ -136,7 +139,7 @@ const Guild = (() => {
     state.standing[i] = Math.max(0, state.standing[i]);
     go('hall');
     s.w.renown += 1;
-    wYear('Bái nhập ' + current().name, 'Bạn đọc lời thề trước ba nhân chứng và nhận thẻ ngoại môn.', {xp: 18});
+    wYear('Bái nhập ' + current().name, trial.text+' Bạn đọc lời thề trước ba nhân chứng và nhận thẻ ngoại môn.', {xp: 18});
   }
 
   function withdraw() {
@@ -243,7 +246,7 @@ const Guild = (() => {
         body: 'Bốn tông môn tuyển người ở đây. Mỗi phái giữ một nghề, một địa bàn gốc và một đường tu.',
         options: [
           ...sects.map((sect, i) => ({
-            t: sect.name, sub: lands[i] + ' • ' + sect.creed,
+            t: sect.name, sub: lands[i] + ' • ' + Admission.label(i)+' • '+Dao.names[Admission.book(i)],
             cmd: () => { g().target = i; go('charter'); },
           })),
           link('Xem thế lực trong vùng', lands[s.land], 'council'),
@@ -272,8 +275,8 @@ const Guild = (() => {
     const display = {xp: 'tu vi mỗi năm', coin: 'linh thạch mỗi năm', hp: 'sinh lực mỗi năm', atk: 'công kích khi giao đấu'};
     return {
       title: sect.name + ' • ' + lands[i],
-      body: sect.creed + '\nLợi ích ngoại môn +' + (stat==='xp'?xpGain(amount):stat==='coin'?income(amount):amount) + ' ' + display[stat] + '.\nCông việc thường niên • ' + sect.duty + '.',
-      options: [{t: 'Dâng lễ bái sư', sub: 'Nhận thẻ ngoại môn • 1 năm', cmd: () => join(i)}, back()],
+      body: sect.creed + '\nLợi ích ngoại môn +' + (stat==='xp'?xpGain(amount):stat==='coin'?income(amount):amount) + ' ' + display[stat] + '.\nCông việc thường niên • ' + sect.duty + '.\n'+Admission.info(i),
+      options: [{t: 'Khảo hạch nhập môn', sub: 'Đỗ để nhận thẻ ngoại môn • 1 năm', lock:Admission.lock(i), cmd: () => join(i)}, back()],
     };
   }
 

@@ -146,7 +146,7 @@ const Birth=(()=>{
     bonus.forEach((x,l)=>{if(x>0&&!parts.some(t=>t.startsWith(stat[l]+' +')))parts.push(stat[l]+' +'+x)})
    }
    if(j>=0)parts=parts.filter(t=>!t.startsWith(stat[j]+' +'));
-   const descText=parts.join(' · ')+(k==='origin'?Dao.heirloom(i):'');
+   const descText=parts.join(' · ');
    return descText?'<small>'+descText.replace(/^ · /,'')+'</small>':''
  }
  function shelf(k,items,d){
@@ -220,7 +220,7 @@ const Birth=(()=>{
      const i=pending,cost=prices[group][i],left=meta.points-cost;
      const family=group==='origin'?originGroups[Math.floor(i/8)]:group==='tal'?talents[i][1]:'Đạo pháp';
      return `<section class="buyCard"><div class="eyebrow">${kind[group]}　/　${family}</div>
-       <h2>${icon('lock')} ${pool[group][i][0]}</h2><p>${desc(group,i,d)}${group==='origin'?Dao.heirloom(i):''}</p>
+       <h2>${icon('lock')} ${pool[group][i][0]}</h2><p>${desc(group,i,d)}</p>
        <div class="priceLine"><span>Giá mở <b>${cost} mảnh</b></span><span>${left<0?'Còn thiếu':'Sau khi mở còn'} <b>${Math.abs(left)} mảnh</b></span></div>
        <small>${left<0?'Hoàn thành một kiếp để nhận thêm mảnh ký ức.':'Mở vĩnh viễn cho các kiếp sau. Trở về bước tạo nhân vật để chọn.'}</small>
        <div class="row wrap">${btn(direct?'close':'keyBack',direct?'Hủy':'Danh mục','back')}${btn('buyKey:'+group+i,'Xác nhận mở · '+cost+' ◇','','primary',left<0)}</div></section>`
@@ -228,7 +228,7 @@ const Birth=(()=>{
    return `<section id="birthShop"><div class="bTabs">${Object.keys(kind).map((k,i)=>pickButton('keyGroup:'+i,kind[k]+' · '+available(k).length+'/'+prices[k].length,k===group)).join('')}</div>
    <div class="shopGrid">${ids.slice(index*6,index*6+6).map(i=>{
      const owned=unlocked(group,i),v=prices[group][i];
-     return `<button class="bTile ${owned?'bOwned':'bLocked'}" data-do="unlockBirth:${i}" ${owned?'disabled':''}><span><b>${pool[group][i][0]}</b>${owned?'<em>✓ Đã mở</em>':lock(v)}</span><small>${desc(group,i,d)}${group==='origin'?Dao.heirloom(i):''}</small>${owned?'':'<strong>'+(meta.points<v?'Thiếu '+(v-meta.points)+' mảnh':'Xem và mở ›')+'</strong>'}</button>`
+     return `<button class="bTile ${owned?'bOwned':'bLocked'}" data-do="unlockBirth:${i}" ${owned?'disabled':''}><span><b>${pool[group][i][0]}</b>${owned?'<em>✓ Đã mở</em>':lock(v)}</span><small>${desc(group,i,d)}</small>${owned?'':'<strong>'+(meta.points<v?'Thiếu '+(v-meta.points)+' mảnh':'Xem và mở ›')+'</strong>'}</button>`
    }).join('')}</div>
    ${pages>1?'<div class="spread">'+btn('keyPage:'+(index-1),'Trước','back','',!index)+'<small>Trang '+(index+1)+' / '+pages+'</small>'+btn('keyPage:'+(index+1),'Sau','next','',index>=pages-1)+'</div>':''}</section>`
  }
@@ -268,7 +268,7 @@ const Birth=(()=>{
    if(id==='originBio'&&mode==='setup'&&step===0){
      const o=origins[draft.origin],note=draft.origin===48?Dao.haloGoal+' Vòng này nhận chủ theo xuất thân, dùng được với cả bốn tộc.':'Cùng tộc mới dùng được kỹ năng hào quang. Khác tộc vẫn nhận hiệu ứng thường trực.';
      modal='originBio';
-     dlg.innerHTML=`<div class="modalHead spread"><h2>${o[1]}</h2>${ib('close','close','Đóng')}</div><h3>${o[0]}</h3><p class="askText">${o[2]}</p><p class="perk16">${desc('origin',draft.origin,draft)}${Dao.heirloom(draft.origin)}</p><p>${note}</p>`;
+     dlg.innerHTML=`<div class="modalHead spread"><h2>${o[1]}</h2>${ib('close','close','Đóng')}</div><h3>${o[0]}</h3><p class="askText">${o[2]}</p><p class="perk16">${desc('origin',draft.origin,draft)}</p><p>${note}</p>`;
      dlg.showModal();return true
    }
    if(id==='archive'||id==='birthShop'){

@@ -143,7 +143,7 @@ const Stage27=(()=>{
    if(!alive()||s.battle||s.outcome16||s.victory18||s.wander?.scene24||Road.compulsory()||last())return;
    const a=trial(force),why=lock(),g=growth(),full=s.xp===required();
    forced=force;modal='break27';
-   const assist=Haven.lock()?btn('tab-haven','Vào Phúc địa','mountain','primary'):block()?btn(s.dao.main<0&&!Dao.owned().length?'tab-wander':'dao',s.dao.main<0&&!Dao.owned().length?'Tìm bí kíp':'Mở công pháp','book','primary'):btn('close','Trở lại','back');
+   const assist=Haven.lock()?btn('tab-haven','Vào Phúc địa','mountain','primary'):block()?btn(s.dao.main<0&&!Dao.owned().length?'tab-guild':'dao',s.dao.main<0&&!Dao.owned().length?'Xem tông môn':'Mở công pháp','book','primary'):btn('close','Trở lại','back');
    dlg.innerHTML='<section class="trial27"><header><div><small>'+(Haven.active()?'THĂNG PHÚC ĐỊA · '+Haven.title(Haven.grade()+1).toUpperCase():a.storm?'ĐỘ LÔI KIẾP':a.big?'ĐẠI ĐỘT PHÁ':'ĐỘT PHÁ TIỂU KỲ')+'</small><h2>'+next()+'</h2></div>'+ib('close','close','Đóng')+'</header>'+
      '<div class="odds27"><b>'+a.chance+'%</b><span>'+Ritual.hint(a.chance)+'<small>Hoàn mỹ · '+a.perfect+'% trên mỗi lần thử</small></span></div>'+
      '<p>'+title()+' → '+next()+'</p><p>Tu vi <strong>'+s.xp+' / '+required()+'</strong> · Sinh lực '+s.hp+' / '+s.max+'</p>'+

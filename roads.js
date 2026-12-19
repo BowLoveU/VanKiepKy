@@ -31,7 +31,7 @@ const Free=(()=>{
  function move(to){s.free.site=to;s.land=sites[to][1];s.free.half=null;s.hike=0}
  function init(){
    s.free={site:0,half:null,marks:[]};s.herb=3;s.ore=3;s.coin+=income(40+20*(has(25)+has(26)));s.atk+=5*(s.job===3);
-   log('Mười sáu miền trên giấy','Ngươi nhận tấm địa đồ ở Bến Sa Vân. Có thể ở lại, lên đường hoặc tự chọn nơi quy ẩn. Với mỗi hai dấu ấn, người giữ bản đồ sẽ trao một quyển công pháp mà ngươi chưa có.');
+   log('Mười sáu miền trên giấy','Ngươi nhận tấm địa đồ ở Bến Sa Vân. Có thể ở lại, lên đường hoặc tự chọn nơi quy ẩn. Mỗi miền có một việc riêng để ghi vào địa chí.');
  }
  function valid(r){
    const z=r.free;
@@ -53,8 +53,7 @@ const Free=(()=>{
    const n=s.free.site,site=sites[n];
    if(i===6&&!stamped(n)){
      s.free.marks.push(n);
-     const book=count()%2===0?Dao.findBook(n%6):'';
-     year(site[4],site[5]+' • Địa chí '+count()+'/16'+(book?' • '+book:''),gift());
+     year(site[4],site[5]+' • Địa chí '+count()+'/16',gift());
    }
    if(i===7)year('Thu hái ở '+site[0],'Đến khi đầy giỏ, ngươi mới men theo đường cũ trở về.',gather());
    if(i===8){
@@ -63,7 +62,7 @@ const Free=(()=>{
    }
  }
  function tip(){
-   return count()>=12?'Mỗi miền chỉ ghi một lần. Mở địa đồ để xem nơi còn thiếu.':'Còn ' +(2-count()%2)+' dấu ấn để nhận một công pháp chưa sở hữu nếu còn. Mỗi nơi chỉ ghi một lần.'
+   return 'Địa chí '+count()+'/16 · Mỗi miền chỉ ghi một lần. Mở địa đồ để xem nơi còn thiếu.'
  }
  function explore(row){
    const i=s.free.site,site=sites[i];
@@ -191,8 +190,8 @@ const Road=(()=>{
    const other=Orders.target()===i?'Điểm giao thư':Free.active()?(Free.stamped(i)?'Đã ghi địa chí':Free.sites[i][4]):'';
    const info=`<div class="facts25">
      <div>${icon('hall')}<span><small>Thế lực</small><strong>${esc(f.name)}</strong>${lead?'<em>'+esc(lead)+'</em>':''}</span></div>
-     <div>${icon(event?.glyph||'book')}<span><small>Chuyện trong vùng</small><strong>${event?esc(event.title):other?esc(other):'Chưa có tin mới'}</strong>
-     ${event?'<em>'+(live?'Còn '+Atlas.left()+' năm · '+esc(gains(event.e)):'Đã hoàn thành')+'</em>':''}</span></div>
+     <div class="${event?'eventFact33':''}">${event?`<button data-do="atlasPreview:${i}" aria-label="Xem chuyện ${esc(event.title)}">${icon('next')}</button>`:''}${icon(event?.glyph||'book')}<span><small>Chuyện trong vùng</small><strong>${event?esc(event.title):other?esc(other):'Chưa có tin mới'}</strong>
+     ${event?'<em>'+(live?'Còn '+Atlas.left()+' năm · '+esc(Atlas.prize(event)):'Đã hoàn thành')+'</em>':''}</span></div>
    </div>`;
    const air=airMode();
    const options=(air?[...modes,air.name]:modes).map((n,k)=>{
@@ -210,7 +209,7 @@ const Road=(()=>{
      const a=currentLink(),possible=[a,['localRoam','Du ngoạn','compass'],['localGuild','Tông môn','hall']];
      if(Free.active()&&!Free.stamped(i))possible.push(['localRecord','Ghi địa chí · 1 năm','book']);
      if(wMode())possible.push(['localNode','Địa mạch','shard']);
-     return (live?btn('atlasTake:'+i,event.action+' · 1 năm',event.glyph,'local25 hot25',compulsory()):'')+
+     return (live?btn('atlasPreview:'+i,event.action+' · Xem chi tiết',event.glyph,'local25 hot25',compulsory()):'')+
        possible.filter(([id],j)=>possible.findIndex(x=>x[0]===id)===j).map(([id,t,g])=>btn(id,t,g,'local25',compulsory())).join('')
    };
    const note=nextStop+(s.w?.cargo?'Đơn hàng còn '+s.w.cargo.left+' năm. ':'')+'Phi chu và bộ hành có thể dừng khi gặp biến cố. '+(air?'Truyền tống và ngự không đi thẳng.':'Truyền tống đi thẳng.');
@@ -232,7 +231,7 @@ const Road=(()=>{
     </aside>
     ${ib('close','close','Đóng')}
    </section>`;
-   dlg.showModal();dlg.scrollTop=0;
+   dlg.showModal();dlg.scrollTop=0;Reading.story(dlg);
    dlg.querySelector('[data-do="close"]').focus({preventScroll:true})
  }
  return {mark,setLayer,all,at,here,last,length,compulsory,quote,walk,reset,chart,details,directory,region,

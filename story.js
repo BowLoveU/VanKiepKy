@@ -16,8 +16,8 @@ function story(s,m){
    c('Tu luyện một mình',{atk:4},'Ngươi dựng lều dưới gốc tùng, đặt kiếm ngang đầu gối và bắt đầu vận khí. Gió núi luồn qua vạt áo, tiếng cành khô va nhau nghe như nhịp chân đối thủ. Ngươi luyện từ hoàng hôn đến khi trời sáng, mũi kiếm dần vững hơn. Khi thu kiếm, trên nền đất đã in kín dấu chân vòng quanh lều.');
    return page('Hai lá thư mời','Ngươi đã có tên ở '+(s.order20?.rank?Orders.ownerName():sects[s.sect])+'. Hai lá thư năm nay chỉ mời ngươi giúp việc, không cần đổi phái.',1)
  }
- c('Nhập môn Thính Vân',{mind:2,kha:1},'Kha chia cho ngươi nửa bàn học cạnh cửa sổ. Từ nay ngươi dễ lĩnh hội hơn khi bế quan.','',{sect:1});
- c('Theo hội Đèn Sông',{coin:30,mien:1},'Miên dạy ngươi đọc dấu nước. Từ nay làm việc được thêm 12 linh thạch.','',{sect:2});
+ c('Dự thi Thính Vân',{mind:2,kha:1},'Kha chia cho ngươi nửa bàn học cạnh cửa sổ. Từ nay ngươi dễ lĩnh hội hơn khi bế quan.',Admission.lock(0),{sect:1});options.at(-1).sub=Admission.info(0);
+ c('Dự thi Hội Đèn Sông',{coin:30,mien:1},'Miên dạy ngươi đọc dấu nước. Từ nay làm việc được thêm 15 linh thạch.',Admission.lock(1),{sect:2});options.at(-1).sub=Admission.info(1);
  c('Một mình làm tán tu',{atk:4},'Ngươi dựng lều bên gốc tùng. Từ nay du ngoạn được thêm 8 tu vi.','',{sect:3});
  return page('Hai lá thư mời','Hai lá thư đến giữa buổi ngươi đang hong áo bên bếp. Lá của Kha dính bụi mực, lá của Miên còn mùi dầu đèn. Cả hai nhắc quả chuông đồng trên đỉnh Thiên Trì. Mỗi lần chuông ngân, một địa danh phai khỏi bản đồ. “Nếu không ai nhớ, họ còn sống chứ?” Ngươi đọc câu hỏi ấy hồi lâu. Ngoài cửa, người đưa thư đã quên tên bến vừa đi qua.',1);
  case 21:

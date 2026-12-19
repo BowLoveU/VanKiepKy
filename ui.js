@@ -79,7 +79,7 @@ function valid(m){
 
 function save(){if(s){Chronicle.claim();capXP();Orders.init();Road.mark()}Desk.remember();try{localStorage.setItem(Accounts.scope(),JSON.stringify(meta));storage=true;return true}catch{storage=false;notify("Không thể tự lưu. Hãy xuất bản lưu JSON.");return false}}
 function notify(t,duration=2600){el('notice').textContent=t;el('notice').className='on';clearTimeout(timer);timer=setTimeout(()=>el('notice').className='',duration)}
-function chime(start=0){if(!sound)return;try{ctx??=new AudioContext();ctx.resume();[330,495,660,990].slice(0,start?4:1).forEach((v,i)=>{let a=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+.12*i;a.frequency.value=v;g.gain.setValueAtTime(.038,t);g.gain.exponentialRampToValueAtTime(.0001,t+.65);a.connect(g);g.connect(ctx.destination);a.start(t);a.stop(t+.7)})}catch{sound=false}}
+function chime(start=0){Soundscape.chime(start)}
 const textSizes={small:'Nhỏ',medium:'Vừa',large:'To'};
 const textSizeKey='vankiepky.textSize';
 const frameWidths={auto:'Tự động',1280:'1.280 px',1600:'1.600 px',1920:'1.920 px'};
@@ -153,9 +153,9 @@ function scene(){
  <div class="choices two">${[['Bế quan','+'+retreatGain()+' tu vi'],['Du ngoạn','Kỳ ngộ hoặc giao đấu'],['Làm việc','+'+income(wage())+' linh thạch · +1 công'],['Dưỡng thương',care().label],['Tìm Miên','Kết giao · +1 công đức'],['Gặp Kha','Kết giao · +1 công đức']].map(([t,v],i)=>choice('act',i,t,v)).join('')}</div>`;
  return `<section class="sheet scene"><div class="painting l${l}"><div class="stamp">${s.age} tuổi</div><div class="place"><small>${!alive()?'HỒI KẾT':p||b?lands[l][0].toUpperCase():'TU HÀNH'}　·　${missions[Math.min(3,Math.floor((s.age-16)/6))].toUpperCase()}</small><h2>${title}</h2></div></div><div class="text">${content}</div></section>`;
 }
-const logs=()=>'<div class="log">'+s.log.map(x=>{
+const logs=()=>'<div class="log">'+s.log.map((x,i)=>{
  const {cards,rest}=Ritual.unpack(x.body);
- return `<article><b>${x.age} tuổi · ${esc(x.title)}</b>${cards}<p>${Reading.html(rest)}</p></article>`
+ return `<article><b>${x.age} tuổi · ${esc(x.title)}</b>${cards}<p ${i===0?'data-reading-log':''}>${Reading.html(rest)}</p></article>`
 }).join('')+'</div>';
 function play(){if(wMode())return wScreen();if(seaMode())return oceanPlay();
  return `<div class="shell">${header('Kiếp thứ '+(meta.lives+Number(alive()))+'　·　Căn cứ '+lands[s.land][0],true)}<div class="grid">${side()}${scene()}<aside class="sheet diary"><div class="spread"><h3>Nhật ký tu hành</h3>${ib('log','book','Đọc toàn bộ nhật ký')}</div>${logs()}<div class="goal"><b>${!alive()?'Kiếp này đã khép':s.battle?'Thiên cơ':'Lời nhắc'}</b>${!alive()?'Vào Luân hồi các để dùng ký ức.':s.battle?'Thủ thế trước đòn mạnh, dùng tuyệt kỹ khi đủ khí.':s.hp<=breakCost()&&s.xp>=Stage27.need()?'Hồi máu trước khi đột phá.':s.xp>=Stage27.need()?'Đã đủ tu vi. Hãy đột phá khi còn đủ máu.':'Cổng mở năm 39 tuổi. Tìm mảnh chuông, kết giao và tăng cảnh giới.'}</div></aside></div></div>`
@@ -169,9 +169,13 @@ function render(){
   const a=currentTab.getBoundingClientRect(),b=dock.getBoundingClientRect();
   dock.scrollLeft+=a.left-b.left+(a.width-b.width)/2
  }
+ if(mode==='play'){
+  if(s.outcome16||s.victory18){if(!Ritual.resumeRoll())Receipt.reveal()}
+  else Reading.story(app);
+  Reading.journal(app)
+ }
  const list=app.querySelector('.duelNotes');
  if(list)list.scrollTop=follow||s.victory18?list.scrollHeight:top;
- if(mode==="play"&&(s.outcome16||s.victory18)&&!Ritual.resumeRoll())Receipt.reveal();
  Auto.tick();;
  // A single turn may also start a dice roll or open a journey panel.
  if(s?.pack?.pendingHalos?.length)queueMicrotask(Gear.showHalo)
@@ -186,6 +190,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
    `<button data-do="setTextSize:${size}" aria-pressed="${document.documentElement.dataset.textSize===size}">${label}</button>`
   ).join('')}</div>
   <label for="settingsTheme"><b>Nhạc nền</b></label><select id="settingsTheme">${Soundscape.options()}</select>
+  <div class="volumeSetting"><label for="settingsVolume"><b>Âm lượng chung</b></label><output for="settingsVolume">${Soundscape.volume()}%</output><input id="settingsVolume" type="range" min="0" max="100" value="${Soundscape.volume()}"></div>
   <button data-do="sound" aria-pressed="${sound}">Hiệu ứng âm thanh <span aria-hidden="true">· ${sound?'Bật':'Tắt'}</span></button>
   <label for="settingsWidth"><b>Độ phân giải</b></label><select id="settingsWidth" aria-describedby="settingsWidthHelp">${['auto','1280','1600','1920'].map(width=>
    `<option value="${width}" ${document.documentElement.dataset.frameWidth===width?'selected':''}>${frameWidths[width]}</option>`
@@ -213,7 +218,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <p><b>Bản vẽ</b> · Mua ở Phường thị, đổi bằng cống hiến hoặc công trạng tại tông môn phù hợp, hoặc tìm khi du ngoạn. Xưởng chỉ hiện công thức đã học. Trong chợ, chọn món để xem chi tiết và chọn Mua sỉ nếu quầy còn nhiều món cùng loại.</p>
  <p><b>Đạo đồ</b> · Từ Du ngoạn, chọn Tu hành rồi mở Đạo đồ để xem bảy bậc, vận linh tức và chọn năng lực. Mỗi năm hồi linh tức. Khi giao đấu, chọn thần thông để gia trì đòn kế tiếp.</p>
  <p><b>Lôi kiếp</b> · Tu vi dừng ở ngưỡng cảnh giới. Từ khi lên bậc 4/7 (tương đương Kim Đan), phải vượt lôi kiếp. Thất bại được cộng 8 điểm phần trăm cho lần thử tiếp theo. Hai bậc đầu chia ba kỳ với 30%, 30% và 40% tu vi. Từ 3/7, chọn Thăng Phúc địa để tiến cảnh. Vượt kiếp mở Lôi Kiếm, tự gây thêm sát thương sau mỗi 4 lần ngươi ra tay.</p>
- <p><b>Công pháp</b> · Một số xuất thân có sẵn bí kíp gia truyền. Du ngoạn giang hồ để nhặt bí kíp. Vào Công pháp → Công pháp sở hữu để chọn học. Lần đầu học miễn phí. Đổi bộ cùng hệ mất 10% tu vi hiện có, khác hệ mất 20%. Bấm Xem 5 cấp để cân nhắc trước khi học. Khi đầy kinh nghiệm, tự bấm Đột phá. Thiên phẩm phải vượt lôi kiếp. Du ngoạn cho ít kinh nghiệm hơn chuyên tu. Bản Linh chỉ đủ sức đưa ngươi đến bậc thứ ba. Dùng linh thạch để nâng phẩm và giữ độ tinh thông. Thiên phú Song thức hoặc thể chất Song mạch cho phép song tu với chi phí kinh nghiệm gấp ba.</p>
+ <p><b>Công pháp</b> · Thanh danh từ −100 đến +100. Số âm thuộc Ma đạo, số dương thuộc Chính đạo, 0 là trung lập. Tại Tông môn, chọn việc làm để đổi thanh danh. Qua khảo hạch rồi tích 64 cống hiến (công trạng ở Tứ Châu) để đổi bí kíp riêng tại Thông tin. Khi du ngoạn, chỉ vượt thử thách trong Đại cơ duyên mới có thể nhận bí kíp. Vào Công pháp → Công pháp sở hữu để chọn học. Lần đầu học miễn phí. Đổi bộ cùng hệ mất 10% tu vi hiện có, khác hệ mất 20%. Bấm Xem 5 cấp để cân nhắc trước khi học. Khi đầy kinh nghiệm, tự bấm Đột phá. Thiên phẩm phải vượt lôi kiếp. Du ngoạn cho ít kinh nghiệm hơn chuyên tu. Bản Linh chỉ đủ sức đưa ngươi đến bậc thứ ba. Dùng linh thạch để nâng phẩm và giữ độ tinh thông. Thiên phú Song thức hoặc thể chất Song mạch cho phép song tu với chi phí kinh nghiệm gấp ba.</p>
 <p><b>Bản mệnh</b> · Chế tác pháp bảo hoặc pháp khí tại Xưởng. Chỉ một món được kết khế. Khắc chế đúng hệ sẽ phong ấn tuyệt kỹ của đối thủ.</p>
 <p><b>Người xuyên không</b> · Mở xuất thân ở nhóm Xuyên không bằng mảnh ký ức. ${Dao.haloGoal}</p>
 <p>Chọn Cốt truyện để tìm một thiên truyện, hoặc chọn Tu tiên tự do để khám phá 16 miền. Chọn chủng tộc, xuất thân, ba thiên phú và một đường tu. Bấm một chỉ số để xem các lựa chọn cộng điểm đó trong mọi nhóm. Bật Đã mở để ẩn thẻ khóa. Xóa lọc giữ nguyên những gì đã chọn. Bấm thẻ có ổ khóa để xem đúng lựa chọn trong Luân hồi các. Chỉ khi xác nhận mở mới mất mảnh ký ức.</p>
@@ -236,7 +241,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <p>Từ khi khai mở, cứ 10 năm có tai kiếp, mỗi 50 năm thay bằng thiên kiếp. Dựng tối đa ba tầng hộ trận để bảo vệ kho. Thất bại có thể tu sửa ngay hoặc chờ động thiên tự hồi phục.</p>
  <h3>Tình duyên trong Tu tiên tự do</h3><p>Từ 18 tuổi, mỗi năm có cơ hội gặp người hữu duyên. Khí vận, lòng tin và quà tặng giúp tăng cơ hội thành công. Một lựa chọn mạo hiểm thất bại hoặc ba lần thất bại liên tiếp sẽ khép hẳn mối duyên đó. Sau hai năm, có thể gặp một người khác. Đạo lữ có thể giúp ngươi giải quyết ủy thác.</p>
  <h3>Giữ tiến trình</h3><p>Trò chơi tự lưu. Bấm biểu tượng đĩa để lưu ba mốc hoặc xuất tệp JSON. Có thể nhập bản lưu JSON từ 2.0. Dùng các phím 1–9 trong danh sách phương án, Esc để đóng cửa sổ phụ.</p>
- <h3>Tu tiên tự do · Mười sáu miền</h3><p>Vào Du ngoạn → Địa đồ để xem bản đồ. Rê chuột lên một địa danh để xem tuyến phi chu. Bấm để so sánh cả ba cách đi. Di chuyển qua một cạnh lãnh thổ tính một chặng. Có thể ghi địa chí mỗi nơi một lần, cứ hai dấu ấn nhận một công pháp chưa sở hữu nếu còn. Không có mốc truyện bắt buộc.</p>${wHelp()}${guideSea()}<h3>Làng Dâu · Cổng đồng năm 39 tuổi</h3><p>Đến gặp Miên và Kha hoặc đi tìm mảnh chuông. Bỏ qua cánh cổng, ngươi vẫn có thể sống tiếp và mở đoạn kết riêng.</p></div>`
+ <h3>Tu tiên tự do · Mười sáu miền</h3><p>Vào Du ngoạn → Địa đồ để xem bản đồ. Rê chuột lên một địa danh để xem tuyến phi chu. Bấm để so sánh cả ba cách đi. Di chuyển qua một cạnh lãnh thổ tính một chặng. Có thể ghi địa chí mỗi nơi một lần để nhận thưởng địa phương. Không có mốc truyện bắt buộc.</p>${wHelp()}${guideSea()}<h3>Làng Dâu · Cổng đồng năm 39 tuổi</h3><p>Đến gặp Miên và Kha hoặc đi tìm mảnh chuông. Bỏ qua cánh cổng, ngươi vẫn có thể sống tiếp và mở đoạn kết riêng.</p></div>`
  }
  if(type==='profile'&&Free.active()){
  title='Mô tả · '+esc(s.name);body=`${Gear.biography()}<div class="col"><div class="preview"><h3>Năng lực bẩm sinh và đường tu</h3><p><b>Đường tu · ${paths[s.path][0]}</b> — ${paths[s.path][1]}</p><p><b>Linh căn · ${roots[s.root][0]}</b> — ${roots[s.root][1]}</p><p><b>Nghề nghiệp</b> · ${Free.jobs()[s.job].join(' · ')}</p></div><h3>Địa chí · ${Free.count()}/16</h3><p>${s.free.marks.map(i=>Free.sites[i][0]).join(' · ')||'Chưa ghi miền đất nào'}</p><p>${Gear.petName()} · Đã thắng ${s.won} trận</p></div>`;
@@ -257,6 +262,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  dlg.innerHTML=`<div class="spread modalHead"><h2>${title}</h2>${ib('close','close','Đóng')}</div>${body}`;
  if(!dlg.open)dlg.showModal();
  if(type==='settings')dlg.scrollTop=0;
+ if(type==='log')Reading.journal(dlg);
 }
 function begin(){randomDraft();draft.origin=0;draft.talents=[];draft.path=0;draft.campaign=1;draft.race=0;draft.carry=-1;draft.job=0;draft.diff=1;step=-1;mode='setup'}
 function go(a){
@@ -273,6 +279,7 @@ function go(a){
  }
  if(dlg.open&&modal==='settings'&&a==='sound'){
   sound=!sound;
+  Soundscape.syncEffects();
   try{localStorage.setItem('vankiepky.effects',sound?'on':'off')}catch{}
   Soundscape.effect('tab');
   const button=dlg.querySelector('[data-do="sound"]');
@@ -331,6 +338,11 @@ function go(a){
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(b&&!b.disabled){if(e.detail>1&&/^(buyKey:|gift:|unlockBirth:)/.test(b.dataset.do))return;go(b.dataset.do)}});
 document.addEventListener('keydown',e=>{if(mode!=='play'||dlg.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!/^([1-9])$/.test(e.key))return;document.querySelectorAll('.scene .choice')[Number(e.key)-1]?.click()});
 document.addEventListener('input',e=>{if(e.target.id==='hero')draft.name=e.target.value});
+dlg.addEventListener('input',e=>{
+ if(modal!=='settings'||e.target.id!=='settingsVolume')return;
+ const volume=Soundscape.setVolume(e.target.valueAsNumber);
+ dlg.querySelector('output[for="settingsVolume"]').value=volume+'%'
+});
 dlg.addEventListener('change',e=>{
  if(!dlg.open||modal!=='settings')return;
  const choice=e.target;

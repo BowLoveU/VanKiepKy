@@ -19,7 +19,7 @@ function start(d){
  let max=100+18*t(36)+35*t(0)+22*(r===4)+45*(p===2)+15*meta.gift[0]+22*(o==='hp');
  s=meta.run={...d,talents:[...a],hp:max,max,age:16,level:0,atk:12+3*t(36)+6*t(6)+3*(r===0)+3*meta.gift[2],mind:4+2*t(43)+5*t(12)+3*(r===2)+2*meta.gift[1],xp:10*t(43)+23*t(13)+13*(r===3),coin:income(35)+income(90)*t(18),pill:2+4*t(3),good:4*t(24),mien:2*t(25),kha:2*t(26),pet:!!t(29),land:0,sect:0,shard:0,log:[],seen:[],weapon:0,robe:0,battle:null,event:null,ending:null,won:0};
  if(o!=='hp')s[o]+=o==='coin'?income(baseGift[o]):baseGift[o];
- s.fairSeed=Math.floor(Math.random()*4294967295);if(wMode())wInit();if(seaMode())setupSea();if(Free.active())Free.init();Bazaar.init();Life.init();log('Nhập thế',origins[s.origin][0]+' · '+paths[p][0]+' · '+roots[r][0]+' linh căn. Kỷ vật là '+origins[s.origin][1].toLowerCase()+'.'+Dao.heirloom(s.origin));
+ s.fairSeed=Math.floor(Math.random()*4294967295);if(wMode())wInit();if(seaMode())setupSea();if(Free.active())Free.init();Bazaar.init();Life.init();log('Nhập thế',origins[s.origin][0]+' · '+paths[p][0]+' · '+roots[r][0]+' linh căn. Kỷ vật là '+origins[s.origin][1].toLowerCase()+'.');
 }
 const has=i=>Number(s.talents.includes(i)), alive=()=>s&&s.ending===null;
 function log(title,body){s.log.unshift({age:s.age,title,body});s.log.length=Math.min(180,s.log.length)}
@@ -93,8 +93,13 @@ function select(i){
  if(seaMode()||wMode()){c.cmd();return}
  if(c.end!==undefined){finish(c.end);return}
  if(c.battle){fight(c.enemy||'Cự thần đồng',!c.enemy);return}
+ if([1,2].includes(c.set?.sect)){
+   const trial=Admission.test(c.set.sect-1);if(!trial)return;
+   if(!trial.win){year('Trượt khảo hạch nhập môn',trial.text,{hp:-trial.loss});return}
+   c.r=trial.text+' '+c.r
+ }
  if(c.set)Object.assign(s,c.set);
- const e={...c.e};if(s.event!==null)c.r+=" · "+Dao.insight(null,true,false);if(e.shard&&s.shard>=3)c.r+=" Ba mảnh đã đủ. Dư âm hóa thành 18 tu vi.";if(s.event!==null)for(const [k,v] of Object.entries(roam()))e[k]=(e[k]||0)+v;
+ const e={...c.e};if(s.event!==null){const note=Dao.insight(null,true,false);if(note)c.r+=' · '+note}if(e.shard&&s.shard>=3)c.r+=" Ba mảnh đã đủ. Dư âm hóa thành 18 tu vi.";if(s.event!==null)for(const [k,v] of Object.entries(roam()))e[k]=(e[k]||0)+v;
  year(c.t,c.r,e);
 }
 const meditation=()=>24+Stats.practice()+s.mind+16*has(14)+10*(s.land===1)+10*(s.sect===1)+14*Number(Free.active()&&s.job===5);

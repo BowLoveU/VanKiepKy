@@ -226,12 +226,12 @@ const Desk=(()=>{
    const isBack=/^(Về |Quay lại|Trở lại|Trở về)/.test(o.t)&&(!o.sub||o.sub.includes('Không mất')||o.sub.includes('không mất'));
    const graphic=admission&&i<4?'<span class="schoolArt atlas l'+i+'"></span>':friends&&i<8?profileFace(i):'<span class="number">'+(isBack?'↩':i<9?i+1:'›')+'</span>';
    const join=tab==='guild'&&s.w.guild.view==='charter'&&i===0;
-   const label=join?'Bái sư':admission&&i<4?'Xem phái':isBack?'':o.lock?'':'›';
+   const label=join?'Dự thi':admission&&i<4?'Xem phái':isBack?'':o.lock?'':'›';
    return btn('choose:'+i,graphic+'<span><b>'+esc(o.t)+'</b>'+Wander.prompt(i)+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+(o.lock?'<small class="blocked">'+icon('lock')+' '+esc(o.lock)+'</small>':'')+'</span>'+(label?'<em>'+label+'</em>':''),'','decision '+(isBack?'return ':'')+(join?'oath':''),!!o.lock)
   }).join('')}</div>`
  }
  function main(p){
-  if(tab==='guild')return Cloister.panel(()=>wMode()?options(s.w.guild.rank&&s.w.guild.view==='hall'?{...p,title:'Đại điện',body:p.body.split('\n')[0]}:p):Orders.panel());
+  if(tab==='guild')return (wMode()&&!s.w.guild.rank&&s.w.guild.view==='hall'?Admission.ways():'')+Cloister.panel(()=>wMode()?options(s.w.guild.rank&&s.w.guild.view==='hall'?{...p,title:'Đại điện',body:p.body.split('\n')[0]}:p):Orders.panel());
   if(tab==='haven')return Haven.panel();
   if(tab==='heart')return Fate.panel();
   switch(tab){
@@ -266,12 +266,14 @@ const Desk=(()=>{
   const side=wide?'':tab==='map'?Road.directory():intro(p);
   return `<div class="desk d-${tab} ${wide?'wide21':''} ${receipt?'report21':''}">${hud()}<div class="deskBody ${anew?'enterPage':''}">${side}<section class="paper sheet ${storyMode?'folio23':''}">${page(p)}</section></div>${dock()}</div>`
  }
-function confirmPage(t,msg,yes,op){
-  ask=op;dlg.innerHTML=`<div class="modalHead spread"><h2>${esc(t)}</h2>${ib('close','close','Đóng')}</div><p class="askText">${Reading.inline(msg)}</p><div class="row confirmRow">${btn('close','Quay lại','back')+btn('accept',yes,'next','primary')}</div>`;
+function confirmPage(t,msg,yes,op,details){
+  ask=yes?op:null;modal='confirm';dlg.innerHTML=`<div class="modalHead spread"><h2>${esc(t)}</h2>${ib('close','close','Đóng')}</div>${details||'<p class="askText">'+Reading.inline(msg)+'</p>'}<div class="row confirmRow">${btn('close','Quay lại','back')+(yes?btn('accept',yes,'next','primary'):'')}</div>`;
   dlg.showModal()
  }
  function after(id,i){
   let origAge=s.age,old=tab,top=s.log[0],was=s.w?.guild?.rank;
+  const retreat=id==='act'&&i===0||id==='choose'&&current()?.options[i]?.t==='Bế quan';
+  if(retreat&&Life.retreatBlocked())return;
   if(id==='act')action(i);
   const showDie=id==='choose'&&!s.campaign&&s.event!==null&&i<2?Wander.resolve(i):null;
   if(id==='choose'){if(!showDie)select(i);if(tab!==old&&tab==='market')return}
@@ -296,6 +298,10 @@ function confirmPage(t,msg,yes,op){
     if(yearChanged&&!s.battle&&['act','choose','seaRest','hit'].includes(id)){
      const logs=s.log.slice(0,Math.min(5,s.log.indexOf(top)<0?1:s.log.indexOf(top))).reverse();
      s.outcome16=logs.length<2?result:{t:origAge+' → '+s.age+' tuổi · '+logs[0].title,body:logs.map((l,j)=>(j?l.title+' · ':'')+l.body).join(' • ')}
+     if(retreat){
+       s.outcome16.t='Xuất quan · '+(s.age-origAge)+' năm';
+       s.outcome16.retreat32=true
+     }
      if(branches.includes(old)||old==='roam'){
        s.outcome16.story=true;
        if(old==='tales'||old==='plot')s.outcome16.destination=old;
@@ -322,7 +328,7 @@ function confirmPage(t,msg,yes,op){
    return goDesk(id==='localGuild'?'tab-guild':id==='localNode'&&wMode()?'tab-node':'tab-roam')
   }
   if(id==='newsTrip'&&tab==='roam'&&Atlas.news().some(x=>!x.done&&x.i===i)){
-    swap('map');Road.setLayer(2);render();Road.details(i);return true
+    swap('map');Road.setLayer(2);render();Atlas.go('atlasPreview',i);return true
   }
   if(id==='confirmFight'){
     if(s.victory18){const x=s.victory18.b.origin21;s.victory18=null;result=null;tab=auto();if(alive())swap(roadResume()?'map':Receipt.target(x));save();render();if(tab===x?.from21)Receipt.restore(x)}
@@ -332,13 +338,18 @@ function confirmPage(t,msg,yes,op){
     if(id==='tab-journal')pop('log');else if(id==='tab-hero')pop('profile');
     return true
   }
-  if(id==='finishOutcome'){
+  if(id==='finishOutcome'||id==='breakAfterRetreat'){
     const x=s.outcome16;if(!x)return true;
+    const breakthrough=id==='breakAfterRetreat';
+    if(breakthrough&&!Receipt.retreatReady(x))return true;
     let dest=Receipt.target(x);
     if(roadResume()&&x.from21==='roam'&&tab==='map')dest='map';
     s.outcome16=null;result=null;s.lastNotice=null;
     if(x.guard32&&alive()){Wander.confront(x.guard32);return true}
-    swap(dest);save();render();if(tab===dest)Receipt.restore(x);if(x.rise26===s.level&&alive()&&!Road.compulsory())Spirit26.open(s.level,true);return true
+    swap(dest);save();render();if(tab===dest)Receipt.restore(x);
+    if(breakthrough)Stage27.show();
+    else if(x.rise26===s.level&&alive()&&!Road.compulsory())Spirit26.open(s.level,true);
+    return true
   }
   if(id==='accept'){if(!dlg.open||!dlg.querySelector('[data-do=accept]'))return true;let run=ask;ask=null;dlg.close();if(run)run();return true}
   if(id==='dismiss'){result=null;s.lastNotice=null;save();render();return true}
@@ -403,7 +414,8 @@ function confirmPage(t,msg,yes,op){
    if(id==='choose'&&tab==='guild'&&wMode()&&i===0&&['charter','leave'].includes(s.w.guild.view)){
     const joining=s.w.guild.view==='charter';
     const t=joining?Guild.page().title.split(' • ')[0]:guildStatus().split(' · ')[0];
-    confirmPage(joining?'Bái nhập '+t+'?':'Rời tông môn?',joining?'Ngươi đang là tán tu. Lễ nhập môn mất 1 năm. Sau đó ngươi sẽ là đệ tử ngoại môn của '+t+'.':'Ngươi sẽ mất chức vị và công trạng đang có. Rời môn phái mất 1 năm. Sư đồ, công trình, giải đấu và ủy thác tại đây cũng sẽ mất.',joining?'Xác nhận bái sư':'Xác nhận rời phái',()=>after(id,i));
+    if(joining&&Admission.lock(s.w.guild.target))return true;
+    confirmPage(joining?t:'Rời tông môn?',joining?'':'Ngươi sẽ mất chức vị và công trạng đang có. Rời môn phái mất 1 năm. Sư đồ, công trình, giải đấu và ủy thác tại đây cũng sẽ mất.',joining?'Dự thi · 1 năm':'Xác nhận rời phái',()=>after(id,i),joining?Admission.card(s.w.guild.target):null);
     return true;
    }
    after(id,i);return true;
@@ -438,6 +450,10 @@ function confirmPage(t,msg,yes,op){
       const a=s.log.findIndex(e=>e.age<s.age);
       const events=s.log.slice(0,Math.min(4,a<0?1:a+1)).reverse();
       s.outcome16=events.length>1?{t:events[0].title,body:events.map((e,j)=>(j?e.title+' · ':'')+e.body).join(' • ')}:result
+     if(entry.title.startsWith('Xuất quan · ')){
+       s.outcome16.t=result.t;
+       s.outcome16.retreat32=true
+     }
      s.outcome16.story=true;
      if(guard)s.outcome16.guard32=guard
    }else if(result)notify(result.t);

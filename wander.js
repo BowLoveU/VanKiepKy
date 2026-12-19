@@ -173,7 +173,7 @@ const Wander=(()=>{
    const a=encounter(),forced=v.scene24==='ambush';
    Object.assign(a,Clash.preview(a.hp,a.power,Free.active()?'wild17':'road24'));
    const option=(i,n,desc)=>btn('wildPick:'+i,'<span class="number">'+(i+1)+'</span><span><b>'+esc(n)+'</b><small>'+desc+'</small></span>','','decision');
-   return '<div class="wandering"><div class="folioMeta23">'+esc(Road.at())+' · '+(forced?'Phục kích':'Chạm trán')+'</div><div class="sectionHead"><h2>'+a.title+'</h2><small>1 năm</small></div><div class="copy">'+Reading.html(a.body)+'</div><div class="foe24">'+icon('atk')+'<b>'+a.name+'</b> '+Clash.title(a)+' · '+a.hp+' sinh lực · '+a.power+' công</div><h3 class="prompt23">'+(forced?'Đường lui đã bị chặn':'Ngươi sẽ làm gì?')+'</h3><div class="decisionList">'+option(0,forced?'Chống trả':'Rút vũ khí giao đấu','Có thể mất mạng')+(forced?'':option(1,a.peace,'Hóa giải · Không giao đấu'))+'</div></div>'
+   return '<div class="wandering"><div class="folioMeta23">'+esc(Road.at())+' · '+(forced?'Phục kích':'Chạm trán')+'</div><div class="sectionHead"><h2>'+a.title+'</h2><small>1 năm</small></div><div class="copy">'+Reading.html(a.body)+'</div><div class="foe24">'+icon('atk')+'<b>'+a.name+'</b> '+Clash.title(a)+' · '+a.hp+' sinh lực · '+a.power+' công</div><h3 class="prompt23">'+(forced?'Đường lui đã bị chặn':'Ngươi sẽ làm gì?')+'</h3><div class="decisionList">'+option(0,forced?'Chống trả':'Rút vũ khí giao đấu','Có thể mất mạng')+(forced?'':option(1,a.peace,'Hóa giải · Không giao đấu'+famePreview(2)))+'</div></div>'
  }
  function pickWild(i){
    const v=progress();
@@ -182,7 +182,7 @@ const Wander=(()=>{
    spend();
    if(i===1){
       const note=Dao.insight(null,true,false);
-      Life.year(a.title+' · '+a.peace,a.ending+(note?' · '+note:''),{xp:16,good:1});
+      Life.year(a.title+' · '+a.peace,a.ending+fameText(changeReputation(2))+(note?' · '+note:''),{xp:16,good:1});
       Desk.refresh(true)
    }else{
       fight(a.name,false);
@@ -199,10 +199,22 @@ const Wander=(()=>{
  function theft(drawn,i){
    return i!==0?0:drawn===cards[0]?1:drawn===cards[3]?2:0
  }
+
+ function fame(c){
+   return 2*(c.onWin.good||c.onLoss?.good||0)
+ }
+ function fameText(delta){
+   return delta?' · Thanh danh '+(delta>0?'+':'')+delta:''
+ }
+ function famePreview(delta){
+   const current=s.reputation||0;
+   return fameText(Math.max(-100,Math.min(100,current+delta))-current)
+ }
+
  function odds(c){
    if(c.key===undefined)return null;
    const stat=Stats.values()[c.key],value=Math.floor(stat/2),target=c.dc+Math.floor(s.level/2);
-   return {stat,value,target,size:Ritual.sides(target),percent:Ritual.chance(target,value)}
+   return {stat,value,target,...Ritual.risk(c.dc>=25?200:c.dc>=20?100:50),size:Ritual.sides(target),percent:Ritual.chance(target,value)}
  }
 
  function panel(){
@@ -210,7 +222,8 @@ const Wander=(()=>{
    const v=progress(),drawn=card(v),[title,body,...choices]=drawn,race=s.race||0;
    const buttons=choices.map((c,i)=>{
      const test=odds(c),lock=allowed(c.onWin),tag=test?test.percent+'%':lock?icon('lock')+' Thiếu đan':'Chắc chắn';
-     const desc=test?'<small class="check16">'+attributes[c.key]+' · Gieo trên '+Ritual.threshold(test.target,test.value)+' để đạt'+(theft(drawn,i)?' · Thất bại sẽ phải giao đấu':'')+'</small>':'<small>Trung tính · Không gieo</small>';
+     const reward=v.open&&i===0&&[0,1,2,3,4,5].some(id=>!Dao.owned().includes(id))?' · Đạt nhận công pháp':'';
+     const desc=test?'<small class="check16">'+attributes[c.key]+' · Gieo trên '+Ritual.threshold(test.target,test.value)+' để đạt'+reward+test.warning+famePreview(fame(c))+(theft(drawn,i)?' · Thất bại sẽ phải giao đấu':'')+'</small>':'<small>Không gieo'+famePreview(fame(c))+'</small>';
      return btn('wanderPick:'+i,'<span class="number">'+(i+1)+'</span><span><b>'+esc(c.name)+'</b>'+desc+'</span><span class="wanderOdds '+(test?'chance23 '+(test.percent>=70?'easy23':test.percent<35?'risk23':''):'safe23')+'">'+(test?'<i style="--pct:'+test.percent+'%"></i>':'')+tag+'</span>','','decision'+(test?'':' wanderSafe'),!!lock)
    }).join('');
    const clue=v.open?'<div class="foe24">'+icon('shard')+'<b>'+shrines[s.land][0]+' · '+races[s.land]+'</b>'+(race===s.land?'Cùng tộc · Mở cả kỹ năng và chỉ số.':'Khác tộc · Chỉ nhận chỉ số.')+'</div>':'';
@@ -225,16 +238,21 @@ const Wander=(()=>{
    if(allowed(c.onWin))return true;
    const test=odds(c),roll=test?1+die(v.turn*2,test.size):0,r=test?Ritual.result(test.target,test.value,roll):null,won=!test||r.grade!=='miss';
    const notes=[Dao.insight(c.key,won,r?.grade==='great')];
+   const delta=changeReputation(fame(c));
+   if(won&&v.open&&i===0){
+     const book=Dao.findBook([1,0,2,3,5,4].indexOf(c.key));
+     if(book)notes.push('Đại cơ duyên · '+title+' · '+book)
+   }
    if(won&&v.open&&i<2)notes.push(Gear.loot(s.land));
    else if(won&&c.gear)notes.push(Gear.loot(-1));
    if(r)notes.push(Ritual.summary(r));
    const guard=won?0:theft(drawn,i);
    if(won&&!v.open&&die(32000000+v.turn,100)<(r?.grade==='great'?35:15))notes.push(Gear.findPlan());
-   const story=guard===1?'Tiếng nút áo rơi làm gã lái buôn choàng tỉnh. Một mũi tên sượt vai ngươi. Hộ vệ thương đoàn tuốt đao, chặn cửa quán. Muốn rời đây, ngươi phải giao đấu.':
-     guard===2?'Một đồng tiền rơi khỏi tay áo. Ngươi vội trả túi tiền, nhưng võ sư giữ cổng đã bước ra thách đấu.':won?c.win:c.loss;
+   const story=(guard===1?'Tiếng nút áo rơi làm gã lái buôn choàng tỉnh. Một mũi tên sượt vai ngươi. Hộ vệ thương đoàn tuốt đao, chặn cửa quán. Muốn rời đây, ngươi phải giao đấu.':
+     guard===2?'Một đồng tiền rơi khỏi tay áo. Ngươi vội trả túi tiền, nhưng võ sư giữ cổng đã bước ra thách đấu.':won?c.win:c.loss)+fameText(delta);
    spend();
    const market={0:['theft','trace','merchant'],3:[null,'silk'],7:[null,'rain'],9:[null,'bridge','ferry'],14:['stone'],18:[null,null,'garden']};
-   VanBao.adventure(market[cards.indexOf(drawn)]?.[i],won,title+' · '+c.name,[story,...notes].filter(Boolean).join(' · '),{...(won?c.onWin:c.onLoss)});
+   VanBao.adventure(market[cards.indexOf(drawn)]?.[i],won,title+' · '+c.name,[story,...notes].filter(Boolean).join(' · '),won?{...c.onWin}:{...c.onLoss,hp:-test.damage});
    s.excursion=null;Desk.refresh(true,guard);
    if(r){r.stat=test.stat;Ritual.showRoll(r,c.name,attributes[c.key],story,false,true)}
    return true
@@ -262,15 +280,15 @@ const Wander=(()=>{
  function prompt(i){
    if(s.campaign||s.event===null||i===2)return '';
    const t=checkFor(i);
-   return t?`<small class="check16">${attributes[t.key]} · Gieo trên ${Ritual.threshold(t.target,t.value)} để đạt</small>`:'<small>Trung tính · Không gieo</small>'
+   return t?`<small class="check16">${attributes[t.key]} · Gieo trên ${Ritual.threshold(t.target,t.value)} để đạt${t.warning}${famePreview(2*(current().options[i].e?.good||0))}</small>`:'<small>Trung tính · Không gieo</small>'
  }
  function resolve(i){
    const t=checkFor(i),c=current().options[i];
    if(!t)return null;
    const r=Ritual.result(t.target,t.value,1+die(700000+24*s.age+s.event,t.size)),won=r.grade!=='miss';
    r.stat=t.stat;
-   const attr=attributes[t.key],story=[won?c.r:miss[t.key],Dao.insight(t.key,won,r.grade==='great')].filter(Boolean).join(' · ');
-   year(c.t,story+' · '+Ritual.summary(r),won?{...c.e,xp:(c.e.xp||0)+roam().xp,coin:(c.e.coin||0)+roam().coin}:{});
+   const attr=attributes[t.key],story=[(won?c.r:miss[t.key])+fameText(changeReputation(2*(c.e?.good||0))),Dao.insight(t.key,won,r.grade==='great')].filter(Boolean).join(' · ');
+   year(c.t,story+' · '+Ritual.summary(r),won?{...c.e,xp:(c.e.xp||0)+roam().xp,coin:(c.e.coin||0)+roam().coin}:{hp:-t.damage});
    return ()=>Ritual.showRoll(r,c.t,attr,story,false,true)
  }
 

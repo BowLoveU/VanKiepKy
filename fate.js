@@ -60,17 +60,22 @@ const Fate=(()=>{
  const state=()=>s.fate??={seed:(s.fairSeed??1979)>>>0,next:18,active:null,past:[]};
  function valid(r){
    const f=r.fate;if(f===undefined)return true;
-   if(!f||r.campaign!==3||!sane(f.seed,4294967296)||!sane(f.next,2100)||
+   if(!f||r.campaign!==3||!sane(f.seed,4294967296)||(f.contactSeed!==undefined&&!sane(f.contactSeed,4294967296))||!sane(f.next,2100)||
       !Array.isArray(f.past)||f.past.length>8||new Set(f.past.map(p=>p?.id)).size!==f.past.length||!f.past.every(p=>p&&(p.gender===undefined||p.gender===match(r))&&sane(p.id,8)&&sane(p.age,r.age+1)&&sane(p.step,5)))return false;
-   const a=f.active;
-   return a===null||!!a&&(a.gender===undefined||a.gender===match(r))&&sane(a.id,8)&&!f.past.some(p=>p.id===a.id)&&sane(a.site,16)&&sane(a.year,r.age+1)&&
+   const validContact=a=>!!a&&(a.gender===undefined||a.gender===match(r))&&sane(a.id,8)&&sane(a.site,16)&&sane(a.year,r.age+1)&&
     sane(a.step,5)&&sane(a.trust,101)&&typeof a.ready==='boolean'&&sane(a.branch,3)&&(a.step<2||a.branch>0)&&
     sane(a.since,r.age+1)&&(a.step===4?a.since>=a.year:a.since===0)&&sane(a.path,3)&&sane(a.shared,2000)&&sane(a.last,r.age+1)&&sane(a.prep,2)&&
-    typeof a.note==='string'&&a.note.length<700&&sane(a.frays,3)
+    typeof a.note==='string'&&a.note.length<700&&sane(a.frays,3);
+   const contacts=f.contacts===undefined?[]:f.contacts;
+   if(!Array.isArray(contacts)||contacts.length>8||!contacts.every(c=>c&&validContact(c.person)&&c.person.step<4&&sane(c.next,2100))||
+      f.active!==null&&!validContact(f.active))return false;
+   const ids=[...f.past.map(p=>p.id),...contacts.map(c=>c.person.id),...(f.active?[f.active.id]:[])];
+   return new Set(ids).size===ids.length
  }
- function roll(n=100){
-   const f=state();f.seed=(Math.imul(f.seed,1664525)+1013904223)>>>0;
-   return Math.floor(f.seed/4294967296*n)
+ function roll(n=100,key='seed'){
+   const f=state();
+   f[key]=(Math.imul(f[key]??((s.fairSeed??1979)^1597334677),1664525)+1013904223)>>>0;
+   return Math.floor(f[key]/4294967296*n)
  }
  const names={
    'Nữ':['Liễu Yên','Trần Minh Châu','Tống Cầm','Hạ Vân Nhi','Dương Linh San','Lạc Tuyết','Sầm Nguyệt','Vân Chi'],
@@ -85,6 +90,13 @@ const Fate=(()=>{
  }
  const luck=()=>Math.min(20,Math.max(0,Math.floor(Stats.values()[4]/2)));
  const chance=a=>Math.min(90,(a?a.step===4?28:50:18)+luck());
+ function meet(f,key){
+   const known=new Set([...f.past.map(p=>p.id),...(f.contacts||[]).map(c=>c.person.id),f.active?.id]);
+   const pool=travellers.map((_,i)=>i).filter(i=>!known.has(i));
+   if(!pool.length||roll(100,key)>=chance(null))return null;
+   const id=pool[roll(pool.length,key)];
+   return {id,gender:match(),year:s.age,site:Road.here(),step:0,branch:0,trust:10,since:0,path:0,shared:0,prep:0,last:0,frays:0,note:'',ready:true}
+ }
  function annual(){
    if(!Free.active()||s.age<18||s.age>=Stats.life())return;
    const f=state(),a=f.active;
@@ -92,17 +104,34 @@ const Fate=(()=>{
      const delta=apply(perks[a.path]);
      if(delta)s.log[0].body+=' • '+name(a)+' · '+delta
    }
-   if(f.past.length===travellers.length||a?.ready||s.age<f.next||roll()>=chance(a))return;
+   if(a?.step!==4)for(const contact of f.contacts||[]){
+     if(!contact.person.ready&&s.age>=contact.next&&roll(100,'contactSeed')<chance(contact.person))contact.person.ready=true
+   }
    if(!a){
-     const pool=travellers.map((_,i)=>i).filter(i=>!f.past.some(p=>p.id===i));
-     const id=pool[roll(pool.length)];
-     f.active={id,gender:match(),year:s.age,site:Road.here(),step:0,branch:0,trust:10,since:0,path:0,shared:0,prep:0,last:0,frays:0,note:'',ready:true}
-   }else a.ready=true;
-   s.log[0].body+=' • Tình duyên · '+notice()+'. Mở Tình duyên để hồi đáp.'
+     if(s.age>=f.next&&(f.active=meet(f)))s.log[0].body+=' • Tình duyên · '+notice()+'. Mở Tình duyên để hồi đáp.';
+     return
+   }
+   if(!a.ready&&s.age>=f.next&&roll()<chance(a)){
+     a.ready=true;
+     s.log[0].body+=' • Tình duyên · '+notice()+'. Mở Tình duyên để hồi đáp.'
+   }
+   if(a.step===4)return;
+
+   const person=meet(f,'contactSeed');
+   if(person){
+     (f.contacts??=[]).push({person,next:s.age});
+     s.log[0].body+=' • Tình duyên · Tình cờ gặp '+name(person)+'. Mở Tình duyên để trò chuyện.'
+   }
  }
  function notice(){
    const a=s.fate?.active;
    return a?.ready?(a.step===0?'Tình cờ gặp ':a.step===4?'Thư nhà từ ':'Gặp lại ')+name(a):''
+ }
+ function otherNotice(){
+   const f=s.fate;
+   if(f?.active?.step===4)return '';
+   const ready=f?.contacts?.filter(c=>c.person.ready).length||0;
+   return ready?ready+' người đang chờ hồi đáp':''
  }
  function finish(a,why){
    const f=state();f.past.unshift({id:a.id,gender:a.gender,age:s.age,step:a.step});
@@ -160,7 +189,17 @@ const Fate=(()=>{
  function go(id,i,tab,ask){
    if(!id.startsWith('fate'))return false;
    if(!Free.active()||tab!=='heart'||!alive()||s.battle||s.outcome16||s.victory18||dlg.open||Road.compulsory())return true;
-   const a=state().active;if(!a)return true;
+   const f=state(),a=f.active;
+   if(id==='fateMeet'){
+     if(a?.step===4)return true;
+     const index=f.contacts?.findIndex(c=>c.person.id===i)??-1;
+     if(index<0)return true;
+     const [{person,next}]=f.contacts.splice(index,1);
+     if(a)f.contacts.push({person:a,next:f.next});
+     f.active=person;f.next=next;save();render();
+     return true
+   }
+   if(!a)return true;
    if(id==='fateReply'&&a.ready&&sane(i,2)){
      const [label,,,,hard]=scene(a)[2][i];
      if(hard||a.frays===2)ask(label+'?',odds(a,i)+'% thành công. Nếu thất bại, ngươi sẽ không thể gặp lại '+name(a)+' trong kiếp này.','Gieo duyên',()=>{if(state().active===a&&a.ready)decide(a,i)});
@@ -190,14 +229,19 @@ const Fate=(()=>{
    const head='<div class="threadHead"><h2>'+icon('pair')+' Tình duyên</h2><span>'+Road.at()+' · '+s.age+' tuổi · Khí vận '+Stats.values()[4]+'</span></div>';
    const past=f.past.map(p=>'<div class="fatePast">'+portrait(p)+'<div><b>'+name(p)+'</b> · '+stages[p.step]+'<small>Đoạn duyên năm '+p.age+' tuổi · Không thể gặp lại</small></div></div>').join('');
    const history=past?'<details class="threadPast"><summary>Những người đã đi qua · '+f.past.length+'</summary>'+past+'</details>':'';
+   const contacts=a?.step!==4&&f.contacts?.length?'<article><h3>Những người đã gặp</h3><div class="threadChoices">'+f.contacts.map(({person})=>
+     btn('fateMeet:'+person.id,'<b>'+name(person)+'</b><small>'+stages[person.step]+' · '+(person.ready?'Đang chờ hồi đáp':'Chờ ngày gặp lại')+'</small>','pair','threadChoice')).join('')+'</div></article>':'';
    const next=wait?'Từ năm '+f.next+' tuổi, ':'Qua năm mới, ';
-   const rule='<p class="threadHint">Bế quan, du ngoạn, làm nhiệm vụ hay đi đường đều có thể dẫn đến một cuộc gặp khi qua năm. Khí vận cao giúp tăng cơ hội. Lời mời vẫn còn cho đến khi ngươi trả lời. Mỗi người chỉ có một tuyến duyên trong kiếp này.</p>';
+   const rule='<p class="threadHint">Bế quan, du ngoạn, làm nhiệm vụ hay đi đường đều có thể dẫn đến một cuộc gặp khi qua năm. Khí vận cao giúp tăng cơ hội. Trước khi kết đạo lữ, ngươi có thể chọn người muốn tìm hiểu và trở lại những cuộc hẹn còn dang dở.</p>';
    if(!a){
      const last=f.past[0],entry=last&&s.log.find(l=>l.age===last.age&&l.body.includes(name(last))&&l.body.includes('rời đi'));
+     const allMet=f.past.length+(f.contacts?.length||0)===travellers.length;
+     const forecast=f.past.length===travellers.length?'Cả tám mối duyên đã khép lại. Hẹn gặp ở kiếp sau.':
+       allMet?'Ngươi có thể hồi đáp những người đã gặp.':next+'cơ hội gặp người hữu duyên là '+chance(null)+'% mỗi năm.';
      return head+'<article class="fateEmpty"><div>'+icon('pair')+'<h2>'+(last?'Duyên cũ đã khép':'Duyên chưa tới')+'</h2>'+
        (last?letter(entry?.body||name(last)+' đã rời đi. Người ấy sẽ không trở lại trong kiếp này.',true):'')+
-       (f.past.length===travellers.length?'<b>Cả tám mối duyên đã khép lại. Hẹn gặp ở kiếp sau.</b>':'<b>'+next+'cơ hội gặp người hữu duyên là '+chance(null)+'% mỗi năm.</b>'+rule)+
-       btn('tab-train','Tiếp tục tu hành','leaf','primary')+btn('tab-roam','Du ngoạn','compass')+'</div></article>'+history
+       '<b>'+forecast+'</b>'+(f.past.length===travellers.length?'':rule)+
+       btn('tab-train','Tiếp tục tu hành','leaf','primary')+btn('tab-roam','Du ngoạn','compass')+'</div></article>'+contacts+history
    }
    const n=name(a),t=travellers[a.id],partner=a.step===4;
    const [title,line,opts]=scene(a);
@@ -205,7 +249,7 @@ const Fate=(()=>{
     <span>${t[3]+s.age-a.year} tuổi · Gặp tại ${Free.sites[a.site][0]} năm ${a.year} tuổi</span></div>
     <div class="threadMeter"><span>Tin cậy · ${a.trust}/100</span><progress max="100" value="${a.trust}"></progress></div></div>
     <div class="fateStages">${stages.map((v,i)=>'<span class="'+(i<=a.step?'lit':'')+'">'+v+'</span>').join('')}</div>`;
-   const replies=a.ready?`<h3>${title}</h3><p>${line}</p><div class="threadChoices">${opts.map(([choice,,trust,,hard,e],i)=>{
+   const replies=a.ready?`<h3>${title}</h3><p class="fateStory33">${line}</p><div class="threadChoices">${opts.map(([choice,,trust,,hard,e],i)=>{
      const risk=hard||a.frays===2;
      return btn('fateReply:'+i,'<b>'+choice+'</b><strong>'+odds(a,i)+'%</strong><small>'+Ritual.hint(odds(a,i))+'</small><small>Thành công · Tin cậy +'+Math.min(trust,100-a.trust)+(e?' · '+gains(e):'')+'</small><small class="'+(risk?'risk':'')+'">'+(risk?'Thất bại sẽ đoạn duyên':'Thất bại · Tin cậy −'+Math.min(12,a.trust)+' và chờ gặp lại')+'</small>','','threadChoice')
    }).join('')}</div>`:
@@ -216,7 +260,7 @@ const Fate=(()=>{
      <div class="threadTabs">${paths.map((v,i)=>'<button data-do="fatePath:'+i+'" aria-pressed="'+(a.path===i)+'" '+(a.last===s.age?'disabled':'')+'>'+v+'<small>'+gains(perks[i])+'</small></button>').join('')}</div></article>`:'';
    return head+info+'<div class="threadBody"><article>'+(a.note?'<div class="threadNote">'+letter(a.note)+'</div>':'')+replies+prep+
     '<small>Đã thất bại liên tiếp '+a.frays+'/3 lần. Lần thứ ba sẽ đoạn duyên.</small></article>'+home+'</div>'+
-    '<div class="threadTools">'+btn('fatePart',partner?'Chia tay đạo lữ':'Từ biệt','back')+'<small>Khép lại tuyến truyện của '+n+'</small></div>'+history
+    '<div class="threadTools">'+btn('fatePart',partner?'Chia tay đạo lữ':'Từ biệt','back')+'<small>Khép lại tuyến truyện của '+n+'</small></div>'+contacts+history
  }
  function ally(){
    const a=s.fate?.active;
@@ -233,5 +277,5 @@ const Fate=(()=>{
    if(!a||a.step!==4)return '';
    return '<div class="chapterSeal">'+icon('pair')+'<div><b>'+name(a)+' · '+(s.age-a.since)+' năm kết duyên</b><p>'+tales[a.id][a.branch+1][3]+' Chiếc '+tokens[a.id]+' ngày đầu gặp mặt vẫn còn được gìn giữ.</p></div></div>'
  }
- return {annual,valid,panel,go,ending,notice,ally,assist}
+ return {annual,valid,panel,go,ending,notice,otherNotice,ally,assist}
 })();

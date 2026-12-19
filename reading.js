@@ -45,21 +45,107 @@ const Reading=(()=>{
    /^Ngươi đã giữ \d+\/4 hải ấn\.$/,
    /^Ngươi có thể tìm bốn hải ấn trước lúc ấy(?= hoặc đợi xem bến cảng đổi thay\.$)/
  ];
- function inline(text,animate=false){
+ function inline(text){
    // Journal entries can have rewards after a sentence, separated by a bullet.
-   const render=animate?str=>str.replace(/\S+/g,w=>'<i>'+esc(w)+'</i>'):esc;
    return String(text??'').split(/(\s*[•·]\s*|(?<=[.!?])\s+)/).map(part=>{
      for(const rule of instructions){
        const match=rule.exec(part);
-       if(match)return '<strong class="instruction28">'+render(match[0])+'</strong>'+render(part.slice(match[0].length))
+       if(match)return '<strong class="instruction28">'+esc(match[0])+'</strong>'+esc(part.slice(match[0].length))
      }
-     return render(part)
+     return esc(part)
    }).join('')
  }
  function html(text){
    return lines(text).map(x=>'<span class="verse212">'+inline(x)+'</span>').join(' ')
  }
- return {lines,html,inline}
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('vi',{granularity:'grapheme'}):null;
+ const stories=new WeakMap(),entries=new WeakMap(),results=new WeakMap();
+ function state(cache,key){
+   if(!cache.has(key))cache.set(key,{start:performance.now(),done:false});
+   return cache.get(key)
+ }
+ function reveal(paragraphs,progress,anchor){
+   if(progress.done||!paragraphs.length)return;
+   if(reduced.matches){progress.done=true;return}
+   let length=0;
+   const runs=[];
+   for(const paragraph of paragraphs){
+     if(length)length+=5;
+     const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT);
+     while(walker.nextNode()){
+       const node=walker.currentNode,original=node.data;
+       if(!original.trim())continue;
+       const chars=segmenter?Array.from(segmenter.segment(original),x=>x.segment):Array.from(original);
+       runs.push({node,original,chars,offset:length});length+=chars.length
+     }
+   }
+   const step=Math.min(15,3400/Math.max(1,length));
+   if(!length||performance.now()-progress.start>=step*length){progress.done=true;return}
+   for(const run of runs){
+     const shade=run.shade=document.createElement('span');
+     shade.className='readingPending';shade.textContent=run.original;
+     run.node.data='';run.node.after(shade);run.shown=0
+   }
+   const skip=document.createElement('button');
+   skip.type='button';skip.className='readingSkip';skip.textContent='Hiện toàn bộ';
+   anchor.after(skip);
+   let finished=false;
+   function finish(){
+     if(finished)return;
+     finished=true;
+     progress.done=true;
+     for(const run of runs){run.node.data=run.original;run.shade.remove()}
+     if(document.activeElement===skip){
+       skip.setAttribute('aria-disabled','true');
+       skip.addEventListener('blur',()=>skip.remove(),{once:true})
+     }else skip.remove();
+     for(const p of paragraphs)p.removeEventListener('click',skipText)
+   }
+   function skipText(event){
+     if(!event.target.closest('a,button')&&!window.getSelection()?.toString())finish()
+   }
+   skip.addEventListener('click',()=>{if(!progress.done)finish()});
+   for(const p of paragraphs)p.addEventListener('click',skipText);
+   function frame(now){
+     if(finished||!anchor.isConnected)return;
+     const count=1+Math.floor((now-progress.start)/step);
+     if(progress.done||count>=length||reduced.matches){finish();return}
+     for(const run of runs){
+       const shown=Math.min(run.chars.length,Math.max(0,count-run.offset));
+       if(shown===run.shown)continue;
+       run.node.data=run.chars.slice(0,shown).join('');
+       run.shade.textContent=run.original.slice(run.node.data.length);
+       run.shown=shown
+     }
+     requestAnimationFrame(frame)
+   }
+   frame(performance.now())
+ }
+ function verses(node){
+   const paragraphs=[...node.querySelectorAll(':scope > .verse212')];
+   return paragraphs.length?paragraphs:[node]
+ }
+ function story(root){
+   const node=root.querySelector('.storyCopy,.finale,.day25>.copy,.wandering>.copy,.d-oath .copy,.fateStory33,.narrative25>p');
+   if(!node)return;
+   if(!stories.has(s))stories.set(s,new Map());
+   const cache=stories.get(s),key=Desk.currentTab()+'\n'+node.textContent;
+   if(cache.size>=64&&!cache.has(key))cache.delete(cache.keys().next().value);
+   reveal(verses(node),state(cache,key),node)
+ }
+ function journal(root){
+   const node=root.querySelector('[data-reading-log]');
+   if(node&&s.log[0])reveal(verses(node),state(entries,s.log[0]),node)
+ }
+ function result(panel,entry){
+   const paragraphs=[...panel.querySelectorAll('.telling17,.totals21 summary strong,.notes21 > span')];
+   if(paragraphs.length){
+     const last=paragraphs[paragraphs.length-1];
+     reveal(paragraphs,state(results,entry),last.closest('.notes21,.totals21')||last)
+   }
+ }
+ return {lines,html,inline,story,journal,result,deferResult:entry=>results.delete(entry)}
 })();
 
 // No read flags or timers. A marker goes away as soon as the action is unavailable.
@@ -83,7 +169,8 @@ const Notices=(()=>{
    if(s.roadTarget!=null&&s.roadTarget!==Road.here())add('roam','Tiếp tục đến '+Road.all()[s.roadTarget]);
    if(Orders.target()===Road.here())add('guild','Đã đến nơi giao thư');
    if(Haven.notice())add('haven',Haven.notice());
-   if(Fate.notice())add('heart',Fate.notice());
+   const meeting=Fate.notice()||Fate.otherNotice();
+   if(meeting)add('heart',meeting);
    if(Cloister.notice())add('guild',Cloister.notice());
    if(Orders.promotion())add('guild','Có thể khảo hạch thăng chức');
    if(wMode()&&s.w.cargo?.to===s.land&&s.w.cargo.left>0)add('work','Đã đến nơi giao hàng');

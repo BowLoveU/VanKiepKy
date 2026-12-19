@@ -1,12 +1,32 @@
 'use strict';
 const Dao=(()=>{
- const names=['Nhất kích','Kim chung','Trường sinh','Lôi âm','Nghịch lưu','Huyết nguyệt'];
+ // IDs 0–5 belong to rare encounters. Keep existing IDs stable when adding schools.
+ // Name, element, combat effect, starting bonus (optional).
+ const manuals=[
+   ['Nhất kích',0,0],['Kim chung',4,1],['Trường sinh',1,2],['Lôi âm',3,3],['Nghịch lưu',2,4],['Huyết nguyệt',3,5],
+   // Làng Dâu
+   ['Vân Đài Tâm Kinh',1,3,30],['Đăng Hà Bộ',2,4,11],['Minh Đăng Phạn Âm',3,2,5],
+   ['Vô Ảnh Thứ',0,9,25],['Quế Nguyệt Quy Nguyên',1,2,6],['Kim Cương Trấn Nhạc',4,1,14],
+   ['Tam Tài Quẻ',0,6,36],['Bạch Lộc Dưỡng Sinh',1,1,10],['Huyết Mai Quyền',3,7,32],['Phù Sinh Mộng',2,8,28],
+   // Hải đảo
+   ['Triều Âm Quyết',2,6,42],['Liên Tâm Kinh',1,2,7],['Xích Diệm Trảm',3,9,29],['Kính Hải Phản Chiếu',2,1,11],
+   ['Kình Thôn Công',2,5,8],['Tử Châu Nhiếp Phách',1,5,9],['Hỏa Vân Trận',3,3,39],['Dạ Phàm Đoạt Mệnh',2,9,32],
+   ['Thương Hải Điệp Lãng',2,11,11],['Hạc Vũ Thần Công',0,2,5],['Đoạn Lãng Tam Thức',0,6,46],['Trầm Châu Hộ Thể',4,1,16],
+   // Tu tiên tự do
+   ['Vân Hải Du Long',2,4,15],['Thanh Trúc Hồi Xuân',1,2,8],['Huyền Thiết Phá Giáp',0,10,19],['Tinh La Cửu Chuyển',0,3,42],
+   ['Băng Hà Nhất Kiếm',2,0,2.2],['Thiết Quan Bất Động',4,1,18],['Ngọc Hư Thần Ấn',4,3,41],['Quảng Hàn Nguyệt Nhận',2,8,36],
+   ['Đào Hoa Mê Tung',1,4,16],['Hắc Sa Phệ Hồn',4,5,10],['Long Uyên Nộ Đào',2,7,38],['Phá Sơn Kình',4,10,22],
+   ['Phong Lôi Thiểm',3,6,48],['Vạn Thảo Chân Kinh',1,2,9],['Xích Nguyệt Tế Huyết',3,5,11],['Thanh Mặc Hộ Phù',1,1,15],
+   // Tứ Châu
+   ['Thủy Kính Liên Hoàn',2,11,14],['Trúc Tâm Tịnh Khí',1,2,10],['Lô Vân Kiếm Ý',0,0,2.4],['Mộng Đăng Dẫn Hồn',3,8,40]
+ ];
+ const names=manuals.map(a=>a[0]),kind=i=>manuals[i][2],original=[0,1,2,3,4,5];
  const ranks=['Nhập môn','Tiểu thành','Đại thành','Viên mãn','Tông sư'];
  const grades=['Linh','Huyền','Địa','Thiên'],caps=[2,3,5,6],costs=[110,295,630],goal=[520,1160,2180,3900];
  const here=()=>s.origin===48,dual=()=>has(65)||has(66)||s.dao.physique;
  const active=()=>[s.dao.main,s.dao.second].filter(i=>i>=0);
  const blocked=()=>s.level<6&&(s.dao.main<0||active().some(i=>s.level>=caps[s.dao.books[i].g]));
- const elements=[0,4,1,3,2,3];
+ const elements=manuals.map(a=>a[1]);
  // Elemental stance is granted only by the primary manual. Side manuals keep their own skills.
  const stance=[
    ['Kim','Từ lần ra tay thứ hai, tăng 12% sát thương','Nhận thêm 5% sát thương',12,5,0],
@@ -16,11 +36,9 @@ const Dao=(()=>{
    ['Thổ','Giảm 14% sát thương nhận vào','Giảm 9% sát thương gây ra',-9,-14,0]
  ];
  const element=i=>stance[elements[i]][0];
- const inherit={1:0,3:1,10:2,12:0,21:3,38:2,41:5,43:4};
- const heirloom=o=>inherit[o]===undefined?'':' · Tặng '+names[inherit[o]]+' (Công pháp)';
  const owned=()=>s.dao.owned;
  function findBook(i){
-   const remain=names.map((_,k)=>k).filter(k=>!owned().includes(k));
+   const remain=(i>=6&&manuals[i]?[i]:original).filter(k=>!owned().includes(k));
    if(!remain.length)return '';
    if(!remain.includes(i))i=pick(remain);
    owned().push(i);s.dao.seek=0;
@@ -37,29 +55,35 @@ const Dao=(()=>{
  function init(){
    if(s.dao){
      // Prior saves let every character use the entire catalogue.
-     s.dao.owned??=names.map((_,i)=>i);s.dao.seek??=0;
+     s.dao.owned??=[...original];s.dao.seek??=0;
+     while(s.dao.books.length<names.length)s.dao.books.push({g:0,r:0,x:0});
      return;
    }
    const g=caps.findIndex(n=>n>=s.level);
    const old=s.level>0;
-   const gift=inherit[s.origin];
-   s.dao={owned:old?names.map((_,i)=>i):gift===undefined?[]:[gift],seek:0,main:old?s.path%6:-1,second:-1,physique:false,books:names.map((_,i)=>({g:i===s.path%6?g:0,r:0,x:0})),wins:s.won,study:0,
+   s.dao={owned:old?[...original]:[],seek:0,main:old?s.path%6:-1,second:-1,physique:false,books:names.map((_,i)=>({g:i===s.path%6?g:0,r:0,x:0})),wins:s.won,study:0,
      sys:{id:0,busy:false,risk:0,start:0,due:0,done:0,hardDone:0,changed:0,last:'',stamp:-1}};
  }
  function valid(r){
    const d=r.dao;if(d===undefined)return r.origin!==48&&r.talents.every(n=>n<60);
-   if(!d||!(d.main===-1||sane(d.main,6))||!(d.second===-1||d.main>=0&&sane(d.second,6)&&d.second!==d.main&&(d.physique||r.talents.some(n=>[65,66].includes(n))))||typeof d.physique!=='boolean'||!sane(d.study,10000)||!sane(d.wins,100000)||!Array.isArray(d.books)||d.books.length!==6||!d.books.every(b=>b&&sane(b.r,5)&&sane(b.g,4)&&sane(b.x,b.r===4?1:goal[b.r]*3+1)&&(b.falls===undefined||sane(b.falls,30))))return false;
-   if(d.owned!==undefined&&(!Array.isArray(d.owned)||d.owned.length>6||new Set(d.owned).size!==d.owned.length||!d.owned.every(i=>sane(i,6))||!sane(d.seek,5)||![d.main,d.second,d.paused??-1].every(i=>i===-1||d.owned.includes(i))))return false;
+   if(!d||!(d.main===-1||sane(d.main,d.books?.length))||!(d.second===-1||d.main>=0&&sane(d.second,d.books?.length)&&d.second!==d.main&&(d.physique||r.talents.some(n=>[65,66].includes(n))))||typeof d.physique!=='boolean'||!sane(d.study,10000)||!sane(d.wins,100000)||!Array.isArray(d.books)||![6,names.length].includes(d.books.length)||!d.books.every(b=>b&&sane(b.r,5)&&sane(b.g,4)&&sane(b.x,b.r===4?1:goal[b.r]*3+1)&&(b.falls===undefined||sane(b.falls,30))))return false;
+   if(d.owned!==undefined&&(!Array.isArray(d.owned)||d.owned.length>d.books.length||new Set(d.owned).size!==d.owned.length||!d.owned.every(i=>sane(i,d.books.length))||!sane(d.seek,5)||![d.main,d.second,d.paused??-1].every(i=>i===-1||d.owned.includes(i))))return false;
    if(r.origin!==48&&r.talents.some(i=>i>=60&&i<66))return false;
    if([d.main,d.second].some(i=>i>=0&&caps[d.books[i].g]<r.level))return false;
    const q=d.sys;return !!q&&sane(q.id,offers.length)&&typeof q.busy==='boolean'&&sane(q.risk,2)&&sane(q.start,1e6)&&sane(q.due,2100)&&sane(q.done,2000)&&(q.hardDone===undefined||sane(q.hardDone,q.done+1))&&sane(q.changed,2100)&&sane(q.stamp+1,2101)&&typeof q.last==='string'&&q.last.length<600&&(!q.busy||r.origin===48&&q.due>r.age)
  }
  // Store thirds so changing the number of active manuals cannot multiply saved progress.
  const rate=()=>s.dao.second>=0?3:1;
- const amount=(i,b)=>[2+b.r+b.g*.5,12+b.r*6+b.g*4,4+3*b.r+b.g*2,35+20*b.r+10*b.g,12+7*b.r+4*b.g,7+4*b.r+2*b.g][i];
+ function amount(i,b){
+   const k=kind(i),base=manuals[i][3]??[2,12,4,35,12,7][k];
+   return base+[1,6,3,20,7,4,15,9,10,12,5,4][k]*b.r+[.5,4,2,10,4,2,8,5,6,6,3,2][k]*b.g
+ }
  function detail(i,b){
    const n=amount(i,b);
-   return ['Đòn đánh đầu tiên ×'+n,'Giảm '+n+'% sát thương nhận vào','Hồi '+n+' máu sau mỗi lượt địch','Tuyệt kỹ thêm '+n+'% sát thương','Cứ 2 lần ra tay gây thêm '+n+' sát thương','Hút máu bằng '+n+'% sát thương đòn đánh'][i]
+   return ['Đòn đánh đầu tiên ×'+n,'Giảm '+n+'% sát thương nhận vào','Hồi '+n+' máu sau mỗi lượt địch','Tuyệt kỹ thêm '+n+'% sát thương','Cứ 2 lần ra tay gây thêm '+n+' sát thương','Hút máu bằng '+n+'% sát thương đòn đánh',
+     'Mỗi lượt thứ ba, đòn đánh mạnh thêm '+n+'%','Khi còn nửa máu trở xuống, tăng '+n+'% sát thương',
+     'Khi địch còn nửa máu trở xuống, tăng '+n+'% sát thương','Đòn đầu cộng '+n+' sát thương',
+     'Đánh thường thêm '+n+'% sát thương','Từ đòn thứ hai, sát thương tăng '+n+'%'][kind(i)]
  }
  const ready=b=>b.r<4&&b.x>=goal[b.r]*3;
  function train(x){
@@ -73,16 +97,11 @@ const Dao=(()=>{
    return notes.join(' · ')
  }
  function insight(key,won,great){
-   const d=s.dao,match=active().some(j=>[1,0,2,3,5,4][j]===key);
+   const d=s.dao,match=active().some(j=>[1,0,2,3,5,4,3,0,4,1,0,1][kind(j)]===key);
    const n=key==null?3:!won?4:great?12:match?9:6;
    const result=[];
    if(d.main>=0)result.push((great?'Đốn ngộ':match&&won?'Tâm pháp cộng hưởng':'Cảm ngộ')+' · '+(train(n)||'Công pháp đã đầy'));
-   if(d.owned.length<names.length){
-     const target=d.owned.length?5:2;
-     // Early discoveries favour the stat used to resolve the encounter.
-     if(++d.seek>=target||rand(100)<(great?45:won?23:12))result.push(findBook([1,0,2,3,5,4].indexOf(key)));
-     else if(!owned().length)result.push('Dưới nét mực mờ còn một lời hẹn. Thử thêm một lần cảm ngộ để nhận công pháp đầu tiên.');
-   }
+   // Insight trains equipped techniques only. Rare trials grant their own rewards.
    return result.join(' · ')
  }
  function ascend(i,confirm=false){
@@ -180,8 +199,8 @@ const Dao=(()=>{
  const studyXP=()=>18+(InnerWorld.law(1)?8:0)+Math.floor(Stats.values()[3]*.45);
  const bookArt=i=>Stock.bookArt(i);
  const bag=()=>btn('bookShelf','Công pháp sở hữu · '+owned().length,'book','owned17');
- const searchText=()=>owned().length===names.length?'Đã thu thập đủ sáu bộ.':'Chọn phương án cảm ngộ thêm tối đa '+((owned().length?5:2)-s.dao.seek)+' lần để có thêm một bộ.';
- const findMore=()=>btn('tab-wander','Du ngoạn giang hồ','leaf','primary');
+ const searchText=()=>'Qua khảo hạch rồi tích '+Orders.bookFee+' '+(wMode()?'công trạng':'cống hiến')+' để đổi bí kíp bản môn ở Thông tin. Tán tu phải vượt thử thách trong Đại cơ duyên.';
+ const findMore=()=>btn('tab-guild','Xem tông môn','hall','primary');
  function panel(){
    const d=s.dao;
    if(!active().includes(selected))focus();
@@ -189,21 +208,21 @@ const Dao=(()=>{
    return '<div class="sectionHead"><h2>Công pháp</h2>'+bag()+'</div>'+Chronicle.manual()+
      (d.main<0?`<div class="daoBox empty17">
        <section class="unopened28"><h3>${first==null?'Chưa có bí kíp':'Bí kíp chưa mở'}</h3>
-       <span>${first==null?'Du ngoạn và chọn cảm ngộ để tìm công pháp.':'Chọn bí kíp để tu chính. Lần đầu học không gây phản phệ.'}</span></section>
+       <span>${first==null?'Mỗi tông môn giữ một bí kíp riêng.':'Chọn bí kíp để tu chính. Lần đầu học không gây phản phệ.'}</span></section>
        ${first==null?'':`<button class="bookTile17" data-do="bookView:${first}">${bookArt(first)}<span><b>${names[first]}</b><small>${element(first)} · ${detail(first,d.books[first])}</small></span><strong>Sử dụng →</strong></button>`}
        <small>Cần học một công pháp trước khi đột phá cảnh giới.</small>
-       ${owned().length<6?`<div class="upgradeLine"><span>${searchText()}</span>${findMore()}</div>`:''}</div>`:library(selected))
+       ${owned().length<names.length?`<div class="upgradeLine"><span>${searchText()}</span>${findMore()}</div>`:''}</div>`:library(selected))
  }
  function shelf(){
    const d=s.dao;
-   show('bookShelf',title('Công pháp sở hữu','Túi đồ · Ngăn bí kíp · '+owned().length+' / 6')+`
+   show('bookShelf',title('Công pháp sở hữu','Túi đồ · Ngăn bí kíp · '+owned().length+' bộ')+`
    <div class="daoBox"><div class="shelf17">${owned().map(i=>{
      const b=d.books[i],on=active().includes(i);
      return `<button class="bookTile17 ${on?'on17':''}" data-do="bookView:${i}">${bookArt(i)}<span><b>${names[i]}</b>
        <small>${element(i)} · ${grades[b.g]} · ${ranks[b.r]}</small></span><strong>${i===d.main?'✓ Chính':i===d.second?'✓ Phụ':'Sử dụng →'}</strong></button>`
    }).join('')}</div>
-   <p>${owned().length?'Chọn một bộ để xem các cấp, nâng phẩm hoặc đổi công pháp.':'Ngăn bí kíp đang trống. Một số xuất thân như Học trò chép sách được tặng công pháp khi nhập thế.'}</p>
-   <div class="upgradeLine"><span>${searchText()}</span>${owned().length<6?btn('bookInspect','Tìm cơ duyên','leaf','primary'):''}</div></div>`)
+   <p>${owned().length?'Chọn một bộ để xem các cấp, nâng phẩm hoặc đổi công pháp.':'Ngăn bí kíp đang trống.'}</p>
+   <div class="upgradeLine"><span>${searchText()}</span>${owned().length<names.length?btn('bookInspect','Xem tông môn','hall','primary'):''}</div></div>`)
  }
  function elementsTable(i){
    return `<div class="elem17">${stance.map(([name,good,bad],k)=>`<div class="${k===elements[i]?'this17':''}"><b>${name}</b><span>${good}</span><span>${bad}</span><strong>${k===elements[i]?'←':''}</strong></div>`).join('')}</div>`
@@ -274,7 +293,7 @@ const Dao=(()=>{
        <svg viewBox="0 0 120 120" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" fill-opacity=".2">
          <circle cx="60" cy="60" r="58" stroke-width=".8" fill="none" opacity=".38"/>
          <circle cx="60" cy="60" r="54" stroke-width="2" stroke-dasharray=".1 6" opacity=".6" fill="none"/>
-         ${emblems[i]}
+         ${emblems[kind(i)%6]}
        </svg>
        <i></i><i></i><i></i><i></i><i></i>
      </div>
@@ -309,23 +328,23 @@ const Dao=(()=>{
  const vs=b=>Gear.duel(b);
  function defense(){
    const v=s.dao.main<0?1:1+stance[elements[s.dao.main]][4]/100;
-   return v*(active().includes(1)?1-amount(1,s.dao.books[1])/100:1)
+   return active().reduce((m,i)=>kind(i)===1?m*(1-amount(i,s.dao.books[i])/100):m,v)
  }
  function regen(){
-   return (active().includes(2)?amount(2,s.dao.books[2]):0)+(s.dao.main<0?0:stance[elements[s.dao.main]][5])
+   return active().reduce((n,i)=>kind(i)===2?n+amount(i,s.dao.books[i]):n,s.dao.main<0?0:stance[elements[s.dao.main]][5])
  }
- const regenName=()=>active().includes(2)?names[2]:names[s.dao.main];
+ const regenName=()=>active().filter(i=>kind(i)===2).map(i=>names[i]).join(' & ')||names[s.dao.main];
  function combat(b,i,m,hit,factor){
    const turn=Clash.state(b).hero;
    const notes=m.notes=[],weapon=vs(b),strike=i!==3&&hit>0;
    for(const j of active()){
-     const n=amount(j,s.dao.books[j]);let used=true;
-     if(j===0&&strike&&!b.firstDao)hit=Math.floor(hit*n);
-     else if(j===1)continue;
-     else if(j===2)continue;
-     else if(j===3&&i===2)hit+=Math.floor(hit*n/100);
-     else if(j===4&&turn%2===1)hit+=n;
-     else if(j===5&&strike)m.drain=(m.drain||0)+n/100;
+     const n=amount(j,s.dao.books[j]),k=kind(j);let used=true;
+     if(k===0&&strike&&!b.firstDao)hit=Math.floor(hit*n);
+     else if(k===3&&i===2)hit+=Math.floor(hit*n/100);
+     else if(k===4&&turn%2===1)hit+=n;
+     else if(k===5&&strike)m.drain=(m.drain||0)+n/100;
+     else if(k===9&&strike&&!b.firstDao)hit+=n;
+     else if(strike&&(k===6&&turn%3===2||k===7&&2*s.hp<=s.max||k===8&&2*b.hp<=b.max||k===10&&i===0||k===11&&b.firstDao))hit+=Math.floor(hit*n/100);
      else used=false;
      if(used)notes.push('Công pháp '+names[j])
    }
@@ -359,7 +378,7 @@ const Dao=(()=>{
    if(id==='system'&&here()){system();return true}
    if(Desk.is('bag')||Desk.is('manual')){
      if(id==='bookFocus'&&active().includes(i)){focus(i);render();return true}
-     if(id==='bookInspect'&&dlg.open&&modal==='bookShelf'){dlg.close();Desk.go('tab-wander');return true}
+     if(id==='bookInspect'&&dlg.open&&modal==='bookShelf'){dlg.close();Desk.go('tab-guild');return true}
      if(id==='bookShelf'){shelf();return true}
      if(id==='bookElements'&&active().includes(i)){elementsPreview(i);return true}
      if(id==='bookRanks'&&owned().includes(i)){rankPreview(i);return true}
@@ -427,6 +446,6 @@ const Dao=(()=>{
    if(id==='bookPay'&&returnRaise)inspect(i);
    return true
  }
- return {grades,caps,ranks,haloGoal,defense,regen,regenName,go,init,year,valid,heirloom,owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
+ return {grades,caps,ranks,haloGoal,defense,regen,regenName,go,init,year,valid,artIndex:i=>kind(i)%6,preview:i=>element(i)+' · '+detail(i,{g:0,r:0}),owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
 })();
 

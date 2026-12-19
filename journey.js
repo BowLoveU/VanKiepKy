@@ -75,7 +75,7 @@ const Stock=(()=>{
    const n=second?4:6;
    return `<span class="gearIcon painted17 ${second?'second17':''}" aria-hidden="true" style="background-position:${i%n*100/(n-1)}% ${Math.floor(i/n)*100/(n-1)}%"></span>`
  }
- const bookArt=i=>painted(i+30);
+ const bookArt=i=>painted(Dao.artIndex(i)+30);
  const ringIcon=g=>g?painted(23+g):painted(11,true);
  function supply(name){
    const a=wares.findIndex(w=>w[0]===name);if(a>=0)return wareArt(a);

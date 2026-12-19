@@ -10,7 +10,7 @@ const Receipt=(()=>{
  function blocked(id){
    if(mode==='play'&&s?.wander?.scene24&&alive()&&!s.battle&&!pending())
      return !['wildPick','wanderPick','pledge','sound','theme','full','help','close'].includes(id);
-   return pending()&&!['finishOutcome','confirmOutcome','revealRoll','confirmFight','close','sound','theme','full'].includes(id)
+   return pending()&&!['finishOutcome','breakAfterRetreat','confirmOutcome','revealRoll','confirmFight','close','sound','theme','full'].includes(id)
  }
  const scroll=()=>['.deskBody','.paper','.routeScroll21'].map(sel=>app.querySelector(sel)?.scrollTop||0);
  function begin(id){
@@ -47,6 +47,7 @@ const Receipt=(()=>{
    return t
  }
  const signed=n=>(n>0?'+':'')+n;
+ const retreatReady=x=>x?.retreat32===true&&alive()&&!s.battle&&s.level<6&&Life.retreatFull()&&!Road.compulsory();
  function html(x,compact=false){
    const groups=new Map(),prose=[],misc=[],items=[];
    const add=(label,n,detail)=>{
@@ -85,35 +86,20 @@ const Receipt=(()=>{
        }else misc.push(p)
      }
    }
-   const story=prose.flatMap(Reading.lines).map(p=>'<p class="telling17">'+Reading.inline(p,true)+'</p>').join('');
+   const story=prose.flatMap(Reading.lines).map(p=>'<p class="telling17">'+Reading.inline(p)+'</p>').join('');
    const block=(k,list)=>list.length?'<div class="notes21"><b>'+k+'</b><span>'+[...new Set(list)].map(p=>Reading.inline(p)).join(' · ')+'</span></div>':'';
    const order=['Tu vi','Kinh nghiệm','Sinh lực','Linh thạch'];
    const rows=Array.from(groups).sort(([a],[b])=>(order.indexOf(a)+5)%5-(order.indexOf(b)+5)%5).map(([name,g])=>'<details><summary>'+esc(name)+' <strong class="'+(g.n<0?'minus21':'')+'">'+signed(g.n)+'</strong></summary>'+g.rows.map(row=>'<div>'+esc(row)+'</div>').join('')+'</details>').join('');
    if(compact)return '<div class="receipt21 combat21">'+dice+story+(rows?'<div class="totals21">'+rows+'</div>':'')+block('Vật phẩm',items)+block('Ghi chú',misc)+'</div>';
+   const canBreak=retreatReady(x);
    return `<section class="receipt21" ><small>${icon('book')} ${esc(Road.at())}　·　${s.age} tuổi</small><h2>${esc(x.t)}</h2>${x.break32?Stage27.effect(x.break32):''}${dice}${story}
      ${rows?'<div class="totals21">'+rows+'</div>':''}${block('Vật phẩm',items)}${block('Ghi chú',misc)}
-     ${btn('finishOutcome',x.guard32?'Đối mặt hộ vệ':'Xác nhận','next','primary')}</section>`
+     ${canBreak?'<p>Tu vi đã đầy. Bế quan dừng tại đây, hãy đến Đột phá.</p>'+btn('breakAfterRetreat','Đột phá','mountain','primary'):''}
+     ${btn('finishOutcome',x.guard32?'Đối mặt hộ vệ':canBreak?'Để sau':'Xác nhận','next',canBreak?'':'primary')}</section>`
  }
- // One timeline across paragraphs and reward groups. Animations never change the saved outcome.
  function reveal(){
    const panel=app.querySelector('.receipt21');
-   if(!panel||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   const words=panel.querySelectorAll('.telling17 i');
-   const groups=panel.querySelectorAll('.totals21 details,.notes21');
-   const confirm=panel.querySelector('[data-do=finishOutcome]')||app.querySelector('.confirmFight18');
-   const gap=Math.min(30,800/Math.max(1,words.length-1));
-   words.forEach((word,i)=>word.style.setProperty('--at',Math.round(gap*i)+'ms'));
-   const start=words.length?Math.round(gap*(words.length-1))+165:40;
-   const step=Math.min(105,Math.round(560/Math.max(1,groups.length)));
-   panel.style.setProperty('--line-start',start+'ms');
-   groups.forEach((item,i)=>item.style.setProperty('--at',(start+i*step)+'ms'));
-   if(confirm)confirm.style.setProperty('--at',(start+groups.length*step)+'ms');
-   const container=panel.closest('.duelBox')||panel;
-   container.classList.add('revealing211');
-   // Clicking the narrative or blank space skips the reveal without confirming the turn.
-   container.addEventListener('click',e=>{
-     if(!e.target.closest('button,summary,details,a'))container.classList.remove('revealing211')
-   });
+   if(panel)Reading.result(panel,s.victory18||s.outcome16)
  }
- return {begin,blocked,refuse,remember,restore,target,html,reveal}
+ return {begin,blocked,refuse,remember,restore,target,html,reveal,retreatReady}
 })();

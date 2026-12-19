@@ -45,6 +45,10 @@ const Ritual=(()=>{
  // dc is the minimum total in existing saves. Convert bonuses into a single
  // threshold on the raw die so equality always fails, even after a reload.
  const threshold=(dc,value)=>Math.max(0,dc-1-value);
+ const risk=base=>{
+   const damage=s.level===0?Math.min(base,Math.floor(s.max/2)):base;
+   return {damage,warning:' · Trượt mất '+damage+' máu'+(damage>=s.hp?' (có thể tử vong)':'')}
+ };
  const hint=chance=>'Gieo trên '+(100-chance)+' để đạt';
  function test(chance,sample=rand(100)){
    // Mirror the zero-based stream so an existing seeded encounter keeps its outcome.
@@ -78,6 +82,8 @@ const Ritual=(()=>{
    const ceiling=r.size,pct=x=>100*x/ceiling;
    const host=(returnRoam||thunder)&&app.querySelector('.paper')||dlg;
    if(!resuming&&host!==dlg&&s.outcome16){
+     // The result only becomes readable after the die animation has been dismissed.
+     Reading.deferResult(s.outcome16);
      s.outcome16.roll212={dc:r.dc,value:r.value,face:r.face,title,attr,stat:r.stat??r.value*2,thunder};save()
    }
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -186,6 +192,6 @@ const Ritual=(()=>{
    const {cards,rest}=unpack(text,label);
    return cards+esc(rest)
  }
- return {validRoll,resumeRoll,reset,ready,orb,go,showRoll,result,sides,chance,unpack,report,test,hint,threshold,summary}
+ return {risk,validRoll,resumeRoll,reset,ready,orb,go,showRoll,result,sides,chance,unpack,report,test,hint,threshold,summary}
 })();
 

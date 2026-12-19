@@ -1,10 +1,61 @@
 'use strict';
+function changeReputation(delta){
+ const before=s.reputation??0;
+ s.reputation=Math.max(-100,Math.min(100,before+delta));
+ return s.reputation-before
+}
+const Admission=(()=>{
+ // Indices follow the saved order of each campaign's factions. Zero admits all paths.
+ const rules=[
+   [0,1,1,-1,1,1,0,1,-1,-1],
+   [0,1,-1,1,0,-1,0,-1,0,1,1,-1],
+   [0,1,0,-1],
+   [0,1,-1,0,1,1,1,0,0,-1,1,0,-1,1,-1,-1]
+ ];
+ const book=i=>[6,16,44,28][s.campaign||0]+i;
+ const rule=i=>rules[s.campaign||0][i];
+ const path=n=>n>0?'Chính đạo':n<0?'Ma đạo':'Trung lập';
+ const label=i=>rule(i)?'Chỉ tuyển '+path(rule(i)):'Không xét chính ma';
+ const status=()=>'Thanh danh '+(s.reputation>0?'+':'')+s.reputation+' · '+path(s.reputation);
+ const lock=i=>rule(i)&&Math.sign(s.reputation)!==rule(i)?'Cần thanh danh '+(rule(i)>0?'dương':'âm')+' để dự thi.':'';
+ const stat=i=>wMode()?[1,2,0,5][i]:Orders.schoolStat(i);
+ const trials=['Gánh đỉnh đồng lên trăm bậc đá','Vượt cầu dây trước khi chuông dứt','Dẫn khí qua chín huyệt','Giải mật ngữ trên bia đá','Tìm sinh môn giữa mê trận','Phân biệt tiếng chuông trong ảo cảnh'];
+ const chance=i=>Math.min(95,35+Stats.values()[stat(i)]*4);
+ const exam=i=>trials[stat(i)]+' · '+Stats.names[stat(i)]+' '+Stats.values()[stat(i)]+' · '+chance(i)+'% đỗ. Trượt mất 50 máu, giữ lại ít nhất 1. Mỗi lần thi tốn 1 năm.';
+ const info=i=>label(i)+' · '+status()+'. Bí kíp '+Dao.names[book(i)]+' ('+Dao.preview(book(i))+'). Đổi tại Thông tin với '+Orders.bookFee+' '+(wMode()?'công trạng':'cống hiến')+'. '+(lock(i)||exam(i));
+ function test(i){
+   if(lock(i))return null;
+   const roll=Ritual.test(chance(i)),loss=roll.win?0:Math.min(50,Math.max(0,s.hp-1));
+   return {win:roll.win,loss,text:trials[stat(i)]+'. '+roll.text+(roll.win?' Đỗ khảo hạch.':' Chưa đạt. Rèn thêm '+Stats.names[stat(i)]+' rồi trở lại.')}
+ }
+ function card(i,description=''){
+   const blocked=lock(i),j=stat(i),id=book(i);
+   return `<div class="admission33">
+    <p>${esc(label(i))} · ${esc(status())}</p>
+    ${description?'<p>'+esc(description)+'</p>':''}
+    <section><b>${icon('book')} ${esc(Dao.names[id])}</b>
+     <span>${esc(Dao.preview(id))}</span><small>Đổi tại Thông tin · ${Orders.bookFee} ${wMode()?'công trạng':'cống hiến'}</small></section>
+    <section><b>${icon('hall')} Khảo hạch nhập môn</b>
+     <span>${trials[j]}</span><small>${Stats.names[j]} ${Stats.values()[j]} · ${chance(i)}% đỗ · 1 năm</small>
+     <small>Trượt mất 50 máu, còn ít nhất 1 máu.</small></section>
+    ${blocked?'<p class="gate33">'+esc(blocked)+'</p>':''}
+   </div>`
+ }
+ function bar(){
+   const n=s.reputation;
+   return '<section class="repute33"><b>'+status()+'</b><div class="scale33" aria-hidden="true"><i style="left:'+((100+n)/2)+'%"></i></div><small>−100 Ma đạo　·　0 Trung lập　·　+100 Chính đạo</small></section>'
+ }
+ function ways(){
+   return bar()+'<div class="ways33">'+btn('oPath:1','Hộ tống dân làng · +5 thanh danh','hall','',s.reputation>=100)+btn('oPath:0','Đòi nợ thuê · −5 thanh danh','coin','',s.reputation<=-100)+'</div>'
+ }
+ return {label,status,lock,book,info,test,card,ways}
+})();
 // The four political factions in Tứ Châu keep their existing diplomacy and succession rules.
 const Orders=(()=>{
  const ranks=['Tán tu','Ngoại môn','Nội môn','Chấp sự','Chưởng môn'];
  const thresholds=[0,72,180,360],fees=[0,32,80,160],bookFee=64,pillFee=20;
  const oldMin=[0,24,66,126];
- // Name, home, attribute, manual, duty, story, principle, badge.
+ // Name, home, attribute, crafting specialty, duty, story, principle, badge.
  const village=[
   ['Thính Vân',1,3,1,'Chép kinh trên đỉnh núi','Ngươi đối chiếu những chữ nhòe trong kinh với tiếng chuông ngân từ đáy hồ.','Giữ ký ức của làng trong từng trang kinh.','book'],
   ['Hội Đèn Sông',0,1,4,'Dẫn đò qua bãi cạn','Đèn treo dọc bờ soi rõ lối về cho chuyến đò cuối.','Giữ đường sông, đưa người lạc trở về.','compass']
@@ -62,11 +113,14 @@ const Orders=(()=>{
  const legacy=()=>!s.campaign&&(s.sect===1||s.sect===2)?s.sect-1:-1;
  const get=()=>s.order20;
  function init(){
-   if(!s||wMode())return;
+   if(!s)return;
+   s.reputation??=0;
+   if(wMode())return;
    if(ownerRun!==s){ownerRun=s;schoolFilter=-1}
    if(!get()||(!s.campaign&&get().id<2&&get().id!==legacy()))s.order20=blank(legacy());
  }
  function valid(r){
+   if(r.reputation!==undefined&&(!Number.isInteger(r.reputation)||Math.abs(r.reputation)>100))return false;
    const n=r.campaign===3?Free.sites.length:4,g=r.order20;
    if(r.places20!=null&&(!Array.isArray(r.places20)||r.places20.length>n||new Set(r.places20).size!==r.places20.length||!r.places20.every(i=>sane(i,n))))return false;
    if(g==null)return true;
@@ -124,10 +178,10 @@ const Orders=(()=>{
    const head='<div class="sectionHead"><h2>Tông môn</h2><small>'+Road.at()+' · '+s.age+' tuổi</small></div>';
    if(!a){
     const choices=list().map((data,i)=>({data,i})).filter(({data})=>schoolFilter<0||data[2]===schoolFilter);
-    return head+`<div class="filterSchools">${['Tất cả',...Stats.names].map((v,j)=>'<button data-do="oFilter:'+(j-1)+'" aria-pressed="'+(schoolFilter===j-1)+'">'+v+'</button>').join('')}</div>
-    <p class="orderHint">${choices.length} môn phái · Bấm để xem môn quy trước khi bái sư.</p>
-    <div class="schools21">${choices.map(({data:[name,site,j,book,duty,story,motto,ic],i})=>
-     `<button data-do="oJoin:${i}"><div class="schoolPic ${['atlas','tidePic','rooms','atlas'][Math.floor(i/4)]} l${(i+Math.floor(i/4))%4}"><small>${towns[site]}</small><b>${icon(ic)}${name}</b></div><div class="schoolText"><span>${motto}</span><strong>${Stats.names[j]} +1 · ${Dao.names[book]} (Công pháp)</strong></div></button>`).join('')}</div>`
+    return head+Admission.ways()+`<div class="filterSchools">${['Tất cả',...Stats.names].map((v,j)=>'<button data-do="oFilter:'+(j-1)+'" aria-pressed="'+(schoolFilter===j-1)+'">'+v+'</button>').join('')}</div>
+    <p class="orderHint">${choices.length} môn phái · Chọn một phái để xem bí kíp và điều kiện khảo hạch.</p>
+    <div class="schools21">${choices.map(({data:[name,site,j,,,,motto,ic],i})=>
+     `<button data-do="oJoin:${i}"><div class="schoolPic ${['atlas','tidePic','rooms','atlas'][Math.floor(i/4)]} l${(i+Math.floor(i/4))%4}"><small>${towns[site]}</small><b>${icon(ic)}${name}</b></div><div class="schoolText"><span>${motto}</span><strong>${Stats.names[j]} +1 · ${Dao.names[Admission.book(i)]}</strong><span class="rule33">${Admission.label(i)}${Admission.lock(i)?' · Chỉ xem':''}</span></div></button>`).join('')}</div>`
    }
    const q=g.parcel||route(),ready=q.to===Road.here(),n=thresholds[g.rank],eligible=promotion();
    return `<small class="sectHome21">Đại điện · ${towns[a[1]]}　·　${g.jobs} nhiệm vụ đã xong</small><div class="orderTasks">
@@ -139,7 +193,16 @@ const Orders=(()=>{
    </div><div class="orderLine">${btn('oLeave','Rời phái','back','plain')}</div>`
  }
  function go(id,i,ask){
-   if(!id.startsWith('o')||!['oFilter','oJoin','oLeave','oWork','oStudy','oRank','oBook','oPill','oTake','oDeliver','oBuild'].includes(id))return false;
+   if(id==='oPath'){
+     if(!Desk.is('guild')||dlg.open||Road.compulsory()||s.outcome16||s.victory18||s.battle||!alive()||(wMode()?s.w.guild.rank:get().rank)||![0,1].includes(i))return true;
+     const run=s,title=i?'Hộ tống dân làng':'Đòi nợ thuê',body=i?'Đưa người già và trẻ nhỏ qua đường núi có sơn tặc.':'Đứng về phía chủ nợ, ép dân nghèo giao thóc.';
+     ask(title,body+' Thanh danh '+(i?'+5':'−5')+'. '+Admission.status()+'.','Nhận việc · 1 năm',()=>{
+       if(run!==s||!Desk.is('guild')||Road.compulsory())return;
+       const delta=changeReputation(i?5:-5);
+       Life.year(title,body+' Thanh danh '+(delta>0?'+':'')+delta+' · '+Admission.status()+'.',{});Desk.refresh(true)
+     });return true
+   }
+   if(!id.startsWith('o')||!['oFilter','oJoin','oLeave','oWork','oStudy','oRank','oPill','oTake','oDeliver','oBuild'].includes(id))return false;
    if(wMode()||!Desk.is('guild')||Road.compulsory()||s.victory18||dlg.open)return true;
    const g=get(),a=list()[g.id];
    const done=(title,story,e)=>{Life.year(title,story,e);Desk.refresh(true)};
@@ -148,11 +211,15 @@ const Orders=(()=>{
    if(!a){
      if(id==='oFilter'&&sane(i+1,7)){schoolFilter=i;render();return true}
      if(id==='oJoin'&&list()[i]){
-       const [name,place,j,book,duty,,motto]=list()[i];
-       confirm('Bái nhập '+name+'?',motto+' Đại điện ở '+Road.all()[place]+'. '+Stats.names[j]+' +1 mỗi bậc. Làm nhiệm vụ “'+duty+'” để tích cống hiến. Dùng '+bookFee+' điểm đổi '+Dao.names[book]+' (Công pháp). Rời phái sẽ mất chức vị và điểm đã tích.','Bái sư · 1 năm',()=>{
+       const [name,place,j,,duty,,motto]=list()[i];
+       const desc=motto+' Đại điện ở '+Road.all()[place]+'. '+Stats.names[j]+' +1 mỗi bậc. Nhiệm vụ “'+duty+'”.';
+       ask(name,'',Admission.lock(i)?null:'Dự thi · 1 năm',()=>{
+         if(g!==get()||g.rank||Road.compulsory()||!Desk.is('guild'))return;
+         const trial=Admission.test(i);if(!trial)return;
+         if(!trial.win)return done('Trượt khảo hạch · '+name,trial.text,{hp:-trial.loss});
          s.order20=blank(i);if(!s.campaign)s.sect=i<2?i+1:0;
-         done('Bái nhập '+name,'Ngươi nhận lệnh bài ngoại môn. '+Stats.names[j]+' +1.',{})
-       })
+         done('Bái nhập '+name,trial.text+' Ngươi nhận lệnh bài ngoại môn. '+Stats.names[j]+' +1.',{})
+       },Admission.card(i,desc))
      }
      return true
    }
@@ -169,9 +236,9 @@ const Orders=(()=>{
      const q=route();confirm('Đưa thư đến '+Road.all()[q.to]+'?', 'Giao tại mục Tông môn chậm nhất năm '+q.due+' tuổi. Nhận 18 cống hiến và '+income(44)+' linh thạch. Nếu trễ hạn sẽ mất tối đa 4 cống hiến.','Nhận thư',()=>{g.parcel=q;quick('Nhận thư','Đến '+Road.all()[q.to]+' rồi mở Tông môn để giao thư.')})
    }
    if(id==='oDeliver'&&g.parcel?.to===Road.here()&&s.age<=g.parcel.due){g.parcel=null;earn(18);g.jobs++;quick('Đã giao thư','+18 cống hiến · '+apply({coin:44}))}
-   if(id==='oBook'&&g.credit>=bookFee&&!Dao.owned().includes(a[3])){g.credit-=bookFee;quick('Tàng thư các',Dao.findBook(a[3]))}
+
    if(id==='oPill'&&g.credit>=pillFee){g.credit-=pillFee;quick('Đổi linh đan',apply({pill:1}))}
    return true
  }
- return {progress,bookFee,pillFee,schoolBook:()=>list()[get().id][3],promotion,near:i=>wMode()?[Guild.leading(i).name]:list().filter(x=>x[1]===i).map(x=>x[0]),ownerName:()=>list()[get().id][0],init,valid,status,annual,boost,panel,side,go,owner,target,ranks};
+ return {progress,bookFee,pillFee,schoolStat:i=>list()[i][2],specialty:()=>list()[get().id][3],schoolBook:()=>Admission.book(get().id),promotion,near:i=>wMode()?[Guild.leading(i).name]:list().filter(x=>x[1]===i).map(x=>x[0]),ownerName:()=>list()[get().id][0],init,valid,status,annual,boost,panel,side,go,owner,target,ranks};
 })();

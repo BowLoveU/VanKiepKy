@@ -104,7 +104,8 @@ const Life=(()=>{
  function branches(row){
    const c=s.chron,wait=c.due-s.age,ready=pending(),canBreak=Notices.realmReady();
    const meet=c.oath===1;
-   return (Fate.notice()?row('tab-heart','Tình duyên · '+Fate.notice(),'Một lựa chọn có thể thay đổi cả kiếp này','pair','Hồi đáp',false,'event212'):'')+
+   const meeting=Fate.notice()||Fate.otherNotice();
+   return (meeting?row('tab-heart','Tình duyên · '+meeting,'Những người ngươi đã gặp','pair','Hồi đáp',false,'event212'):'')+
      row('tab-wander','Du ngoạn giang hồ',Wander.hint(),'compass','1 năm',false,'prominent')+
      row('tab-train','Tu hành',canBreak?'Đã đủ tu vi để đột phá':'Bế quan, dưỡng thương, rèn căn cốt','leaf',canBreak?'Đột phá':'Vào tu luyện',false,canBreak?'event212':'')+
      (c.oath?row('tab-oath','Hẹn ước', 'Lạc Ninh · Thư dưới gốc mai'+(meet?' · '+c.due+'–'+(c.due+2)+' tuổi':''),'book',meet?(ready?'Đã tới hẹn':('Còn '+wait+' năm')):oaths[c.oath],false,'promise24'+(ready?' event212':'')):'')
@@ -154,6 +155,12 @@ const Life=(()=>{
    }).join('')+'</div><br>'+btn('tab-train','Về tu hành','back')
  }
  // Preview known deadlines and current rates without running a year or consuming RNG.
+ const retreatFull=()=>s.xp>=Stage27.need();
+ function retreatBlocked(){
+   if(!retreatFull())return false;
+   notify(s.level===6?'Đã đạt kỳ cuối.':'Đã đầy tu vi. Hãy đột phá trước khi bế quan.');
+   return true
+ }
  function confirmTraining(count,run,manual=null){
    if(count<5){run();return}
    const owner=s,start=s.age,c=s.chron,limit=Stage27.need()-s.xp,notes=[];
@@ -182,7 +189,7 @@ const Life=(()=>{
    if(s.w?.cargo&&years>=s.w.cargo.left)notes.push('Trễ chuyến hàng, mất tiền đặt cọc.');
    if(q.busy)notes.push('Nhiệm vụ Hệ thống đến hạn năm '+q.due+' tuổi, có thể bị phạt nếu chưa xong.');
    if(Haven.imminent())notes.push('Qua năm sẽ gặp kiếp nạn Phúc địa. Có thể dựng trận trước.');
-   if(Fate.notice())notes.push('Lời mời tình duyên vẫn chờ ngươi hồi đáp.');
+   if(Fate.notice()||Fate.otherNotice())notes.push('Lời mời tình duyên vẫn chờ ngươi hồi đáp.');
    if(end>=Stats.life())notes.push('Hết thọ nguyên trong năm tới. Kiếp này sẽ kết thúc.');
    const description='Dự kiến +'+gain+' tu vi sau '+years+' năm ('+start+' → '+end+' tuổi).'+
     (manual?' Mỗi bộ đang luyện nhận khoảng '+manual.perYear+' kinh nghiệm/năm, đến khi đủ đột phá.':'')+
@@ -215,16 +222,22 @@ const Life=(()=>{
      c.study[i]++;yearOf('Rèn '+Stats.names[i],Stats.names[i]+' +1.',{coin:-cost,xp:14});Desk.refresh(true);return true
    }
    if(id==='retreat'&&[3,5,10].includes(i)){
+    if(retreatBlocked())return true;
     confirmTraining(i,()=>{
-    let old=s.age,points=s.xp;
-    for(let j=0;j<i&&alive();j++){
-     if(wMode()){s.w.area='train';wWork('train').options[0].cmd()}
-     else if(seaMode())voyageYear('Bế quan','Gió biển tắt dần.',{xp:study(),pill:Number(s.path===1)});
-     else action(0);
-     if(Road.compulsory()||Dao.justResolved()||crossing()||s.xp>=Stage27.need()&&points<Stage27.need()||s.age>=Stats.life()-1)break;
-    }
-    if(alive())log('Xuất quan · '+(s.age-old)+' năm','Tu vi '+(s.xp>=points?'+':'')+(s.xp-points)+'. '+(crossing()?'Có tin mới, ngươi có thể xem hoặc tiếp tục tu luyện.':'Động phủ lại đón ánh sáng.'));
-    Desk.refresh(s.age>old)
+     if(retreatBlocked())return;
+     const old=s.age,points=s.xp;
+     for(let j=0;j<i&&alive();j++){
+       const start=s.age;
+       if(wMode()){s.w.area='train';wWork('train').options[0].cmd()}
+       else if(seaMode())voyageYear('Bế quan','Gió biển tắt dần.',{xp:study(),pill:Number(s.path===1)});
+       else action(0);
+       if(s.age===start||retreatFull()||Road.compulsory()||Dao.justResolved()||crossing()||s.age>=Stats.life()-1)break;
+     }
+     if(alive()&&s.age>old){
+       const delta=s.xp-points;
+       log('Xuất quan · '+(s.age-old)+' năm','Tu vi '+(delta>=0?'+':'')+delta+'. '+(retreatFull()?'Đã đầy tu vi.':crossing()?'Có tin mới, ngươi có thể xem hoặc tiếp tục tu luyện.':'Động phủ lại đón ánh sáng.'));
+     }
+     Desk.refresh(s.age>old)
     });return true
    }
    return false
@@ -234,5 +247,5 @@ const Life=(()=>{
    let v=tab==='oath'?['Lạc Ninh','Ngươi có nhớ tiếng khánh ngày đó không? Chúng ta khi ấy sợ mình chẳng thể tự quyết chuyện gì. Giờ thì ngay cả việc có về đây hay không cũng do ngươi chọn.']:tab==='study'?['Người giữ sân','Hôm qua ta thấy con chạy khắp bờ suối để đuổi theo bóng mình. Thử bước chậm lại xem. Khi mặt nước lặng, con sẽ nhìn thấy chỗ đặt chân.']:tab==='wander'?['Kẻ dẫn đường','Từng có người bỏ cả gia tài chỉ để tìm một vòng hào quang. Ta lại thấy nó hiện ra trên vai một khách lỡ đường. Chọn cách đi của mình, rồi xem trời đất đáp lời.']:null;
    return v?'<div class="speaker"><div><b>'+v[0]+'</b><p>“'+v[1]+'”</p></div></div>':''
  }
- return {exercise,exercised,epilogue,voice,init,valid,year:yearOf,advance,rematchEnd,settings,go,extend,extension,lines,upcoming,crossing,pending,branches,ribbon,school,oath,outcome,confirmTraining};
+ return {exercise,exercised,epilogue,voice,init,valid,year:yearOf,advance,rematchEnd,settings,go,extend,extension,lines,upcoming,crossing,pending,branches,ribbon,school,oath,outcome,confirmTraining,retreatFull,retreatBlocked};
 })();

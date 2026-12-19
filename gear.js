@@ -281,7 +281,7 @@ const Gear=(()=>{
    return `<section class="bio17">
     <div class="bioHead17"><div><small>${Road.at()}　·　${s.age} / ${Stats.life()} tuổi</small>
     <h3>${origins[s.origin][0]} · ${Glossary.mark('realm',Stage27.title())}</h3>
-    <div>${s.gender?esc(s.gender)+' · ':''}Tộc ${races[s.race??0]} · ${paths[s.path][0]} · ${roots[s.root][0]} linh căn</div></div>
+    <div>${s.gender?esc(s.gender)+' · ':''}Tộc ${races[s.race??0]} · ${paths[s.path][0]} · ${roots[s.root][0]} linh căn</div><div>${Admission.status()}</div></div>
     <div class="bioBooks17">${books.map(i=>Stock.bookArt(i)).join('')}<div><small>Công pháp</small><b>${books.map(i=>Dao.names[i]).join(' · ')||'Chưa học'}</b></div></div></div>
     ${attributeChart(Stats.values(),mods())}<div class="gearSection"><h3>Hành trang</h3><small>${esc(home)}</small></div>
     <div class="gearStash">${stash.map(([k,v])=>`<div><span>${Glossary.resource(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
@@ -310,9 +310,9 @@ const Gear=(()=>{
  function panel(){
    const v=Stats.values(),m=mods(),b=bonus(),n=Stage27.last()&&s.xp===Stage27.need()?0:Stage27.need(),cost=breakCost();
    const lock=!alive()||!!s.battle,block=Stage27.block(),main=s.dao.main,hasBook=Dao.owned().length>0;
-   const next=block?(main<0?(hasBook?'Chọn một bí kíp để bắt đầu tu luyện.':'Tìm bí kíp khi du ngoạn để học công pháp.'):'Công pháp đã chạm giới hạn cảnh giới.'):
+   const next=block?(main<0?(hasBook?'Chọn một bí kíp để bắt đầu tu luyện.':'Vào tông môn, tích điểm đổi bí kíp hoặc tìm Đại cơ duyên.'):'Công pháp đã chạm giới hạn cảnh giới.'):
     !n?'Đã đạt cảnh giới cao nhất.':s.xp<n?'Cần thêm '+(n-s.xp)+' tu vi để đột phá.':s.hp<=cost?'Hồi sinh lực trước khi đột phá.':'Đã đủ tu vi để đột phá.';
-   const action=block?btn(main<0&&!hasBook?'tab-wander':'dao',main<0?(hasBook?'Học công pháp':'Du ngoạn giang hồ'):'Nâng phẩm','book','primary',lock):
+   const action=block?btn(main<0&&!hasBook?'tab-guild':'dao',main<0?(hasBook?'Học công pháp':'Xem tông môn'):'Nâng phẩm','book','primary',lock):
     n&&s.xp<n?btn('tab-train','Tu hành','mountain','primary',lock):n&&!Stage27.last()?btn('level',(Haven.active()?'Thăng Phúc địa':Stage27.thunder()?'Độ kiếp':'Đột phá')+' · −'+cost+' máu','mountain','primary',lock||s.hp<=cost||!!s.w?.marks||!!s.sea?.marks):'';
    return `<div class="sectionHead"><h2>Nhân vật</h2><small>${icon('pin')} ${Road.at()} · ${Glossary.mark('age',s.age+' / '+Stats.life()+' tuổi')}</small></div>
     <div class="identity"><div><b>${Glossary.mark('realm',Stage27.title())} · ${paths[s.path][0]}</b><small>${s.gender?esc(s.gender)+' · ':''}${races[s.race??0]} tộc · ${roots[s.root][0]} linh căn${s.campaign?' · '+professions[s.job][0]:''} · ${main<0?'Chưa học công pháp':Dao.names[main]}</small></div>${btn('profile','Mô tả','person','bioBtn17')}</div>

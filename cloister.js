@@ -153,7 +153,7 @@ const Cloister=(()=>{
    const row=(n,letter)=>'<span class="hallBadge">'+icon(letter)+' '+n+'</span>';
    if(x.page===5){
      const info=wMode()?'<div class="orderHead"><div><h3>'+Guild.page().title+'</h3><span>Uy tín nội môn '+g.standing[g.member]+' · '+g.served+' việc đã xong</span></div><div><b>'+points()+'</b> công trạng</div></div>':Orders.progress();
-     const local=wMode()?g.member:Orders.schoolBook();
+     const local=wMode()?Admission.book(g.member):Orders.schoolBook();
      const goods=[
        ['Linh đan ×1',Orders.pillFee,0,()=>apply({pill:1})],
        ['Vật tư ×12',12,0,()=>{s.haven.store[0]+=12;return 'Kho Phúc địa · Vật tư +12'},!Haven.active()&&'Mở Phúc địa ở bậc 3/7'],
@@ -175,8 +175,8 @@ const Cloister=(()=>{
          quick('Đổi thưởng · '+label,receive()+' · Đã dùng '+price+'.')
        }),!!locked||!!owned||points()<cost||s.coin<coin)
      };
-     const books=Dao.names.map((n,i)=>offer(i+10,[n+(i===local?' · Bản môn':''),i===local?Orders.bookFee:96,0,()=>Dao.findBook(i),false,Dao.owned().includes(i)]));
-     const specialties=wMode()?[[1,7],[2,4],[0,1],[3,6]][g.member]:[[0,1],[1,2],[2,4],[3,6],[1,7],[0,6]][local];
+     const books=[offer(local+10,[Dao.names[local]+' · Bản môn',Orders.bookFee,0,()=>Dao.findBook(local),false,Dao.owned().includes(local),Dao.preview(local)])];
+     const specialties=wMode()?[[1,7],[2,4],[0,1],[3,6]][g.member]:[[0,1],[1,2],[2,4],[3,6],[1,7],[0,6]][Orders.specialty()];
      const plans=Gear.plans().filter(id=>specialties.includes(Gear.plan(id).type)&&!s.pack.plans.includes(id)).map(id=>{
        const {name,grade,detail}=Gear.plan(id);
        return offer(100+id,[name,[6,12,22,36][grade],0,()=>Gear.learn(id),false,false,detail])
@@ -184,7 +184,7 @@ const Cloister=(()=>{
      return info+'<div class="orderLine"><b>Kho phái '+x.stock+' · Lòng người '+x.spirit+'/100</b><span>'+x.jobs+' ủy thác · '+x.cups+' lần đoạt khôi</span></div>'+
       heading('Đổi thưởng','Đang có '+points()+' '+unit()+' và '+s.coin+' linh thạch. Đổi không tốn năm. '+(wMode()?'Hãy để dành công trạng để thăng chức.':'Tiêu cống hiến vẫn giữ nguyên công trạng.'))+
       cards(goods.map((v,i)=>offer(i,v)).join(''))+heading('Bản vẽ bản môn',school()+' chuyên về '+specialties.map(k=>Gear.groups[k].toLowerCase()).join(' và ')+'. Bản vẽ đã học vẫn dùng được khi rời phái.')+
-      (plans.length?cards(plans.join('')):'<p>Đã học đủ bản vẽ của phái.</p>')+heading('Tàng thư các','Bí kíp bản môn được ưu đãi. Công pháp đã đổi vẫn thuộc về ngươi khi rời phái.')+cards(books.join(''))
+      (plans.length?cards(plans.join('')):'<p>Đã học đủ bản vẽ của phái.</p>')+heading('Tàng thư các','Mỗi phái chỉ truyền một bí kíp cho đệ tử. Công pháp đã đổi vẫn thuộc về ngươi khi rời phái.')+cards(books.join(''))
    }
    if(x.page===1){
      if(!x.task)return heading('Bảng treo thưởng','Nhận một việc, chuẩn bị rồi chọn cách giải quyết. Nhận việc và chuẩn bị không mất năm. Hoàn thành được tính vào nhiệm vụ thăng chức.')+
@@ -202,12 +202,13 @@ const Cloister=(()=>{
       heading('Chọn phương án · 1 năm','Thất bại vẫn nhận 2 '+unit()+', lòng người giảm 4. Nếu để quá hạn, lòng người giảm 6.')+
       cards([0,1].map(k=>{
        const [title,type,body]=job[k+3],chance=odds(x,j,k),n=k?22:14,m=k?18:12;
-       return action(k,title+' · '+chance+'%',Ritual.hint(chance)+' · '+duties[type][0]+' · +'+n+' '+unit()+' · Kho +'+m+' · '+gains(reward(k)),()=>{
+       const risk=Ritual.risk(k?100:50);
+       return action(k,title+' · '+chance+'%',Ritual.hint(chance)+' · '+duties[type][0]+' · +'+n+' '+unit()+' · Kho +'+m+' · '+gains(reward(k))+risk.warning,()=>{
          const die=Ritual.test(chance),win=die.win;
          const together=t.prep===3&&ally?Fate.assist(win):'';
          x.task=null;x.report='';credit(win?n:2,win);adjust(x,win?6:-4);
          if(win){x.stock+=m;x.jobs++;if(wMode())s.w.region[s.land]+=3}
-         year(title,die.text+' '+(win?body+' +'+n+' '+unit()+' · Kho +'+m+' · Lòng người +6.':'Đội rút về trước khi trời tối. +2 '+unit()+' · Lòng người −4.')+together,win?reward(k):{xp:12})
+         year(title,die.text+' '+(win?body+' +'+n+' '+unit()+' · Kho +'+m+' · Lòng người +6.':'Đội rút về trước khi trời tối. +2 '+unit()+' · Lòng người −4.')+together,win?reward(k):{xp:12,hp:-risk.damage})
        })
       }).join(''))
    }
