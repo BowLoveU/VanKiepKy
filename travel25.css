@@ -145,3 +145,14 @@ body.play #dlg:has(>.destination25){width:min(1050px,95vw);max-width:95vw;max-he
  .ride25 em{white-space:normal;font-size:var(--fine-print);text-align:right;max-width:90px}
  .ride25 em svg{display:none}
 }
+.journey25 .route34{font:500 .88rem/1.5 system-ui;color:#b7ddd1;margin:6px 0;overflow-wrap:anywhere}.event33 .dark34 small{color:#f2b59e;margin-bottom:8px}.event33 .dark34 button{white-space:normal}
+body .desk .paper.folio23 .decision:is(:enabled,:disabled) :is(small.prize34,small.risk34){font:600 0.8125rem/1.45 system-ui;margin-top:2px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+body .desk .paper.folio23 .decision:is(:enabled,:disabled) small.prize34{color:#5c2809}
+body .desk .paper.folio23 .decision:is(:enabled,:disabled) small.risk34{color:#8c1809}
+body .desk .paper.folio23 .decision small.prize34:before{content:'✦ ';font-weight:700}
+body .desk .paper.folio23 .decision small.risk34:before{content:'▲ ';font-size:.75em;vertical-align:1px}
+@media(max-width:760px){
+ body .desk .paper.folio23 .decision:is(:enabled,:disabled) :is(small.prize34,small.risk34){font-size:0.75rem;line-height:1.45}
+ .desk .folio23 .wandering .decision small{grid-row:auto;grid-column:2/-1}
+ .desk .folio23 .wandering .decision small.check16{grid-row:2;grid-column:2}
+}

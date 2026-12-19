@@ -100,9 +100,12 @@ const Road=(()=>{
      return {years,cost:0,energy,lock};
    }
    const credit=m===1&&distance&&(Free.active()?s.free.half===Free.next(to):s.hike===Math.sign(to-s.land))?1:0;
-   const years=[distance,2*distance-credit,Math.floor(distance/2)][m],cost=[service(12),0,service(24)][m]*distance;
+   // Một chặng đi nhờ khi chuyện gần nhất cách ba chặng, vừa kịp kỳ tin sáu năm.
+   const lift=m===1&&!credit&&distance===3&&Atlas.news().some(x=>!x.done&&x.i===to)
+     &&!Atlas.news().some(x=>!x.done&&length(here(),x.i)<distance);
+   const years=[distance,2*distance-credit-Number(lift),Math.floor(distance/2)][m],cost=[service(12),0,service(24)][m]*distance;
    const lock=blocked||(s.age+years>last()?'Không đủ thọ nguyên':s.coin<cost?'Thiếu '+(cost-s.coin)+' linh thạch':'');
-   return {years,cost,lock}
+   return {years,cost,lock,lift}
  }
  function reset(){
   if(wMode()){s.w.area='main';s.w.guild.view='hall';s.w.tales.view=-1;s.w.folk.view=-1}
@@ -133,16 +136,16 @@ const Road=(()=>{
      if(Free.active()){
        const step=m===2?to:Free.next(to);
        if(m===0){Free.move(step);cost=service(12)}
-       if(m===1){if(s.free.half===step)Free.move(step);else s.free.half=step}
+       if(m===1){if(q.lift&&!j||s.free.half===step)Free.move(step);else s.free.half=step}
        if(m===2&&!j){Free.move(to);cost=q.cost}
      }else{
      if(m===0){s.land+=dir;cost=service(12);s.hike=0}
-     if(m===1){if(s.hike===dir){s.land+=dir;s.hike=0}else s.hike=dir}
+     if(m===1){if(q.lift&&!j||s.hike===dir){s.land+=dir;s.hike=0}else s.hike=dir}
      if(m===2){s.land=to;s.hike=0;cost=q.cost}
      }
      mark();s.coin-=cost;fee+=cost;
      const partial=Free.active()?s.free.half:s.hike?s.land+dir:null;
-     const name=modes[m]+' · '+at(),body=(partial!==null?'Dừng bên quán trọ giữa đường. Đã đi nửa chặng tới '+all()[partial]+'.':[
+     const name=(q.lift&&!j?'Đi nhờ xe':modes[m])+' · '+at(),body=(partial!==null?'Dừng bên quán trọ giữa đường. Đã đi nửa chặng tới '+all()[partial]+'.':[
        'Mây trôi bên mạn thuyền. Bến đỗ hiện ra sau một dải núi xanh.',
        'Đôi giày cỏ đã mòn, nhưng tiếng người dưới chân núi mỗi lúc một gần.',
        'Ánh ngọc khép lại. Khi mở mắt, ngươi đã đứng giữa một trận đồ xa lạ.'][m])+(cost?' · −'+cost+' linh thạch':'');
@@ -197,6 +200,7 @@ const Road=(()=>{
    const options=(air?[...modes,air.name]:modes).map((n,k)=>{
       if(isHere)return '';
       const a=quote(i,k),late=live&&a.years>=Atlas.left();
+      if(a.lift)n+=' · Đi nhờ chặng đầu';
       const time=a.years?a.years+' năm':'Tức thời';
       const money=k===3?a.energy+' linh tức':a.cost?a.cost+' linh thạch':'Miễn phí';
       const expected=a.lock||'Đến lúc '+(s.age+a.years)+' tuổi';
@@ -226,6 +230,7 @@ const Road=(()=>{
     <aside class="journey25">
      <header><small>${icon(isHere?'pin':'compass')}${isHere?'Tại địa phương':'Phương thức di chuyển'}</small><h3>${esc(at())}${isHere?'':' <span>→</span> '+esc(dest)}</h3></header>
      <div class="cost25"><span>${isHere?s.age+' tuổi':length(here(),i)+' chặng'}</span><b>${icon('coin')}<span>${s.coin} linh thạch${airBalance}</span></b></div>
+     ${live&&!isHere?'<p class="route34">'+esc(Atlas.route(event))+'</p>':''}
      <div class="routes25">${isHere?actions():options}</div>
      ${isHere?'':'<p class="journeyHint25">'+esc(note)+'</p>'}
     </aside>

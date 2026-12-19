@@ -52,7 +52,7 @@
 @media(prefers-reduced-motion:reduce){.sigil28 i{animation:none;opacity:.55}}
 .rank28 {display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap}
 .rank28 b {font:700 0.9375rem/1.4 var(--serif)}
-.facts28,.study28 {display:grid; align-content:center; gap:8px; padding:13px 16px; background:#1b1d1b}
+.facts28,.study28 {display:grid; align-content:center; gap:8px; padding:13px 16px; background:#1b1d1b; min-width:0}
 .facts28 .spread {flex-wrap:wrap;gap:4px}
 .facts28 .spread>b {color:var(--glow28);font-weight:600}
 .facts28 strong {font:600 1rem/1.45 var(--serif)}
@@ -60,11 +60,14 @@
 .desk.d-manual .paper .facts28 .bar {height:7px;margin:5px 0 0;background:#10100d}
 .desk.d-manual .paper .facts28 .bar>div {background:var(--glow28)}
 .study28 {background:linear-gradient(110deg,#2b251b,#1e1d19)}
-.durations28 {display:flex; align-items:center; flex-wrap:wrap; gap:7px}
+.durations28 {display:flex; align-items:center; flex-wrap:wrap; gap:7px; min-width:0}
 .durations28 b {margin-right:6px; color:#ebc683}
-.desk.d-manual .paper .library28 button {padding:7px 11px;font-size:0.875rem;min-height:36px;white-space:normal}
-.desk.d-manual .paper .library28 :is(.rank28,.facts28) button {min-height:32px; padding:5px 9px; font-size:0.8125rem}
-.durations28 button {flex:1; min-width:65px}
+.desk.d-manual .paper .library28 button {padding:7px 11px;font-size:0.875rem;min-height:38px;white-space:normal;transition:background-color .16s,border-color .16s,color .16s}
+.desk.d-manual .paper .library28 button:focus-visible {outline:2px solid #ffd587; outline-offset:2px}
+.desk.d-manual .paper .library28 :is(.rank28,.facts28) button {min-height:36px; padding:5px 10px; font-size:0.8125rem}
+.durations28 button {flex:1 1 82px; min-width:0; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:7px 8px; min-height:46px; line-height:1.25; font-weight:700}
+.desk.d-manual .paper .durations28 button small {display:block; font-size:0.75rem; font-weight:500; color:#d7c9ad; white-space:nowrap}
+.desk.d-manual .paper .durations28 button.primary small {color:#ffe9b5}
 @container (max-width:610px) {
   .folio28 {grid-template-columns:minmax(0,1fr);gap:7px}
   .seal28 {grid-template-columns:32% minmax(0,1fr);grid-template-rows:auto auto;padding:12px;gap:4px 12px}
@@ -73,6 +76,6 @@
   .rank28 {align-self:start;justify-content:start;gap:4px 12px}
   .facts28,.study28 {padding:10px;gap:6px}
   .durations28 b {width:100%}
-  .desk.d-manual .paper .durations28 button {padding-inline:5px}
+  .desk.d-manual .paper .durations28 button {padding-inline:4px; min-height:48px}
   .desk.d-manual .paper .upgradeLine button {white-space:normal}
 }

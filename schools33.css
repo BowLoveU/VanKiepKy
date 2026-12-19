@@ -30,3 +30,4 @@ body.play #dlg:has(>.event33){width:min(430px,93vw);max-height:92dvh;overflow:au
 body.play #dlg .event33 button{background:#16242e;color:#d0ecfa;border:1px solid #56758b;box-shadow:none;border-radius:7px}
 body.play #dlg .event33 .primary{background:#624422;color:#ffe4b5;border-color:#cc9c58}
 body.play #dlg .event33 button:is(:hover,:focus-visible){border-color:#ffda92}
+.batch34{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}.batch34 span{flex:1 1 235px;overflow-wrap:anywhere}.batch34 button{flex:1 0 auto;min-height:42px;padding:6px 10px}

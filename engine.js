@@ -1,7 +1,7 @@
 // Income is converted once at settlement. Service quotes are already final costs.
 const income=n=>n>0?Math.floor(n*4/5):n;
 const service=n=>Math.ceil(n*5/3);
-const trainingRate=()=>Math.max(40,100-15*(s.practiceChain||0));
+const trainingRate=(offset=0)=>Math.max(40,100-15*((s.practiceChain||0)+offset));
 const trainingXP=n=>Math.round(n*trainingRate()/100);
 function care(){
  const amount=Math.max(0,Math.min(s.max-s.hp,Math.floor(s.coin/2),wMode()?85:seaMode()?80:65));
@@ -52,11 +52,11 @@ function check(){
  return true;
 }
 const annualPractice=()=>3+Math.floor(Stats.values()[2]/3)+6*has(15);
-function retreatGain(preview=true,offset=0){
+function retreatGain(preview=true,offset=0,room=Math.max(0,(Stage27.need()||0)-s.xp)){
  const score=wMode()?29+Stats.practice()+s.mind+16*has(14)+18*(s.land===3)+16*(s.w.weather===1)+14*(s.job===5)+(wBonus().xp||0)+7*art(4)+3*s.w.estate[2]:
    seaMode()?study()+5+7*art(4):meditation();
  const bonus=Math.floor((score+annualPractice()-22)/16)-Math.min(4,(s.practiceChain||0)+offset);
- return Math.min(20+Math.min(5,Math.max(0,bonus))+Spirit26.gain()+(InnerWorld.law(1,offset+1)?20:0)+(preview&&!offset?s.insight27||0:0),Math.max(0,(Stage27.need()||0)-s.xp))
+ return Math.min(20+Math.min(5,Math.max(0,bonus))+Spirit26.gain()+(InnerWorld.law(1,offset+1)?20:0)+(preview&&!offset?s.insight27||0:0),room)
 }
 function year(title,body,e={},passiveCoin=0){
  body=LongTale(title,body);

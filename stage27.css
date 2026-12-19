@@ -26,6 +26,14 @@ body .desk.d-train .paper .sun27 button.ascend27:hover{filter:brightness(1.2)}
 .realm27,.dest27,.retreat27,.trial27 header,.trial27 footer,.odds27,.press27{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 body .desk.d-train .paper .realm27 h2{color:#ffe2a2;font:700 calc(clamp(21px,3cqw,31px) * var(--text-scale))/1.35 var(--serif);margin-top:3px}
 body .desk.d-train .paper .realm27 small{font:600 0.75rem system-ui;letter-spacing:.1em;color:#c7a871}
+body .desk.d-train .paper .practice27 button.grimoire27{background:linear-gradient(135deg,#133836,#0c2325);border:1px solid #76b296;color:#dcf9eb;font-weight:700;min-height:40px;padding:8px 14px;gap:8px;white-space:nowrap;box-shadow:inset 0 0 0 2px #0a1b1b99}
+body .desk.d-train .paper .practice27 button.grimoire27:not(:disabled):hover{background:linear-gradient(135deg,#1b4d4a,#123133);border-color:#a5e5c5;color:#fff}
+body .desk.d-train .paper .practice27 button.grimoire27 svg{color:#f6d58f;width:19px;height:19px}
+.goal34{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;padding:10px 13px;border-radius:8px;border:1px solid #a883467a;border-left:3px solid #e1b668;background:linear-gradient(115deg,#2c2618,#181d1a)}
+.goal34>span{display:grid;gap:3px;min-width:0;flex:1}
+body .desk.d-train .paper .goal34 b{color:#ffe09c;font:700 0.9375rem/1.35 var(--serif)}
+body .desk.d-train .paper .goal34 small{display:block;color:#dcd0b6;font:400 0.8125rem/1.45 system-ui;overflow-wrap:anywhere}
+body .desk.d-train .paper .goal34 button{flex:none;min-height:40px;background:#594322;border-color:#d7aa62;color:#ffedc3;white-space:nowrap}
 .steps27,.actions27{display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .steps27>div{text-align:center;border-radius:6px;background:#141614;color:#baaf96;border:1px solid #514531;padding:10px 2px;position:relative}
 .steps27>div.now{background:linear-gradient(130deg,#48361f,#2d261c);border-color:#e1b668;box-shadow:inset 0 0 0 3px #201c15}
@@ -36,16 +44,18 @@ body .desk.d-train .paper .steps27 .past :is(b,small),body .desk.d-train .paper 
 .dest27,.status27{font-size:0.875rem;color:#e2d2af}
 .status27{color:#e1bd7a;margin-top:-5px}
 .actions27{grid-template-columns:repeat(2,minmax(0,1fr))}
-body .desk.d-train .paper .practice27 button{white-space:normal;padding:10px 13px;background:linear-gradient(135deg,#25251f,#181a18);border:1px solid #675637;color:#ebce8f;border-radius:6px;min-width:0;box-shadow:none}
+body .desk.d-train .paper .practice27 button{white-space:normal;padding:10px 13px;background:linear-gradient(135deg,#25251f,#181a18);border:1px solid #675637;color:#ebce8f;border-radius:6px;min-width:0;box-shadow:none;transition:background-color .16s,border-color .16s,color .16s,filter .16s}
 body .desk.d-train .paper .practice27 button:not(:disabled):hover{border-color:#ebc680;background:#373022}
+body .desk.d-train .paper .practice27 button:focus-visible{outline:2px solid #ffd587;outline-offset:2px}
 body .desk.d-train .paper .practice27 .act27{display:flex;justify-content:start;align-items:center;text-align:left;gap:12px}
+body .desk.d-train .paper .act27>span{min-width:0;flex:1}
 body .desk.d-train .paper .act27 svg{width:23px;height:23px;flex:none}
 body .desk.d-train .paper .act27 b{color:#f0d7a3;font:700 1.0625rem/1.4 var(--serif)}
 body .desk.d-train .paper .act27 small,body .desk.d-train .paper .retreat27 small{color:#cdbf9f;display:block;font:400 0.8125rem/1.5 system-ui}
 .retreat27{padding:12px 0;border-block:1px solid #8a733f70}
 .retreat27>div{display:flex;gap:6px;flex-wrap:wrap}
 body .desk.d-train .paper .retreat27 h3{margin:0;color:#eed295;font:700 1.25rem var(--serif)}
-body .desk.d-train .paper .retreat27 button{padding:8px 11px}
+body .desk.d-train .paper .retreat27 button{padding:8px 11px;min-height:38px}
 body .desk.d-train .paper .retreat27 button:first-child{background:#594322;border-color:#d7aa62}
 #dlg:has(.trial27){padding:0;background:#131816;width:min(510px,94vw);border:1px solid #caa15d;border-radius:12px;max-height:92dvh;color:#f5dfb2}
 .trial27{padding:20px;display:grid;gap:11px;font:0.9375rem/1.55 system-ui;background:radial-gradient(ellipse at top left,#383120,transparent 60%)}
@@ -57,6 +67,7 @@ body .desk.d-train .paper .retreat27 button:first-child{background:#594322;borde
 .odds27 small{display:block;font-size:0.75rem;color:#c5d9c9}
 .risk27{display:grid;gap:7px;padding:10px 0;border-block:1px solid #806c475c}
 .risk27 b{color:#a7d7b8}.risk27 p+p b,.trial27 p.lock27{color:#ffab8d}
+.trial27 p.fatal27{background:#45261f;border:1px solid #a95d46;border-radius:7px;padding:8px 10px;color:#ffd5c1}
 .press27{flex-wrap:nowrap;font-size:0.8125rem;color:#d3c8b2}
 #dlg .trial27 button{background:#29271f;border:1px solid #82663b;color:#f8dd9e}
 #dlg .trial27 button.primary{background:#87411e;color:#fff4ca}
@@ -77,6 +88,9 @@ body .desk.d-train .paper .retreat27 button:first-child{background:#594322;borde
  body .desk.d-train .paper .steps27 b{font-size:0.875rem}
  body .desk.d-train .paper .steps27 small{font-size:var(--fine-print)}
  .retreat27>div{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+ .goal34{flex-wrap:wrap;gap:8px;padding:10px 11px}
+ .goal34>span{flex:1 1 200px}
+ .goal34 button{width:100%}
  .dest27,.status27{font-size:0.8125rem}
 }
 @media(prefers-reduced-motion:reduce){

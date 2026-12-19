@@ -45,6 +45,12 @@ const Fate=(()=>{
  ];
  const paths=['Cùng đọc sách','Chăm vườn','Mở quán'];
  const perks=[{xp:8},{hp:6},{coin:5}];
+ const gifts=[
+  ['Trang sách chép tay','Người ấy chép lại những đoạn ngươi từng gấp góc, rồi lặng lẽ đặt tập sách bên đèn.',{xp:18}],
+  ['Đan từ vườn nhà','Mẻ dược thảo đầu mùa vừa đủ luyện một viên đan. Người ấy đặt lọ thuốc cạnh túi hành trang của ngươi.',{pill:1}],
+  ['Túi lời của quán','Người ấy khâu một chiếc túi nhỏ, để riêng phần lời của buổi chợ đầu năm.',{coin:15}]
+ ];
+ const homeTrust=40,giftTrust=70,giftInterval=5;
  const openings=[
   ['Chén trà đắng','Cuối chợ, một người đang lựa từng chiếc lá khỏi giỏ thuốc ướt mưa. Ngươi cúi xuống nhặt giúp.','Hong lá dưới mái hiên','Chỉ ra vị thuốc bị lẫn','“Không phải lá độc. Đó là vị thuốc cuối cùng ta còn giữ của mẹ.” Người hái thuốc đậy giỏ lại.'],
   ['Lối rẽ trên giấy','Một lữ khách đang xoay ngược tấm bản đồ trước ngã ba. Trên giấy có đường mòn chưa ai từng thấy.','Cùng dò lại từng ngả','Vạch một lối tắt qua rừng','“Ngươi cũng chỉ nhìn thấy đường ngắn nhất.” Lữ khách cuộn giấy, rẽ sang con đường dài.'],
@@ -100,9 +106,14 @@ const Fate=(()=>{
  function annual(){
    if(!Free.active()||s.age<18||s.age>=Stats.life())return;
    const f=state(),a=f.active;
-   if(a?.step===4&&a.trust>=40){
+   if(a?.step===4&&a.trust>=homeTrust){
      const delta=apply(perks[a.path]);
-     if(delta)s.log[0].body+=' • '+name(a)+' · '+delta
+     if(delta)s.log[0].body+=' • '+name(a)+' · '+delta;
+     const years=s.age-a.since;
+     if(a.trust>=giftTrust&&years>0&&years%giftInterval===0){
+       const [title,story,reward]=gifts[a.path],change=apply(reward);
+       s.log[0].body+=' • '+name(a)+' · '+years+' năm đồng hành · '+title+'. '+story+(change?' '+change+'.':'')
+     }
    }
    if(a?.step!==4)for(const contact of f.contacts||[]){
      if(!contact.person.ready&&s.age>=contact.next&&roll(100,'contactSeed')<chance(contact.person))contact.person.ready=true
@@ -160,6 +171,18 @@ const Fate=(()=>{
    const option=scene(a)[2][k];
    return Math.min(97,option[1]+Math.floor(a.trust/6)+Math.floor(luck()/2)+(a.prep?9:0))
  }
+ function replyRewards(e){
+   const effect={...e};
+   if(effect.xp>0)effect.xp+=2*(s.insight27||0);
+   if(effect.good>0&&has(46))effect.xp=(effect.xp||0)+8;
+   if(effect.good>0&&has(27))effect.hp=(effect.hp||0)+16;
+   return Object.entries(effect).map(([key,amount])=>{
+     if(key==='xp')amount=Math.min(xpGain(amount),Stage27.need()-s.xp);
+     if(key==='hp')amount=Math.min(amount,s.max-s.hp);
+     if(key==='coin')amount=income(amount);
+     return labels[key]+' +'+amount
+   }).join(' · ')
+ }
  function decide(a,k){
    const [title,,gain,text,hard,e]=scene(a)[2][k],die=Ritual.test(odds(a,k),roll()),win=die.win;
    const trust=a.trust;
@@ -202,7 +225,7 @@ const Fate=(()=>{
    if(!a)return true;
    if(id==='fateReply'&&a.ready&&sane(i,2)){
      const [label,,,,hard]=scene(a)[2][i];
-     if(hard||a.frays===2)ask(label+'?',odds(a,i)+'% thành công. Nếu thất bại, ngươi sẽ không thể gặp lại '+name(a)+' trong kiếp này.','Gieo duyên',()=>{if(state().active===a&&a.ready)decide(a,i)});
+     if(hard||a.frays===2)ask(label+'?',odds(a,i)+'% thành công. '+Ritual.hint(odds(a,i))+'. Nếu thất bại, ngươi sẽ không thể gặp lại '+name(a)+' trong kiếp này.','Gieo duyên',()=>{if(state().active===a&&a.ready)decide(a,i)});
      else decide(a,i)
    }else if(id==='fatePart'){
      ask('Dừng bước ở đây?','Duyên với '+name(a)+' sẽ khép lại vĩnh viễn trong kiếp này.','Từ biệt',()=>{
@@ -251,20 +274,25 @@ const Fate=(()=>{
     <div class="fateStages">${stages.map((v,i)=>'<span class="'+(i<=a.step?'lit':'')+'">'+v+'</span>').join('')}</div>`;
    const replies=a.ready?`<h3>${title}</h3><p class="fateStory33">${line}</p><div class="threadChoices">${opts.map(([choice,,trust,,hard,e],i)=>{
      const risk=hard||a.frays===2;
-     return btn('fateReply:'+i,'<b>'+choice+'</b><strong>'+odds(a,i)+'%</strong><small>'+Ritual.hint(odds(a,i))+'</small><small>Thành công · Tin cậy +'+Math.min(trust,100-a.trust)+(e?' · '+gains(e):'')+'</small><small class="'+(risk?'risk':'')+'">'+(risk?'Thất bại sẽ đoạn duyên':'Thất bại · Tin cậy −'+Math.min(12,a.trust)+' và chờ gặp lại')+'</small>','','threadChoice')
+     return btn('fateReply:'+i,'<b>'+choice+'</b><strong>'+odds(a,i)+'%</strong><small>'+Ritual.hint(odds(a,i))+'</small><small>Thành công · Tin cậy +'+Math.min(trust,100-a.trust)+(e?' · '+replyRewards(e):'')+'</small><small class="'+(risk?'risk':'')+'">'+(risk?'Thất bại sẽ đoạn duyên':'Thất bại · Tin cậy −'+Math.min(12,a.trust)+' và chờ gặp lại')+'</small>','','threadChoice')
    }).join('')}</div>`:
      '<h3>'+(partner?'Thư nhà':'Chờ ngày gặp lại')+'</h3><p>'+next+'cơ hội '+(partner?'nhận thư':'gặp lại '+n)+' là '+chance(a)+'% mỗi năm.</p>'+btn('tab-train','Tiếp tục tu hành','leaf')+btn('tab-roam','Du ngoạn','compass');
    const prep=a.step>0&&a.ready?'<div class="threadTools">'+btn('fateGift',a.prep?'Đã gửi quà · +9 điểm %':'Gửi quà · 24 linh thạch','shard','',!!a.prep||s.coin<24)+'<small>Một lần mỗi lượt chọn · Cộng 9 điểm phần trăm, tối đa 97%.</small></div>':'';
-   const home=partner?`<article><h3>${s.age-a.since} năm đồng hành · ${a.shared} chuyện đã cùng vượt qua</h3>
-     <p>${a.trust>=40?'Nếp sống chung có hiệu lực mỗi năm. Có thể mời đạo lữ giúp việc tại Tông môn → Ủy thác.':'Cần 40 tin cậy để nhận lợi ích.'} ${a.last===s.age?'Qua năm mới được đổi tiếp.':'Mỗi năm đổi một lần.'}</p>
-     <div class="threadTabs">${paths.map((v,i)=>'<button data-do="fatePath:'+i+'" aria-pressed="'+(a.path===i)+'" '+(a.last===s.age?'disabled':'')+'>'+v+'<small>'+gains(perks[i])+'</small></button>').join('')}</div></article>`:'';
+   const years=s.age-a.since,nextGift=giftInterval-(years%giftInterval);
+   const home=`<article class="fateHome"><h3>${partner?years+' năm đồng hành · '+a.shared+' chuyện đã cùng vượt qua':'Nếp sống sau khi kết đạo lữ'}</h3>
+     <p>Từ ${homeTrust} tin cậy, nhận lợi ích hằng năm theo nếp sống và có thể mời đạo lữ giúp việc tại Tông môn → Ủy thác. Từ ${giftTrust} tin cậy, người ấy chuẩn bị quà vào mỗi dịp tròn ${giftInterval} năm kết duyên.</p>
+     ${partner?'<p>'+ (s.age+nextGift<Stats.life()?'Mốc kỷ niệm tiếp theo vào năm '+(s.age+nextGift)+' tuổi. ':'')+(a.last===s.age?'Qua năm mới được đổi nếp sống tiếp.':'Có thể đổi nếp sống mỗi năm một lần.')+'</p>':'<p>Sau khi kết đạo lữ, hai người bắt đầu với nếp Cùng đọc sách. Mỗi kiếp chỉ có thể đồng hành với một đạo lữ tại một thời điểm.</p>'}
+     <div class="fateHomePaths">${paths.map((v,i)=>{
+       const detail='<b>'+v+'</b><small>Mỗi năm · '+gains(perks[i])+'</small><small>'+gifts[i][0]+' · '+gains(gifts[i][2])+'</small>';
+       return partner?'<button data-do="fatePath:'+i+'" aria-pressed="'+(a.path===i)+'" '+(a.last===s.age?'disabled':'')+'>'+detail+'</button>':'<div>'+detail+'</div>'
+     }).join('')}</div></article>`;
    return head+info+'<div class="threadBody"><article>'+(a.note?'<div class="threadNote">'+letter(a.note)+'</div>':'')+replies+prep+
     '<small>Đã thất bại liên tiếp '+a.frays+'/3 lần. Lần thứ ba sẽ đoạn duyên.</small></article>'+home+'</div>'+
     '<div class="threadTools">'+btn('fatePart',partner?'Chia tay đạo lữ':'Từ biệt','back')+'<small>Khép lại tuyến truyện của '+n+'</small></div>'+contacts+history
  }
  function ally(){
    const a=s.fate?.active;
-   if(a?.step!==4||a.trust<40)return null;
+   if(a?.step!==4||a.trust<homeTrust)return null;
    return {name:name(a),discipline:[0,1,1,1,2,2,2,0][a.id]}
  }
  function assist(win){

@@ -7,7 +7,7 @@ const Atlas=(()=>{
   ['Hội thuyền đêm','Dẫn đò trong sương','Đêm hội, ai cũng treo đèn đỏ trên thuyền. Riêng bà lão ở bến dưới xin ngươi thắp một ngọn đèn trắng. Bà bảo con trai đi lính xa nhà đã mười năm, chỉ nhớ được màu đèn tang cha. Thuyền qua doi cát, trong sương có tiếng gọi đò. Người khách cuối cùng trả công bằng một viên đá còn ấm rồi bước vội lên bờ. Bà lão đánh rơi cả gậy. Hai người đứng ôm nhau cho tới khi ngọn đèn trên tay ngươi cháy hết bấc.',{coin:28,hp:8},'boat'],
   ['Hoa ngàn năm','Canh hoa nở','Ngươi nhận trông một nụ hoa mà ba đời người giữ vườn chưa từng thấy nở. Lão chủ vườn đã mù, cứ một canh giờ lại chống gậy ra hỏi hoa màu gì. Đến canh tư, cánh hoa hé mở, trong suốt như lớp băng đầu mùa. Ngươi còn đang nghĩ cách tả thì ông đã mỉm cười. “Thơm đúng như lời cha ta kể.” Khi trời sáng, ông hứng giọt sương cuối cùng trên đài hoa, nhỏ lên vết thương cho ngươi.',{hp:36,pill:1},'leaf'],
   ['Tiếng chuông cổ','Nghe kinh đêm','Tiếng chuông dẫn ngươi lên nền chùa cũ. Trên xà còn một đoạn dây thừng, phía dưới là bóng một vị tăng già đang quét lá. Mỗi lần chổi tre chạm đất, ngươi lại nghe một tiếng ngân. Ngươi nhặt chiếc chổi thứ hai, lặng lẽ quét từ thềm xuống cổng. Đến lúc ngẩng đầu, sân đã sạch, bóng người cũng tan. Trên đường xuống núi, ngươi thử vận khí theo nhịp chổi đêm qua. Dòng khí vẫn hay nghẽn giữa ngực bỗng trôi qua thật nhẹ.',{xp:30,good:1},'crown'],
-  ['Trạm phát cháo','Giúp dân chạy lũ','Ngày đầu mở bếp, một đứa bé xếp hàng ba lượt. Có người định đuổi nó đi. Ngươi theo chân nó qua chân đê, thấy hai ông bà già nằm trên tấm cửa gỗ, thay nhau ăn chung một chiếc thìa. Hôm sau, ngươi đóng chiếc xe nhỏ, đẩy nồi cháo đến tận những lều xa. Đến mùa gặt, người làng dựng bếp gạch trên gò đất cao. Bên bếp có ba chiếc bát men xanh, mỗi chiếc úp sẵn một chiếc thìa.',{good:2,coin:18},'hall'],
+  ['Trạm phát cháo','Giúp dân chạy lũ','Ngày đầu mở bếp, một đứa bé xếp hàng ba lượt. Có người định đuổi nó đi. Ngươi theo chân nó qua chân đê, thấy hai ông bà già nằm trên tấm cửa gỗ, thay nhau ăn chung một chiếc thìa. Hôm sau, ngươi đóng chiếc xe nhỏ, đẩy nồi cháo đến tận những lều xa. Đến mùa gặt, người làng dựng bếp gạch trên gò đất cao. Bên bếp có ba chiếc bát men xanh, mỗi chiếc úp sẵn một chiếc thìa.',{good:2,coin:18,herb:2},'hall'],
   ['Chợ dưới trăng','Định giá cổ vật','Chủ quán đẩy sang một chiếc chén sứt miệng, bảo ngươi cứ nói thật, nếu là đồ giả thì đêm nay lão còn kịp trả hàng. Ngươi rót trà vào chén rồi nghiêng dưới trăng. Những đường rạn dưới đáy ghép thành nét vẽ một con ngõ có cây hòe. Lão vội lấy từ trong hòm ra một chiếc đĩa. Đặt cạnh nhau, con ngõ nối liền với cánh cổng nhà lão thuở nhỏ. Lão gói cả hai vào khăn rồi vui vẻ trả tiền công.',{coin:34},'moon'],
   ['Sao băng','Tìm đá từ trời','Vệt lửa rơi xuống sau đồi. Khi ngươi tìm tới, một cô bé chăn dê đã ngồi bên miệng hố, tay ôm chiếc rổ tre. Nó hỏi liệu đêm nay trời có thủng một lỗ hay chăng. Ngươi nhặt lấy mảnh đá còn ấm, cùng nó đợi đến khi mây tan rồi lần lượt đếm từng ngôi sao trên cán Đẩu. Đếm đủ bảy ngôi, nó yên lòng ra về. Còn ngươi ngồi lại đến sáng, lần đầu thấy rõ đường đi của linh khí trong lòng bàn tay.',{xp:24,coin:12},'shard']
  ];
@@ -35,11 +35,25 @@ const Atlas=(()=>{
  };
  const fame=x=>x.e.good?Math.min(100-s.reputation,2*x.e.good):0;
  const prize=x=>gains(x.e)+(fame(x)?' · Thanh danh +'+fame(x):'');
+ const dark={
+   hall:['Bán gạo cứu tế','Ngươi giấu một bao gạo dưới chiếu rồi bán cho lái buôn. Đêm ấy, bếp cháo tắt lửa khi hàng người vẫn còn dài. Dân làng nhận ra dấu kho trên bao gạo.',{coin:28}],
+   moon:['Đánh tráo chén cổ','Ngươi tráo chiếc chén thật lấy hàng nhái. Người học việc bị đuổi vì trông quầy sơ suất. Vết mực trên đáy chén giả khiến cả chợ biết tên ngươi.',{coin:38}]
+ };
+ const loss=()=>Math.min(4,s.reputation+100);
+ function route(x){
+   const routes=[0,1,2,3].map(k=>({...Road.quote(x.i,k),k})).filter(q=>!q.lock);
+   const timely=routes.filter(q=>q.years<left()&&s.age+q.years<Stats.life());
+   const best=timely.sort((a,b)=>a.cost-b.cost||(a.energy||0)-(b.energy||0)||a.years-b.years)[0];
+   if(!best)return routes.length?'Không kịp tham gia trước hạn tin hoặc khi hết thọ nguyên.':'Chưa có đường khả dụng. Xem điều kiện từng cách đi.';
+   const net=income(x.e.coin||0)-best.cost;
+   return 'Rẻ nhất kịp hạn · '+Road.methodName(best.k)+(best.lift?' (đi nhờ chặng đầu)':'')+' · '+best.years+' năm · Phí '+best.cost+' linh thạch'+
+     (best.energy?' và '+best.energy+' linh tức':'')+'. Linh thạch ròng '+(net>0?'+':'')+net+' (chỉ trừ phí đi).'
+ }
  function preview(i){
    const x=news().find(a=>a.i===i);if(!x)return;
    const local=i===Road.here(),back=modal==='province'&&dlg.open;
    const deadline=x.done?'Đã hoàn thành':'Còn '+left()+' năm · Bắt đầu trước tuổi '+(s.age+left());
-   const travel=local?'':Road.length(Road.here(),i)+' chặng · Cần đến nơi trước khi tin hết hạn.';
+   const travel=local?'':Road.length(Road.here(),i)+' chặng · '+route(x);
    modal='atlasPreview';
    dlg.innerHTML=`<section class="event33" aria-labelledby="eventName33">
     <header><small>${icon(x.glyph)} ${esc(Road.all()[i])} · ${deadline}</small>${ib(back?'trip:'+i:'close','close','Đóng')}</header>
@@ -47,6 +61,7 @@ const Atlas=(()=>{
     <b>${x.action} · 1 năm</b><p>${tasks[x.glyph]}</p>
     ${x.done?'':'<div><small>Phần thưởng</small><strong>'+esc(prize(x))+'</strong></div>'}
     ${travel&&!x.done?'<p>'+travel+'</p>':''}
+    ${local&&!x.done&&dark[x.glyph]?'<div class="dark34"><small>Ma đạo · '+esc(gains(dark[x.glyph][2]))+' · Thanh danh −'+loss()+'</small>'+btn('atlasDark:'+i,dark[x.glyph][0]+' · 1 năm','moon','',Road.compulsory())+'</div>':''}
     <footer>${btn('trip:'+i,local?'Xem địa điểm':'Xem đường đi',local?'pin':'map')}
     ${local&&!x.done?btn('atlasTake:'+i,'Tham gia · 1 năm','next','primary',Road.compulsory()):''}</footer>
    </section>`;
@@ -69,12 +84,18 @@ const Atlas=(()=>{
      if(list||i===3&&!wideMap.matches)go('atlasList');
      return true
    }
-   if(id!=='atlasTake')return false;
+   if(id!=='atlasTake'&&id!=='atlasDark')return false;
    if(!dlg.open||modal!=='atlasPreview'||Road.compulsory()||i!==Road.here())return true;
    const x=news().find(a=>a.i===i&&!a.done);if(!x)return true;
+   const alt=id==='atlasDark'&&dark[x.glyph];
+   if(id==='atlasDark'&&!alt)return true;
    dlg.close();if(s.atlas21?.cycle!==cycle())s.atlas21={cycle:cycle(),taken:[]};
    s.atlas21.taken.push(i);s.excursion=null;
    const market={boat:'festival',leaf:'flower',shard:'meteor'};
+   if(alt){
+     const delta=changeReputation(-loss());
+     Life.year(alt[0],alt[1]+' · Thanh danh '+delta,alt[2]);Desk.refresh(true);return true
+   }
    const delta=changeReputation(fame(x));
    VanBao.adventure(market[x.glyph],true,x.action,x.story+(delta?' · Thanh danh +'+delta:''),x.e);Desk.refresh(true);return true
  }
@@ -177,5 +198,5 @@ const Atlas=(()=>{
    if(!e.target.closest?.(".d-map"))return;
    const el=e.target.closest?.('[data-site]');show(el?+el.dataset.site:s.roadTarget)
  });
- return {view,board,go,valid,news,left,prize,localEvent:()=>news().find(x=>x.i===Road.here()&&!x.done)}
+ return {view,board,go,valid,news,left,prize,route,localEvent:()=>news().find(x=>x.i===Road.here()&&!x.done)}
 })();

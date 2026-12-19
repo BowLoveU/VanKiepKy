@@ -41,13 +41,17 @@ const Ritual=(()=>{
    }
  }
  // All attempted checks are settled and saved before playback. Skipping only shortens playback.
- const sides=dc=>10*(1+Math.floor(dc/10));
+ // Equal support gives a constant number of winning faces as difficulty rises.
+ const sides=dc=>dc+10;
+ // Before this version, saved rolls were settled using multiples of ten.
+ const savedSides=x=>x.size??10*(1+Math.floor(x.dc/10));
  // dc is the minimum total in existing saves. Convert bonuses into a single
  // threshold on the raw die so equality always fails, even after a reload.
  const threshold=(dc,value)=>Math.max(0,dc-1-value);
  const risk=base=>{
    const damage=s.level===0?Math.min(base,Math.floor(s.max/2)):base;
-   return {damage,warning:' · Trượt mất '+damage+' máu'+(damage>=s.hp?' (có thể tử vong)':'')}
+   const warning='Trượt mất '+damage+' máu'+(damage>=s.hp?' (có thể tử vong)':'');
+   return {damage,warning:' · '+warning,message:warning}
  };
  const hint=chance=>'Gieo trên '+(100-chance)+' để đạt';
  function test(chance,sample=rand(100)){
@@ -55,8 +59,8 @@ const Ritual=(()=>{
    const face=100-sample,mark=100-chance;
    return {face,mark,win:face>mark,text:'Gieo '+face+'/100 · Mốc '+mark+'.'}
  }
- const result=(dc,value,face)=>{
-   const size=sides(dc),score=value+face,mark=threshold(dc,value);
+ const result=(dc,value,face,size=sides(dc))=>{
+   const score=value+face,mark=threshold(dc,value);
    const grade=face>mark?score>dc&&score>=size-2?'great':'pass':'miss';
    return {dc,value,face,size,score,mark,grade,label:{miss:'Thất bại',pass:'Thành công',great:'Hoàn hảo'}[grade]}
  };
@@ -84,7 +88,7 @@ const Ritual=(()=>{
    if(!resuming&&host!==dlg&&s.outcome16){
      // The result only becomes readable after the die animation has been dismissed.
      Reading.deferResult(s.outcome16);
-     s.outcome16.roll212={dc:r.dc,value:r.value,face:r.face,title,attr,stat:r.stat??r.value*2,thunder};save()
+     s.outcome16.roll212={dc:r.dc,value:r.value,face:r.face,size:r.size,title,attr,stat:r.stat??r.value*2,thunder};save()
    }
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const formula='Gieo trên '+r.mark+' để đạt';
@@ -133,13 +137,13 @@ const Ritual=(()=>{
  }
  function validRoll(x){
    return x==null||sane(x.dc,10000)&&x.dc>0&&sane(x.value,1000000)&&sane(x.stat,1000000)&&
-     Number.isInteger(x.face)&&x.face>=1&&x.face<=sides(x.dc)&&typeof x.title==='string'&&x.title.length<500&&
+     Number.isInteger(x.face)&&x.face>=1&&(x.size===undefined||x.size===sides(x.dc))&&x.face<=savedSides(x)&&typeof x.title==='string'&&x.title.length<500&&
      typeof x.attr==='string'&&x.attr.length<100&&typeof x.thunder==='boolean'
  }
  function resumeRoll(){
    const x=s?.outcome16?.roll212;
    if(!x||!validRoll(x)||!app.querySelector('.receipt21'))return false;
-   const roll=result(x.dc,x.value,x.face);roll.stat=x.stat;
+   const roll=result(x.dc,x.value,x.face,savedSides(x));roll.stat=x.stat;
    showRoll(roll,x.title,x.attr,'',x.thunder,true,true);return true
  }
  function skip(e){

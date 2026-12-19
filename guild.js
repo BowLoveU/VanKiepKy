@@ -409,5 +409,5 @@ const Guild = (() => {
     const choices=trial().options;
     return !choices[0].lock||(stage<3&&typeof wDuel==='function'&&!choices[1].lock)
   }
-  return {promotion,leading:land=>{const id=influence(land);return {id,name:sects[id].name,home:id===land,ours:g().member===id}},init, tick, page, summary, valid, chronicle, credit, rank, bonus, win};
+  return {duty:()=>({title:current().duty,reward:current().reward,rate:13,run:serve}),promotion,leading:land=>{const id=influence(land);return {id,name:sects[id].name,home:id===land,ours:g().member===id}},init, tick, page, summary, valid, chronicle, credit, rank, bonus, win};
 })();

@@ -163,13 +163,14 @@ const Life=(()=>{
  }
  function confirmTraining(count,run,manual=null){
    if(count<5){run();return}
-   const owner=s,start=s.age,c=s.chron,limit=Stage27.need()-s.xp,notes=[];
+   const owner=s,start=s.age,c=s.chron,limit=Stage27.need()-s.xp,notes=[],rates=[];
    let gain=0,years=0,stop='';
    const hall=(s.w?.guild||s.order20)?.hall29,q=s.dao.sys;
    for(let k=0;k<count;k++){
-     const chain=Math.min(4,(s.practiceChain||0)+k);
+     const rate=trainingRate(k);
      const raw=18+(s.w?(wBonus().xp||0)+7*art(4)+3*s.w.estate[2]:s.sea?5+art(4)*7:0);
-     const xp=manual?xpGain(Math.round(raw*(100-15*chain)/100))+xpGain(annualPractice())+(k?0:s.insight27||0):retreatGain(true,k);
+     const xp=manual?xpGain(Math.round(raw*rate/100))+xpGain(annualPractice())+(k?0:s.insight27||0):retreatGain(true,k);
+     if(manual)rates.push(rate+'%');
      gain=Math.min(limit,gain+xp);
      const age=start+(++years);
      if(age>=Stats.life()-1)stop='sắp hết thọ nguyên';
@@ -192,8 +193,10 @@ const Life=(()=>{
    if(Fate.notice()||Fate.otherNotice())notes.push('Lời mời tình duyên vẫn chờ ngươi hồi đáp.');
    if(end>=Stats.life())notes.push('Hết thọ nguyên trong năm tới. Kiếp này sẽ kết thúc.');
    const description='Dự kiến +'+gain+' tu vi sau '+years+' năm ('+start+' → '+end+' tuổi).'+
-    (manual?' Mỗi bộ đang luyện nhận khoảng '+manual.perYear+' kinh nghiệm/năm, đến khi đủ đột phá.':'')+
-    (stop?' Dừng khi '+stop+'.':'')+'\n\n'+(notes.join('\n')||'Chưa có việc nào đã biết sẽ quá hạn.')+
+    (stop?' Dừng khi '+stop+'.':'')+
+    (manual?'\n\nHiệu suất tu vi chuyên tu từng năm: '+rates.join(' → ')+'. Bế quan và chuyên tu nối tiếp làm giảm phần tu vi từ chuyên tu 15 điểm phần trăm mỗi năm, tối thiểu 40%. Tu vi qua năm và kinh nghiệm công pháp giữ mức riêng. Làm việc khác một năm để về 100%.'+
+     '\nMỗi bộ đang luyện nhận khoảng '+manual.perYear+' kinh nghiệm mỗi năm, đến khi đủ đột phá.':'')+
+    '\n\n'+(notes.join('\n')||'Chưa có việc nào đã biết sẽ quá hạn.')+
     '\n\nƯớc tính theo chỉ số hiện tại. Biến cố hoặc nhiệm vụ có thể khiến ngươi xuất quan sớm.';
    askGame((manual?'Chuyên tu':'Bế quan')+' '+count+' năm?',description,'Bắt đầu',()=>{
      if(s===owner&&s.age===start&&alive()&&!s.battle&&!s.outcome16&&!Road.compulsory())run()

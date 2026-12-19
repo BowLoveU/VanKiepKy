@@ -131,12 +131,18 @@ const Stage27=(()=>{
    const support=storm?Spirit26.storm():0;
    const base=big?76-6*s.level:84-2*s.level-4*s.phase27;
    const chance=Math.max(5,Math.min(100,base+foundation+fail*8+support*2+(s.refined27?10:0)-(s.debt27?10:0)+(force?15:0)));
-   const loss=big?s.xp:Math.ceil(s.xp/2);
+   const lossPct=big?60:50;
+   const loss=Math.ceil(s.xp*lossPct/100);
    const pct=big?Math.min(70,50+4*s.level+(force?10:0)):force?12:6;
    const danger=big&&s.level>=3;
    const wound=Math.min(s.hp-Number(!danger||!!support),Math.ceil(s.max*pct/100));
    const rescue=has(5)&&!s.revived?'Phượng sinh':s.carry===0&&!s.spent?'Đèn không tắt':Spirit26.canRevive()?'Nguyên thần quy khiếu (6 linh tức)':'';
-   return {big,storm,chance,loss,wound,pct,danger,rescue,fail,support,foundation,base,perfect:Math.min(chance,5+Math.floor(v[4]/6))}
+   return {big,storm,chance,loss,lossPct,wound,pct,danger,rescue,fail,support,foundation,base,perfect:Math.min(chance,5+Math.floor(v[4]/6))}
+ }
+ function recoveryYears(loss){
+   let years=0;
+   for(let remaining=loss;remaining>0;years++)remaining-=retreatGain(true,years,remaining);
+   return years
  }
  let forced=false;
  function show(force=false){
@@ -151,8 +157,9 @@ const Stage27=(()=>{
      '<p>Trợ lực từ '+Glossary.stat(2)+' và '+Glossary.stat(5)+' +'+a.foundation+' điểm %'+(a.fail?' · Thử lại +'+8*a.fail:'')+(a.support?' · Ấn hộ kiếp +12':'')+(s.refined27?' · Trọng tu +10':'')+(s.debt27?' · Bất ổn −10':'')+'.</p>'+
      '<div class="risk27"><p><b>Thành công</b>　−'+cost()+' sinh lực'+(recovery()?' · hồi 12':'')+' · +'+g.max+' máu tối đa · +'+g.atk+' công lực · '+lifeNote(lifeGain())+'. Tu vi kỳ mới bắt đầu từ 0.</p>'+
      '<p>'+(a.big?'Sáu chỉ số cùng tăng 1, Ngộ tính thêm 1. Nhận '+perRealm+' điểm tự do tại Nhân vật → Cộng điểm. ':Haven.active()?'Khí hải mở rộng, trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông. ':s.phase27===0?'Bế quan thêm 2 tu vi mỗi năm. ':'Trữ thêm 1 linh tức. Thần thông tăng 15% phần công lực. ')+'Hoàn mỹ cộng thêm '+(a.big?8:4)+' máu tối đa, hồi '+(a.big?8:4)+' sinh lực và thêm 1 công lực.</p>'+
-     '<p><b>Thất bại</b>　Mất '+a.loss+' tu vi ('+(a.big?'100':'50')+'% kỳ này) và '+a.wound+' sinh lực ('+a.pct+'% máu tối đa'+(!a.danger||a.support?', giữ ít nhất 1 máu':'')+'). Giữ nguyên kỳ, lần sau +8 điểm %.</p></div>'+
-     (a.danger&&!a.support?'<p class="lock27">'+(a.wound>=s.hp?a.rescue?'Nếu trượt, ngươi sẽ phải dùng '+a.rescue+' để sống sót.':'Nguy hiểm! Thất bại sẽ kết thúc kiếp này. Hãy dưỡng thương hoặc kết ấn hộ kiếp.':'Lôi kiếp có thể đoạt mạng. Nếu trượt, ngươi còn '+(s.hp-a.wound)+' sinh lực.')+'</p>':'')+
+     '<p><b>Thất bại</b>　Mất '+a.loss+' tu vi ('+a.lossPct+'% kỳ này) và '+a.wound+' sinh lực ('+a.pct+'% máu tối đa'+(!a.danger||a.support?', giữ ít nhất 1 máu':'')+'). Giữ nguyên kỳ, lần sau +8 điểm %.</p>'+
+     (a.loss?'<p>Cần khoảng <strong>'+recoveryYears(a.loss)+' năm bế quan</strong> để lấy lại số tu vi đã mất, theo hiệu suất hiện tại.</p>':'')+'</div>'+
+     (a.danger&&!a.support?'<p class="lock27'+(a.wound>=s.hp?' fatal27':'')+'">'+(a.wound>=s.hp?'<strong>Nguy cơ tử vong.</strong> '+(a.rescue?'Nếu trượt, ngươi sẽ phải dùng '+a.rescue+' để sống sót.':'Nếu trượt, kiếp này sẽ kết thúc. Hãy dưỡng thương hoặc kết Ấn hộ kiếp.'):'Nếu trượt, ngươi còn '+(s.hp-a.wound)+' sinh lực.')+'</p>':'')+
      (a.storm&&a.support?'<p>Ấn hộ kiếp giữ lại ít nhất 1 máu và sẽ tan sau lần thử này.</p>':'')+
      (full&&!why?'<label class="press27">'+btn('force27',force?'✓ Cưỡng ép':'Cưỡng ép','','',false)+'<span>+15 điểm % · Tăng thương tổn khi trượt, tối đa 70% máu. Căn cơ bất ổn 3 năm dù thành hay bại.</span></label>':'')+
      (why?'<p class="lock27">'+why+'</p>':'')+
@@ -224,6 +231,7 @@ const Stage27=(()=>{
     '<div class="practice27"><div class="realm27"><div><small>ĐẠI CẢNH GIỚI　'+(s.level+1)+' / 7</small><h2>'+Glossary.mark('realm',Birth.realm(s.path,s.level)+' · '+(Haven.active()?InnerWorld.name()+' '+Haven.grade():phases[s.phase27]))+'</h2></div>'+btn('spirit26','Đạo đồ','shard','grimoire27')+'</div>'+
     '<div class="steps27">'+chips+'</div><div class="dest27"><span>'+nextText+'</span><span>'+Glossary.mark('breath','Linh tức')+' <b>'+Spirit26.energy()+' / '+cap+'</b></span></div>'+
     '<div class="status27">'+(ready&&!terminal?lock()||(Haven.active()?'Đã đủ điều kiện · Chọn Thăng cấp.':'Đã đầy tu vi · Chọn Đột Phá để xem xác suất.'):badge)+'</div>'+
+    (!s.level&&s.dao.main<0?'<div class="goal34"><span><b>Vượt đại cảnh đầu tiên</b><small>Qua ba kỳ và học một công pháp. '+(Dao.owned().length?'Đã có bí kíp, hãy chọn bộ tu chính.':'Đổi bí kíp tại tông môn hoặc vượt thử thách Đại cơ duyên.')+'</small></span>'+btn(Dao.owned().length?'dao':'tab-guild',Dao.owned().length?'Học ngay':'Tông môn','next')+'</div>':'')+
     '<div class="retreat27"><h3>'+Glossary.mark('rest','Bế quan')+'</h3><small>'+(ready?'Đã đầy tu vi':'Năm tới +'+retreatGain()+' tu vi')+'</small><div>'+[1,3,5,10].map(n=>btn(n===1?(wMode()?'choose:0':seaMode()?'choose:2':'act:0'):'retreat:'+n,n+' năm','','',ready)).join('')+'</div></div>'+
     '<div class="actions27">'+row(wMode()?'choose:1':seaMode()?'seaRest':'act:3','pill','Dưỡng thương',heal.label,!!heal.lock)+row('exercise','atk','Diễn võ','Mộc nhân bậc '+((s.chron.drills||0)+1)+' · 1 năm')+row('tab-study','leaf','Rèn căn cốt','Bồi dưỡng sáu chỉ số')+row('dao','book','Công pháp',s.dao.main<0?'Chưa chọn tu chính':Dao.names[s.dao.main])+
     (ready&&!terminal?row('refine27','back','Tán công trọng tu',s.refined27?'Đã trọng tu kỳ này':'Đổi tu vi kỳ này lấy +1 Căn cơ',s.refined27):'')+extra+'</div></div></div></div>'

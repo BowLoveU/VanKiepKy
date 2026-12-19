@@ -265,18 +265,58 @@ const Cloister=(()=>{
        })
      },s.age<x.rest))
  }
+ const duty=()=>wMode()?Guild.duty():Orders.duty();
+ function workPlan(count){
+   const g=member(),x=g.hall29,q=s.dao.sys,book=wMode()?Admission.book(g.member):Orders.schoolBook();
+   const target=points()<Orders.bookFee&&!Dao.owned().includes(book);
+   let years=0,stop='';
+   for(;years<=count;years++){
+     const age=s.age+years;
+     if(age>=Stats.life()-1)stop='sắp hết thọ nguyên';
+     else if(Life.upcoming(age)&&(years||!s.chron.read))stop='có biến cố cốt truyện';
+     else if(s.chron.oath===1&&age===s.chron.due)stop='đến hẹn với Lạc Ninh';
+     else if(Haven.active()&&(age-s.haven.born)%10===9)stop='sắp gặp kiếp nạn';
+     else if(q.busy&&age>=q.due)stop='đến hạn nhiệm vụ Hệ thống';
+     else if(age>=g.parcel?.due||age>=x.task?.due)stop='đến hạn giao việc';
+     else if(target&&points()+years*duty().rate>=Orders.bookFee)stop='đủ điểm đổi '+Dao.names[book];
+     if(stop||years===count)break
+   }
+   return {years,stop}
+ }
+ function workBatch(count,ask){
+   const owner=s,g=member(),age=s.age,before=points(),coin=s.coin,xp=s.xp,job=duty();
+   const {years,stop}=workPlan(count);
+   const detail=years+' năm · '+age+' → '+(age+years)+' tuổi · '+unit()+' '+before+' → '+(before+years*job.rate)+'. '+
+     (years?'Mỗi năm nhận '+gains(job.reward)+'. ':'')+(stop?'Dừng vì '+stop+'. ':'')+'Gặp biến cố sẽ dừng sớm.';
+   ask(job.title+' · Tối đa '+count+' năm',detail,years?'Nhận việc · '+years+' năm':null,()=>{
+     if(s!==owner||member()!==g||s.age!==age||!Desk.is('guild')||g.hall29.page)return;
+     for(let i=0;i<years;i++){
+       if(Road.compulsory()||s.victory18||!workPlan(1).years)break;
+       job.run();
+       if(!alive()||s.age!==age+i+1||Life.crossing()||Dao.justResolved())break
+     }
+     if(s.age===age)return;
+     if(alive()){
+       const delta=n=>(n>=0?'+':'')+n;
+       log(job.title+' · '+(s.age-age)+' năm',delta(points()-before)+' '+unit()+' · Linh thạch '+delta(s.coin-coin)+' · Tu vi '+delta(s.xp-xp)+
+         (s.age-age<years?'. Có biến cố, đã dừng sớm.':stop?'. Dừng vì '+stop+'.':''))
+     }
+     Desk.refresh(true)
+   })
+ }
  function panel(original){
    const x=init();
    if(!x||wMode()&&member().view!=='hall')return original();
    const nav=`<div class="threadTabs">${tabs.map((t,i)=>'<button data-do="hallPage:'+i+'" aria-pressed="'+(x.page===i)+'">'+t+(i===1&&x.task||i===3&&x.due<=s.age?' •':'')+'</button>').join('')}</div>`;
-   const exchange=x.page===0?'<div class="hallExchange">'+btn('hallPage:5','Đổi thưởng tại Thông tin','store')+'</div>':'';
+   const exchange=x.page===0?'<div class="batch34"><span>'+esc(duty().title)+' · +'+duty().rate+' '+unit()+'/năm</span>'+[1,3,5].map(n=>btn('hallWork:'+n,n+' năm')).join('')+'</div><div class="hallExchange">'+btn('hallPage:5','Đổi thưởng tại Thông tin','store')+'</div>':'';
    const note=x.report?'<div class="threadNote">'+Ritual.report(x.report,'Đệ tử xuất hành')+btn('hallRead','Đã đọc')+'</div>':'';
    return '<section class="hall29">'+nav+note+(x.page?'<article>'+section(x,new Map())+'</article>':exchange)+'</section>'+(x.page?'':original())
  }
  function go(id,key,tab,ask){
-   if(!['hallPage','hallDo','hallRead'].includes(id))return false;
+   if(!['hallPage','hallDo','hallRead','hallWork'].includes(id))return false;
    if(tab!=='guild'||!alive()||s.battle||s.victory18||s.outcome16||dlg.open||Road.compulsory()||wMode()&&member().view!=='hall')return true;
    const x=init();if(!x)return true;
+   if(id==='hallWork'&&!x.page&&[1,3,5].includes(key))workBatch(key,ask);
    if(id==='hallRead'){x.report='';save();render()}
    if(id==='hallPage'&&sane(key,tabs.length)){x.page=key;save();render()}
    if(id==='hallDo'&&x.page){

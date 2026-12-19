@@ -20,8 +20,11 @@ const Admission=(()=>{
  const lock=i=>rule(i)&&Math.sign(s.reputation)!==rule(i)?'Cần thanh danh '+(rule(i)>0?'dương':'âm')+' để dự thi.':'';
  const stat=i=>wMode()?[1,2,0,5][i]:Orders.schoolStat(i);
  const trials=['Gánh đỉnh đồng lên trăm bậc đá','Vượt cầu dây trước khi chuông dứt','Dẫn khí qua chín huyệt','Giải mật ngữ trên bia đá','Tìm sinh môn giữa mê trận','Phân biệt tiếng chuông trong ảo cảnh'];
- const chance=i=>Math.min(95,35+Stats.values()[stat(i)]*4);
- const exam=i=>trials[stat(i)]+' · '+Stats.names[stat(i)]+' '+Stats.values()[stat(i)]+' · '+chance(i)+'% đỗ. Trượt mất 50 máu, giữ lại ít nhất 1. Mỗi lần thi tốn 1 năm.';
+ const baseChance=i=>Math.min(95,35+Stats.values()[stat(i)]*4);
+ const bonus=i=>Math.min(95-baseChance(i),Math.floor(Math.max(0,rule(i)*s.reputation)/10));
+ const chance=i=>baseChance(i)+bonus(i);
+ const boostText=i=>bonus(i)?' (đã cộng '+bonus(i)+' điểm % nhờ thanh danh)':'';
+ const exam=i=>trials[stat(i)]+' · '+Stats.names[stat(i)]+' '+Stats.values()[stat(i)]+' · '+chance(i)+'% đỗ'+boostText(i)+'. Trượt mất 50 máu, giữ lại ít nhất 1. Mỗi lần thi tốn 1 năm.';
  const info=i=>label(i)+' · '+status()+'. Bí kíp '+Dao.names[book(i)]+' ('+Dao.preview(book(i))+'). Đổi tại Thông tin với '+Orders.bookFee+' '+(wMode()?'công trạng':'cống hiến')+'. '+(lock(i)||exam(i));
  function test(i){
    if(lock(i))return null;
@@ -36,7 +39,8 @@ const Admission=(()=>{
     <section><b>${icon('book')} ${esc(Dao.names[id])}</b>
      <span>${esc(Dao.preview(id))}</span><small>Đổi tại Thông tin · ${Orders.bookFee} ${wMode()?'công trạng':'cống hiến'}</small></section>
     <section><b>${icon('hall')} Khảo hạch nhập môn</b>
-     <span>${trials[j]}</span><small>${Stats.names[j]} ${Stats.values()[j]} · ${chance(i)}% đỗ · 1 năm</small>
+     <span>${trials[j]}</span><small>${Stats.names[j]} ${Stats.values()[j]} · ${chance(i)}% đỗ${boostText(i)} · 1 năm</small>
+     ${rule(i)?'<small>Mỗi 10 điểm thanh danh cùng đạo tăng 1 điểm % cơ hội đỗ, tối đa 95%.</small>':''}
      <small>Trượt mất 50 máu, còn ít nhất 1 máu.</small></section>
     ${blocked?'<p class="gate33">'+esc(blocked)+'</p>':''}
    </div>`
@@ -148,6 +152,12 @@ const Orders=(()=>{
    s.log[0].body+=' · '+message
  }
  const earn=n=>{get().total+=n;get().credit+=n};
+ function duty(){
+   const a=list()[get().id],reward={coin:20,xp:10};
+   return {title:a[4],reward,rate:8,run(){
+     earn(8);get().jobs++;Life.year(a[4],a[5]+' +8 cống hiến.',reward)
+   }}
+ }
  function route(){
    const g=get(),from=Road.here(),n=Road.all().length;
    const to=(from+1+g.jobs%(n-1))%n,d=Road.length(from,to);
@@ -226,7 +236,7 @@ const Orders=(()=>{
    if(id==='oLeave')confirm('Rời '+a[0]+'?','Mất chức vị, điểm cộng của phái, công trạng, cống hiến và thư chưa giao. Cũng mất sư đồ, công trình, giải đấu và ủy thác tại đây. Bí kíp đã đổi vẫn thuộc về ngươi.','Rời phái · 1 năm',()=>{
      s.order20=blank(-1);if(!s.campaign)s.sect=3;done('Rời '+a[0],'Ngươi trao lại lệnh bài, trở về làm tán tu.',{})
    });
-   if(id==='oWork'){earn(8);g.jobs++;done(a[4],a[5]+' +8 cống hiến.',{coin:20,xp:10})}
+   if(id==='oWork'){duty().run();Desk.refresh(true)}
    if(id==='oStudy'){earn(4);done('Thỉnh giáo sư phụ','Ngươi học một bài tâm pháp của '+a[0]+'. +4 cống hiến.',{xp:28,hp:10})}
    if(id==='oRank'&&promotion()){
      g.credit-=fees[g.rank];g.rank++;done('Khảo hạch · '+ranks[g.rank],'Ngươi được thăng chức. '+Stats.names[a[2]]+' +1.',{})
@@ -240,5 +250,5 @@ const Orders=(()=>{
    if(id==='oPill'&&g.credit>=pillFee){g.credit-=pillFee;quick('Đổi linh đan',apply({pill:1}))}
    return true
  }
- return {progress,bookFee,pillFee,schoolStat:i=>list()[i][2],specialty:()=>list()[get().id][3],schoolBook:()=>Admission.book(get().id),promotion,near:i=>wMode()?[Guild.leading(i).name]:list().filter(x=>x[1]===i).map(x=>x[0]),ownerName:()=>list()[get().id][0],init,valid,status,annual,boost,panel,side,go,owner,target,ranks};
+ return {duty,progress,bookFee,pillFee,schoolStat:i=>list()[i][2],specialty:()=>list()[get().id][3],schoolBook:()=>Admission.book(get().id),promotion,near:i=>wMode()?[Guild.leading(i).name]:list().filter(x=>x[1]===i).map(x=>x[0]),ownerName:()=>list()[get().id][0],init,valid,status,annual,boost,panel,side,go,owner,target,ranks};
 })();

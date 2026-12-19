@@ -8,9 +8,10 @@ body .desk.d-heart:not(.report21) .paper{
 .d-heart:not(.report21) .paper h2{font-size:1.55rem;margin:0}
 .d-heart:not(.report21) .paper h3,.hall29 h3{font-size:1.22rem;margin:6px 0}
 body .desk.d-heart:not(.report21) .paper button{
- background:#37292a;color:#ffe0b8;border:1px solid #9865589c;min-height:38px;padding:8px 12px;border-radius:7px;box-shadow:none;white-space:normal
+ background:#37292a;color:#ffe0b8;border:1px solid #9865589c;min-height:40px;padding:8px 12px;border-radius:7px;box-shadow:none;white-space:normal;transition:background-color .16s,border-color .16s,color .16s
 }
 body .desk.d-heart:not(.report21) .paper button:is(.primary,[aria-pressed=true],:enabled:hover){border-color:#e5a67b;background:#633132}
+body .desk.d-heart:not(.report21) .paper button:focus-visible{outline:2px solid #ffd896;outline-offset:2px}
 body .desk.d-heart:not(.report21) .paper button:disabled{opacity:.65}
 .threadHead,.threadTools,.threadNote,.fatePast,.fateHero,.threadTabs,.fateStages{display:flex;align-items:center;gap:10px}
 .threadHead,.threadNote{justify-content:space-between}
@@ -42,7 +43,18 @@ body .desk.d-guild .paper .hall29 .threadTabs button[aria-pressed=true]{
 body .desk .paper .threadChoices button.threadChoice{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:4px;padding:12px 14px;line-height:1.45;white-space:normal}
 .threadChoice b{font:700 1.05rem/1.45 var(--serif);color:#ffda9b}
 .threadChoice strong{font:700 1.22rem/1.3 system-ui;color:#82e2c2}
+.threadChoice small{min-width:0;overflow-wrap:anywhere}
 .threadChoice .risk{color:#ff9e91}
+.fateHome h3{margin-top:0}
+.fateHomePaths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+body .desk.d-heart:not(.report21) .paper .fateHomePaths>button,.fateHomePaths>div{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;
+ text-align:left;padding:11px 13px;border-radius:8px;min-height:44px;min-width:0;
+ border:1px solid #98655888;background:#261d1f;color:#eadcc3
+}
+.fateHomePaths>:is(button,div) b{font:700 1rem/1.35 var(--serif);color:#ffdaa0}
+.fateHomePaths>:is(button,div) small{display:block;font:400 0.8125rem/1.45 system-ui;color:#dcc8b3;min-width:0;overflow-wrap:anywhere}
+body .desk.d-heart:not(.report21) .paper .fateHomePaths>button[aria-pressed=true] small{color:#f7e2cb}
 .hallBadge{color:#ffdc94}
 .threadTools{margin:12px 0}
 .fateEmpty{min-height:315px;display:grid;place-items:center;text-align:center;background:linear-gradient(#21161dc7,#171219e6),url(rooms.png) right bottom/202% 202%;border:1px solid #a971605e;border-radius:10px;padding:18px}
@@ -61,6 +73,9 @@ body .desk .paper .threadChoices button.threadChoice{display:flex;flex-direction
 .threadPast{border-top:1px solid #946b484f;padding-top:10px;margin-top:16px}
 .threadPast summary{color:#e9b492;cursor:pointer}
 .fatePast{padding:10px 4px}
+@media(max-width:720px){
+ .fateHomePaths{grid-template-columns:minmax(0,1fr);gap:7px}
+}
 @media(max-width:600px){
  .fateHero{padding:11px;gap:8px}
  .fateHero .fatePortrait{width:clamp(78px,26vw,126px)}

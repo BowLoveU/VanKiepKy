@@ -80,7 +80,7 @@ const Dao=(()=>{
  }
  function detail(i,b){
    const n=amount(i,b);
-   return ['Đòn đánh đầu tiên ×'+n,'Giảm '+n+'% sát thương nhận vào','Hồi '+n+' máu sau mỗi lượt địch','Tuyệt kỹ thêm '+n+'% sát thương','Cứ 2 lần ra tay gây thêm '+n+' sát thương','Hút máu bằng '+n+'% sát thương đòn đánh',
+   return ['Đòn đánh đầu tiên ×'+n,'Giảm '+n+'% sát thương nhận vào (công pháp và thế ngũ hành giảm tối đa 60%)','Hồi '+n+' máu sau mỗi lượt địch','Tuyệt kỹ thêm '+n+'% sát thương','Nếu tấn công ở lượt ra tay chẵn, gây thêm '+n+' sát thương','Hút máu bằng '+n+'% sát thương đòn đánh',
      'Mỗi lượt thứ ba, đòn đánh mạnh thêm '+n+'%','Khi còn nửa máu trở xuống, tăng '+n+'% sát thương',
      'Khi địch còn nửa máu trở xuống, tăng '+n+'% sát thương','Đòn đầu cộng '+n+' sát thương',
      'Đánh thường thêm '+n+'% sát thương','Từ đòn thứ hai, sát thương tăng '+n+'%'][kind(i)]
@@ -199,7 +199,7 @@ const Dao=(()=>{
  const studyXP=()=>18+(InnerWorld.law(1)?8:0)+Math.floor(Stats.values()[3]*.45);
  const bookArt=i=>Stock.bookArt(i);
  const bag=()=>btn('bookShelf','Công pháp sở hữu · '+owned().length,'book','owned17');
- const searchText=()=>'Qua khảo hạch rồi tích '+Orders.bookFee+' '+(wMode()?'công trạng':'cống hiến')+' để đổi bí kíp bản môn ở Thông tin. Tán tu phải vượt thử thách trong Đại cơ duyên.';
+ const searchText=()=>'Qua khảo hạch rồi tích '+Orders.bookFee+' '+(wMode()?'công trạng':'cống hiến')+' để đổi bí kíp ở Thông tin. Mỗi lượt du ngoạn có '+Wander.rateText()+' cơ hội gặp Đại cơ duyên. Vượt thử thách mới được truyền công.';
  const findMore=()=>btn('tab-guild','Xem tông môn','hall','primary');
  function panel(){
    const d=s.dao;
@@ -225,7 +225,7 @@ const Dao=(()=>{
    <div class="upgradeLine"><span>${searchText()}</span>${owned().length<names.length?btn('bookInspect','Xem tông môn','hall','primary'):''}</div></div>`)
  }
  function elementsTable(i){
-   return `<div class="elem17">${stance.map(([name,good,bad],k)=>`<div class="${k===elements[i]?'this17':''}"><b>${name}</b><span>${good}</span><span>${bad}</span><strong>${k===elements[i]?'←':''}</strong></div>`).join('')}</div>`
+   return `<div class="elem17">${stance.map(([name,good,bad],k)=>`<div class="${k===elements[i]?'this17':''}"><b>${name}</b><span>${good}</span><span>${bad}</span><strong>${k===elements[i]?'←':''}</strong></div>`).join('')}</div><small>Hệ số sát thương nhận vào do công pháp và thế ngũ hành thấp nhất là 0,40, tương đương giảm tối đa 60%.</small>`
  }
  function elementsPreview(i){
    show('bookInfo',title(names[i]+' (Công pháp)','Ngũ hành · '+element(i))+'<div class="daoBox">'+elementsTable(i)+'<small>Chỉ hệ của bộ tu chính tác động đến giao đấu. Bộ tu phụ vẫn dùng được kỹ năng riêng.</small></div>')
@@ -300,6 +300,10 @@ const Dao=(()=>{
      <div class="rank28"><b>${Glossary.rank(b.r)}</b>${btn('bookRanks:'+i,'Xem 5 cấp')}</div>
    </div>`
  }
+ function durationButton(n){
+   const average=Math.round(Array.from({length:n},(_,k)=>trainingRate(k)).reduce((a,b)=>a+b,0)/n);
+   return btn(n===1?'bookTrain':'bookTrain:'+n,n+' năm<small>Tu vi '+average+'%</small>','',n===1?'primary':'',!canStudy())
+ }
  function library(i){
    const d=s.dao,b=d.books[i],main=d.main===i,m=rate(),max=b.r===4;
    return `<div class="daoBox library28">
@@ -314,8 +318,8 @@ const Dao=(()=>{
        </div>
        <div class="study28">
          ${ready(b)?btn('bookBreak:'+i,b.g===3?'Đột phá · Độ kiếp':'Đột phá · '+ranks[b.r+1],'mountain','primary golden16'):''}
-         <div class="durations28"><b>Chuyên tu</b>${[1,5,10].map(n=>btn(n===1?'bookTrain':'bookTrain:'+n,n+' năm','',n===1?'primary':'',!canStudy())).join('')}</div>
-         <small>+${studyXP()} kinh nghiệm mỗi bộ · Qua năm +${2+5*has(67)} · Tu vi lần tới ${trainingRate()}%</small>
+         <div class="durations28"><b>Chuyên tu</b>${[1,5,10].map(durationButton).join('')}</div>
+         <small>Hiệu suất tu vi trung bình nếu tu đủ số năm. Kinh nghiệm mỗi bộ giữ nguyên +${studyXP()} mỗi năm, cộng ${2+5*has(67)} khi qua năm.</small>
        </div>
      </section>
      ${upgrade(i,b)}
@@ -328,7 +332,7 @@ const Dao=(()=>{
  const vs=b=>Gear.duel(b);
  function defense(){
    const v=s.dao.main<0?1:1+stance[elements[s.dao.main]][4]/100;
-   return active().reduce((m,i)=>kind(i)===1?m*(1-amount(i,s.dao.books[i])/100):m,v)
+   return Math.max(.4,active().reduce((m,i)=>kind(i)===1?m*(1-amount(i,s.dao.books[i])/100):m,v))
  }
  function regen(){
    return active().reduce((n,i)=>kind(i)===2?n+amount(i,s.dao.books[i]):n,s.dao.main<0?0:stance[elements[s.dao.main]][5])
@@ -341,7 +345,7 @@ const Dao=(()=>{
      const n=amount(j,s.dao.books[j]),k=kind(j);let used=true;
      if(k===0&&strike&&!b.firstDao)hit=Math.floor(hit*n);
      else if(k===3&&i===2)hit+=Math.floor(hit*n/100);
-     else if(k===4&&turn%2===1)hit+=n;
+     else if(k===4&&strike&&turn%2===1)hit+=n;
      else if(k===5&&strike)m.drain=(m.drain||0)+n/100;
      else if(k===9&&strike&&!b.firstDao)hit+=n;
      else if(strike&&(k===6&&turn%3===2||k===7&&2*s.hp<=s.max||k===8&&2*b.hp<=b.max||k===10&&i===0||k===11&&b.firstDao))hit+=Math.floor(hit*n/100);

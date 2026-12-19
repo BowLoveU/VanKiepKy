@@ -108,9 +108,9 @@ const Wander=(()=>{
  function star(){
    const [name,t,d,a,k,win]=shrines[s.land];
    return [t,d,
-    tryIt(a,k,31,win,{xp:52},'Đạo ấn vụt tắt. Một mẩu chân ngôn đọng lại trong trí, chỉ đường cho lần gặp kế tiếp.',{xp:38}),
+    tryIt(a,k,31,win,{xp:84},'Đạo ấn vụt tắt. Một mẩu chân ngôn đọng lại trong trí, chỉ đường cho lần gặp kế tiếp.',{xp:38}),
     steady('Dâng 3 linh đan làm lễ',win,{pill:-3}),
-    steady('Nhường cơ duyên cho người sau','Ngươi khắc dấu bên đường. Nhiều năm sau, người gặp được dấu ấy vẫn dừng lại cúi đầu cảm tạ.',{xp:62,good:2})]
+    steady('Nhường cơ duyên cho người sau','Ngươi khắc dấu bên đường. Nhiều năm sau, người gặp được dấu ấy vẫn dừng lại cúi đầu cảm tạ.',{xp:48,good:2})]
  }
  function progress(){return s.wander||{turn:0,ordinary:0,steps:0,open:false}}
  function valid(r){
@@ -134,19 +134,29 @@ const Wander=(()=>{
    return deck[v.ordinary%deck.length]
  }
  // One draw per journey. The stored scene survives reopening and importing a save.
- const chance=()=>Math.min(50,20+Math.max(0,Stats.values()[4])); // per ten thousand
+ function shrineRate(){
+   const luck=Math.max(0,Stats.values()[4]);
+   const member=wMode()?s.w.guild.rank:s.order20?.rank;
+   return member?Math.min(50,20+luck):Math.min(300,120+4*luck)
+ }
+ const rateText=()=>String(shrineRate()/100).replace('.',',')+'%';
+ // Preserve the widths of the letter, ambush and guardian intervals.
+ function scene(draw,rate,letter){
+   if(draw<rate)return 'shrine';
+   const rest=draw-Math.max(50,rate);
+   if(rest>=0&&rest<1000&&letter)return 'letter';
+   if(rest>=1000&&rest<1700)return 'ambush';
+   if(rest>=1700&&rest<3500)return 'guardian';
+   return 'story'
+ }
  const wild=v=>v.scene24==='ambush'||v.scene24==='guardian';
  function begin(legacy=false){
    const v=s.wander=progress();
    if(!v.scene24){
      const draw=die(24000000+v.turn,10000);
      v.steps=0;
-     if(v.open||!legacy&&draw<chance()){v.scene24='shrine';v.open=true}
-     else if(legacy)v.scene24='story';
-     else if(draw>=50&&draw<1050&&!s.chron.oath&&s.age+30<Stats.life())v.scene24='letter';
-     else if(draw>=1050&&draw<1750)v.scene24='ambush';
-     else if(draw>=1750&&draw<3550)v.scene24='guardian';
-     else v.scene24='story'
+     v.scene24=v.open?'shrine':legacy?'story':scene(draw,shrineRate(),!s.chron.oath&&s.age+30<Stats.life());
+     v.open=v.scene24==='shrine'
    }
    return v.scene24==='letter'?'oath':'wander'
  }
@@ -156,7 +166,7 @@ const Wander=(()=>{
    s.wander={turn:v.turn+1,ordinary:v.ordinary+Number(v.scene24==='story'),steps:0,open:false}
  }
  function hint(){
-   return progress().open?'Đại cơ duyên · Lập ấn hào quang':'Kỳ ngộ bất định · Có thể gặp phục kích'
+   return progress().open?'Đại cơ duyên · Lập ấn hào quang':'Đại cơ duyên '+rateText()+' · Có thể gặp phục kích'
  }
  function encounter(){
    if(Free.active())return {...WildTales24[s.free.site],...Free.encounter()};
@@ -173,7 +183,7 @@ const Wander=(()=>{
    const a=encounter(),forced=v.scene24==='ambush';
    Object.assign(a,Clash.preview(a.hp,a.power,Free.active()?'wild17':'road24'));
    const option=(i,n,desc)=>btn('wildPick:'+i,'<span class="number">'+(i+1)+'</span><span><b>'+esc(n)+'</b><small>'+desc+'</small></span>','','decision');
-   return '<div class="wandering"><div class="folioMeta23">'+esc(Road.at())+' · '+(forced?'Phục kích':'Chạm trán')+'</div><div class="sectionHead"><h2>'+a.title+'</h2><small>1 năm</small></div><div class="copy">'+Reading.html(a.body)+'</div><div class="foe24">'+icon('atk')+'<b>'+a.name+'</b> '+Clash.title(a)+' · '+a.hp+' sinh lực · '+a.power+' công</div><h3 class="prompt23">'+(forced?'Đường lui đã bị chặn':'Ngươi sẽ làm gì?')+'</h3><div class="decisionList">'+option(0,forced?'Chống trả':'Rút vũ khí giao đấu','Có thể mất mạng')+(forced?'':option(1,a.peace,'Hóa giải · Không giao đấu'+famePreview(2)))+'</div></div>'
+   return '<div class="wandering"><div class="folioMeta23">'+esc(Road.at())+' · '+(forced?'Phục kích':'Chạm trán')+'</div><div class="sectionHead"><h2>'+a.title+'</h2><small>1 năm</small></div><div class="copy">'+Reading.html(a.body)+'</div><div class="foe24">'+icon('atk')+'<b>'+a.name+'</b> '+Clash.title(a)+' · '+a.hp+' sinh lực · '+a.power+' công</div><h3 class="prompt23">'+(forced?'Đường lui đã bị chặn':'Ngươi sẽ làm gì?')+'</h3><div class="decisionList">'+option(0,forced?'Chống trả':'Rút vũ khí giao đấu','Có thể mất mạng')+(forced?'':option(1,a.peace,'Hóa giải · '+gains({xp:16,good:1})+famePreview(2)))+'</div></div>'
  }
  function pickWild(i){
    const v=progress();
@@ -217,13 +227,24 @@ const Wander=(()=>{
    return {stat,value,target,...Ritual.risk(c.dc>=25?200:c.dc>=20?100:50),size:Ritual.sides(target),percent:Ritual.chance(target,value)}
  }
 
+ function rewardLine(c,v,i){
+   const parts=[gains(c.onWin)];
+   if(v.open&&i<2){
+     const id=34+s.land;
+     parts.push(s.pack.bag.includes(id)||s.pack.reserve.includes(id)?'Hào quang trùng +'+income(80)+' linh thạch':'Hào quang '+shrines[s.land][0]);
+     if(i===0&&[0,1,2,3,4,5].some(n=>!Dao.owned().includes(n)))parts.push('1 công pháp chưa có')
+   }else if(c.gear)parts.push(Stock.full()?'Túi đầy +'+income(40)+' linh thạch':'Trang bị ngẫu nhiên');
+   return parts.filter(Boolean).join(' · ')
+ }
+ const rewardText=(prefix,text)=>text?'<small class="prize34">'+prefix+esc(text)+'</small>':'';
  function panel(){
    if(wild(progress()))return wildPage(progress());
    const v=progress(),drawn=card(v),[title,body,...choices]=drawn,race=s.race||0;
    const buttons=choices.map((c,i)=>{
      const test=odds(c),lock=allowed(c.onWin),tag=test?test.percent+'%':lock?icon('lock')+' Thiếu đan':'Chắc chắn';
-     const reward=v.open&&i===0&&[0,1,2,3,4,5].some(id=>!Dao.owned().includes(id))?' · Đạt nhận công pháp':'';
-     const desc=test?'<small class="check16">'+attributes[c.key]+' · Gieo trên '+Ritual.threshold(test.target,test.value)+' để đạt'+reward+test.warning+famePreview(fame(c))+(theft(drawn,i)?' · Thất bại sẽ phải giao đấu':'')+'</small>':'<small>Không gieo'+famePreview(fame(c))+'</small>';
+     const gain=rewardText(test?'Đạt · ':'',rewardLine(c,v,i));
+     const fameNote=famePreview(fame(c));
+     const desc=test?gain+'<small class="check16">'+attributes[c.key]+' · Gieo trên '+Ritual.threshold(test.target,test.value)+' / '+test.size+fameNote+'</small><small class="risk34">'+test.message+(theft(drawn,i)?' · Thất bại sẽ phải giao đấu':'')+'</small>':gain+'<small>Không gieo'+fameNote+'</small>';
      return btn('wanderPick:'+i,'<span class="number">'+(i+1)+'</span><span><b>'+esc(c.name)+'</b>'+desc+'</span><span class="wanderOdds '+(test?'chance23 '+(test.percent>=70?'easy23':test.percent<35?'risk23':''):'safe23')+'">'+(test?'<i style="--pct:'+test.percent+'%"></i>':'')+tag+'</span>','','decision'+(test?'':' wanderSafe'),!!lock)
    }).join('');
    const clue=v.open?'<div class="foe24">'+icon('shard')+'<b>'+shrines[s.land][0]+' · '+races[s.land]+'</b>'+(race===s.land?'Cùng tộc · Mở cả kỹ năng và chỉ số.':'Khác tộc · Chỉ nhận chỉ số.')+'</div>':'';
@@ -236,7 +257,7 @@ const Wander=(()=>{
    if(!s||!alive()||s.battle||Road.compulsory()||!Number.isInteger(i)||i<0||i>2)return true;
    const v=progress(),drawn=card(v),[title,,...list]=drawn,c=list[i];
    if(allowed(c.onWin))return true;
-   const test=odds(c),roll=test?1+die(v.turn*2,test.size):0,r=test?Ritual.result(test.target,test.value,roll):null,won=!test||r.grade!=='miss';
+   const test=odds(c),roll=test?1+die(10000000+3*v.turn+i,test.size):0,r=test?Ritual.result(test.target,test.value,roll):null,won=!test||r.grade!=='miss';
    const notes=[Dao.insight(c.key,won,r?.grade==='great')];
    const delta=changeReputation(fame(c));
    if(won&&v.open&&i===0){
@@ -280,7 +301,9 @@ const Wander=(()=>{
  function prompt(i){
    if(s.campaign||s.event===null||i===2)return '';
    const t=checkFor(i);
-   return t?`<small class="check16">${attributes[t.key]} · Gieo trên ${Ritual.threshold(t.target,t.value)} để đạt${t.warning}${famePreview(2*(current().options[i].e?.good||0))}</small>`:'<small>Trung tính · Không gieo</small>'
+   const e=current().options[i].e,bonus=roam();
+   const gain=rewardText(t?'Đạt · ':'',gains({...e,xp:(e.xp||0)+bonus.xp,coin:(e.coin||0)+bonus.coin}));
+   return gain+(t?`<small class="check16">${attributes[t.key]} · ${t.percent}% · Gieo trên ${Ritual.threshold(t.target,t.value)} / ${t.size}${famePreview(2*(e.good||0))}</small><small class="risk34">${t.message}</small>`:'<small>Không gieo</small>')
  }
  function resolve(i){
    const t=checkFor(i),c=current().options[i];
@@ -292,5 +315,5 @@ const Wander=(()=>{
    return ()=>Ritual.showRoll(r,c.t,attr,story,false,true)
  }
 
- return {panel,go,hint,valid,prompt,resolve,begin,spend,confront}
+ return {panel,go,hint,valid,prompt,resolve,begin,spend,confront,shrineRate,rateText,scene}
 })();
