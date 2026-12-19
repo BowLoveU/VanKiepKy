@@ -54,7 +54,7 @@ const Desk=(()=>{
   if(to==='oath'&&!s.chron.oath&&s.wander?.scene24!=='letter')to='roam';
   if(to==='roam')s.excursion=null;
   if(to==='map'&&tab!=='map'){previous=tab;Road.setLayer(0)}
-  if(to==='manual')Dao.focus();if(to==='market'&&tab!==to){sub='buy';Stock.reset()}
+  if(to==='manual')Dao.focus();if(to==='market'&&tab!==to){sub='buy';shopQuery='';Stock.reset()}
   if(wMode()&&routes[to]){
    if(to==='guild'&&tab!=='guild')s.w.guild.view='hall';
    if(to==='folk'&&tab!=='folk')s.w.folk.view=-1;
@@ -121,11 +121,11 @@ const Desk=(()=>{
  const title=(t,v='')=>`<div class="sectionHead"><h2>${esc(t)}</h2>${v?'<small>'+esc(v)+'</small>':''}</div>`;
  function outcome(){return Receipt.html(s.outcome16)}
  let order=null;
- function product(x,i){
+ function product(x,i,attr){
    const skill=Gear.ability(x.gear);
    const body=`<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${skill?'<small class="productSkill">'+esc(skill.join(' · '))+'</small>':''}
     <span><strong>${x.price} linh thạch</strong><small>${esc(x.lock||x.tag)}</small></span>`;
-   return '<article class="marketProduct">'+btn('counter:'+i,body,'','productInfo')+(x.limit>1?btn('bulk:'+i,'Mua sỉ','','productBulk'):'')+'</article>'
+   return '<article class="marketProduct" '+attr+'>'+btn('counter:'+i,body,'','productInfo')+(x.limit>1?btn('bulk:'+i,'Mua sỉ','','productBulk'):'')+'</article>'
  }
  function purchase(i,bulk){
    const x=Bazaar.goods('buy')[i];if(!x||bulk&&x.limit<2)return;
@@ -155,15 +155,61 @@ const Desk=(()=>{
    if(select)select.onchange=update;
    update();if(!dlg.open)dlg.showModal();dlg.scrollTop=0
  }
+ // The query belongs to this view only. Product IDs always refer to the original stock.
+ let shopQuery='',shopOwner=null;
+ const folded=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/đ/g,'d').trim().replace(/\s+/g,' ');
+ function searchField(total,matches){
+   return `<div class="shopSearch" role="search">
+     <div class="shopField">
+       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+       <input id="shopQuery" type="search" maxlength="80" inputmode="search" autocomplete="off" spellcheck="false" aria-label="Tìm theo tên vật phẩm" aria-controls="shopGoods" placeholder="Tìm tên vật phẩm…" value="${esc(shopQuery)}">
+       <button type="button" id="shopClear" aria-label="Xóa tìm kiếm" ${shopQuery?'':'hidden'}>×</button>
+     </div>
+     <span role="status" aria-live="polite" aria-atomic="true">${shopCount(total,matches)}</span>
+   </div>`
+ }
+ function shopCount(total,n){
+   return !n?(total?'Không tìm thấy. Thử tên khác hoặc đổi loại.':'Chưa có vật phẩm.'):(n===total?n:n+'/'+total)+' vật phẩm'
+ }
+ function updateSearch(input){
+   const box=input.closest('.shopSearch'),rows=app.querySelectorAll('#shopGoods > [data-shop-name]');
+   shopQuery=input.value;
+   const q=folded(shopQuery);let matches=0;
+   for(const row of rows){
+     row.hidden=!row.dataset.shopName.includes(q);
+     if(!row.hidden)matches++
+   }
+   box.querySelector('#shopClear').hidden=!shopQuery;
+   box.querySelector('[role=status]').textContent=shopCount(rows.length,matches)
+ }
+ document.addEventListener('input',e=>{
+   if(e.target.id==='shopQuery')updateSearch(e.target)
+ });
+ document.addEventListener('click',e=>{
+   if(e.target.id!=='shopClear')return;
+   const field=el('shopQuery');field.value='';updateSearch(field);field.focus({preventScroll:true})
+ });
  function market(){
   const t=Bazaar.town(),options=Bazaar.goods(sub),buy=sub==='buy',sell=sub==='sell';
   const tabs=Object.keys(goodsTabs).slice(0,wMode()?5:seaMode()?4:3);
+  if(shopOwner!==s){shopOwner=s;shopQuery=''}
+  const filters=Stock.shop(options,sub);
+  const q=folded(shopQuery);
+  let total=0,matches=0;
+  const rows=options.map((x,i)=>{
+   if((buy||sell)&&!Stock.accept(x))return '';
+   total++;
+   const name=folded(x.name),visible=name.includes(q);
+   if(visible)matches++;
+   const attr='data-shop-name="'+esc(name)+'"'+(visible?'':' hidden');
+   return buy?product(x,i,attr):`<div class="itemLine" ${attr}><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${Glossary.equipment(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,sell?'Bán · +'+x.price:sub==='house'?'Xây':sub==='relic'?'Rèn':'Thực hiện',sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`
+  }).join('');
   return title('Phường thị',Road.at())+`<div class="tradeTabs">${tabs.map(k=>btn('mart-'+k,goodsTabs[k],'','mt-'+k+(sub===k?' active':''))).join('')}</div>
    <div class="money">${[...['coin','pill'],...(s.campaign?['herb','ore']:[])].map(k=>'<span><b>'+s[k]+'</b> '+Glossary.resource(labels[k])+'</span>').join('')}</div>
    <div role="status" class="cycle ${result?'dealDone':''}">${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới'+(result?'':' · Mỗi đợt kéo dài 1–3 năm'):sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Dùng tài nguyên đang có · Không mất năm'}</div>
    ${sub==='forge'?btn('forge:0','Xưởng chế tác · Trang bị và linh thú','store'):''}
    ${!options.length&&['forge','relic'].includes(sub)?Gear.emptyPlans():''}
-   ${Stock.shop(options,sub)}<div class="merchandise ${buy?'productGrid':''}">${options.map((x,i)=>(buy||sell)&&!Stock.accept(x)?'':buy?product(x,i):`<div class="itemLine"><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${Glossary.equipment(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,sell?'Bán · +'+x.price:sub==='house'?'Xây':sub==='relic'?'Rèn':'Thực hiện',sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`).join('')}</div>`;
+   ${filters}${options.length?searchField(total,matches):''}<div id="shopGoods" class="merchandise ${buy?'productGrid':''}">${rows}</div>`;
  }
  function feed(){
   return title('Nhật ký',s.log.length+' ghi chép')+`<div class="row wrap">${wMode()?btn('ledger','Sổ đời','book'):''}${btn('archive','Luân hồi các','crown')+btn('files','Bản lưu','save')}</div>`+logs();
@@ -379,7 +425,7 @@ function confirmPage(t,msg,yes,op,details){
   if(id==='retire'){
     dlg.close();swap('last');save();render();return true
   }
-  if(id.startsWith('mart-')){Stock.reset();sub=id.slice(5);s.lastNotice=null;result=null;save();render();return true}
+  if(id.startsWith('mart-')){if(sub!==id.slice(5))shopQuery='';Stock.reset();sub=id.slice(5);s.lastNotice=null;result=null;save();render();return true}
   if(['counter','bulk','confirmBuy'].includes(id)){
     if(tab!=='market'||dlg.open&&modal!=='purchase')return true;
     if(sub==='buy'&&id!=='confirmBuy'){purchase(i,id==='bulk');return true}

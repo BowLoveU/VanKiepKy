@@ -132,3 +132,16 @@ dialog .purchase footer button{flex:1;white-space:normal}
 @media(max-width:760px){
  dialog .inventory15:has(.forgeTabs) .columns15{height:clamp(170px,calc(91dvh - 360px),470px)}
 }
+
+.d-market .shopSearch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0;color:#e9d8ac}
+.d-market .shopField{display:flex;flex:1 1 260px;min-width:0;align-items:center;gap:6px;padding-left:12px;background:#131712;border:1px solid #8a7749;border-radius:8px}
+.d-market .shopField:focus-within{border-color:#ffd88c;box-shadow:0 0 0 2px #e3b75544}
+.d-market .shopField svg{flex:none;width:19px;height:19px;color:#d9b979}
+.d-market .shopField #shopQuery{flex:1;min-width:0;width:100%;height:44px;padding:6px;border:0;outline:none;background:transparent;color:#fff1c9;font:400 max(16px,1rem)/1.4 system-ui;box-shadow:none;cursor:text;caret-color:#ffe6a8;user-select:text;-webkit-user-select:text}
+.d-market #shopQuery::-webkit-search-cancel-button{display:none}
+.d-market #shopQuery::placeholder{color:#c2bba6;opacity:1}
+.d-market .shopField #shopClear{flex:0 0 44px;min-height:44px;margin:0;padding:0;border:none;background:none;box-shadow:none;color:#ffdea2;font:400 24px/1 system-ui}
+.d-market #shopClear:focus-visible{outline:2px solid #ffdea2;outline-offset:-4px}
+.d-market .shopSearch [role=status]{font:500 .9rem/1.45 system-ui}
+.d-market #shopGoods>[hidden],.d-market #shopClear[hidden]{display:none!important}
+@media(max-width:540px){.d-market .shopField{flex-basis:100%}.d-market .shopSearch [role=status]{font-size:max(13px,.86rem)}}

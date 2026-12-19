@@ -70,7 +70,10 @@ const Reading=(()=>{
  const motion36=new Set();
  const feedback=document.createElement('style');
  feedback.textContent=[
-   '[data-vkk36-wait]{visibility:hidden!important}',
+   '[data-vkk36-wait],[data-vkk36-wait] *{visibility:hidden!important}',
+   '.readingPending{opacity:0!important;pointer-events:none}',
+   '@media(prefers-reduced-motion:no-preference){.totals21 details[open]>div{animation:receiptLine .25s ease-out both}}',
+   '@keyframes receiptLine{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}',
    '[data-vkk36-choice]{transition:translate .16s ease,scale .12s ease,box-shadow .18s ease,background-color .18s ease}',
    '[data-vkk36-choice]:focus-visible{outline:2px solid #773510;outline-offset:2px}',
    '@media (hover:hover) and (pointer:fine){[data-vkk36-choice]:enabled:hover{translate:0 -2px;box-shadow:inset 3px 0 #9c431a,0 4px 10px #622d0928}}',
@@ -88,15 +91,22 @@ const Reading=(()=>{
      && el.getClientRects().length
    );
  }
- function animateChoices(anchor){
+ function motion(el,frames,delay=0,duration=220){
+   if(reduced.matches||!el.animate)return;
+   const a=el.animate(frames,{duration,delay,easing:'cubic-bezier(.2,.74,.26,1)',fill:'backwards'});
+   motion36.add(a);
+   a.onfinish=a.oncancel=()=>motion36.delete(a)
+ }
+ function animateChoices(anchor,instant=false){
    choicesFor(anchor).forEach((el,i)=>{
      el.setAttribute('data-vkk36-choice','');
-     if(reduced.matches||!el.animate)return;
-     const a=el.animate([{opacity:0,translate:'0 9px'},{opacity:getComputedStyle(el).opacity,translate:'0 0'}],
-       {duration:290,delay:Math.min(i,5)*75,easing:'cubic-bezier(.2,.74,.26,1)',fill:'backwards'});
-     motion36.add(a);
-     a.onfinish=a.oncancel=()=>motion36.delete(a);
-   });
+     if(instant||reduced.matches)return;
+     const delay=Math.min(i,5)*75;
+     motion(el,[{opacity:0,translate:'0 9px'},{opacity:getComputedStyle(el).opacity,translate:'0 0'}],delay,290);
+     for(const label of el.querySelectorAll(':scope > span:not(.number,.tileIcon),:scope > b,:scope > small,:scope > em')){
+       motion(label,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],delay+40,300)
+     }
+   })
  }
  function completeText(event){
    if(!pendingReads.size||event.defaultPrevented)return;
@@ -112,7 +122,7 @@ const Reading=(()=>{
    if(!active.length)return;
    event.preventDefault();
    event.stopImmediatePropagation();
-   for(const r of active)r.finish();
+   for(const r of active)r.finish(true);
  }
  window.addEventListener('click',completeText,true);
  window.addEventListener('keydown',completeText,true);
@@ -125,13 +135,19 @@ const Reading=(()=>{
    if(progress.done||!paragraphs.length)return;
    if(reduced.matches){progress.done=true;animateChoices(anchor);return}
    let length=0;
-   const runs=[];
+   const runs=[],frames=new Map();
    for(const paragraph of paragraphs){
      if(length)length+=5;
+     // Reserve space. The first letter of a frame sets its entrance time.
+     const group=paragraph.closest('.totals21,.notes21');
+     const frame=paragraph.closest('.totals21 details,.notes21,.sectionHead,.dayHead25,.folioMeta23,.prompt23,.foe24,.perk25,.tip')||paragraph;
+     for(const el of [group,frame]){
+       if(el&&!frames.has(el))frames.set(el,length)
+     }
      const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT);
      while(walker.nextNode()){
        const node=walker.currentNode,original=node.data;
-       if(!original.trim())continue;
+       if(!original.trim()||node.parentElement.closest('svg,button,[aria-hidden="true"]'))continue;
        const chars=segmenter?Array.from(segmenter.segment(original),x=>x.segment):Array.from(original);
        runs.push({node,original,chars,offset:length});length+=chars.length
      }
@@ -143,38 +159,38 @@ const Reading=(()=>{
      shade.className='readingPending';shade.textContent=run.original;
      run.node.data='';run.node.after(shade);run.shown=0
    }
-   const notes=anchor.closest('.notes21');
-   const noteStart=notes?runs.find(r=>notes.contains(r.node))?.offset:undefined;
-   if(noteStart!=null)notes.setAttribute('data-vkk36-wait','');
-   function showNotes(animate){
-     if(!notes?.hasAttribute('data-vkk36-wait'))return;
-     notes.removeAttribute('data-vkk36-wait');
-     if(!animate||reduced.matches||!notes.animate)return;
-     const a=notes.animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:230,easing:'ease-out'});
-     motion36.add(a);
-     a.onfinish=a.oncancel=()=>motion36.delete(a)
+   for(const el of frames.keys())el.setAttribute('data-vkk36-wait','');
+   function showFrames(count,animate){
+     for(const [el,offset] of frames){
+       if(count<=offset)break;
+       frames.delete(el);
+       el.removeAttribute('data-vkk36-wait');
+       if(animate&&!el.matches('.totals21,.verse212')){
+         motion(el,[{opacity:0,translate:'0 6px'},{opacity:getComputedStyle(el).opacity,translate:'0 0'}])
+       }
+     }
    }
    const waiting=choicesFor(anchor);
    for(const el of waiting)el.setAttribute('data-vkk36-wait','');
-   function release(){showNotes(false);for(const el of waiting)el.removeAttribute('data-vkk36-wait')}
+   function release(){showFrames(Infinity,false);for(const el of waiting)el.removeAttribute('data-vkk36-wait')}
    let finished=false;
    const entry={anchor,finish};
    pendingReads.add(entry);
-   function finish(){
+   function finish(instant=false){
      if(finished)return;
      finished=true;
      pendingReads.delete(entry);
      release();
      progress.done=true;
      for(const run of runs){run.node.data=run.original;run.shade.remove()}
-     if(anchor.isConnected)animateChoices(anchor);
+     if(anchor.isConnected)animateChoices(anchor,instant);
    }
    function frame(now){
      if(finished)return;
      if(!anchor.isConnected){pendingReads.delete(entry);release();return;}
      const count=1+Math.floor((now-progress.start)/step);
      if(progress.done||count>=length||reduced.matches){finish();return}
-     if(noteStart!=null&&count>noteStart)showNotes(true);
+     showFrames(count,true);
      for(const run of runs){
        const shown=Math.min(run.chars.length,Math.max(0,count-run.offset));
        if(shown===run.shown)continue;
@@ -196,14 +212,21 @@ const Reading=(()=>{
    if(!stories.has(s))stories.set(s,new Map());
    const cache=stories.get(s),key=Desk.currentTab()+'\n'+node.textContent;
    if(cache.size>=64&&!cache.has(key))cache.delete(cache.keys().next().value);
-   reveal(verses(node),state(cache,key),node)
+   const sequence=[];
+   for(const el of node.parentElement.children){
+     if(el===node)sequence.push(...verses(node));
+     else if(el.matches('.folioMeta23,.sectionHead,.foe24,.prompt23,.perk25,.tip'))sequence.push(el);
+     else if(el.matches('.dayHead25'))sequence.push(el.firstElementChild);
+     else if(el.matches('h2,h3')&&el.nextElementSibling===node)sequence.push(el)
+   }
+   reveal(sequence,state(cache,key),node)
  }
  function journal(root){
    const node=root.querySelector('[data-reading-log]');
    if(node&&s.log[0])reveal(verses(node),state(entries,s.log[0]),node)
  }
  function result(panel,entry){
-   const paragraphs=[...panel.querySelectorAll('.telling17,.totals21 summary strong,.notes21 > b,.notes21 > span')];
+   const paragraphs=[...panel.querySelectorAll(':scope > small,:scope > h2,:scope > p,.totals21 summary,.notes21 > b,.notes21 > span')];
    if(paragraphs.length){
      const last=paragraphs[paragraphs.length-1];
      reveal(paragraphs,state(results,entry),last.closest('.notes21,.totals21')||last)
