@@ -100,6 +100,20 @@ body .desk .paper:not(.folio23) .lifeNews small{color:#e3bf91}
 .vbBalance svg{width:16px;height:16px}
 .vbPanel .vbResult{color:#ffe4aa;background:#31291b;border-left:3px solid #e1b457;padding:8px 12px;margin-bottom:12px}
 .vbPanel .vbCut{margin-bottom:6px}
+.vbReveal{margin:0 0 8px;color:var(--glint);background:radial-gradient(ellipse at 50% 68%,#a38a5140,transparent 68%)}
+.vbReveal svg{width:100%;height:clamp(68px,12dvh,110px);display:block}
+.vbCore,.vbSeam{filter:drop-shadow(0 0 5px currentColor)}
+.vbHalf{--dx:-27px;--turn:-16deg;transform-origin:80px 62px;transform:translateX(var(--dx)) rotate(var(--turn))}
+.vbHalf.right{--dx:27px;--turn:16deg}
+.vbSeam{opacity:0;stroke-dasharray:1}
+@media(prefers-reduced-motion:no-preference){
+ .vbHalf{animation:vbSplit .75s ease-out both}
+ .vbSeam{animation:vbFlash .68s ease-out both}
+ .vbCore,.vbReveal~:is(.vbResult,.vbPrize,.vbCut){animation:vbShow .28s .47s ease-out both}
+}
+@keyframes vbSplit{0%,45%{transform:none}52%{transform:translateY(-3px)}}
+@keyframes vbShow{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes vbFlash{0%{opacity:0;stroke-dashoffset:1}45%,60%{opacity:1;stroke-dashoffset:0}100%{opacity:0}}
 .vbCut button{flex:none}
 .vbPanel .vbSub{margin:18px 0 8px}
 .vbGrades,.vbCompanies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 10px}

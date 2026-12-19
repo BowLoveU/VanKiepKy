@@ -155,7 +155,12 @@ const Stock=(()=>{
    }
    save();render();return true
  }
- return {bookArt,supply,init,valid,full,storeRare,goods,shop,panel,go,accept:x=>!shopTab||x.cat===shopTab,reset:()=>shopTab=0}
+ function reward(i){
+   const [name,,,effect]=wares[i],items=s.storage.count;
+   const lock=items[i]>=99999?'Đã đủ số lượng':!items[i]&&full()?'Túi đầy':'';
+   return {name,lock,detail:gains(effect),add(){items[i]++;return 'Đã cất '+name+' vào Túi đồ.'}}
+ }
+ return {reward,bookArt,supply,init,valid,full,storeRare,goods,shop,panel,go,accept:x=>!shopTab||x.cat===shopTab,reset:()=>shopTab=0}
 })();
 
 // Native dialogs capture pointer events over their backdrop. Never let a dismiss click hit the page below.

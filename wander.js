@@ -212,7 +212,7 @@ const Wander=(()=>{
    if(id!=='wanderPick')return false;
    if(!Desk.is('wander')||!['story','shrine'].includes(s?.wander?.scene24))return true;
    if(!s||!alive()||s.battle||Road.compulsory()||!Number.isInteger(i)||i<0||i>2)return true;
-   const v=progress(),[title,,...list]=card(v),c=list[i];
+   const v=progress(),drawn=card(v),[title,,...list]=drawn,c=list[i];
    if(allowed(c.onWin))return true;
    const test=odds(c),roll=test?1+die(v.turn*2,test.size):0,r=test?Ritual.result(test.target,test.value,roll):null,won=!test||r.grade!=='miss';
    const notes=[Dao.insight(c.key,won,r?.grade==='great')];
@@ -221,7 +221,8 @@ const Wander=(()=>{
    if(r)notes.push(r.label+' ('+r.score+'/'+r.dc+')');
    const story=won?c.win:c.loss;
    spend();
-   Life.year(title+' · '+c.name,[story,...notes].filter(Boolean).join(' · '),{...(won?c.onWin:c.onLoss)});
+   const market={0:['theft','trace','merchant'],3:[null,'silk'],7:[null,'rain'],9:[null,'bridge','ferry'],14:['stone'],18:[null,null,'garden']};
+   VanBao.adventure(market[cards.indexOf(drawn)]?.[i],won,title+' · '+c.name,[story,...notes].filter(Boolean).join(' · '),{...(won?c.onWin:c.onLoss)});
    s.excursion=null;Desk.refresh(true);
    if(r){r.stat=test.stat;Ritual.showRoll(r,c.name,attributes[c.key],story,false,true)}
    return true

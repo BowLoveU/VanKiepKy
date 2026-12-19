@@ -186,6 +186,7 @@ const Auto=(()=>{
    const ours=Clash.ours(b),turn=b.turn;
    strike(i);
    const hit=b.note.split(' · ').some(part=>damageText.test(part));
+   if(b.turn>turn)Soundscape.effect(ours&&i===3&&!hit?'pill':!hit?'miss':b.note.includes('Bạo kích')?'crit':ours?'player':'enemy');
    if(b.turn>turn&&(!ours||i!==3||hit)){
     pendingStrike={b,actor:ours?'player':'enemy',hit}
    }

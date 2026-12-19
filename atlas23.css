@@ -79,9 +79,44 @@
 .atlas23 .area21 b{color:#ffdf9d}
 .atlas23 .few21 button.area21{max-width:28%}
 @media(max-width:980px){
- .d-map.desk .paper.sheet:has(.atlas23){height:clamp(490px,67dvh,640px)}
- .atlas23 .scene21{min-height:405px}
+ .desk.d-map[class] .deskBody{margin:4px auto;padding:0;gap:5px;min-height:0;overflow:hidden}
+ .d-map.desk .paper.sheet:has(.atlas23){display:flex;flex-direction:column;flex:1;min-height:0;height:auto;gap:0}
+ .d-map.desk .paper.sheet .lifeNews{padding:2px;margin:0;max-height:21%;overflow:auto}
+ .d-map.desk .paper .atlas23{flex:1;min-height:0;width:100%}
+ .atlas23 .heading21,.atlas23 .legend21{padding:5px 9px}
+ .atlas23 .pan21{container-type:size;overflow:hidden}
+ .atlas23 .scene21{min-height:0}
+ .d-map .routes23{min-height:0;height:auto;flex:none}
+ .d-map .routes23 .tabs21{padding:3px;gap:1px}
+ .d-map .routes23 .tabs21 button{min-width:0;white-space:normal;padding:3px 1px;font-size:clamp(10px,2.85vw,14px);min-height:35px}
+ .d-map .routes23 .tabs21 .atlasToggle{color:#aee5d5;border-color:#578d82;background:#102d2c}
+ .d-map .deskBody:not(.showRoutes) .routes23>:not(.tabs21){display:none}
+ .d-map .showRoutes .routes23{flex:1}
+ .d-map.desk .showRoutes .paper.sheet:has(.atlas23){display:none}
+ .d-map .showRoutes .tabs21{order:-1}
  .atlas23 .scene21:not(.few21) button.area21{width:21%}
  .atlas23 .scene21:not(.few21) button.area21 b{white-space:normal;text-wrap:balance}
  .atlas23 .area21 em{left:calc(50% + 9px)}
+}
+@media(min-width:981px){.tabs21 .atlasToggle{display:none}}
+@container (max-height:395px){
+ .atlas23 .scene21:not(.few21) button.area21{gap:0;min-height:34px}
+ .atlas23 .scene21:not(.few21) button.area21 :is(b,small){line-height:1.12;font-size:clamp(10px,3cqw,12px)}
+ .atlas23 .scene21:not(.few21) button.area21 i{height:15px;margin:0}
+}
+@container (max-height:295px){
+ .atlas23 .scene21:not(.few21) button.area21{min-height:0;height:15.5cqh;max-height:42px}
+ .atlas23 .scene21:not(.few21) button.area21 i{display:none}
+ .atlas23 .scene21:not(.few21) button.area21 small{display:none}
+ .atlas23 .scene21:not(.few21) button.area21 em,.atlas23 .scene21:not(.few21) .tradeDot{top:-4px}
+}
+@media(max-width:980px) and (max-height:490px){
+ .d-map.desk .atlas23 :is(.heading21,.legend21){display:none}
+ .d-map .routes23 .where21,.d-map .routes23 .foot21{display:none}
+ .d-map .routes23 .tabs21 button{min-height:29px}
+ body .desk.d-map .hud27 :is(.hud27-vitals,.spirit23){display:none}
+ body .desk.d-map .hud.hud27{padding-block:2px;row-gap:0}
+ body .desk.d-map .dock{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
+ body .desk.d-map .dock button{flex:1 0 55px;min-width:0;padding:3px 1px;font-size:10px;gap:2px;white-space:nowrap}
+ body .desk.d-map .dock button svg{height:15px;width:15px}
 }

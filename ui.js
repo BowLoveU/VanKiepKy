@@ -57,7 +57,8 @@ const btn=(id,t='',n='',cls='',off=false,tip='')=>`<button data-do="${id}" class
 const ib=(a,n,l)=>btn(a,'',n,'icon',false,l);
 const seal=`<span class="seal">${icon('mountain')}</span>`;
 const card=(id,title,sub,on=false,off=false)=>btn(id,`<b>${title}</b><small>${sub}</small>`,'','card '+(on?'picked':''),off);
-let mode='home',step=0,tab=0,draft,modal='',timer,sound=false,ctx,storage=true;
+let mode='home',step=0,tab=0,draft,modal='',timer,sound=true,ctx,storage=true;
+try{sound=localStorage.getItem('vankiepky.effects')!=='off'}catch{}
 const names=['Lâm Hoài An','Tạ Vân Chi','Lục Trường Ca','Diệp Thanh Hà','Tô Mộ Vũ','Tần Nhất Diệp','Thẩm Dạ Lan','Vân Tịch','Hứa Minh Nguyệt','Bạch Vô Trần'];
 const rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],sane=(n,max)=>Number.isInteger(n)&&n>=0&&n<max;
 function valid(m){
@@ -81,12 +82,12 @@ function chime(start=0){if(!sound)return;try{ctx??=new AudioContext();ctx.resume
 const textSizes={small:'Nhỏ',medium:'Vừa',large:'To'};
 const textSizeKey='vankiepky.textSize';
 function applyTextSize(size){
- document.documentElement.dataset.textSize=Object.hasOwn(textSizes,size)?size:'medium';
+ document.documentElement.dataset.textSize=Object.hasOwn(textSizes,size)?size:'small';
 }
-try{applyTextSize(localStorage.getItem(textSizeKey))}catch{applyTextSize('medium')}
+try{applyTextSize(localStorage.getItem(textSizeKey))}catch{applyTextSize('small')}
 function tools(){
  return btn('textSize','Aa','','icon textSize',false,'Cỡ chữ')+
- btn('theme','','theme','icon '+(musicOn?'playing':''),false,musicOn?'Tắt nhạc nền':'Bật nhạc nền')+
+ btn('theme','','theme','icon '+(Soundscape.current()?'playing':''),false,Soundscape.current()?'Nhạc nền · '+Soundscape.current():'Chọn nhạc nền')+
  ib('sound',sound?'sound':'mute',sound?'Tắt hiệu ứng':'Bật hiệu ứng')+ib('full','full','Toàn màn hình')
 }
 function header(crumb,play){return `<div class="top spread"><div class="row">${seal}<h3>Vạn Kiếp Ký</h3><span class="crumb">${crumb}</span></div><div class="tools">${play?btn('map','Địa đồ','map','',!!s.battle||s.event!==null||!alive())+btn('shop','Phường thị','bag','',!!s.battle||!alive())+ib('files','save','Lưu và tải'):''}${play&&s?.carry>=0?ib('echo','leaf','Tín vật tiền kiếp'):''}${ib('help','help','Cách chơi')}${tools()}${ib('home','home','Về màn hình chính')}</div></div>`}
@@ -185,6 +186,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  body=`<div class="guide"><h3>Không có lộ trình bắt buộc</h3>
  <p><b>Hồ sơ</b> · về trang chủ để đổi hồ sơ. Hồ sơ và các ô lưu chỉ có trên trình duyệt, hồ sơ và đường dẫn đang dùng. Hãy xuất JSON trước khi chuyển bản hoặc đổi máy.</p>
  <p><b>Du ngoạn</b> · Mở một nhánh rồi xem Túi đồ hoặc Nhân vật. Bấm Du ngoạn để trở lại đúng chỗ. Dùng nút Về Du ngoạn để rời nhánh. Qua năm vẫn có thể lỡ hẹn.</p>
+ <p><b>Âm thanh</b> · Bấm nốt nhạc để chọn một trong năm bản nhạc nền hoặc tắt nhạc. Nút loa bật tắt riêng tiếng bấm, đổ thạch và giao đấu.</p>
  <p><b>Giao đấu</b> · Thân pháp cao hơn ra tay trước, hòa thì ngươi đi trước. Hai bên luân phiên, mỗi lượt chỉ một bên hành động. Chu kỳ chiêu thức tính riêng cho mỗi bên. Mỗi đại cảnh giới chênh lệch giúp bên mạnh tăng 45% sát thương và chia sát thương nhận vào cho 1 + 0,55 × số bậc chênh lệch.</p>
  <p><b>Tu hành</b> · Bế quan nhận 20–25 tu vi mỗi năm, đã gồm phần qua năm và dừng ở ngưỡng đột phá. Tu liên tiếp làm giảm phần thưởng thêm. Với chuyên tu, hiệu suất tu vi lần lượt là 100%, 85%, 70%, 55% rồi 40%. Làm việc khác một năm để phục hồi. Kinh nghiệm công pháp tính riêng. Chuyên tu 1, 5 hoặc 10 năm có thể dừng sớm khi có tin mới hoặc đủ điểm đột phá.</p>
  <p><b>Dưỡng thương</b> · Mỗi điểm sinh lực tốn 2 linh thạch. Nếu thiếu tiền, y sư chỉ chữa phần ngươi trả được. Uống đan dùng vật phẩm đã có.</p>
@@ -203,6 +205,8 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <h3>Giao đấu tự động</h3><p>Đặt chiến thuật, tốc độ và ngưỡng dùng đan ở Nhân vật → Tự động chiến đấu hoặc trong trận. Khi máu thấp hơn ngưỡng, nhân vật uống một viên thay cho ra chiêu nếu còn đan. Mở Cài đặt sẽ tạm dừng trận. Vào Tu hành → Diễn võ để thử chiến thuật. Diễn võ và trận tái đấu trong Thư dưới gốc mai là tỷ thí, thua vẫn tiếp tục sống. Các trận khác có thể mất mạng.</p>
  <h3>Tin báo</h3><p>Chấm đỏ chỉ việc có thể làm ở từng mục. Rê chuột lên tab để xem lý do. Gieo xong, kết quả sẽ chờ ngươi bấm Xác nhận hoặc bấm bất kỳ đâu.</p><h3>Kết quả hành động</h3><p>Bấm vào tổng tu vi hoặc kinh nghiệm để xem từng khoản. Chọn Xác nhận để tiếp tục tại mục vừa thao tác. Một biến cố bắt buộc có thể đưa ngươi vào trang truyện.</p>
  <h3>Thiên hạ đồ và tông môn</h3><p>Mở Du ngoạn → Địa đồ. Chấm son đánh dấu nơi đang đứng, phong thư chỉ nơi giao nhiệm vụ. Rê chuột để xem đường, bấm vào địa danh để chọn cách đi. Mở Thế lực để xem các phái đóng ở mỗi miền. Chuyện hiển thị cơ duyên đổi mỗi 6 năm, hãy đến nơi để tham gia. Biến thiên ghi lại những việc vừa xảy ra.</p>
+ <p>Trên điện thoại, bấm Danh sách để xem chi tiết từng vùng, rồi bấm Địa đồ để trở lại bản đồ. Một số lựa chọn khi du ngoạn làm đổi nhu cầu vận chuyển, thuốc hoặc quặng. Mở Mưu sinh → Sàn cổ phiếu để xem tin. Tác động giảm một nửa vào năm thứ hai rồi hết. Bảng giá lưu tối đa 50 năm.</p>
+ <p>Vào Tông môn → Thông tin để xem chức vụ và đổi thưởng. Vật tư, dược liệu và linh tủy vào kho Phúc địa. Túi dược tán, Hồi xuân đan và Tụ khí đan vào Túi đồ. Bí kíp đã đổi có thể học ở Công pháp.</p>
  <p>Mở Tông môn để bái sư. Tại Làng Dâu, Biển Vong Triều và Tu tiên tự do, hoàn thành việc của phái để có công trạng xét thăng chức và cống hiến nộp khi khảo hạch hoặc đổi vật phẩm. Khi nhận thư, hãy đến nơi rồi mở Tông môn để giao. Tứ Châu có nghị sự, khảo hạch và kế vị riêng.</p>
  <p>Trong Tông môn, mở Sư đồ để chọn thầy và nhận đệ tử từ Nội môn. Gửi đệ tử đi hai năm hoặc giữ ở nhà sau khi truyền y bát để giúp việc. Ủy thác có hạn và hai cách giải quyết. Dùng vật tư trong Nội vụ để xây dựng. Luận kiếm có ba vòng, thua vẫn được thử lại.</p>
  <h3>Phúc địa động thiên</h3><p>Đạt 3/7 sẽ mở Phúc địa. Linh điền và linh thú tự sản xuất theo năm. Chọn giống, dùng Công phòng để luyện đan, bán hàng hoặc dựng trận. Cần tu vi, vật tư và linh tủy để thăng cấp. Chỉ trừ vật tư và linh tủy khi thành công.</p>
@@ -250,9 +254,9 @@ function go(a){
  
  if(!Receipt.begin(a.split(":")[0]))return;
  if(Accounts.handle(a))return;
- let [id,v]=a.split(':'),i=Number(v);chime();if(id==='theme'){toggleTheme();render();return}if(Stage27.handle(id)||Spirit26.go(id,i)||Ritual.go(id)||Birth.go(id,i,v)||mode==='play'&&(Stock.go(id,i)||Dao.go(id,i)||Auto.go(id,i)||Life.go(id,i)||Gear.go(id,i)||Wander.go(id,i))||Desk.go(id,i)||echoGo(id,i)||slotAction(id,i)||navAction(id,i)||wUI(id,i))return;
+ let [id,v]=a.split(':'),i=Number(v);if(id==='theme'){Soundscape.select(i);return}if(Stage27.handle(id)||Spirit26.go(id,i)||Ritual.go(id)||Birth.go(id,i,v)||mode==='play'&&(Stock.go(id,i)||Dao.go(id,i)||Auto.go(id,i)||Life.go(id,i)||Gear.go(id,i)||Wander.go(id,i))||Desk.go(id,i)||echoGo(id,i)||slotAction(id,i)||navAction(id,i)||wUI(id,i))return;
  if(id==='close'){dlg.close();return}
- if(id==='sound'){sound=!sound;chime(1);render();return}
+ if(id==='sound'){sound=!sound;try{localStorage.setItem('vankiepky.effects',sound?'on':'off')}catch{}Soundscape.effect('tab');render();return}
  if(id==='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>notify('Hãy dùng phím F11'));return}
  if(['help','profile','archive','log','files','map','shop'].includes(id)){pop(id);return}
  if(id==='export'){

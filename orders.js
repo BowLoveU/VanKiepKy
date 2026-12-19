@@ -130,16 +130,13 @@ const Orders=(()=>{
      `<button data-do="oJoin:${i}"><div class="schoolPic ${['atlas','tidePic','rooms','atlas'][Math.floor(i/4)]} l${(i+Math.floor(i/4))%4}"><small>${towns[site]}</small><b>${icon(ic)}${name}</b></div><div class="schoolText"><span>${motto}</span><strong>${Stats.names[j]} +1 · ${Dao.names[book]} (Công pháp)</strong></div></button>`).join('')}</div>`
    }
    const q=g.parcel||route(),ready=q.to===Road.here(),n=thresholds[g.rank],eligible=promotion();
-   const price=bookFee,owned=Dao.owned().includes(a[3]);
-   return head+progress()+`<small class="sectHome21">Đại điện · ${towns[a[1]]}　·　${g.jobs} nhiệm vụ đã xong</small><div class="orderTasks">
+   return `<small class="sectHome21">Đại điện · ${towns[a[1]]}　·　${g.jobs} nhiệm vụ đã xong</small><div class="orderTasks">
     ${card('oWork',a[4],'+8 cống hiến · '+gains({coin:20,xp:10}),'hall','1 năm')}
     ${card('oStudy','Thỉnh giáo sư phụ','+4 cống hiến · '+gains({xp:28,hp:10}),'book','1 năm')}
     ${card(!g.parcel?'oTake':ready?'oDeliver':'tab-map','Đưa thư · '+towns[q.to],(g.parcel?'Hạn '+q.due+' tuổi':'Có '+(q.due-s.age)+' năm')+' · +18 cống hiến · '+gains({coin:44}),'map',!g.parcel?'Nhận thư':ready?'Giao thư':'Mở bản đồ')}
     ${n?card('oRank','Khảo hạch · '+ranks[g.rank+1],eligible?'Nộp '+fees[g.rank]+' cống hiến · '+Stats.names[a[2]]+' +1':'Cần '+n+' công trạng · '+fees[g.rank]+' cống hiến · '+Birth.realm(s.path,g.rank-1),'crown','1 năm',!eligible):
        card('oBuild','Dựng trạm cứu tế','Tốn 54 linh thạch · +3 công đức · +10 cống hiến','hall','1 năm',s.coin<54)}
-    ${card('oBook',Dao.names[a[3]]+' (Công pháp)',owned?'Đã có trong tàng thư':'Đổi bí kíp riêng của phái','book',owned?'Đã có':price+' điểm',owned||g.credit<price)}
-    ${card('oPill','Đổi linh đan','Nhận 1 linh đan · Không mất năm','pill',pillFee+' điểm',g.credit<pillFee)}
-   </div><div class="orderLine"><small>Tiêu cống hiến không làm giảm công trạng.</small>${btn('oLeave','Rời phái','back','plain')}</div>`
+   </div><div class="orderLine">${btn('oLeave','Rời phái','back','plain')}</div>`
  }
  function go(id,i,ask){
    if(!id.startsWith('o')||!['oFilter','oJoin','oLeave','oWork','oStudy','oRank','oBook','oPill','oTake','oDeliver','oBuild'].includes(id))return false;
@@ -176,5 +173,5 @@ const Orders=(()=>{
    if(id==='oPill'&&g.credit>=pillFee){g.credit-=pillFee;quick('Đổi linh đan',apply({pill:1}))}
    return true
  }
- return {promotion,near:i=>wMode()?[Guild.leading(i).name]:list().filter(x=>x[1]===i).map(x=>x[0]),ownerName:()=>list()[get().id][0],init,valid,status,annual,boost,panel,side,go,owner,target,ranks};
+ return {progress,bookFee,pillFee,schoolBook:()=>list()[get().id][3],promotion,near:i=>wMode()?[Guild.leading(i).name]:list().filter(x=>x[1]===i).map(x=>x[0]),ownerName:()=>list()[get().id][0],init,valid,status,annual,boost,panel,side,go,owner,target,ranks};
 })();

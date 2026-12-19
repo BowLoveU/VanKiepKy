@@ -1,7 +1,7 @@
 'use strict';
 // The expansion lives on the current membership. Original promotion rules and faction IDs stay intact.
 const Cloister=(()=>{
- const tabs=['Đại điện','Ủy thác','Sư đồ','Nội vụ','Luận kiếm'];
+ const tabs=['Đại điện','Ủy thác','Sư đồ','Nội vụ','Luận kiếm','Thông tin'];
  const halls=['Dược viên','Tàng thư lâu','Diễn võ đường'];
  const benefits=['Hồi 3 sinh lực mỗi năm mỗi cấp','Thêm 4 điểm phần trăm khi nhận việc mỗi cấp','Giảm 5% công lực đối thủ luận kiếm mỗi cấp'];
  const duties=[
@@ -150,6 +150,34 @@ const Cloister=(()=>{
    const cards=html=>'<div class="threadChoices">'+html+'</div>';
    const heading=(name,copy)=>'<h3>'+name+'</h3><p>'+copy+'</p>';
    const row=(n,letter)=>'<span class="hallBadge">'+icon(letter)+' '+n+'</span>';
+   if(x.page===5){
+     const info=wMode()?'<div class="orderHead"><div><h3>'+Guild.page().title+'</h3><span>Uy tín nội môn '+g.standing[g.member]+' · '+g.served+' việc đã xong</span></div><div><b>'+points()+'</b> công trạng</div></div>':Orders.progress();
+     const local=wMode()?g.member:Orders.schoolBook();
+     const goods=[
+       ['Linh đan ×1',Orders.pillFee,0,()=>apply({pill:1})],
+       ['Vật tư ×12',12,0,()=>{s.haven.store[0]+=12;return 'Kho Phúc địa · Vật tư +12'},!Haven.active()&&'Mở Phúc địa ở bậc 3/7'],
+       ['Linh tủy ×3',18,0,()=>{s.haven.store[3]+=3;return 'Kho Phúc địa · Linh tủy +3'},!Haven.active()&&'Mở Phúc địa ở bậc 3/7'],
+       ['Dược liệu ×6',10,15,()=>{s.haven.store[2]+=6;return 'Kho Phúc địa · Dược liệu +6'},!Haven.active()&&'Mở Phúc địa ở bậc 3/7'],
+       ['Linh đan ×3',25,40,()=>apply({pill:3})]
+     ];
+     for(const [id,cost,coin] of [[2,12,12],[4,0,65],[5,32,20]]){
+       const item=Stock.reward(id);
+       goods.push([item.name,cost,coin,item.add,item.lock,false,item.detail])
+     }
+     const offer=(key,[label,cost,coin,receive,locked,owned,detail])=>{
+       const price=[cost&&cost+' '+unit(),coin&&coin+' linh thạch'].filter(Boolean).join(' và ');
+       const text=owned?'Đã có trong tàng thư':locked||price+(detail?' · '+detail:'');
+       return action(key,label,text,ask=>ask('Đổi '+label+'?','Dùng '+price+'. Sau khi đổi còn '+(points()-cost)+' '+unit()+'.','Xác nhận đổi',()=>{
+         if(member()!==g||g.hall29!==x||!Desk.is('guild')||x.page!==5||points()<cost||s.coin<coin||key>=10&&Dao.owned().includes(key-10))return;
+         if(cost)credit(-cost);s.coin-=coin;
+         quick('Đổi thưởng · '+label,receive()+' · Đã dùng '+price+'.')
+       }),!!locked||!!owned||points()<cost||s.coin<coin)
+     };
+     const books=Dao.names.map((n,i)=>offer(i+10,[n+(i===local?' · Bản môn':''),i===local?Orders.bookFee:96,0,()=>Dao.findBook(i),false,Dao.owned().includes(i)]));
+     return info+'<div class="orderLine"><b>Kho phái '+x.stock+' · Lòng người '+x.spirit+'/100</b><span>'+x.jobs+' ủy thác · '+x.cups+' lần đoạt khôi</span></div>'+
+      heading('Đổi thưởng','Đang có '+points()+' '+unit()+' và '+s.coin+' linh thạch. Đổi không tốn năm. '+(wMode()?'Hãy để dành công trạng để thăng chức.':'Tiêu cống hiến vẫn giữ nguyên công trạng.'))+
+      cards(goods.map((v,i)=>offer(i,v)).join(''))+heading('Tàng thư các','Bí kíp bản môn được ưu đãi. Công pháp đã đổi vẫn thuộc về ngươi khi rời phái.')+cards(books.join(''))
+   }
    if(x.page===1){
      if(!x.task)return heading('Bảng treo thưởng','Nhận một việc, chuẩn bị rồi chọn cách giải quyết. Nhận việc và chuẩn bị không mất năm. Hoàn thành được tính vào nhiệm vụ thăng chức.')+
        cards(board(x).map(j=>action(j,row(jobs[j][0],duties[jobs[j][2]][4]),jobs[j][1]+' Hạn 3 năm.',()=>{
@@ -232,9 +260,9 @@ const Cloister=(()=>{
    const x=init();
    if(!x||wMode()&&member().view!=='hall')return original();
    const nav=`<div class="threadTabs">${tabs.map((t,i)=>'<button data-do="hallPage:'+i+'" aria-pressed="'+(x.page===i)+'">'+t+(i===1&&x.task||i===3&&x.due<=s.age?' •':'')+'</button>').join('')}</div>`;
-   const header=`<div class="threadHead"><b>${school()}</b><span>${points()} ${unit()} · Kho ${x.stock} · Lòng người ${x.spirit}/100</span></div>`;
+   const exchange=x.page===0?'<div class="hallExchange">'+btn('hallPage:5','Đổi thưởng tại Thông tin','store')+'</div>':'';
    const note=x.report?'<div class="threadNote">'+esc(x.report)+btn('hallRead','Đã đọc')+'</div>':'';
-   return '<section class="hall29">'+header+nav+note+(x.page?'<article>'+section(x,new Map())+'</article>':'')+'</section>'+(x.page?'':original())
+   return '<section class="hall29">'+nav+note+(x.page?'<article>'+section(x,new Map())+'</article>':exchange)+'</section>'+(x.page?'':original())
  }
  function go(id,key,tab,ask){
    if(!['hallPage','hallDo','hallRead'].includes(id))return false;

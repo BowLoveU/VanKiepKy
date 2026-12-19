@@ -61,9 +61,9 @@ const Fate=(()=>{
  function valid(r){
    const f=r.fate;if(f===undefined)return true;
    if(!f||r.campaign!==3||!sane(f.seed,4294967296)||!sane(f.next,2100)||
-      !Array.isArray(f.past)||f.past.length>8||new Set(f.past.map(p=>p?.id)).size!==f.past.length||!f.past.every(p=>p&&sane(p.id,8)&&sane(p.age,r.age+1)&&sane(p.step,5)))return false;
+      !Array.isArray(f.past)||f.past.length>8||new Set(f.past.map(p=>p?.id)).size!==f.past.length||!f.past.every(p=>p&&(p.gender===undefined||p.gender===match(r))&&sane(p.id,8)&&sane(p.age,r.age+1)&&sane(p.step,5)))return false;
    const a=f.active;
-   return a===null||!!a&&sane(a.id,8)&&!f.past.some(p=>p.id===a.id)&&sane(a.site,16)&&sane(a.year,r.age+1)&&
+   return a===null||!!a&&(a.gender===undefined||a.gender===match(r))&&sane(a.id,8)&&!f.past.some(p=>p.id===a.id)&&sane(a.site,16)&&sane(a.year,r.age+1)&&
     sane(a.step,5)&&sane(a.trust,101)&&typeof a.ready==='boolean'&&sane(a.branch,3)&&(a.step<2||a.branch>0)&&
     sane(a.since,r.age+1)&&(a.step===4?a.since>=a.year:a.since===0)&&sane(a.path,3)&&sane(a.shared,2000)&&sane(a.last,r.age+1)&&sane(a.prep,2)&&
     typeof a.note==='string'&&a.note.length<700&&sane(a.frays,3)
@@ -72,7 +72,17 @@ const Fate=(()=>{
    const f=state();f.seed=(Math.imul(f.seed,1664525)+1013904223)>>>0;
    return Math.floor(f.seed/4294967296*n)
  }
- const name=a=>travellers[a.id][0];
+ const names={
+   'Nữ':['Liễu Yên','Trần Minh Châu','Tống Cầm','Hạ Vân Nhi','Dương Linh San','Lạc Tuyết','Sầm Nguyệt','Vân Chi'],
+   'Nam':['Liễu Trường An','Trần Sóc','Tống Dật','Hạ Phong','Dương Kính','Lạc Vũ','Sầm Giang','Vân Mặc']
+ };
+ const match=(r=s)=>r.gender==='Nữ'?'Nam':'Nữ';
+ // Keep names used in the journal for relationships that predate the new portraits.
+ const name=a=>a.gender===match()?names[match()][a.id]:travellers[a.id][0];
+ function portrait(a){
+   const index=a.id+(match()==='Nam'?8:0);
+   return `<span class="fatePortrait" role="img" aria-label="${name(a)} · ${match()}" style="background-position:${index%4*100/3}% ${Math.floor(index/4)*100/3}%"></span>`
+ }
  const luck=()=>Math.min(20,Math.max(0,Math.floor(Stats.values()[4]/2)));
  const chance=a=>Math.min(90,(a?a.step===4?28:50:18)+luck());
  function annual(){
@@ -86,7 +96,7 @@ const Fate=(()=>{
    if(!a){
      const pool=travellers.map((_,i)=>i).filter(i=>!f.past.some(p=>p.id===i));
      const id=pool[roll(pool.length)];
-     f.active={id,year:s.age,site:Road.here(),step:0,branch:0,trust:10,since:0,path:0,shared:0,prep:0,last:0,frays:0,note:'',ready:true}
+     f.active={id,gender:match(),year:s.age,site:Road.here(),step:0,branch:0,trust:10,since:0,path:0,shared:0,prep:0,last:0,frays:0,note:'',ready:true}
    }else a.ready=true;
    s.log[0].body+=' • Tình duyên · '+notice()+'. Mở Tình duyên để hồi đáp.'
  }
@@ -95,7 +105,7 @@ const Fate=(()=>{
    return a?.ready?(a.step===0?'Tình cờ gặp ':a.step===4?'Thư nhà từ ':'Gặp lại ')+name(a):''
  }
  function finish(a,why){
-   const f=state();f.past.unshift({id:a.id,age:s.age,step:a.step});
+   const f=state();f.past.unshift({id:a.id,gender:a.gender,age:s.age,step:a.step});
    f.active=null;f.next=s.age+2;
    if(s.order20?.hall29?.task?.prep===3)s.order20.hall29.task.prep=0;
    return why+' '+name(a)+' rời đi. Duyên này đã khép lại trong kiếp này.'
@@ -169,7 +179,7 @@ const Fate=(()=>{
  function panel(){
    const f=state(),a=f.active,wait=Math.max(0,f.next-s.age);
    const head='<div class="threadHead"><h2>'+icon('pair')+' Tình duyên</h2><span>'+Road.at()+' · '+s.age+' tuổi · Khí vận '+Stats.values()[4]+'</span></div>';
-   const past=f.past.map(p=>'<div class="fatePast">'+profileFace(p.id)+'<div><b>'+name(p)+'</b> · '+stages[p.step]+'<small>Đoạn duyên năm '+p.age+' tuổi · Không thể gặp lại</small></div></div>').join('');
+   const past=f.past.map(p=>'<div class="fatePast">'+portrait(p)+'<div><b>'+name(p)+'</b> · '+stages[p.step]+'<small>Đoạn duyên năm '+p.age+' tuổi · Không thể gặp lại</small></div></div>').join('');
    const history=past?'<details class="threadPast"><summary>Những người đã đi qua · '+f.past.length+'</summary>'+past+'</details>':'';
    const next=wait?'Từ năm '+f.next+' tuổi, ':'Qua năm mới, ';
    const rule='<p class="threadHint">Bế quan, du ngoạn, làm nhiệm vụ hay đi đường đều có thể dẫn đến một cuộc gặp khi qua năm. Khí vận cao giúp tăng cơ hội. Lời mời vẫn còn cho đến khi ngươi trả lời. Mỗi người chỉ có một tuyến duyên trong kiếp này.</p>';
@@ -182,7 +192,7 @@ const Fate=(()=>{
    }
    const n=name(a),t=travellers[a.id],partner=a.step===4;
    const [title,line,opts]=scene(a);
-   const info=`<div class="fateHero">${profileFace(a.id,true)}<div><small>${stages[a.step]} · ${t[1]}</small><h2>${n}</h2>
+   const info=`<div class="fateHero">${portrait(a)}<div><small>${stages[a.step]} · ${match()} · ${t[1]}</small><h2>${n}</h2>
     <span>${t[3]+s.age-a.year} tuổi · Gặp tại ${Free.sites[a.site][0]} năm ${a.year} tuổi</span></div>
     <div class="threadMeter"><span>Tin cậy · ${a.trust}/100</span><progress max="100" value="${a.trust}"></progress></div></div>
     <div class="fateStages">${stages.map((v,i)=>'<span class="'+(i<=a.step?'lit':'')+'">'+v+'</span>').join('')}</div>`;

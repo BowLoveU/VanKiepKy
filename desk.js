@@ -194,7 +194,7 @@ const Desk=(()=>{
   }).join('')}</div>`
  }
  function main(p){
-  if(tab==='guild')return Cloister.panel(()=>wMode()?options(p):Orders.panel());
+  if(tab==='guild')return Cloister.panel(()=>wMode()?options(s.w.guild.rank&&s.w.guild.view==='hall'?{...p,title:'Đại điện',body:p.body.split('\n')[0]}:p):Orders.panel());
   if(tab==='haven')return Haven.panel();
   if(tab==='heart')return Fate.panel();
   switch(tab){
@@ -287,7 +287,6 @@ function confirmPage(t,msg,yes,op){
   if(id==='newsTrip'&&tab==='roam'&&Atlas.news().some(x=>!x.done&&x.i===i)){
     swap('map');Road.setLayer(2);render();Road.details(i);return true
   }
-  if(id==='viewMap'&&tab==='map'){Road.setLayer(i);render();return true}
   if(id==='confirmFight'){
     if(s.victory18){const x=s.victory18.b.origin21;s.victory18=null;result=null;tab=auto();if(alive())swap(roadResume()?'map':Receipt.target(x));save();render();if(tab===x?.from21)Receipt.restore(x)}
     return true

@@ -12,6 +12,37 @@ const VanBao=(()=>{
  const grade=g=>Gear.tier[g],item=g=>Gear.items[Gear.jewels[g]];
  const fmt=n=>n.toLocaleString('vi-VN');
  const signed=n=>(n>0?'+':'')+fmt(n);
+ // Each entry has a permanent key, industry, success and setback. Quoted moves
+ // also include the public bulletin, currency and independent annual volatility.
+ const effects={
+   theft:[1,[-11,'Chủ hàng mất tiền đặt cọc, Hải Đăng phải hoãn chuyến.'],[-4,'Vụ trộm khiến nhà đò tăng chi phí bảo vệ hàng.']],
+   trace:[1,[9,'Tìm được người mất tích, nhà buôn nối lại đơn hàng đường sông.']],
+   merchant:[1,[5,'Giữ được tiền hàng, thương nhân thuê thuyền giao lô hàng mới.']],
+   silk:[1,[7,'Xưởng dệt chuộc lại khung cửi, đơn chở lụa tăng.']],
+   rain:[0,[12,'Mưa cứu ruộng hạn. Các dược điền giảm được chi phí dẫn nước.'],[-8,'Nguồn nước thất thường làm tăng chi phí chăm sóc dược điền.']],
+   bridge:[1,[-9,'Cầu thông trở lại, khách qua sông ít thuê đò hơn.'],[6,'Cầu vẫn khó đi, nhà buôn chuyển hàng xuống thuyền.']],
+   ferry:[1,[8,'Chuyến đò mới đưa hàng từ hai bờ đến bến lớn.']],
+   stone:[2,[8,'Lối lên am được khai thông, phường thợ đặt thêm đá lát bậc.'],[-4,'Đường lên núi khó đi, phí vận chuyển đá tăng.']],
+   garden:[0,[6,'Vườn cây qua được mùa rét, giá cây giống hạ nhiệt.']],
+   festival:[1,[10,'Đêm hội thu hút khách. Bến thuyền kín chỗ.']],
+   flower:[0,[9,'Hoa quý nở, thương lái đặt trước dược liệu.']],
+   meteor:[2,[12,'Mẫu thiên thạch khiến giới luyện khí tìm mua quặng hiếm.']]
+ };
+ let expedition=null;
+ const effect=e=>effects[e.key][e.miss?2:1];
+ function adventure(key,won,title,story,gain){
+   if(!Object.hasOwn(effects,key)||!effects[key][won?1:2])return Life.year(title,story,gain);
+   const event={year:s.age+1,key,miss:!won},[pct,reason]=effect(event);
+   const note=companies[effects[key][0]][0]+' · '+reason+' Tác động dự kiến '+signed(pct)+'% năm đầu, giảm một nửa năm sau.';
+   expedition=event;
+   try{Life.year(title,story+' • Tin thương lộ · '+note,gain)}
+   finally{expedition=null}
+ }
+ const impact=(e,year)=>effect(e)[0]*(year===e.year?1:.5);
+ function reports(v){
+   if(!v.events?.length)return '';
+   return '<div class="vbNews vbReports"><b>Tin từ chuyến du ngoạn</b>'+v.events.map(e=>'<p>'+effect(e)[1]+' '+companies[effects[e.key][0]][0]+' · '+signed(impact(e,v.year))+'% '+(e.year===v.year?'năm đầu':'năm cuối')+'</p>').join('')+'<small>Đây là tác động riêng của sự kiện. Giá cuối năm còn chịu ảnh hưởng của sức mua và thị trường.</small></div>'
+ }
  const list=(a,n,test)=>Array.isArray(a)&&a.length===n&&a.every(test);
  // One two-year trade bulletin, shared by the map, local quotes and the stock exchange.
  function bulletin(year=s.age){
@@ -70,6 +101,7 @@ const VanBao=(()=>{
    if(v===undefined)return true;
    return !!v&&(v.samples===undefined||Array.isArray(v.samples)&&v.samples.length<=4&&new Set(v.samples).size===v.samples.length&&v.samples.every(n=>sane(n,4)))&&
      (v.engraved===undefined||typeof v.engraved==='boolean'&&v.samples?.length===4)&&Number.isInteger(v.year)&&v.year>=16&&v.year<=r.age&&
+     (v.events===undefined||Array.isArray(v.events)&&v.events.length<=2&&v.events.every((e,i)=>e&&typeof e.key==='string'&&Object.hasOwn(effects,e.key)&&typeof e.miss==='boolean'&&!!effect(e)&&sane(v.year-e.year,2)&&Number.isInteger(e.year)&&(!i||v.events[i-1].year<e.year)))&&
      Array.isArray(v.history)&&v.history.length>=8&&v.history.length<=Math.min(historyLimit,v.year-8)&&
      v.history.every(row=>list(row,4,(n,i)=>Number.isInteger(n)&&(i?sane(n-1,9999):sane(n-75,51))))&&
      list(v.holdings,3,p=>p&&sane(p.qty,limit+1)&&Number.isSafeInteger(p.cost)&&p.cost>=p.qty&&p.cost<=9999*p.qty)&&
@@ -88,9 +120,12 @@ const VanBao=(()=>{
      }
      const power=year===16?100:Math.max(75,Math.min(125,Math.round(100+(prev[0]-100)*.72+shock(9))));
      const row=[power],news=bulletin(year);
+     if(v.events)v.events=v.events.filter(e=>year-e.year<2);
+     if(expedition?.year===year)(v.events??=[]).push(expedition);
      companies.forEach(([,,base,vol],i)=>{
        const real=prev[i+1]*prev[0]/100;
-       const next=(real*.9+base*.1)*(100+shock(vol)+(news.industry===i?news.impact:0))/power;
+       const move=(v.events||[]).reduce((sum,e)=>sum+(effects[e.key][0]===i?impact(e,year):0),0);
+       const next=(real*.9+base*.1)*(100+shock(vol)+(news.industry===i?news.impact:0))/power*(1+move/100);
        row.push(Math.max(1,Math.min(9999,Math.round(next))))
      });
      v.history.push(row);
@@ -175,7 +210,7 @@ const VanBao=(()=>{
     <p>${row[0]===100?'Giá hàng ở mức chuẩn.':row[0]>100?'Linh thạch mạnh, giá hàng giảm.':'Linh thạch yếu, giá hàng tăng.'} So với năm trước, sức mua đổi ${signed(shift)} điểm. Lô hàng chuẩn 100 nay có giá ${quote(100)} linh thạch trước khi tính tin thương lộ.</p></details>
     <div class="vbNews">${newsText()}</div><div class="vbCompanies">${companies.map(([name,trade],j)=>`<button data-do="vbStock:${j}" aria-pressed="${i===j}">${name}<small>${trade}</small><b>${row[j+1]} <span class="${row[j+1]>=prev[j+1]?'vbUp':'vbDown'}">${signed(row[j+1]-prev[j+1])}</span></b><small>Đang giữ ${fmt(v.holdings[j].qty)}</small></button>`).join('')}</div>
     <div class="vbQuote"><h3>${companies[i][0]} · ${price} linh thạch</h3><b class="${delta>=0?'vbUp':'vbDown'}">${signed(+(delta*100/prev[i+1]).toFixed(1))}% năm nay</b></div>
-    ${chart(v,i)}
+    ${chart(v,i)}${reports(v)}
     <div class="vbBook"><span>Đã đầu tư <b>${fmt(p.cost)}</b></span><span>Thị giá <b>${fmt(p.qty*price)}</b></span><span>Lãi / lỗ <b class="${gain>=0?'vbUp':'vbDown'}">${signed(gain)}</b></span></div>
     <div class="vbTrade"><label>Số lượng <input id="vbQty" type="number" inputmode="numeric" min="1" max="${limit}" step="1" value="1"></label>
      ${btn('vbBuy','Mua','','primary')+btn('vbSell','Bán')}</div>
@@ -192,16 +227,36 @@ const VanBao=(()=>{
    el('vbTotal').textContent=ok?'Giá trị lệnh · '+fmt(amount)+' linh thạch'+(amount>s.coin?' · Không đủ tiền mua':''):'Nhập số nguyên từ 1 đến '+fmt(limit)+'.'
  }
  document.addEventListener('input',e=>{if(e.target.id==='vbQty')totals()});
- function open(i,message=''){
+ function stoneReveal(g){
+   const tone=g<0?'#d1baa0':palette[g];
+   return `<div class="vbReveal" aria-hidden="true" style="--glint:${tone}">
+    <svg viewBox="0 0 160 80" fill="none" stroke-linejoin="round">
+     <ellipse cx="80" cy="70" rx="58" ry="5" fill="#0007"/>
+     <g class="vbCore" fill="currentColor"><path d="${g<0?'M65 60l8-12 14 1 8 11-14 4z':'M65 34l8-10h15l8 10-16 22z'}"/>
+       ${g<0?'':'<path d="M65 34h31M73 24l7 32 8-32" stroke="#fff9"/>'}</g>
+     <g class="vbHalf" stroke="#cab489"><path fill="#59544c" d="M83 9L56 16 40 43 51 65 79 69 86 51 75 38 85 27Z"/>
+       <path fill="#94836a" d="M83 9L56 16 40 43 66 34Z"/><path fill="#36353a" d="M40 43L66 34 79 69 51 65Z"/></g>
+     <g class="vbHalf right" stroke="#ab987b"><path fill="#70604b" d="M83 9L109 20 122 45 109 64 79 69 86 51 75 38 85 27Z"/>
+       <path fill="#ad9773" d="M83 9L109 20 99 33 85 27Z"/><path fill="#413e3a" d="M99 33L122 45 109 64 79 69Z"/></g>
+     <path class="vbSeam" d="M83 9L85 27 75 38 86 51 79 69" stroke="currentColor" stroke-width="3" pathLength="1"/>
+    </svg></div>`
+ }
+ function open(i,message='',cut=false){
    selected=i;modal='vanBao';
    const v=init(),stock=i>=0;
    dlg.innerHTML=`<section class="vbPanel">
      <header><div><small>THƯƠNG HỘI VẠN BẢO · ${s.age} TUỔI</small><h2>${stock?'Sàn cổ phiếu':i===-2?'Sổ giám thạch':'Đổ thạch'}</h2></div>
      ${ib('close','close','Đóng')}</header>
      <div class="vbBalance">${icon('coin')} ${fmt(s.coin)} linh thạch</div>
+     ${cut?stoneReveal(v.pending):''}
      ${message?'<p class="vbResult" role="status">'+esc(message)+'</p>':''}
      ${stock?stockPanel(v,i):i===-2?catalogue(v):stonePanel(v)}
    </section>`;
+   if(cut&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     const controls=dlg.querySelector('.vbCut,.vbPrize');
+     controls.inert=true;
+     setTimeout(()=>{controls.inert=false},760)
+   }
    if(!dlg.open)dlg.showModal();
    dlg.scrollTop=0;if(stock)totals()
  }
@@ -212,6 +267,7 @@ const VanBao=(()=>{
    if(id==='vbStone'&&!dlg.open){open(-1);return true}
    if(id==='vbStock'&&tab==='work'&&sane(i,companies.length)&&(!dlg.open||modal==='vanBao')){open(i);return true}
    if(!dlg.open||modal!=='vanBao')return true;
+   if(dlg.querySelector('.vbCut[inert],.vbPrize[inert]'))return true;
    const v=init(),g=v.pending;
    let message;
    if(selected===-2){
@@ -237,6 +293,7 @@ const VanBao=(()=>{
    }else if(id==='vbCut'){
      if(g!==-1||s.coin<fee||v.stones.includes(limit))return true;
      s.coin-=fee;v.pending=draw();
+     Soundscape.effect('stone');
      message=(v.pending===-1?'Đá thường · Giá trị 0':'Tìm thấy Tiên thạch · '+grade(v.pending))+' · −'+fee+' linh thạch.'
    }else if((id==='vbKeep'||id==='vbCash')&&g>=0){
      v.pending=-1;
@@ -251,7 +308,7 @@ const VanBao=(()=>{
      v.stones[i]--
    }else return true;
    log(selected>=0?'Sàn Vạn Bảo':selected===-2?'Sổ giám thạch':'Đổ thạch',message);
-   save();render();open(selected,message);return true
+   save();render();open(selected,message,id==='vbCut');return true
  }
- return {init,valid,entry,go,power,quote,local,jewel,bag,seal,bulletin,newsAt,newsText}
+ return {init,valid,entry,go,power,quote,local,jewel,bag,seal,bulletin,newsAt,newsText,adventure}
 })();

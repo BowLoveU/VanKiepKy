@@ -26,11 +26,27 @@ const Atlas=(()=>{
   })
  }
  function go(id,i){
+   if(id==='atlasList'){
+     const body=app.querySelector('.d-map .deskBody');
+     if(!body||dlg.open)return true;
+     const list=body.classList.toggle('showRoutes');
+     const button=body.querySelector('.atlasToggle');
+     button.textContent=list?'Địa đồ':'Danh sách';button.setAttribute('aria-expanded',list);
+     return true
+   }
+   if(id==='viewMap'&&sane(i,titles.length)&&!dlg.open){
+     const list=app.querySelector('.d-map .showRoutes');
+     Road.setLayer(i);render();
+     if(list||i===3&&!wideMap.matches)go('atlasList');
+     return true
+   }
    if(id!=='atlasTake')return false;
    if(!dlg.open||modal!=='province'||Road.compulsory()||i!==Road.here())return true;
    const x=news().find(a=>a.i===i&&!a.done);if(!x)return true;
    dlg.close();if(s.atlas21?.cycle!==cycle())s.atlas21={cycle:cycle(),taken:[]};
-   s.atlas21.taken.push(i);s.excursion=null;Life.year(x.action,x.story,x.e);Desk.refresh(true);return true
+   s.atlas21.taken.push(i);s.excursion=null;
+   const market={boat:'festival',leaf:'flower',shard:'meteor'};
+   VanBao.adventure(market[x.glyph],true,x.action,x.story,x.e);Desk.refresh(true);return true
  }
  const order=()=>Free.active()?Free.layout:[0,1,2,3];
  // Fixed landmarks keep routes recognisable across visits. Only the coastline is procedural.
@@ -118,7 +134,7 @@ const Atlas=(()=>{
    const local=ev.find(x=>x.i===here&&!x.done);
    const marker=local?'<i class="new23" aria-hidden="true"></i>':'';
    const hint=local?' aria-label="'+esc('Chuyện · '+local.title+' tại '+a[here])+'"':'';
-   return `<aside class="routes21 routes23"><div class="where21"><small>VỊ TRÍ HIỆN TẠI</small><h2>${icon('pin')}${Road.at()}</h2><span>${Orders.owner(here).name} · ${s.age} tuổi</span></div><div class="tabs21">${titles.map((t,i)=>'<button data-do="viewMap:'+i+'" aria-pressed="'+(i===layer)+'"'+(i===2?hint:'')+'>'+t+(i===2?marker:'')+'</button>').join('')}</div>
+   return `<aside class="routes21 routes23"><div class="where21"><small>VỊ TRÍ HIỆN TẠI</small><h2>${icon('pin')}${Road.at()}</h2><span>${Orders.owner(here).name} · ${s.age} tuổi</span></div><div class="tabs21"><button class="atlasToggle" data-do="atlasList" aria-expanded="false">Danh sách</button>${titles.map((t,i)=>'<button data-do="viewMap:'+i+'" aria-pressed="'+(i===layer)+'"'+(i===2?hint:'')+'>'+t+(i===2?marker:'')+'</button>').join('')}</div>
     <p>${['Lộ phí dự kiến bằng phi chu','Tông môn theo địa bàn','Cơ duyên · Đổi sau '+left()+' năm','Nhật ký gần đây'][layer]}</p><div class="routeScroll21">${layer===2?row(VanBao.bulletin().site,'Tin thương lộ',VanBao.newsText(),VanBao.bulletin().left+' năm','store'):''}${rows}</div>
     <div class="foot21">${btn('tab-guild','Tông môn','hall')}${btn('tab-roam','Du ngoạn','compass')}</div></aside>`
  }
