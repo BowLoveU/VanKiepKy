@@ -57,14 +57,12 @@ const Soundscape=(()=>{
   ['Kiếm khí Trường Phong',246.94,.26,[0,0,3,1],['0.30.50.3.60.53.','1.41.61.4.71.64.','2.52.72.5.82.75.','3.53.65.43.21.0.']]
  ];
  let selected=-1,clock,bus;
- function menu(){
-   modal='theme';
-   dlg.innerHTML='<div class="spread modalHead"><h2>Nhạc nền</h2>'+ib('close','close','Đóng')+'</div><div class="col">'+songs.map(([n],i)=>btn('theme:'+i,(i===selected?'Đang phát · ':'')+n,'theme',i===selected?'primary':'')).join('')+btn('theme:-1','Tắt nhạc nền','mute','',selected===-1)+'</div>';
-   if(!dlg.open)dlg.showModal()
+ function options(){
+   return `<option value="-1" ${selected===-1?'selected':''}>Tắt nhạc nền</option>`+
+    songs.map(([name],i)=>`<option value="${i}" ${i===selected?'selected':''}>${name}</option>`).join('')
  }
  function select(id){
-   if(Number.isNaN(id)){menu();return}
-   if(!dlg.open||modal!=='theme'||!sane(id+1,songs.length+1))return;
+   if(!sane(id+1,songs.length+1)||id===selected)return selected;
    clearTimeout(clock);
    if(bus){
      const old=bus;old.gain.setTargetAtTime(.00001,ctx.currentTime,.045);
@@ -72,7 +70,7 @@ const Soundscape=(()=>{
    }
    selected=id;
    if(id>=0)play(id);
-   dlg.close();render()
+   return selected
  }
  function play(id){
  try{
@@ -133,5 +131,5 @@ const Soundscape=(()=>{
    const b=e.target.closest?.('button:enabled');if(!b||b.dataset.do==='sound')return;
    effect(/^(tab-|hallPage|viewMap|hvPage|vbStock|fatePath)/.test(b.dataset.do||'')?'tab':'click')
  });
- return {effect,select,current:()=>songs[selected]?.[0]}
+ return {effect,options,select,current:()=>songs[selected]?.[0]}
 })();

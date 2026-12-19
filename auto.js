@@ -12,6 +12,7 @@ const Auto=(()=>{
  let timerId,held=false,pendingStrike=null;
  function valid(r){
   const a=r.auto,b=r.battle,v=r.victory18;
+  if((r.envy!==undefined&&!sane(r.envy,101))||(r.envyWarned!==undefined&&typeof r.envyWarned!=='boolean'))return false;
   if(!Clash.valid(b)||!Clash.valid(v?.b))return false;
   if(!Arts26.valid(b,r.level)||!Arts26.valid(v?.b,r.level))return false;
   if(v!=null&&(b||!v.b||v.b.hp!==0||!sane(v.b.turn,100000)||!sane(v.b.max,100000)||!v.b.max||!sane(v.b.qi,6)||typeof v.b.name!=='string'||!Array.isArray(v.b.rounds)||v.b.rounds.length>300||!v.b.rounds.every(x=>typeof x==='string'&&x.length<=800)||typeof v.reward!=='string'||typeof v.details!=='string'||typeof v.trait!=='string'))return false;
@@ -49,9 +50,10 @@ const Auto=(()=>{
  }
  function record(b,i,m,hit,gain){
    const lines=[name(i),...(m.notes||[])];
-   if(m.aura>=0)lines.push(skills[m.aura]);
+   if(m.aura>=0)lines.push('Hào quang '+skills[m.aura]);
    if(hit)lines.push((m.critical?'Bạo kích ':'Gây ')+hit+' sát thương');
    if(gain>0)lines.push('Hồi '+gain);
+   if(m.pet)lines.push('Linh thú '+m.pet);
    Clash.record(b,true,lines)
  }
  function choose(b){
@@ -130,7 +132,11 @@ const Auto=(()=>{
   const move=pendingStrike;
   pendingStrike=null;
   if(move&&mode==='play'&&(s.battle===move.b||s.victory18?.b===move.b)){
-   Arena28.play(move.actor,Math.min(990,pace/config().speed),move.hit)
+   const ms=Math.min(990,pace/config().speed),stage=document.querySelector('.arena28');
+   if(move.pet&&move.actor==='player'){
+    Arena28.play('player',ms*.5,move.hit);
+    setTimeout(()=>{if(stage?.isConnected)Arena28.play('pet',ms*.5,true)},ms*.5)
+   }else Arena28.play(move.actor,ms,move.hit)
   }
   if(typeof mode==='undefined'||mode!=='play'||!alive()||!s.battle||s.battle.paused||document.hidden||dlg.open||el('termCard').open)return;
   const run=s,b=s.battle;
@@ -185,10 +191,10 @@ const Auto=(()=>{
    const trait=Gear.forecast(b),first=s.log[0],points=meta.points;
    const ours=Clash.ours(b),turn=b.turn;
    strike(i);
-   const hit=b.note.split(' · ').some(part=>damageText.test(part));
-   if(b.turn>turn)Soundscape.effect(ours&&i===3&&!hit?'pill':!hit?'miss':b.note.includes('Bạo kích')?'crit':ours?'player':'enemy');
-   if(b.turn>turn&&(!ours||i!==3||hit)){
-    pendingStrike={b,actor:ours?'player':'enemy',hit}
+   const parts=b.note.split(' · '),hit=parts.some(part=>damageText.test(part)),pet=parts.some(part=>petText.test(part));
+   if(b.turn>turn)Soundscape.effect(ours&&i===3&&!hit?'pill':!hit&&!pet?'miss':b.note.includes('Bạo kích')?'crit':ours?'player':'enemy');
+   if(b.turn>turn&&(!ours||i!==3||hit||pet)){
+    pendingStrike={b,actor:!ours?'enemy':i===3&&!hit?'pet':'player',hit:hit||i===3&&pet,pet}
    }
    if(b.hp!==0||s.battle)return;
    const entries=s.log.slice(0,s.log.indexOf(first)<0?10:s.log.indexOf(first)).reverse();
@@ -200,18 +206,40 @@ const Auto=(()=>{
    s.outcome16=null;s.excursion=null
  }
  const damageText=/^(Gây|Bạo kích) (\d+) sát thương$/;
+ const petText=/^Linh thú (.+) gây (\d+) máu$/;
+ function effectText(part){
+   const heal=/^(Ngươi hồi|Hồi|Tự hồi|Công pháp .+ hồi) (\d+)$/.exec(part);
+   if(heal){
+     const subject=heal[1]==='Hồi'?'hồi phục':heal[1]==='Tự hồi'?'tự hồi':heal[1];
+     return '<strong class="'+(heal[1]==='Tự hồi'?'foeHeal28':'heal28')+'">'+esc(subject)+' '+heal[2]+' máu</strong>'
+   }
+   if(/Đông kết|đóng băng|vô hiệu hóa|đỡ trọn đòn|né đòn|Trúc chấn|Chấn lôi|chặn đòn kế/i.test(part)){
+     const label=part==='Đông kết'?'Đông kết đóng băng đối thủ':/^(Trúc chấn|Chấn lôi)$/.test(part)?part+' làm choáng đối thủ':part;
+     return '<strong class="ward28">'+esc(label)+'</strong>'
+   }
+   if(/^(Sương độc|Độc \+)/.test(part))return '<strong class="poison28">'+esc(part)+'</strong>';
+   if(/^(Công pháp|Pháp bảo|Pháp khí|Hào quang) /.test(part))return '<strong class="art28">'+esc(part)+'</strong>';
+   return esc(part)
+ }
  function roundLine(r,n,b){
   const parts=r.split(' · '),actor=parts.shift();
   const mine=actor==='Ngươi',enemy=actor==='Địch';
   const side=mine?'mine22':enemy?'foe22':'';
   const who=mine?s.name:enemy?b.name:actor;
   if(enemy&&parts[0]==='Xuất chiêu'&&/sói|dạ lang/i.test(b.name))parts[0]='Cắn';
-  const text=parts.map(part=>{
-   const match=damageText.exec(part);
-   if(!match)return esc(part);
-   return (match[1]==='Bạo kích'?'Bạo kích ':'')+'→ <strong>'+esc(mine?b.name:s.name)+' −'+match[2]+' máu</strong>';
-  });
-  return '<div class="'+side+'"><b>Lượt '+n+'</b><span>'+[esc(who),...text].join(' · ')+'</span></div>'
+  const row=(cls,text)=>'<div class="'+cls+'"><b>Lượt '+n+'</b><span>'+text+'</span></div>';
+  const action=parts.shift()||'';
+  const verb=['Xuất chiêu','Thủ thế','Cắn','Uống linh đan'].includes(action)?action.toLowerCase():action?'dùng '+esc(action):'';
+  let main=esc(who)+' '+verb,pet='';
+  const details=[];
+  for(const part of parts){
+    const damage=damageText.exec(part),assist=petText.exec(part);
+    if(damage)main+=' gây <strong class="damage28">'+damage[2]+' máu</strong>'+(damage[1]==='Bạo kích'?' (bạo kích)':'');
+    else if(assist)pet=row('mine22 pet28','Linh thú '+esc(assist[1])+' ra đòn, gây <strong class="damage28">'+assist[2]+' máu</strong>.');
+    else if(/^Hồi \d+$/.test(part))main+=', '+effectText(part);
+    else details.push(effectText(part))
+  }
+  return row(side,[main,...details].join('. ')+'.')+pet
  }
  function arena(){
   const a=config(),v=s.victory18,b=s.battle||v.b,paused=!!b.paused,ring=Gear.aura();
@@ -241,7 +269,7 @@ const Auto=(()=>{
      <div class="duelDivider">${icon('atk')}</div>
      <div class="duelSide other ${!v&&!heroTurn?'turn22':''}">
       <strong>${esc(b.name)}</strong>
-      <div class="stats22">${realms[flow.level]} · Bậc ${flow.level+1}/7 · Thân pháp ${flow.step}</div>
+      <div class="stats22">${Clash.title(flow)} (${flow.level+1}/7) · Thân pháp ${flow.step}</div>
       <div class="trait18">${flow.counter?'Kính Hồi Quang '+(flow.counter.ready?'· Chắn sẵn':'· Bậc '+flow.counter.tier)+' · ':''}${esc(trait)}</div>
       ${meter('Sinh lực',b.hp,b.max,'hp')}
       <div class="duelThreat">${v?'Đã bị đánh bại':'Đòn tới · '+intent()+' sát thương'}</div>

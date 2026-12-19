@@ -132,8 +132,9 @@ const Fate=(()=>{
    return Math.min(97,option[1]+Math.floor(a.trust/6)+Math.floor(luck()/2)+(a.prep?9:0))
  }
  function decide(a,k){
-   const [title,,gain,text,hard,e]=scene(a)[2][k],pct=odds(a,k),die=1+roll(),win=die<=pct;
-   let body='Gieo '+die+'/100 · Cần ≤ '+pct+'. ';
+   const [title,,gain,text,hard,e]=scene(a)[2][k],die=Ritual.test(odds(a,k),roll()),win=die.win;
+   const trust=a.trust;
+   let body=die.text+' ';
    a.ready=false;a.prep=0;state().next=s.age+(a.step===4?3:1);
    if(win){
      a.trust=Math.min(100,a.trust+gain);a.frays=0;
@@ -143,14 +144,14 @@ const Fate=(()=>{
        a.step++;
        if(a.step===4){a.since=s.age;state().next=s.age+3}
      }
-     body+=text;
+     body+=text+' Tin cậy +'+(a.trust-trust)+' ('+trust+' → '+a.trust+').';
      if(e){const change=apply(e);if(change)body+=' • '+change}
    }else if(hard||a.frays===2){
      const losses=[openings[a.id][4],'“Ta chỉ mong ngươi chịu lắng nghe.” Bức thư cuối được gửi trả còn nguyên dấu sáp.','“Việc của hai người, sao ngươi có thể tự quyết một mình?”','Người ấy lặng lẽ tháo sợi tơ hồng. “Ta không thể cùng ngươi đi xa hơn nữa.”'];
      body+=finish(a,hard?losses[a.step]:'Ba lần thất hẹn đã làm nguội lòng người.')
    }else{
      a.frays++;a.trust=Math.max(0,a.trust-12);
-     body+='“Hôm nay ta chưa muốn nói thêm.” Tin cậy giảm 12. Hãy đợi một lần gặp khác.'
+     body+='“Hôm nay ta chưa muốn nói thêm.” Tin cậy giảm '+(trust-a.trust)+' ('+trust+' → '+a.trust+'). Hãy đợi một lần gặp khác.'
    }
    a.note=body;
    log(title,body);save();render();
@@ -176,6 +177,14 @@ const Fate=(()=>{
    }
    return true
  }
+ function letter(body,parted=false){
+   const {cards,rest}=Ritual.unpack(body,'Tình duyên');
+   const verse=parted?'Ta từng ngỡ sợi chỉ đỏ buộc được cả đời phiêu bạt. Qua một bến đò, mỗi người đã ở một bờ xa.':
+     rest.includes('Tin cậy giảm')?'Chén trà nguội dưới hiên. Có lời để đến mùa hoa sau, có lẽ sẽ dễ nói hơn.':
+     rest.includes('buộc tơ hồng')?'Từ nay, giữa muôn dặm đường xa, có một ngọn đèn chờ ta trở lại.':
+     'Đường về vẫn ngần ấy dặm, sao hôm nay chỉ bằng một câu chuyện kể?';
+   return cards+'<div class="verse32">'+verse+'</div><div>'+esc(rest)+'</div>'
+ }
  function panel(){
    const f=state(),a=f.active,wait=Math.max(0,f.next-s.age);
    const head='<div class="threadHead"><h2>'+icon('pair')+' Tình duyên</h2><span>'+Road.at()+' · '+s.age+' tuổi · Khí vận '+Stats.values()[4]+'</span></div>';
@@ -186,7 +195,7 @@ const Fate=(()=>{
    if(!a){
      const last=f.past[0],entry=last&&s.log.find(l=>l.age===last.age&&l.body.includes(name(last))&&l.body.includes('rời đi'));
      return head+'<article class="fateEmpty"><div>'+icon('pair')+'<h2>'+(last?'Duyên cũ đã khép':'Duyên chưa tới')+'</h2>'+
-       (last?'<p>'+esc(entry?.body||name(last)+' đã rời đi. Người ấy sẽ không trở lại trong kiếp này.')+'</p>':'')+
+       (last?letter(entry?.body||name(last)+' đã rời đi. Người ấy sẽ không trở lại trong kiếp này.',true):'')+
        (f.past.length===travellers.length?'<b>Cả tám mối duyên đã khép lại. Hẹn gặp ở kiếp sau.</b>':'<b>'+next+'cơ hội gặp người hữu duyên là '+chance(null)+'% mỗi năm.</b>'+rule)+
        btn('tab-train','Tiếp tục tu hành','leaf','primary')+btn('tab-roam','Du ngoạn','compass')+'</div></article>'+history
    }
@@ -198,14 +207,14 @@ const Fate=(()=>{
     <div class="fateStages">${stages.map((v,i)=>'<span class="'+(i<=a.step?'lit':'')+'">'+v+'</span>').join('')}</div>`;
    const replies=a.ready?`<h3>${title}</h3><p>${line}</p><div class="threadChoices">${opts.map(([choice,,trust,,hard,e],i)=>{
      const risk=hard||a.frays===2;
-     return btn('fateReply:'+i,'<b>'+choice+'</b><strong>'+odds(a,i)+'%</strong><small>Thành công · Tin cậy +'+Math.min(trust,100-a.trust)+(e?' · '+gains(e):'')+'</small><small class="'+(risk?'risk':'')+'">'+(risk?'Thất bại sẽ đoạn duyên':'Thất bại · Tin cậy −12 và chờ gặp lại')+'</small>','','threadChoice')
+     return btn('fateReply:'+i,'<b>'+choice+'</b><strong>'+odds(a,i)+'%</strong><small>'+Ritual.hint(odds(a,i))+'</small><small>Thành công · Tin cậy +'+Math.min(trust,100-a.trust)+(e?' · '+gains(e):'')+'</small><small class="'+(risk?'risk':'')+'">'+(risk?'Thất bại sẽ đoạn duyên':'Thất bại · Tin cậy −'+Math.min(12,a.trust)+' và chờ gặp lại')+'</small>','','threadChoice')
    }).join('')}</div>`:
      '<h3>'+(partner?'Thư nhà':'Chờ ngày gặp lại')+'</h3><p>'+next+'cơ hội '+(partner?'nhận thư':'gặp lại '+n)+' là '+chance(a)+'% mỗi năm.</p>'+btn('tab-train','Tiếp tục tu hành','leaf')+btn('tab-roam','Du ngoạn','compass');
    const prep=a.step>0&&a.ready?'<div class="threadTools">'+btn('fateGift',a.prep?'Đã gửi quà · +9 điểm %':'Gửi quà · 24 linh thạch','shard','',!!a.prep||s.coin<24)+'<small>Một lần mỗi lượt chọn · Cộng 9 điểm phần trăm, tối đa 97%.</small></div>':'';
    const home=partner?`<article><h3>${s.age-a.since} năm đồng hành · ${a.shared} chuyện đã cùng vượt qua</h3>
      <p>${a.trust>=40?'Nếp sống chung có hiệu lực mỗi năm. Có thể mời đạo lữ giúp việc tại Tông môn → Ủy thác.':'Cần 40 tin cậy để nhận lợi ích.'} ${a.last===s.age?'Qua năm mới được đổi tiếp.':'Mỗi năm đổi một lần.'}</p>
      <div class="threadTabs">${paths.map((v,i)=>'<button data-do="fatePath:'+i+'" aria-pressed="'+(a.path===i)+'" '+(a.last===s.age?'disabled':'')+'>'+v+'<small>'+gains(perks[i])+'</small></button>').join('')}</div></article>`:'';
-   return head+info+'<div class="threadBody"><article>'+(a.note?'<p class="threadNote">'+esc(a.note)+'</p>':'')+replies+prep+
+   return head+info+'<div class="threadBody"><article>'+(a.note?'<div class="threadNote">'+letter(a.note)+'</div>':'')+replies+prep+
     '<small>Đã thất bại liên tiếp '+a.frays+'/3 lần. Lần thứ ba sẽ đoạn duyên.</small></article>'+home+'</div>'+
     '<div class="threadTools">'+btn('fatePart',partner?'Chia tay đạo lữ':'Từ biệt','back')+'<small>Khép lại tuyến truyện của '+n+'</small></div>'+history
  }

@@ -2,48 +2,62 @@
 const Stock=(()=>{
  const grades=['Vải bố','Linh','Huyền','Địa','Thiên'],caps=[30,42,56,72,96];
  const charges=[0,110,255,540,1000];
- const cats=['Tất cả','Tiêu hao','Đan dược','Vũ khí','Giáp','Phụ kiện','Bảo vật','Linh thú','Nhẫn trữ vật'];
+ const cats=['Tất cả','Tiêu hao','Đan dược','Vũ khí','Giáp','Phụ kiện','Bảo vật','Linh thú','Nhẫn trữ vật','Bản vẽ'];
  const group=[3,4,5,6,7,6,6,6];
  const wares=[
   ['Trà sen sớm','leaf',15,{hp:32}],['Tàn thư Vân Hải','book',38,{xp:74}],['Túi dược tán','bag',33,{hp:56,xp:22}],['Mật quả rừng','leaf',55,{max:9,hp:24}],
   ['Hồi xuân đan','pill',37,{hp:95}],['Tụ khí đan','pill',72,{xp:145}],['Tẩy tủy đan','pill',108,{mind:2,max:8,hp:8}],['Kim cương đan','pill',99,{atk:3,max:5,hp:5}],
-  ['Hương an thần','leaf',28,{hp:28,xp:30}],['Linh tuyền tửu','good',43,{xp:94}],['Chu quả','leaf',78,{max:14,hp:14}],['Bút điểm tinh','book',80,{mind:2,xp:25}]
+  ['Hương an thần','leaf',28,{hp:28,xp:30}],['Linh tuyền tửu','good',43,{xp:94}],['Chu quả','leaf',78,{max:14,hp:14}],['Bút điểm tinh','book',80,{mind:2,xp:25}],
+  ['Mứt thanh mai','leaf',22,{hp:20,xp:24}],['Nước giếng ngọc','leaf',29,{hp:65}],['Cao linh chi','leaf',46,{max:6,hp:48}],['Kiếm phổ cũ','book',68,{atk:2,xp:30}],
+  ['Ngũ vị đan','pill',46,{hp:46,xp:54}],['Tráng cốt đan','pill',78,{atk:2,max:7,hp:7}],['Minh tâm đan','pill',92,{mind:2,xp:60}],['Huyết liên đan','pill',105,{max:16,hp:95}],
+  ['Rượu hạt dẻ','good',32,{hp:18,xp:52}],['Mật ong tuyết','leaf',52,{hp:122}],['Thẻ tre khắc trận','book',49,{mind:1,xp:38}],['Canh giao cốt','good',84,{atk:2,hp:82}]
  ];
+ const wareCat=i=>wares[i][1]==='pill'?2:1;
+ const wareArt=i=>painted(12+i%12);
  const specialties=['Thương cảng','Dược cốc','Lò rèn','Mật các'];
  const cap=()=>caps[s.storage.ring],used=()=>s.pack.bag.length+s.storage.count.filter(Boolean).length,full=()=>used()>=cap();
  let bagTab=0,shopTab=0,owner;
  function init(){
    if(owner!==s){owner=s;bagTab=shopTab=0}
    s.storage??={ring:0,count:wares.map(()=>0)};
+   while(s.storage.count.length<wares.length)s.storage.count.push(0);
    s.pack.reserve??=[];
    if(!s.fair)return;
    s.fair.towns.forEach((t,l)=>{
-     if(t.extra)return;
+     if(t.extra?.some(x=>x.id>=300))return;
      let seed=(t.seed+9631*s.campaign+l)>>>0;
      const pick=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n};
-     const lines=t.extra=[];
-     const add=(id,n)=>lines.push({id,n,p:88+pick(25)});
+     const lines=t.extra??=[];
+     const add=(id,n)=>{if(!lines.some(x=>x.id===id))lines.push({id,n,p:88+pick(25)})};
      const typeHome=l%4;
-     for(const id of [typeHome,4+typeHome,8+typeHome,(typeHome+1+pick(3))%4,4+(typeHome+1+pick(3))%4])add(id,1+pick(3));
+     const sample=(pool,n,offset,qty)=>{
+       const remaining=pool.filter(i=>!lines.some(x=>x.id===offset+i));
+       for(let j=0;j<n&&remaining.length;j++)add(offset+remaining.splice(pick(remaining.length),1)[0],qty?qty():1)
+     };
+     for(let i=0;i<wares.length;i+=4)add(i+typeHome,4+pick(7));
+     sample([...wares.keys()],Math.max(0,13-lines.filter(x=>x.id<100).length),0,()=>3+pick(6));
      for(const type of [0,1,2,3,4,6,7]){
-       const pool=Gear.items.flatMap((x,i)=>x[1]===type&&!Gear.jewels.includes(i)?[i]:[]);
-       const home=(l+s.campaign*4)%pool.length;
-       add(100+pool[home],1);
-       if(type<3||l===2&&type===6||l===3&&type===4)add(100+pool[(home+1+pick(pool.length-1))%pool.length],1)
+       const pool=Gear.items.flatMap((x,i)=>x[1]===type&&Gear.craftable(i)?[i]:[]);
+       const current=lines.filter(x=>pool.includes(x.id-100)).length;
+       sample(pool,[9,8,7,4,4,4,3][type>5?type-1:type]-current,100);
+       sample(pool.filter(id=>!s.pack.plans.includes(id)&&!s.pack.bag.includes(id)),type<2?3:1,300)
      }
+     for(const id of Gear.plans().filter(i=>i>=100&&i<110))add(300+id,1);
+     if(wMode())sample(relics.map((_,i)=>110+i),3,300);
      for(const g of [1,2,3,4])add(200+g,1)
    })
  }
  function valid(r){
    const x=r.storage;
-   if(x!==undefined&&(!x||!sane(x.ring,5)||!Array.isArray(x.count)||x.count.length!==wares.length||!x.count.every(n=>sane(n,100000))))return false;
+   if(x!==undefined&&(!x||!sane(x.ring,5)||!Array.isArray(x.count)||![12,wares.length].includes(x.count.length)||!x.count.every(n=>sane(n,100000))))return false;
    const q=r.pack?.reserve;
    if(q!==undefined&&(!Array.isArray(q)||new Set(q).size!==q.length||!q.every(i=>[28,34,35,36,37,63].includes(i)&&Array.isArray(r.pack.bag)&&!r.pack.bag.includes(i))))return false;
    const pending=r.pack?.pendingHalos;
    if(pending!==undefined&&(!Array.isArray(pending)||pending.length>5||new Set(pending).size!==pending.length||
      !pending.every(i=>[34,35,36,37,63].includes(i)&&(q?.includes(i)||Array.isArray(r.pack.bag)&&r.pack.bag.includes(i)))))return false;
    if(!r.fair)return true;
-   return Array.isArray(r.fair.towns)&&r.fair.towns.every(t=>t&&(t.extra===undefined||Array.isArray(t.extra)&&t.extra.length<=24&&t.extra.every(a=>a&&sane(a.n,5)&&sane(a.p-88,25)&&(sane(a.id,wares.length)||sane(a.id-100,64)&&Gear.items[a.id-100][1]!==5||sane(a.id-201,4)))))
+   return Array.isArray(r.fair.towns)&&r.fair.towns.every(t=>t&&(t.extra===undefined||Array.isArray(t.extra)&&t.extra.length<=86&&t.extra.every(a=>a&&Number.isInteger(a.id)&&sane(a.p-88,25)&&
+     (sane(a.id,wares.length)?sane(a.n,11):sane(a.n,2)&&(Gear.craftable(a.id-100)||sane(a.id-201,4)||Gear.validPlan(a.id-300,r.campaign))))))
  }
  function storeRare(id){
    const name=Gear.items[id][0];
@@ -64,7 +78,7 @@ const Stock=(()=>{
  const bookArt=i=>painted(i+30);
  const ringIcon=g=>g?painted(23+g):painted(11,true);
  function supply(name){
-   const a=wares.findIndex(w=>w[0]===name);if(a>=0)return painted(12+a);
+   const a=wares.findIndex(w=>w[0]===name);if(a>=0)return wareArt(a);
    const id=relics.findIndex(r=>r[0]===name);if(id>=0)return painted(id,true);
    const k=['Linh đan','Giỏ sen','Quặng thô','Trà ngộ đạo','Quả trường sinh','Tàn quyển','Rượu luyện thể','Sương mai','Túi thuốc','Bút khai tâm','Ngọc dưỡng khí','Bản chép võ kinh'].indexOf(name);
    if(k>=0)return painted(k);
@@ -80,7 +94,7 @@ const Stock=(()=>{
      x.count.forEach((qty,i)=>{
        if(!qty)return;
        const [name,icon,base]=wares[i],price=VanBao.local(Math.floor(base*.36));
-       out.push({name,icon,price:income(price),lock,tag:'Có '+qty,desc:'Bán một vật phẩm',cat:i>=4&&i<8?2:1,e:{coin:price},run:()=>{x.count[i]--;sold()}})
+       out.push({name,icon,price:income(price),lock,tag:'Có '+qty,desc:'Bán một vật phẩm',cat:wareCat(i),e:{coin:price},run:()=>{x.count[i]--;sold()}})
      });
      for(const id of p.bag){
        const [name,k]=Gear.items[id];if(p.worn.includes(id)||k===5||id===28&&s.pet)continue;
@@ -90,21 +104,27 @@ const Stock=(()=>{
      return out
    }
    return t.extra.map(row=>{
-     let name,icon,base,desc,cat,pic,lock,run;
+     let name,icon,base,desc,cat,pic,lock,run,gear;
      const id=row.id;
-     if(id>=200){
+     if(id>=300){
+       const j=id-300,plan=Gear.plan(j);
+       name=plan.name;base=[9,22,48,88][plan.grade];cat=9;pic=painted(5);desc=plan.detail;
+       if(j<100)gear=j;
+       lock=p.plans.includes(j)?'Đã học':'';run=()=>Gear.learn(j)
+     }else if(id>=200){
        const g=id-200;name='Nhẫn trữ vật · '+grades[g];base=charges[g];cat=8;pic=ringIcon(g);
        desc='Tổng '+caps[g]+' ô · Thay túi hiện tại, giữ nguyên đồ';
        lock=g<=x.ring?'Đã có sức chứa tương đương hoặc hơn':'';run=()=>x.ring=g
      }else if(id>=100){
-       const j=id-100,k=Gear.items[j][1];name=Gear.items[j][0];base=gearCost(j);cat=group[k];pic=art(j);desc=info(j);
+       const j=id-100,k=Gear.items[j][1];gear=j;name=Gear.items[j][0];base=gearCost(j);cat=group[k];pic=art(j);desc=Gear.groups[k]+' · '+info(j);
        lock=p.bag.includes(j)||p.reserve.includes(j)?'Đã sở hữu':full()?'Túi đầy':'';run=()=>p.bag.push(j)
      }else{
-       [name,icon,base]=wares[id];cat=id>=4&&id<8?2:1;
-       desc=gains(wares[id][3])+' · Cất vào túi';lock=!x.count[id]&&full()?'Túi đầy':'';run=()=>x.count[id]++
+       [name,icon,base]=wares[id];cat=wareCat(id);
+       desc=gains(wares[id][3])+' · Cất vào túi';lock=x.count[id]>=99999?'Đã đủ số lượng':!x.count[id]&&full()?'Túi đầy':'';run=n=>x.count[id]+=n
      }
      const price=VanBao.local(service(Math.ceil(base*row.p/100*(has(20)?.7:1))));
-     return {name,icon,desc,price,cat,art:pic,tag:'Còn '+row.n,e:{coin:-price},lock:!row.n?'Đã hết':lock|| (s.coin<price?'Thiếu '+(price-s.coin):''),run:()=>{run();row.n--}}
+     return {name,icon,desc,price,cat,art:pic,gear,stock:row,limit:id<100?Math.min(row.n,99999-x.count[id]):1,
+       tag:'Còn '+row.n,e:{coin:-price},lock:!row.n?'Đã hết':lock|| (s.coin<price?'Thiếu '+(price-s.coin):''),run:(n=1)=>{run(n);row.n-=n}}
    })
  }
  const filters=(id,tab,types)=>'<div class="types16">'+cats.map((t,i)=>i&&!types.includes(i)?'':`<button data-do="${id}:${i}" aria-pressed="${i===tab}">${t}</button>`).join('')+'</div>';
@@ -120,7 +140,7 @@ const Stock=(()=>{
    row(2,painted(0),'Linh đan ×'+s.pill,'Hồi '+healing()+' máu · Ngăn riêng',btn('heal','Uống','','',s.pill<=0||s.hp>=s.max));
    if(s.campaign)for(const k of ['herb','ore'])row(1,painted(k==='ore'?2:1),labels[k]+' ×'+s[k],'Nguyên liệu · Ngăn riêng',btn('forge:0','Chế tác'));
    x.count.forEach((qty,i)=>{
-     if(qty){const [n,sym,,gain]=wares[i];row(i>=4&&i<8?2:1,painted(i+12),n+' ×'+qty,gains(gain),btn('consume:'+i,'Dùng','','primary',!useful(gain)))}
+     if(qty){const [n,sym,,gain]=wares[i];row(wareCat(i),wareArt(i),n+' ×'+qty,gains(gain),btn('consume:'+i,'Dùng','','primary',!useful(gain)))}
    });
    p.bag.forEach(id=>{
      const [name,t]=Gear.items[id],j=p.worn.indexOf(id);
@@ -138,6 +158,9 @@ const Stock=(()=>{
  }
  const useful=e=>Object.keys(e).some(k=>k==='hp'?s.hp<s.max:k==='xp'?s.xp<Stage27.need():true);
  function go(id,i){
+   if(id==='shopPlans'&&alive()&&!s.battle){
+     if(dlg.open)dlg.close();Desk.go('tab-market');Desk.go('mart-buy');shopTab=9;render();return true
+   }
    if(!['shopFilter','bagFilter','bagView','consume','claimGear','rings'].includes(id))return false;
    if(!alive()||s.battle||dlg.open)return true;
    if(id==='rings'){Desk.go('tab-market');Desk.go('mart-buy');shopTab=8;render();return true}

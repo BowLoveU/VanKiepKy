@@ -73,7 +73,7 @@ const Spirit26=(()=>{
    const hp=Math.min(s.max-s.hp,Math.ceil(s.max*(l?.35:.12)));
    add(1,0,l?'Chân khí hồi nguyên':'Điều tức','Hồi '+(l?35:12)+'% sinh lực tối đa',l?3:2,full?'Sinh lực đã đầy':one,()=>{z.used=s.age;return apply({hp})});
    foundations.forEach(([n,t],i)=>add(2+i,2,n,t,z.base<0?0:4,z.base===i?'Đạo cơ hiện tại':'',()=>{z.base=i;return t}));
-   if(l<6)add(5,3,'Kết ấn hộ kiếp','Tăng 12 điểm phần trăm cho một lần vượt lôi kiếp',5,z.bless?'Đã kết ấn':'',()=>{z.bless=true;return 'Ấn hộ kiếp đã kết. Lần gieo tới được cộng 12 điểm phần trăm.'});
+   if(l<6)add(5,3,'Kết ấn hộ kiếp','Lần vượt lôi kiếp kế tiếp tăng 12 điểm phần trăm và giữ ít nhất 1 máu nếu thất bại',5,z.bless?'Đã kết ấn':'',()=>{z.bless=true;return 'Ấn hộ kiếp đã kết. Lần vượt lôi kiếp tới được cộng 12 điểm phần trăm và giữ ít nhất 1 máu.'});
    add(6,4,'Phân thân tầm bảo','Thu '+income(60+10*l)+' linh thạch',5,one,()=>{z.used=s.age;return apply({coin:60+10*l})});
    fields.forEach(([n,t],i)=>add(7+i,5,n,t,z.field<0?0:5,z.field===i?'Đang mở':'',()=>{z.field=i;return t}));
    if(l===6){
@@ -100,7 +100,7 @@ const Spirit26=(()=>{
    const art=l?Arts26.detail(l,s.path):null;
    const r=Road.all();
    const tip=[
-    'Thổ nạp, trị thương và phân thân dùng chung một lượt mỗi năm.',
+   'Dùng linh tức để vận công ngay, không tăng tuổi. Thổ nạp, trị thương và phân thân dùng chung một lượt mỗi năm.',
     'Một thần thông chỉ dùng được một lần trong trận.',
     'Chọn lần đầu miễn phí. Dựng lại đạo cơ tốn 4 linh tức.',
     'Ấn tan sau lần thử, dù thành hay bại.',
@@ -121,6 +121,7 @@ const Spirit26=(()=>{
    dlg.innerHTML='<article class="mount26"><header>'+seal(l)+'<div><small>'+(rising?'ĐỘT PHÁ THÀNH CÔNG':here?'CẢNH GIỚI HIỆN TẠI':unlocked?'ĐÃ VƯỢT QUA':'CHƯA ĐẠT')+'　·　'+(l+1)+' / 7</small><h2>'+label(l)+'</h2><p>'+Lore26(s.path,l)+'</p></div>'+ib('close','close','Đóng đạo đồ')+'</header>'+
     '<nav aria-label="Bảy bậc tu hành">'+Array.from({length:7},(_,n)=>'<button data-do="view26:'+n+'" class="'+(n===l?'viewing ':'')+(n>real?'future':'')+'" aria-pressed="'+(l===n)+'"><small>'+(n===real?'Đang tu':n<real?'Đã qua':need[n-1].toLocaleString('vi-VN')+' TV')+'</small>'+label(n)+'</button>').join('')+'</nav>'+
     '<div class="detail26"><h3>'+names[l]+'</h3><p>'+feats[l]+'</p>'+
+    (here?'<p><b>Linh tức</b> là năng lượng dự trữ để vận công. Thổ nạp tốn 2 linh tức, nhận tu vi ngay trong năm. Bế quan tốn thời gian, tăng tu vi và hồi linh tức. Khí tích trong giao đấu là nguồn riêng.</p>':'')+
     '<div class="facts26"><span>Trữ '+(here?cap():caps[l])+' linh tức · hồi '+regen[l]+'/năm</span>'+((here?gain():study[l])?'<span>Bế quan +'+(here?gain():study[l])+' tu vi/năm</span>':'')+(l>=2?'<span>'+air[l]+'</span>':'')+'</div>'+
     (art?'<p class="war26">'+icon('atk')+'<b>'+art.name+'</b> · '+art.text+' · '+Arts26.limit(l)+' lượt thần thông/trận</p>':'')+'</div>'+
     (here?'<div class="res26"><div><b>Linh tức　'+energy()+' / '+cap()+'</b><small>Hồi '+recover()+'/năm · Bế quan thêm 1</small></div><div class="bar26" aria-hidden="true"><i style="width:'+100*energy()/cap()+'%"></i></div><small>'+s.hp+'/'+s.max+' sinh lực　·　'+(Stage27.title()+' · '+s.xp+'/'+Stage27.need()+' tu vi')+(active.length?'<br>'+active.join(' · '):'')+'</small></div>'+

@@ -131,9 +131,12 @@ const Stage27=(()=>{
    const support=storm?Spirit26.storm():0;
    const base=big?76-6*s.level:84-2*s.level-4*s.phase27;
    const chance=Math.max(5,Math.min(100,base+foundation+fail*8+support*2+(s.refined27?10:0)-(s.debt27?10:0)+(force?15:0)));
-   const loss=Math.max(1,Math.floor(required()*(big?.12:.06)*(force?2:1)));
-   const wound=Math.min(s.hp-1,Math.ceil(s.max*(storm?.24:big?.14:.06)*(force?2:1)));
-   return {big,storm,chance,loss,wound,fail,support,foundation,base,perfect:Math.min(chance,5+Math.floor(v[4]/6))}
+   const loss=big?s.xp:Math.ceil(s.xp/2);
+   const pct=big?Math.min(70,50+4*s.level+(force?10:0)):force?12:6;
+   const danger=big&&s.level>=3;
+   const wound=Math.min(s.hp-Number(!danger||!!support),Math.ceil(s.max*pct/100));
+   const rescue=has(5)&&!s.revived?'Phượng sinh':s.carry===0&&!s.spent?'Đèn không tắt':Spirit26.canRevive()?'Nguyên thần quy khiếu (6 linh tức)':'';
+   return {big,storm,chance,loss,wound,pct,danger,rescue,fail,support,foundation,base,perfect:Math.min(chance,5+Math.floor(v[4]/6))}
  }
  let forced=false;
  function show(force=false){
@@ -142,22 +145,23 @@ const Stage27=(()=>{
    forced=force;modal='break27';
    const assist=Haven.lock()?btn('tab-haven','Vào Phúc địa','mountain','primary'):block()?btn(s.dao.main<0&&!Dao.owned().length?'tab-wander':'dao',s.dao.main<0&&!Dao.owned().length?'Tìm bí kíp':'Mở công pháp','book','primary'):btn('close','Trở lại','back');
    dlg.innerHTML='<section class="trial27"><header><div><small>'+(Haven.active()?'THĂNG PHÚC ĐỊA · '+Haven.title(Haven.grade()+1).toUpperCase():a.storm?'ĐỘ LÔI KIẾP':a.big?'ĐẠI ĐỘT PHÁ':'ĐỘT PHÁ TIỂU KỲ')+'</small><h2>'+next()+'</h2></div>'+ib('close','close','Đóng')+'</header>'+
-     '<div class="odds27"><b>'+a.chance+'%</b><span>Khả năng thành công<small>Hoàn mỹ · '+a.perfect+'% trên mỗi lần thử</small></span></div>'+
+     '<div class="odds27"><b>'+a.chance+'%</b><span>'+Ritual.hint(a.chance)+'<small>Hoàn mỹ · '+a.perfect+'% trên mỗi lần thử</small></span></div>'+
      '<p>'+title()+' → '+next()+'</p><p>Tu vi <strong>'+s.xp+' / '+required()+'</strong> · Sinh lực '+s.hp+' / '+s.max+'</p>'+
      (Haven.active()?'<p>Kho hiện có · '+(Haven.describe(Haven.init().store)||'Trống')+'<br>Chỉ tiêu hao khi thành công · '+Haven.describe(Haven.cost())+(a.big?'<br>Tiến hóa thành '+InnerWorld.unlock(s.level+1):'')+'</p>':'')+
      '<p>Trợ lực từ '+Glossary.stat(2)+' và '+Glossary.stat(5)+' +'+a.foundation+' điểm %'+(a.fail?' · Thử lại +'+8*a.fail:'')+(a.support?' · Ấn hộ kiếp +12':'')+(s.refined27?' · Trọng tu +10':'')+(s.debt27?' · Bất ổn −10':'')+'.</p>'+
      '<div class="risk27"><p><b>Thành công</b>　−'+cost()+' sinh lực'+(recovery()?' · hồi 12':'')+' · +'+g.max+' máu tối đa · +'+g.atk+' công lực · '+lifeNote(lifeGain())+'. Tu vi kỳ mới bắt đầu từ 0.</p>'+
      '<p>'+(a.big?'Sáu chỉ số cùng tăng 1, Ngộ tính thêm 1. Nhận '+perRealm+' điểm tự do tại Nhân vật → Cộng điểm. ':Haven.active()?'Khí hải mở rộng, trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông. ':s.phase27===0?'Bế quan thêm 2 tu vi mỗi năm. ':'Trữ thêm 1 linh tức. Thần thông tăng 15% phần công lực. ')+'Hoàn mỹ cộng thêm '+(a.big?8:4)+' máu tối đa, hồi '+(a.big?8:4)+' sinh lực và thêm 1 công lực.</p>'+
-     '<p><b>Thất bại</b>　−'+a.wound+' sinh lực · −'+a.loss+' tu vi. Giữ nguyên kỳ, lần sau +8 điểm %.</p></div>'+
-     (a.storm&&a.support?'<p>Ấn hộ kiếp sẽ tan sau lần thử này.</p>':'')+
-     (full&&!why?'<label class="press27">'+btn('force27',force?'✓ Cưỡng ép':'Cưỡng ép','','',false)+'<span>+15 điểm % · Phản phệ gấp đôi nếu trượt. Căn cơ bất ổn 3 năm dù thành hay bại.</span></label>':'')+
+     '<p><b>Thất bại</b>　Mất '+a.loss+' tu vi ('+(a.big?'100':'50')+'% kỳ này) và '+a.wound+' sinh lực ('+a.pct+'% máu tối đa'+(!a.danger||a.support?', giữ ít nhất 1 máu':'')+'). Giữ nguyên kỳ, lần sau +8 điểm %.</p></div>'+
+     (a.danger&&!a.support?'<p class="lock27">'+(a.wound>=s.hp?a.rescue?'Nếu trượt, ngươi sẽ phải dùng '+a.rescue+' để sống sót.':'Nguy hiểm! Thất bại sẽ kết thúc kiếp này. Hãy dưỡng thương hoặc kết ấn hộ kiếp.':'Lôi kiếp có thể đoạt mạng. Nếu trượt, ngươi còn '+(s.hp-a.wound)+' sinh lực.')+'</p>':'')+
+     (a.storm&&a.support?'<p>Ấn hộ kiếp giữ lại ít nhất 1 máu và sẽ tan sau lần thử này.</p>':'')+
+     (full&&!why?'<label class="press27">'+btn('force27',force?'✓ Cưỡng ép':'Cưỡng ép','','',false)+'<span>+15 điểm % · Tăng thương tổn khi trượt, tối đa 70% máu. Căn cơ bất ổn 3 năm dù thành hay bại.</span></label>':'')+
      (why?'<p class="lock27">'+why+'</p>':'')+
      '<footer>'+(why?assist:btn('close','Để sau','back'))+btn('roll27',Haven.active()?'Thăng Phúc địa':a.storm?'Đón thiên lôi':'Đột Phá','mountain','primary',!!why)+'</footer></section>';
    if(!dlg.open)dlg.showModal();dlg.scrollTop=0
  }
  function roll(){
    if(!dlg.open||modal!=='break27'||lock())return;
-   const a=trial(forced),target=next(),face=1+rand(100),win=face<=a.chance,perfect=face<=a.perfect;
+   const a=trial(forced),target=next(),die=Ritual.test(a.chance),win=die.win,perfect=die.face>100-a.perfect;
    if(a.storm)Spirit26.useStorm();
    if(win)ascend(perfect,Haven.active(),forced);
    else{
@@ -168,9 +172,22 @@ const Stage27=(()=>{
    }
    dlg.close();modal='';
    const row=s.log[0];
-   row.body+=' · Gieo '+face+'/100 · Cần từ 1 đến '+a.chance+'.';
-   s.outcome16={t:row.title,body:row.body,destination:Desk.is('haven')?'haven':'train',...(win&&a.big?{rise26:s.level}:{})};
+   row.body+=' · '+die.text;
+   const break32=win?perfect?'perfect':'pass':'miss';
+   if(!win&&!s.hp){
+     if(!check()){
+       s.fatalTrial32=row.body.replace(' · Lần tới thêm 8 điểm phần trăm.','');
+       save();render();chime(0);return
+     }
+     row.body+=' · '+s.log[0].title+' cứu mạng. Còn '+s.hp+' sinh lực.'
+   }
+   s.outcome16={t:row.title,body:row.body,break32,destination:Desk.is('haven')?'haven':'train',...(win&&a.big?{rise26:s.level}:{})};
    save();render();chime(win?1:0)
+ }
+ function effect(result){
+   const lost=result==='miss';
+   return '<div class="surge32 '+(lost?'fall32':'rise32')+'"><div aria-hidden="true">'+formation()+'<i></i></div><b>'+
+    (lost?'Đột phá thất bại':result==='perfect'?'Đột phá hoàn mỹ':'Đột phá thành công')+'</b></div>'
  }
  function handle(id){
    if(mode==='play'&&id==='points27'){showPoints();return true}
@@ -219,5 +236,5 @@ const Stage27=(()=>{
    b.max=b.hp=Math.min(99999,Math.round(b.max*hp[l]/hp[start]));
    b.power=Math.min(99999,Math.round(b.power*atk[l]/atk[start]))
  }
- return {init,valid,need:required,goal,title,next,last,major,thunder,block,cost,lock,panel,handle,show,trial,scale,pointButton,pointsLeft}
+ return {init,valid,need:required,goal,title,next,last,major,thunder,block,cost,lock,panel,handle,show,trial,scale,pointButton,pointsLeft,effect}
 })();

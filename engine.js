@@ -52,11 +52,11 @@ function check(){
  return true;
 }
 const annualPractice=()=>3+Math.floor(Stats.values()[2]/3)+6*has(15);
-function retreatGain(preview=true){
+function retreatGain(preview=true,offset=0){
  const score=wMode()?29+Stats.practice()+s.mind+16*has(14)+18*(s.land===3)+16*(s.w.weather===1)+14*(s.job===5)+(wBonus().xp||0)+7*art(4)+3*s.w.estate[2]:
    seaMode()?study()+5+7*art(4):meditation();
- const bonus=Math.floor((score+annualPractice()-22)/16)-(s.practiceChain||0);
- return Math.min(20+Math.min(5,Math.max(0,bonus))+Spirit26.gain()+(InnerWorld.law(1)?20:0)+(preview?s.insight27||0:0),Math.max(0,(Stage27.need()||0)-s.xp))
+ const bonus=Math.floor((score+annualPractice()-22)/16)-Math.min(4,(s.practiceChain||0)+offset);
+ return Math.min(20+Math.min(5,Math.max(0,bonus))+Spirit26.gain()+(InnerWorld.law(1,offset+1)?20:0)+(preview&&!offset?s.insight27||0:0),Math.max(0,(Stage27.need()||0)-s.xp))
 }
 function year(title,body,e={},passiveCoin=0){
  body=LongTale(title,body);
@@ -132,34 +132,71 @@ function fight(name,boss){
 const ult=()=>s.path===3?2:3;
 // A turn is one action. Keep individual action counters for recurring abilities.
 const Clash=(()=>{
- function foeStats(b){
-   if(b.flow22)return {level:b.flow22.level,step:b.flow22.step};
-   const level=b.tag==='exercise'?s.level:
+ const phases=['Sơ kỳ','Trung kỳ','Hậu kỳ'];
+ const warning='Trời đố kỵ ngươi quá mạnh mẽ, con đường tương lai của ngươi sẽ ngày càng trắc trở, kẻ địch hùng mạnh sẽ lần lượt kéo tới để đả bại ngươi';
+ const quality=()=>Gear.init().worn.reduce((n,id)=>n+(id<0?0:1+Gear.items[id][2]),0);
+ const envy=(gear=quality())=>Math.min(100,(s.envy||0)+Math.max(0,gear-3)*2);
+ const petChance=id=>Gear.items[id]?.[1]===4?15+Gear.items[id][2]*10:0;
+ function warn(score){
+   if(score<70){delete s.envyWarned;return}
+   if(!s.envyWarned){
+     s.envyWarned=true;
+     log('Thiên kỵ',warning);notify(warning,8000);el('notice').classList.add('envy28')
+   }
+ }
+ function settle(f,won){
+   const easy=f.hero<=3&&(f.lost||0)<=s.max*.2;
+   s.envy=Math.min(100,Math.max(0,(s.envy||0)+(won?(easy?24:4):-8)));
+   warn(envy())
+ }
+ // Use only stable inputs so revisiting a preview or loading the game cannot reroll it.
+ function intrinsic(b){
+   return b.tag==='exercise'?s.level:
     Math.max([135,240,420,700,1080,1580].filter(x=>b.max>=x).length,
-             [17,27,39,54,74,100].filter(x=>b.power>=x).length);
+             [17,27,39,54,74,100].filter(x=>b.power>=x).length)
+ }
+ function match(b){
+   const gear=quality(),score=envy(gear),roll=(s.age*31+s.won*17+s.land*7+b.max*13+b.power*11)%100;
+   const roaming=!b.boss&&!b.type&&[undefined,'road24','wild17','patrol'].includes(b.tag);
+   let level=intrinsic(b);
+   if(roaming){
+     const gap=score>=70&&roll<score-35?1:score<30&&roll<25?(roll<7?-2:-1):0;
+     level=Math.max(0,Math.min(6,s.level+gap))
+   }
+   const phase=score>=70?2:(roll+Math.floor(roll/3))%3;
+   const tier=Math.max([20,32,48].filter(n=>score>=n).length,level===s.level&&level>=2&&gear>=10?1:0);
+   return {level,phase,tier,score}
+ }
+ const title=f=>realms[f.level]+' · '+phases[f.phase??(f.step%3)];
+ function foeStats(b){
+   if(b.flow22)return {level:b.flow22.level,step:b.flow22.step,phase:b.flow22.phase};
+   const foe=b.newFoe28&&!b.turn&&b.hp===b.max?match(b):{level:intrinsic(b)};
    const hash=Array.from(b.name||'').reduce((h,c)=>(h*31+c.codePointAt(0))>>>0,17);
-   return {level,step:5+level*2+hash%6}
+   return {...foe,step:5+foe.level*2+hash%6+(foe.phase||0)}
  }
  // Set the realm before the boost so it does not also raise initiative or realm pressure.
- function preview(hp,power,tag){
+ function preview(hp,power,tag='fixed',foe=match({max:hp,power,tag})){
    const b={max:hp,hp,power,tag};
-   Stage27.scale(b,foeStats(b).level);
-   const max=Math.min(99999,Math.round(b.max*170/100));
-   return {max,hp:max,power:Math.min(99999,Math.round(b.power*145/100))}
+   Stage27.scale(b,foe.level);
+   const boost=Math.max(0,foe.score-20);
+   const max=Math.min(99999,Math.round(b.max*1.7*(1+boost*.005)));
+   return {max,hp:max,power:Math.min(99999,Math.round(b.power*1.45*(1+boost*.003))),level:foe.level,phase:foe.phase}
  }
  function state(b){
    if(!b.flow22){
-     const {level,step}=foeStats(b),mine=Stats.values()[1];
-     const freshFoe=b.newFoe28&&!b.turn&&b.hp===b.max;
-     if(freshFoe)Object.assign(b,preview(b.max,b.power,b.tag));
+     const foe=foeStats(b),{level,step,tier}=foe,mine=Stats.values()[1];
+     const freshFoe=foe.phase!==undefined;
+     if(freshFoe){
+       const stats=preview(b.max,b.power,b.tag,foe);
+       b.max=b.hp=stats.max;b.power=stats.power;
+       warn(foe.score)
+     }
      else Stage27.scale(b,level);
      delete b.newFoe28;
      // A completed turn in a legacy save comprised one action on each side.
      b.flow22={level,step,mine,first:mine>=step,hero:b.turn||0,foe:b.turn||0,shield:1};
-     // Only equip new peers. Snapshot quality before the first turn, never on resume.
-     if(freshFoe&&level===s.level&&level>=2){
-       const quality=Gear.init().worn.reduce((n,id)=>n+(id<0?0:1+Gear.items[id][2]),0);
-       const tier=[10,19,27].filter(q=>quality>=q).length;
+     if(freshFoe){
+       b.flow22.phase=foe.phase;
        if(tier)b.flow22.counter={tier,ready:false}
      }
    }
@@ -168,6 +205,7 @@ const Clash=(()=>{
  function valid(b){
    const f=b?.flow22;
    return f==null||sane(f.level,7)&&sane(f.step,10000)&&sane(f.mine,10000)&&typeof f.first==='boolean'&&
+    (f.phase===undefined||sane(f.phase,3))&&(f.lost===undefined||sane(f.lost,Number.MAX_SAFE_INTEGER))&&
     sane(f.hero,100000)&&sane(f.foe,100000)&&[0,1].includes((f.hero-f.foe)*(f.first?1:-1))&&
     Number.isFinite(f.shield)&&f.shield>=0&&f.shield<=2&&
     (f.counter===undefined||f.counter&&[1,2,3].includes(f.counter.tier)&&typeof f.counter.ready==='boolean')&&
@@ -190,7 +228,7 @@ const Clash=(()=>{
  function arsenal(b){
    const c=b.flow22?.counter;
    if(!c)return '';
-   return ' · Kính Hồi Quang '+(c.ready?'[đã dựng chắn] ':'')+'chặn '+(20+c.tier*10)+'% đòn kế sau khi trúng bạo kích'+
+   return ' · Pháp bảo Kính Hồi Quang '+(c.ready?'[đã dựng chắn] ':'')+'chặn '+(20+c.tier*10)+'% đòn kế sau khi trúng bạo kích'+
     (c.tier>=2?' · Giáp Hộ Mạch giảm 12% đòn thứ 3, 6, 9…':'')+
     (c.tier===3?' · Kích Phá Trận tăng 15% công mỗi lượt địch thứ 3':'')
  }
@@ -199,10 +237,10 @@ const Clash=(()=>{
    if(!c||!hit)return hit;
    if(c.ready){
      const block=Math.floor(hit*(20+c.tier*10)/100);
-     hit-=block;c.ready=false;m.notes.push('Kính Hồi Quang chặn '+block)
+     hit-=block;c.ready=false;m.notes.push('Kính Hồi Quang của địch chặn '+block+' sát thương')
    }
    if(c.tier>=2&&f.hero%3===2){
-     const block=Math.floor(hit*.12);hit-=block;m.notes.push('Giáp Hộ Mạch chặn '+block)
+     const block=Math.floor(hit*.12);hit-=block;m.notes.push('Giáp Hộ Mạch của địch chặn '+block+' sát thương')
    }
    if(m.critical){c.ready=true;m.notes.push('Địch dựng Kính Hồi Quang')}
    return hit
@@ -226,24 +264,31 @@ const Clash=(()=>{
    b.rounds=[b.note,...(b.rounds||[])].slice(0,300);
    if(!b.hp||!s.hp&&(b.tag==='exercise'||b.tag==='promise30'||!(has(5)&&!s.revived)&&!(s.carry===0&&!s.spent)&&!Spirit26.canRevive())){
      log((b.hp?'Bại trận':'Thắng trận')+' · '+b.name,'Sau '+b.turn+' lượt. '+b.note+'.')
+     settle(f,!b.hp)
    }
  }
  function enemy(b){
    const f=state(b),w=Gear.duel(b),lines=['Xuất chiêu'],prior=b.hp;
-   if(f.counter?.tier===3&&f.foe%3===2&&raw(b))lines.push('Kích Phá Trận');
+   if(f.counter?.tier===3&&f.foe%3===2&&raw(b))lines.push('Kích Phá Trận tăng 15% công');
    if(f.foe%3===0&&w.edge!==1&&w.enemy!==1){
-     lines.push(w.foe);
+     lines.push('Pháp bảo '+w.foe+(w.enemy===0?' tăng 25% công':''));
      if(w.enemy===2)b.hp=Math.min(b.max,b.hp+6+3*f.level)
    }
    const attack=threat(b),dodge=attack>0&&Math.random()<Math.min(.24,Stats.values()[1]/150);
    const taken=dodge?0:Math.min(s.hp,attack);
    s.hp-=taken;
+   f.lost=(f.lost||0)+taken;
    if(b.hp!==prior)lines.push('Tự hồi '+(b.hp-prior));
    const source=f.shield===0?f.blocker:has(32)&&f.foe===0?talents[32][0]:art(10)&&f.foe===2?arts[10][0]:'';
    lines.push(dodge?'Ngươi né đòn':taken?'Gây '+taken+' sát thương':f.shield===0||!raw(b)?'Bị vô hiệu hóa'+(source?' bởi '+source:''):'Ngươi đỡ trọn đòn');
    f.shield=1;delete f.blocker;
    if(s.hp>0){
-      const hp=s.hp;apply({hp:Math.floor(Gear.bonus().heal)+8*relic(1)+Dao.regen()+Chronicle.heal(f.foe)});
+      const before=s.hp,regen=Dao.regen();
+      if(regen){
+        apply({hp:regen});
+        if(s.hp>before)lines.push('Công pháp '+Dao.regenName()+' hồi '+(s.hp-before))
+      }
+      const hp=s.hp;apply({hp:Math.floor(Gear.bonus().heal)+8*relic(1)+Chronicle.heal(f.foe)});
       if(s.hp>hp)lines.push('Ngươi hồi '+(s.hp-hp))
    }
    record(b,false,lines);
@@ -251,7 +296,7 @@ const Clash=(()=>{
    if(!s.hp&&b.tag==='promise30'){Life.rematchEnd(false);return}
    check()
  }
- return {state,foeStats,preview,valid,ours,banner,raw,threat,damage,record,enemy,arsenal,intercept}
+ return {state,foeStats,preview,valid,ours,banner,raw,threat,damage,record,enemy,arsenal,intercept,title,petChance}
 })();
 function intent(){return Clash.threat(s.battle)}
 function strike(i){
@@ -297,12 +342,21 @@ function strike(i){
  if(!f.shield)f.blocker=m.blocker||(m.aura===4?'Đảo thời':m.aura===3?'Thanh giới':art26.note.split(' · ')[0]);
  hit=Math.min(Clash.intercept(f,Clash.damage(hit,s.level-f.level),m),b.hp);b.hp-=hit;
  if(m.drain&&hit)apply({hp:Math.floor(m.drain*hit)});
+ const pet=s.pack.worn[5],chance=Clash.petChance(pet);
+ if(b.hp&&chance&&Math.random()*100<chance){
+   const extra=Math.min(b.hp,Clash.damage(Math.floor(atk/2),s.level-f.level));
+   b.hp-=extra;
+   m.pet=Gear.items[pet][0]+' gây '+extra+' máu'
+ }
  Auto.record(b,i,m,hit,s.hp-hpBefore);
  if(!b.hp){
  if(b.tag==='exercise'){Life.exercised(true);return}
  if(b.tag==='promise30'){Life.rematchEnd(true);return}
  s.won++;s.battle=null;
  if(b.tag==='road24'){
+   if(b.guard32){
+     log('Thắng '+b.name,'Ngươi đánh bật lưỡi đao rồi lùi ra khỏi đám đông. Túi tiền đã về tay chủ cũ. · '+apply({xp:24}));return
+   }
    Life.year('Thắng '+b.name,'Đường đã thông. Ngươi nhặt lại hành trang, băng vết xước trên tay rồi quay lại tìm những người bị kẹt phía sau. Đoàn người qua khỏi chỗ hiểm khi nắng vừa lên.',{xp:42+24*has(11),coin:30+32*has(40),hp:30*has(33)});return
  }
  if(wMode()){wVictory(b);return}if(seaMode()){victory(b);return}let e=b.boss?{xp:80,hp:30}:{...roam(),xp:roam().xp+42+24*has(11)+24*(s.land===3),coin:roam().coin+30,hp:30*has(33)};

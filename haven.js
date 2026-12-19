@@ -44,9 +44,9 @@ const Haven=(()=>{
    return {loss:(sky?40:20)/(guard?2:1),hurt:(sky?3:2)-Number(guard),wound:(sky?22:10)/(guard?2:1)}
  };
  function calamity(h,sky){
-   const pct=odds(sky),die=1+rand(100),won=die<=pct;
+   const die=Ritual.test(odds(sky)),won=die.win;
    h.ward=0;
-   let line=s.age+' tuổi · '+(sky?'Thiên kiếp':'Tai kiếp')+' · Gieo '+die+'/100, cần ≤ '+pct+'. ';
+   let line=s.age+' tuổi · '+(sky?'Thiên kiếp':'Tai kiếp')+' · '+die.text+' ';
    if(won){
      const n=(sky?10:3)*scale();h.store[3]+=n;
      line+='Giữ vững '+InnerWorld.name().toLowerCase()+'. Linh tủy +'+n+'.'+InnerWorld.reward(h,sky)
@@ -114,12 +114,12 @@ const Haven=(()=>{
      ${btn('hvYear','Chăm sóc · 1 năm','compass')}${!ready&&d<9?'<small>Bế quan hoặc chăm sóc để tích tu vi.</small>':''}
     </div>
     <div class="hvStore">${h.store.map((n,i)=>'<div>'+icon(icons[i])+'<b>'+n+'</b><small>'+labels[i]+'</small></div>').join('')}</div>
-    ${h.unread?'<div class="threadNote">'+esc(h.history[0])+btn('hvRead','Đã đọc')+'</div>':''}
-    <div class="hvDanger"><b>${name} sau ${near} năm · ${odds(sky,near)}% vượt kiếp</b> · Hộ trận ${h.ward}/3
+    ${h.unread?'<div class="threadNote">'+Ritual.report(h.history[0])+btn('hvRead','Đã đọc')+'</div>':''}
+    <div class="hvDanger"><b>${name} sau ${near} năm · ${odds(sky,near)}% vượt kiếp</b> · ${Ritual.hint(odds(sky,near))} · Hộ trận ${h.ward}/3
     ${expires?'<small>'+expires+' sẽ hết hạn trước ngày độ kiếp.</small>':''}
     ${near<=2?'<div>'+btn('hvMake:0','Dựng hộ trận · 8 vật tư và 1 linh tủy','','primary',h.ward>=3||!enough(recipes[0][1]))+'</div>':''}
     <p>Tai kiếp mỗi 10 năm kể từ khi khai mở. Cứ 50 năm, thiên kiếp thay tai kiếp. ${sky?'':'Còn '+storm+' năm đến thiên kiếp.'} Mỗi lần độ kiếp tiêu hết hộ trận. Thất bại mất ${r.loss}% kho (làm tròn lên), chịu thương tổn và giảm nửa sản lượng trong ${r.hurt} năm. ${h.hurt?'Còn '+h.hurt+' năm bị giảm sản lượng.':''}</p>
-    ${h.history.length?'<details><summary>Nhật ký độ kiếp</summary>'+h.history.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>':''}</div>
+    ${h.history.length?'<details><summary>Nhật ký độ kiếp</summary>'+h.history.map(t=>'<div>'+Ritual.report(t)+'</div>').join('')+'</details>':''}</div>
     ${InnerWorld.panel(h)}
     <div class="hvGrid">${cycle(h,0)}${cycle(h,1)}<article><h3>${icon('hall')} Công phòng</h3><p>Dùng vật tư trong kho · Không tốn năm</p>
      ${recipes.map(([title,fee,desc,allowed],i)=>btn('hvMake:'+i,'<b>'+title+'</b><small>'+describe(fee)+' · '+desc+'</small>','','',!allowed(h)||!enough(fee))).join('')}</article></div></div>`

@@ -253,7 +253,7 @@ const Bazaar=(()=>{
   const wanted=s.campaign?6:5;
   while(ids.length<wanted)ids.push(pool.splice(rand(pool.length),1)[0]);
   if(old&&ids.every(i=>old.stock.some(a=>a.id===i)))ids[ids.length-1]=pool[rand(pool.length)];
-  const stock=ids.map(id=>({id,n:1+rand(id<3?4:2),percent:85+rand(31)}));
+  const stock=ids.map(id=>({id,n:id<3?6+rand(7):3+rand(4),percent:85+rand(31)}));
   return {seed,from,next,stock,bid:90+rand(21)}
  }
  function init(){
@@ -279,7 +279,7 @@ const Bazaar=(()=>{
   if(r.lastNotice!=null&&(typeof r.lastNotice.t!=='string'||typeof r.lastNotice.body!=='string'))return false;
   if(!r.fair)return true;
   const ok=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
-  return ok(r.fair.age,16,r.age)&&ok(r.fair.sales,0,2)&&Array.isArray(r.fair.towns)&&(r.campaign===3?[9,Free.sites.length]:[4]).includes(r.fair.towns.length)&&r.fair.towns.every(t=>t&&ok(t.seed,0,4294967295)&&ok(t.from,16,r.age)&&ok(t.next,t.from+1,t.from+3)&&ok(t.bid,90,110)&&Array.isArray(t.stock)&&t.stock.length===(r.campaign?6:5)&&new Set(t.stock.map(x=>x?.id)).size===t.stock.length&&t.stock.every((x,i)=>x&&(i<(r.campaign?3:1)?x.id===i:x.id>=3)&&ok(x.id,0,list.length-1)&&ok(x.n,0,4)&&ok(x.percent,85,115)))
+  return ok(r.fair.age,16,r.age)&&ok(r.fair.sales,0,2)&&Array.isArray(r.fair.towns)&&(r.campaign===3?[9,Free.sites.length]:[4]).includes(r.fair.towns.length)&&r.fair.towns.every(t=>t&&ok(t.seed,0,4294967295)&&ok(t.from,16,r.age)&&ok(t.next,t.from+1,t.from+3)&&ok(t.bid,90,110)&&Array.isArray(t.stock)&&t.stock.length===(r.campaign?6:5)&&new Set(t.stock.map(x=>x?.id)).size===t.stock.length&&t.stock.every((x,i)=>x&&(i<(r.campaign?3:1)?x.id===i:x.id>=3)&&ok(x.id,0,list.length-1)&&ok(x.n,0,x.id<3?12:6)&&ok(x.percent,85,115)))
  }
  const town=()=>s.fair.towns[Road.here()];
  function quotes(){
@@ -294,7 +294,7 @@ const Bazaar=(()=>{
    const [name,icon,base,gain]=list[x.id];
    let v=x.id===1||x.id===2?3*(q[x.id-1]+6):base;
    const price=VanBao.local(service(Math.max(1,Math.round(v*x.percent/100*(has(20)?.7:1)))));
-   return {name,icon,cat:x.id===0||x.id===8?2:1,e:{coin:-price,...gain},desc:gains(gain)+(x.id===0?' · Ngăn đan':s.campaign&&[1,2].includes(x.id)?' · Nguyên liệu':' · Dùng ngay'),tag:'Còn '+x.n,price,lock:!x.n?'Đã hết':s.coin<price?'Thiếu '+(price-s.coin):x.id===7&&s.hp===s.max?'Đầy máu':x.id===5&&(!Stage27.need()||s.xp>=Stage27.need())?'Đầy tu vi':'',run:()=>x.n--}
+   return {name,icon,cat:x.id===0||x.id===8?2:1,e:{coin:-price,...gain},desc:gains(gain)+(x.id===0?' · Ngăn đan':s.campaign&&[1,2].includes(x.id)?' · Nguyên liệu':' · Dùng ngay'),tag:'Còn '+x.n,price,stock:x,limit:x.n,lock:!x.n?'Đã hết':s.coin<price?'Thiếu '+(price-s.coin):x.id===7&&s.hp===s.max?'Đầy máu':x.id===5&&(!Stage27.need()||s.xp>=Stage27.need())?'Đầy tu vi':'',run:(n=1)=>x.n-=n}
   }).concat(Stock.goods(tab));
   if(tab==='sell'){
    const offers=[['pill',1,'Linh đan','pill',11]];
@@ -308,6 +308,8 @@ const Bazaar=(()=>{
   const data=wMode()?wGoods():seaMode()?offers():[['',{}],['Rèn vũ khí',{coin:-price(1),atk:5},()=>s.weapon++],['Gia cố pháp y',{coin:-price(2),max:22,hp:22},()=>s.robe++],['Học tâm kinh',{coin:-price(3),mind:3}]];
   const ids=wMode()?({forge:[0,1,2,3,5],house:[6,7,8],relic:[13,14,15,16,17,18]})[tab]:seaMode()?(tab==='house'?[5,6,7]:[0,1,2,3]):[1,2,3];
   for(const i of ids||[]){
+   const plan=tab==='relic'?110+i-13:wMode()?[100,102,101,103,null,104][i]:100+i;
+   if((tab==='forge'||tab==='relic')&&!s.pack.plans.includes(plan))continue;
    const [name,e,run,four,five]=data[i],note=seaMode()?five:four,why=seaMode()?four:five;
    const cost=Object.fromEntries(Object.entries(e).filter(([k,v])=>v<0));
    const earn=Object.fromEntries(Object.entries(e).filter(([k,v])=>v>0));
@@ -315,12 +317,24 @@ const Bazaar=(()=>{
   }
   return rows;
  }
- function transact(tab,i){
+ function quote(x,n){
+  if(!x||!Number.isInteger(n)||n<1||n>x.limit||n>x.stock.n)return null;
+  const local=Road.here()%4,home=local===0||local===1&&x.cat===2||local===2&&x.e.ore||local===3&&x.e.xp;
+  const market=x.stock.percent??x.stock.p;
+  const rate=n===1?0:Math.min(18,2+n+(home?2:0)+(market<95?2:0)+(x.price<65?2:0));
+  const retail=x.price*n,total=Math.round(retail*(100-rate)/100);
+  const e=Object.fromEntries(Object.entries(x.e).map(([k,v])=>[k,k==='coin'?-total:n*v]));
+  return {total,rate,retail,e}
+ }
+ function transact(tab,i,n=1,expected){
   if(!alive()||s.battle)return;
-  const x=goods(tab)[i];if(!x||x.lock||allowed(x.e))return;
-  const delta=apply(x.e);if(x.run)x.run();
-  const label=({buy:'Mua',sell:'Bán',forge:'Xưởng',house:'Xây dựng',relic:'Rèn'})[tab]+' · '+x.name;
+  const x=goods(tab)[i];if(!x||x.lock)return;
+  const bill=tab==='buy'?quote(x,n):null;
+  if(tab==='buy'?!bill||expected&&(expected.stock!==x.stock||expected.total!==bill.total):n!==1)return;
+  const effects=bill?.e||x.e;if(allowed(effects))return;
+  const delta=apply(effects);if(x.run)x.run(n);
+  const label=({buy:n>1?'Mua sỉ':'Mua',sell:'Bán',forge:'Xưởng',house:'Xây dựng',relic:'Rèn'})[tab]+' · '+x.name+(n>1?' ×'+n+' · Giảm '+bill.rate+'%':'');
   log(label,delta);return {t:label,body:delta}
  }
- return {init,valid,town,goods,transact}
+ return {init,valid,town,goods,transact,quote}
 })();

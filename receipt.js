@@ -54,11 +54,13 @@ const Receipt=(()=>{
      const g=groups.get(label);g.n+=n;g.rows.push(detail+'　'+signed(n))
    };
    const lines=Array.isArray(x.lines21)&&x.lines21.length&&x.lines21.every(a=>Array.isArray(a)&&Number.isInteger(a[0])&&typeof a[1]==='string'&&typeof a[2]==='string')?x.lines21:[[null,x.t,x.body]];
-   let repeated=false;
+   let repeated=false,dice='';
    for(const [age,title,txt] of lines){
      let source=age!=null?age+' tuổi · ':'';
      let effect='Hành động',first=true;
-     const paragraphs=txt.split('\n\n');
+     const roll=Ritual.unpack(txt,x.break32?'Đột phá':lines.length>1?title:'');
+     dice+=roll.cards;
+     const paragraphs=roll.rest.split('\n\n');
      if(paragraphs.length>1) {
        const extra=paragraphs.pop(),sep=extra.search(/[•·]/);
        if(!repeated)prose.push((sep<0?extra:extra.slice(0,sep)).trim());
@@ -67,7 +69,7 @@ const Receipt=(()=>{
      }
      for(let p of paragraphs.join(' · ').split(/\s*[•·]\s*/)){
        p=p.trim();
-       if(!p||/^(?:(?:Mở|Vào|Đến) .*?(?:để trang bị|để học)|(?:Hoàn hảo|Thành công|Thất bại|Đạt|Trượt)\s*\(\d+\s*\/\s*\d+\))/i.test(p))continue;
+       if(!p||/^(?:(?:Mở|Vào|Đến) .*?(?:để trang bị|để học)|(?:Hoàn hảo|Thành công|Thất bại|Đạt|Trượt)\s*\((?:\d+\s*\/\s*\d+|gieo \d+, mốc \d+)\))/i.test(p))continue;
        if(/^Qua năm\s*:/i.test(p)){p=p.replace(/^Qua năm\s*:\s*/i,'');effect='Qua năm'}
        if(p==='Đốn ngộ'){effect=p;continue}
        let m=p.match(/^(.+?)\s*([+−-]\d+)\s*kinh nghiệm[.]?$/i);
@@ -87,10 +89,10 @@ const Receipt=(()=>{
    const block=(k,list)=>list.length?'<div class="notes21"><b>'+k+'</b><span>'+[...new Set(list)].map(p=>Reading.inline(p)).join(' · ')+'</span></div>':'';
    const order=['Tu vi','Kinh nghiệm','Sinh lực','Linh thạch'];
    const rows=Array.from(groups).sort(([a],[b])=>(order.indexOf(a)+5)%5-(order.indexOf(b)+5)%5).map(([name,g])=>'<details><summary>'+esc(name)+' <strong class="'+(g.n<0?'minus21':'')+'">'+signed(g.n)+'</strong></summary>'+g.rows.map(row=>'<div>'+esc(row)+'</div>').join('')+'</details>').join('');
-   if(compact)return '<div class="receipt21 combat21">'+story+(rows?'<div class="totals21">'+rows+'</div>':'')+block('Vật phẩm',items)+block('Ghi chú',misc)+'</div>';
-   return `<section class="receipt21" ><small>${icon('book')} ${esc(Road.at())}　·　${s.age} tuổi</small><h2>${esc(x.t)}</h2>${story}
+   if(compact)return '<div class="receipt21 combat21">'+dice+story+(rows?'<div class="totals21">'+rows+'</div>':'')+block('Vật phẩm',items)+block('Ghi chú',misc)+'</div>';
+   return `<section class="receipt21" ><small>${icon('book')} ${esc(Road.at())}　·　${s.age} tuổi</small><h2>${esc(x.t)}</h2>${x.break32?Stage27.effect(x.break32):''}${dice}${story}
      ${rows?'<div class="totals21">'+rows+'</div>':''}${block('Vật phẩm',items)}${block('Ghi chú',misc)}
-     ${btn('finishOutcome','Xác nhận','next','primary')}</section>`
+     ${btn('finishOutcome',x.guard32?'Đối mặt hộ vệ':'Xác nhận','next','primary')}</section>`
  }
  // One timeline across paragraphs and reward groups. Animations never change the saved outcome.
  function reveal(){

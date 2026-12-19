@@ -14,7 +14,9 @@ const Arena28=(()=>{
    <path fill="none" stroke="#d3c090" opacity=".32" d="M0 217L87 212 137 218 199 213M80 235L137 218M401 235L357 217 460 211M200 245L259 236 320 241"/>
   </svg>`;
  function player(){
-   return Avatar24.draw(s.pack.worn,s.race||0,Gear.items)
+   const worn=s.pack.worn.slice();
+   worn[5]=-1;
+   return Avatar24.draw(worn,s.race||0,Gear.items)
     .replaceAll('silk24','arenaSilk28')
     .replace('<svg ','<svg x="-56" y="69" width="112" height="164.27" ');
  }
@@ -94,17 +96,21 @@ const Arena28=(()=>{
       </g></g>`;
  }
  function draw(b){
+   const pet=Clash.petChance(s.pack.worn[5])?Avatar24.draw(s.pack.worn,s.race||0,Gear.items,false,true):'';
    return `<div class="arena28" aria-hidden="true">
      <div class="a28-moon"></div>${landscape}
      <svg class="a28-fight" viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet">
        ${fighter('player','<g transform="scale(-1 1)">'+player()+'</g>',s.pack.worn[0])}
        ${fighter('enemy',enemy(b.name),'claw')}
+       ${pet?`<g class="a28-pet"><g transform="translate(60 205)"><g class="a28-leap">${pet}</g></g>
+       <g transform="translate(349 160)">${strike('claw')}<circle class="a28-spark" r="33" fill="none" stroke="#9dfcf0" stroke-width="4"/></g></g>`:''}
      </svg></div>`;
  }
  function play(actor,ms,hit){
    const stage=document.querySelector('.arena28');
    if(!stage)return;
    const moving=stage.querySelector('.a28-'+actor);
+   if(!moving)return;
    stage.classList.remove('a28-hit','a28-miss');
    stage.querySelectorAll('.a28-acts').forEach(el=>el.classList.remove('a28-acts'));
    stage.style.setProperty('--strike28',Math.min(ms,920)+'ms');

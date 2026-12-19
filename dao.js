@@ -94,7 +94,7 @@ const Dao=(()=>{
    if(b.g===3){
      if(!confirm){
        show('bookStorm',`<section class="thunderAsk"><div><small>THIÊN PHẨM　/　LÔI KIẾP</small><h2>${label}</h2><p>Mực trên quyển kinh chợt sáng. Từng chữ hóa thành một đạo lôi quang, thử thách thần hồn của ngươi.</p></div>
-       <article><h3>${Ritual.chance(dc,plus)}% thành công · Độ khó ${dc}</h3>
+       <article><h3>Gieo trên ${Ritual.threshold(dc,plus)} để đạt · ${Ritual.chance(dc,plus)}% thành công</h3>
        <p>Ngộ tính · Thần thức${b.falls?' · +'+3*b.falls+' điểm từ lần thử trước':''}</p>
        <p>Thiên lôi có thể làm hao hụt kinh nghiệm công pháp.</p>
        <div class="spread">${btn('close','Để sau','back')}${btn('bookStorm:'+i,'Đón thiên lôi','mountain','primary')}</div></article></section>`);return
@@ -314,6 +314,7 @@ const Dao=(()=>{
  function regen(){
    return (active().includes(2)?amount(2,s.dao.books[2]):0)+(s.dao.main<0?0:stance[elements[s.dao.main]][5])
  }
+ const regenName=()=>active().includes(2)?names[2]:names[s.dao.main];
  function combat(b,i,m,hit,factor){
    const turn=Clash.state(b).hero;
    const notes=m.notes=[],weapon=vs(b),strike=i!==3&&hit>0;
@@ -326,7 +327,7 @@ const Dao=(()=>{
      else if(j===4&&turn%2===1)hit+=n;
      else if(j===5&&strike)m.drain=(m.drain||0)+n/100;
      else used=false;
-     if(used)notes.push(names[j])
+     if(used)notes.push('Công pháp '+names[j])
    }
    if(s.dao.main>=0){
      const e=elements[s.dao.main], [,,,attack]=stance[e];
@@ -341,10 +342,10 @@ const Dao=(()=>{
        if(element===0)hit+=power;
        if(element===1)factor*=.4;
        if(element===2)apply({hp:power});
-       notes.push(title)
+       notes.push((Gear.items[weapon.id][1]===6?'Pháp bảo ':'Pháp khí ')+title)
      }
      if(weapon.edge!==1&&weapon.enemy===1){
-       hit=Math.floor(hit*.8);notes.push('Gặp '+weapon.foe)
+       hit=Math.floor(hit*.8);notes.push('Pháp khí '+weapon.foe+' của địch giảm 20% sát thương')
      }
    }
    return [hit,factor]
@@ -393,6 +394,9 @@ const Dao=(()=>{
    if(id==='bookTrain'){
      const count=Number.isNaN(i)?1:i;
      if(![1,5,10].includes(count)||!active().includes(selected)||!canStudy())return true;
+     const perYear=studyXP()+2+5*has(67);
+     const untilReady=Math.min(...active().map(j=>d.books[j]).filter(b=>b.r<4&&!ready(b)).map(b=>Math.ceil((goal[b.r]*3-b.x)*rate()/(3*perYear))));
+     Life.confirmTraining(count,()=>{
      const before=s.age,points=s.xp,books=active(),base=books.map(j=>Math.floor(d.books[j].x*rate()/3));
      let stop='';
      for(let k=0;k<count&&alive()&&canStudy();k++){
@@ -409,7 +413,8 @@ const Dao=(()=>{
      }
      const report=books.map((j,k)=>names[j]+' +'+(Math.floor(d.books[j].x*rate()/3)-base[k])+' kinh nghiệm').join(' · ')+' · Tu vi +'+(s.xp-points)+(stop?' · '+stop:'');
      if(alive()&&count>1)log('Chuyên tu · '+(s.age-before)+' năm',report);
-     Desk.refresh(s.age>before);return true
+     Desk.refresh(s.age>before)
+     },{perYear,ready:untilReady});return true
    }
    if(id==='awakening'&&eligible()&&!dual()){d.physique=true;log('Song mạch','Hai luồng linh khí vận hành độc lập. Đã có thể tu luyện bộ công pháp thứ hai.')}
    else if(!owned().includes(i)||!b)return true;
@@ -422,6 +427,6 @@ const Dao=(()=>{
    if(id==='bookPay'&&returnRaise)inspect(i);
    return true
  }
- return {grades,caps,ranks,haloGoal,defense,regen,go,init,year,valid,heirloom,owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
+ return {grades,caps,ranks,haloGoal,defense,regen,regenName,go,init,year,valid,heirloom,owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
 })();
 

@@ -3,7 +3,7 @@
 const Avatar24=(()=>{
  const gold='#f1cd80',ink='#161826';
  const colors=['#8ee2bb','#99ccff','#eb9bff','#ffb552','#ffe890'];
- function draw(w,r,items,sitting=false){
+ function draw(w,r,items,sitting=false,petOnly=false){
   const [weapon,robe,left,right,relic,pet,halo,bao,khi]=w;
   const color=i=>colors[items[i]?.[2]]||gold;
   const layer=(j,shape)=>w[j]<0?'':'<g data-worn="'+j+'" data-item="'+w[j]+'"><title>'+items[w[j]][0]+'</title>'+shape+'</g>';
@@ -40,6 +40,7 @@ const Avatar24=(()=>{
      (i===28||i===32?'<path d="M-10 -20L-20 -42V-32L-27 -38M6 -20L18 -42V-32L27 -38" fill="none" stroke="'+gold+'" stroke-width="4"/>':i===33?'<ellipse cy="11" rx="24" ry="16" fill="#537040"/>':'<path d="M-17 -8L-23 -33 -3 -19 16 -34 14 -9Z"/>'))+
      '<ellipse cx="-4" cy="-9" rx="16" ry="14"/><path d="M-13 -9L-9 -8M1 -8L5 -9" stroke="'+ink+'" stroke-width="3"/><path d="M-9 -4H-3L-6 -1Z" fill="'+ink+'"/></g>'
   }
+  if(petOnly)return '<g transform="scale(-.53 .53) translate(-236 -341)" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round">'+layer(5,companion(pet))+'</g>';
   function charm(i,x,y){
     const c=color(i),shape=[24,55].includes(i)?'M-12 -23L13 -19 9 22 -13 16Z':[27,56,23,59].includes(i)?'M-5 -21H5Q3 -11 12 -6Q24 19 0 19Q-24 19 -12 -6Q-3 -11 -5 -21Z':[60,62,57].includes(i)?'M-3 -31L5 -31 4 34 -3 34Z':i===53?'M0 -24L-14 -8H-7L-19 5H-10L-22 17H22L10 5H19L7 -8H14Z':i===54?'M0 15Q-24 10 -23 -7L-9 -2 0 -21 9 -2 23 -7Q24 10 0 15Z':'M-16 0A16 16 0 1 0 16 0A16 16 0 1 0 -16 0';
     return '<g transform="translate('+x+' '+y+')">'+glow(0,0,c)+'<path d="'+shape+'" fill="'+c+'" stroke="'+gold+'"/><path d="M0 -10L6 0 0 10 -6 0Z" fill="#523752" stroke="'+gold+'"/></g>'

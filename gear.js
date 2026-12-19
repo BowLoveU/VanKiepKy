@@ -87,11 +87,36 @@ const Gear=(()=>{
    ['Nhẫn Lưu Vân',2,1,[0,2,0,0,3,1],4,2],
    ['Trâm Tinh Hà',2,2,[0,0,3,2,4,1],4,1],
    ['Ấn Nhật Nguyệt',2,3,[2,2,0,3,6,3],4,0]
- ].map(item=>items.push(item)-1);
+ ].map(item=>{item[3]=item[3].map(n=>3*n);return items.push(item)-1});
+ // IDs 68–87 use the class engravings, outside the original atlas.
+ items.push(
+   ['Đoản Kiếm Gió Đồng',0,0,[1,1,0,0,0,0],0,0],
+   ['Cung Trường Phong',0,1,[0,3,0,0,1,1],1,0],
+   ['Bút Họa Lôi',0,2,[0,0,0,4,2,1],3,0],
+   ['Liêm Đoạt Phách',0,3,[4,1,0,0,1,4],0,0],
+   ['Trượng Tầm Xuân',0,2,[1,0,4,2,0,0],2,0],
+   ['Thương Định Hải',0,3,[2,0,5,0,0,3],2,0],
+   ['Áo Cỏ Bồ',1,0,[0,1,0,0,1,0],4,1],
+   ['Giáp Trúc Đan',1,1,[2,2,0,0,0,0],1,1],
+   ['Áo Mây Bạc',1,1,[0,0,1,2,0,2],3,1],
+   ['Giáp Đồi Mồi',1,2,[2,0,3,0,2,0],2,1],
+   ['Pháp Y Thiên Nhãn',1,2,[0,0,1,2,0,4],5,1],
+   ['Cẩm Bào Vạn Phúc',1,3,[1,2,0,1,6,0],4,1],
+   ['Bao Tay Luyện Sắt',2,1,[3,1,0,0,0,0],0,0],
+   ['Bội Đan Hà',2,2,[0,0,2,3,0,2],3,2],
+   ['Hộ Tâm Kính',2,3,[3,0,5,0,1,0],2,1],
+   ['Địa Đồ Cổ',3,1,[0,1,0,1,2,0],4,0],
+   ['Ấn Vân Triện',3,3,[0,1,2,2,0,5],5,1],
+   ['Quạt Ly Hỏa',6,2,[0,2,0,4,0,1],3,0,0],
+   ['Lá Bùa Hồi Xuân',6,1,[0,0,1,0,2,1],4,2,2],
+   ['Chuông Hàn Triều',7,2,[0,1,4,0,0,2],2,1,1]
+ );
  const validId=i=>Number.isInteger(i)&&i>=0&&i<items.length;
+ const craftable=i=>validId(i)&&items[i][1]!==5&&!jewels.includes(i);
  function valid(r){
    const p=r.pack;
    if(p===undefined)return true;
+   if(p?.plans!==undefined&&(!Array.isArray(p.plans)||new Set(p.plans).size!==p.plans.length||!p.plans.every(id=>validPlan(id,r.campaign))))return false;
    return !!p&&Array.isArray(p.bag)&&p.bag.length<=items.length&&p.bag.every(validId)&&new Set(p.bag).size===p.bag.length&&
     Array.isArray(p.worn)&&(p.worn.length===7||p.worn.length===9&&!(p.worn[7]>=0&&p.worn[8]>=0))&&p.worn.every((id,i)=>id===-1||p.bag.includes(id)&&items[id][1]===category[i]&&p.worn.indexOf(id)===i);
  }
@@ -100,6 +125,7 @@ const Gear=(()=>{
    s.pack??={bag:[0,6,12],worn:[0,6,12,-1,-1,-1,-1]};
    // Preserve the classic deer boon when importing a previous life.
    const p=s.pack;
+   p.plans??=[];
    if(p.worn.length===7)p.worn.push(-1,-1);
    if(s.pet&&!p.bag.includes(28)&&!p.reserve?.includes(28)){if(s.storage&&Stock.full()){Stock.storeRare(28);return p}p.bag.push(28);if(p.worn[5]===-1)p.worn[5]=28}
    return p;
@@ -147,7 +173,13 @@ const Gear=(()=>{
   40:[3,'Truy ảnh',35,'Tăng 40% sát thương đòn đánh','wind'],
   41:[2,'Lôi đình',40,'Gây thêm 22 sát thương','bolt'],
   42:[1,'Thôn nguyệt',45,'Hút 25% sát thương thành sinh lực','drain'],
-  43:[2,'Nhật quang',40,'Tăng 40% sát thương đòn đánh','wind']
+  43:[2,'Nhật quang',40,'Tăng 40% sát thương đòn đánh','wind'],
+  68:[1,'Xẻ gió',15,'Gây thêm 12 sát thương','cut'],
+  69:[4,'Liên tiễn',24,'Tăng 40% sát thương đòn đánh','wind'],
+  70:[5,'Lôi văn',32,'Gây thêm 22 sát thương','bolt'],
+  71:[5,'Nhiếp hồn',40,'Hút 25% sát thương thành sinh lực','drain'],
+  72:[3,'Tân sinh',42,'Hồi 14 sinh lực','heal'],
+  73:[0,'Trấn hải',34,'Làm choáng, chặn đòn kế tiếp của địch','stun']
  };
  function weaponRound(b,action,m,hit,factor){
    const skill=weapons[init().worn[0]];
@@ -195,8 +227,33 @@ const Gear=(()=>{
   'M22 14C11 5 3 5 3 5l6 16-3 7 16 12 16-12-3-7 6-16s-8 0-19 9zM7 10l9 8-7 3m28-11-9 8 7 3M14 25l4 2m12-2-4 2m-6 4h4l-2 3zM22 16v6',
   'M22 1l4 7 7-2-1 7 9 2-5 7 5 7-8 1 1 8-8-2-4 7-4-7-8 2 1-8-8-1 5-7-5-7 9-2-1-7 7 2zM22 10a12 12 0 1 0 .01 0M22 15l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'
  ];
- const gem=(t,id)=>jewels.includes(id)?VanBao.jewel(items[id][2]):validId(id)?`<span class="itemArt atlas${Math.floor(id/16)}" style="background-position:${id%4*100/3}% ${Math.floor(id%16/4)*100/3}%" aria-hidden="true"></span>`:`<svg class="gearGem" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${pathsSVG[t]||[pathsSVG[3],pathsSVG[0]][t-6]}"/></svg>`;
- const desc=it=>(it===items[28]?'Hồi thêm '+(s.bond?10:5)+' máu/lượt địch · ':'')+it[3].map((v,k)=>v?stats[k]+' +'+v:'').filter(Boolean).join(' · ');
+ const engravings={
+   69:'M6 6Q36 8 38 38L6 6M9 10Q30 14 34 35M5 39L39 5l-8 3 5 5 3-8M11 33l-6 1 5-5 5-1-1 6-5 5 1-6',
+   70:'M14 24L35 3q6-1 6 5L20 30zM18 20l6 6m-4-8 6 6M14 24Q5 25 5 34l-2 7q8-4 12-4 6-1 5-7M7 36l7-6M15 3l-9 9h7l-3 6 11-11h-8z',
+   71:'M6 40L28 8l4 2-22 31zM17 11Q31 3 41 5L30 13Q16 13 4 29q4-13 13-18zM27 17q8 1 9 11l-7-3 2 10',
+   72:'M9 40L26 19q16 4 14-14Q24 2 22 15L5 37zM21 22l-4-4m1 8-4-4M27 15l8-6M17 17Q16 8 5 9q2 9 12 8zM26 23q-3 9 8 12 1-10-8-12z',
+   73:'M5 36L26 15l3 3L8 39zM20 14l10 10M26 15l3-8 12-4-4 12-8 3zM29 15l8-8M20 14Q8 13 5 25q7-5 13-5M17 24l3 3m-6 0 3 3',
+   75:pathsSVG[1]+'M16 26v6m6-4v6m6-8v6',
+   76:pathsSVG[1]+'M14 25q2-3 4-1 3-4 6-1h5',
+   77:pathsSVG[1]+'M16 25l6-4 6 4-6 4zM22 29v4',
+   78:pathsSVG[1]+'M15 25q7-8 14 0-7 8-14 0M22 23v4',
+   79:pathsSVG[1]+'M16 23h12m-6-3v10m-6-4h12',
+   80:'M11 40v-6Q3 23 4 18q2-4 6 2l2-12q3-4 5 0V5q3-5 6 0v3q3-4 5 0v4q3-5 5-1v16l-5 7v6zM11 34h17M14 22l7-6 7 6-7 7zM17 8v6m6-6v5m5-1v4',
+   81:'M22 3L11 14l11 14 11-14zM17 14l5-6 5 6-5 7zM22 28v12m-4-10-4 8m12-8 4 8',
+   82:'M22 3L6 9q0 22 16 32Q38 31 38 9zM22 9a11 11 0 1 0 .01 0M22 13l5 7-5 7-5-7z',
+   83:'M4 9l12-5 12 5 12-5v31l-12 5-12-5-12 5zM16 4v31M28 9v31M7 28l4-7 5 4 6-12 6 11 5-6 4 10M32 12h4',
+   84:'M10 24h24l5 8v6H5v-6zM5 32h34M15 24l-2-6q-3-4 2-7l7-7 7 7q5 3 2 7l-2 6M22 11l5 5-5 5-5-5z',
+   85:'M22 40L2 15Q22-6 42 15zM22 40L10 10m12 30L17 7m5 33 5-33m-5 33 12-30M9 24q13-11 26 0',
+   86:'M11 3h22v38H11zM14 8h16M22 11v23m-6-19 6 4 6-4M16 27q3-7 6-3 4-6 6 2l-6 4zM15 36h14',
+   87:'M18 8a4 4 0 1 1 8 0Q35 11 36 28l4 5H4l4-5Q9 11 18 8zM16 33q6 13 12 0M8 28h28M11 21q5-6 11 0t11 0M15 14h14'
+ };
+ function gem(t,id){
+   if(jewels.includes(id))return VanBao.jewel(items[id][2]);
+   if(validId(id)&&id<64)return `<span class="itemArt atlas${Math.floor(id/16)}" style="background-position:${id%4*100/3}% ${Math.floor(id%16/4)*100/3}%" aria-hidden="true"></span>`;
+   const type=items[id]?.[1]??t,path=engravings[id]||pathsSVG[type]||[pathsSVG[3],pathsSVG[0]][type-6];
+   return `<svg class="gearGem" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>`
+ }
+ const desc=it=>(it[1]===4?Clash.petChance(items.indexOf(it))+'% đánh tiếp mỗi lượt của ngươi nếu địch còn sống, gây 50% công · ':'')+(it===items[28]?'Hồi thêm '+(s.bond?10:5)+' máu/lượt địch · ':'')+it[3].map((v,k)=>v?stats[k]+' +'+v:'').filter(Boolean).join(' · ');
  const haloLine=id=>id<0?'Tìm cơ duyên khi du ngoạn':(compatible(id)?'Đã khai mở · ':'Chỉ hưởng chỉ số · ')+arts[id][0]+(compatible(id)?'':id===4?' cần Người xuyên không':' cần tộc '+races[id]);
  function slots(){
    const p=init(),race=s.race??0;
@@ -231,7 +288,7 @@ const Gear=(()=>{
     <div class="gearSection"><h3>Thiên phú</h3></div>
     <div class="talentsList">${s.talents.map(i=>'<div><b>'+talents[i][0]+'</b><small>'+talentText(i,talents[i][2],s)+'</small></div>').join('')}</div>
     <p class="dedication">${origins[s.origin][1]} · ${origins[s.origin][2]}</p>
-    <h3>Giao đấu tại ${Road.at()}</h3><p class="enemyLine">${forecast({})}</p>
+    <h3>Giao đấu tại ${Road.at()}</h3><p class="enemyLine"><b>Trang bị bản mệnh của đối thủ</b><br>${forecast({})}</p>
    </section>`
  }
  // Both silhouettes share an axis scale, rounded up to the next multiple of five.
@@ -267,9 +324,9 @@ const Gear=(()=>{
     <div class="gearPassive">${icon('shard')}Trang bị · +${b.attack} công · +${b.defense} thủ · +${b.heal} máu/lượt địch</div>
 `;
  }
- function recipe(i){
-   const [name,t,r]=items[i];
-   if(t===5||jewels.includes(i))return null;
+ function recipe(i,preview=false){
+   if(!craftable(i)||!preview&&!init().plans.includes(i))return null;
+   const [,t,r]=items[i];
    let coin=[15,42,92,168][r],ore=0,herb=0;
    if(s.campaign){
      if(t<2||t>=6)ore=[0,2,5,9][r];
@@ -293,7 +350,8 @@ const Gear=(()=>{
  }
  function forecast(b){
    const v=duel(b);
-   return 'Địch · '+v.foe+' ('+elements[v.enemy]+') · '+(v.edge===1?'Khắc chế thành công · +20% sát thương, khóa kỹ năng địch':v.edge===-1?'Bị khắc chế · Mất kỹ năng bản mệnh. ':'')+(v.edge===1?'':['Địch đánh mạnh hơn 25%','Địch giảm 20% sát thương nhận','Địch hồi '+(6+(b.flow22?.level??(b.name?Clash.foeStats(b).level:0))*3)+' máu'][v.enemy]+' ở lần '+(v.enemy===1?'đỡ':'ra tay')+' 1, 4, 7… · Dùng hệ '+elements[(v.enemy+1)%3]+' để khắc chế.')
+   const heal=b.name?(6+3*(b.flow22?.level??Clash.foeStats(b).level))+' máu':'6 máu + 3 máu mỗi đại cảnh giới trên Phàm nhân';
+   return 'Địch · '+groups[items[enemyItems[v.enemy]][1]]+' '+v.foe+' ('+elements[v.enemy]+') · '+(v.edge===1?'Khắc chế thành công · +20% sát thương, khóa kỹ năng địch':v.edge===-1?'Bị khắc chế · Mất kỹ năng bản mệnh. ':'')+(v.edge===1?'':['Địch đánh mạnh hơn 25%','Địch giảm 20% sát thương nhận','Địch hồi '+heal][v.enemy]+' ở lần '+(v.enemy===1?'đỡ':'ra tay')+' 1, 4, 7… · Dùng hệ '+elements[(v.enemy+1)%3]+' để khắc chế.')
  }
  function charge(id){
    const cost=fee(id),xp=Math.min(Stage27.need()||0,cost),coin=service(cost-xp);
@@ -378,7 +436,7 @@ const Gear=(()=>{
  }
  function catalogue(title,ids,j,message,money,make=false){
    const p=init(),id=chosen,on=p.worn[j]===id,other=p.worn.indexOf(id);
-   const tabs=!make?'':`<div class="bTabs forgeTabs">${groups.map((g,k)=>!g?'':`<button class="bPick" data-do="forge:${k}" aria-pressed="${k===category[j]}">${g}</button>`).join('')}</div>`;
+   const tabs=!make?'':`<div class="bTabs forgeTabs">${groups.map((g,k)=>!g?'':`<button class="bPick" data-do="forge:${k}" aria-pressed="${k===category[j]}">${g} · ${p.plans.filter(n=>items[n]?.[1]===k).length}</button>`).join('')}</div>`;
    const list=ids.map(n=>tile(n,make?(recipe(n).lock?icon('lock')+' Thiếu vật tư':tier[items[n][2]]):n===p.worn[j]?'✓ Đang dùng':p.worn.includes(n)?slotsList[p.worn.indexOf(n)]:tier[items[n][2]])).join('');
    let action='',note='';
    if(ids.length&&make){
@@ -390,7 +448,7 @@ const Gear=(()=>{
      action=j>=7?btn('bind:'+id,on?'Gỡ khế ước':'Ràng buộc bản mệnh','shard','primary'):on?btn('gearOff:'+j,'Tháo xuống','','primary'):btn('gearOn:'+id,other>=0?'Chuyển ô':'Trang bị','','primary')
    }
    draw(title,`<section class="inventory15">${tabs}<div class="gearFunds" role="status"><span>${message}</span><span>${money}</span></div>
-     ${ids.length?`<div class="columns15"><div class="lootGrid" aria-label="Danh sách vật phẩm">${list}</div><section class="right15">${compare(j,id,make)}</section></div>`:'<p>Đã thu thập đủ nhóm này.</p>'}
+     ${ids.length?`<div class="columns15"><div class="lootGrid" aria-label="Danh sách vật phẩm">${list}</div><section class="right15">${compare(j,id,make)}</section></div>`:emptyPlans(p.plans.some(n=>items[n]?.[1]===category[j]))}
      <footer>${make?btn('gearSlot:'+j,'Túi đồ','bag'):btn('close','Quay lại','back')}${note}${action}</footer></section>`)
  }
  const hereHint=()=>s.origin===48?Dao.haloGoal+' Hoặc du ngoạn để tìm vòng của bốn tộc.':'Tìm hào quang của bốn tộc khi du ngoạn.';
@@ -405,9 +463,45 @@ const Gear=(()=>{
    catalogue(title,owned,j,owned.length+' món phù hợp','Đang dùng · '+(items[equipped]?.[0]||'Ô trống'))
  }
  const groups=['Vũ khí','Giáp','Phụ kiện','Cổ vật','Linh thú',null,'Pháp bảo','Pháp khí'];
+ // Equipment shares IDs with its plans. Market services and Tứ Châu relics have separate ranges.
+ const services=[
+   ['Luyện linh đan',4,0,'Dùng sen luyện đan'],
+   ['Rèn binh khí',0,1,'Tăng 5 công lực'],
+   ['Gia cố pháp y',1,1,'Tăng sinh lực tối đa'],
+   ['Nghiên cứu cổ thư',3,1,'Tăng 3 ngộ tính'],
+   ['Chế bùa hộ mệnh',6,1,'Giảm 50% sát thương trong một lượt']
+ ];
+ function validPlan(id,campaign){
+   return Number.isInteger(id)&&(craftable(id)||sane(id-101,3)||[1,2].includes(campaign)&&id===100||
+     campaign===2&&(id===104||sane(id-110,relics.length)))
+ }
+ function plans(){
+   return [...items.keys(),100,101,102,103,104,...relics.map((_,i)=>110+i)].filter(id=>validPlan(id,s.campaign))
+ }
+ function plan(id){
+   const relic=relics[id-110];
+   const [name,type,grade,detail]=items[id]||services[id-100]||[relic[0],7,1+Math.floor((id-110)/2),relic[1]];
+   return {name:'Bản vẽ · '+name,type,grade,detail:(items[id]?groups[type]+' · '+tier[grade]+' · '+desc(items[id]):detail)+' · '+(id<100?'Xưởng chế tác':id<110?'Chợ → Chế tác':'Chợ → Pháp khí'),cost:items[id]?recipe(id,true).text:''}
+ }
+ function learn(id){
+   const p=init();
+   if(!validPlan(id,s.campaign)||p.plans.includes(id))return '';
+   p.plans.push(id);return 'Đã học '+plan(id).name
+ }
+ function findPlan(){
+   const p=init(),pool=plans().filter(i=>!p.plans.includes(i)&&!p.bag.includes(i)&&!p.reserve?.includes(i)&&!(i>=110&&s.w.inv.includes(i-110)));
+   return pool.length?learn(pick(pool)):''
+ }
+ function emptyPlans(owned=false){
+   return '<div class="planHint"><p>'+(owned?'Đã có mọi món trong các bản vẽ của nhóm này.':'Chưa học bản vẽ cho nhóm này.')+' Mua bản vẽ ở chợ, tìm khi du ngoạn hoặc đổi tại Tông môn → Thông tin. Mỗi bản vẽ dùng được suốt kiếp.</p>'+btn('shopPlans','Tìm bản vẽ ở chợ','store')+'</div>'
+ }
+ function preview(id){
+   const t=items[id][1],worn=init().worn,j=worn.indexOf(id);
+   return compare(j>=0?j:t===2&&worn[2]>=0&&worn[3]<0?3:category.indexOf(t),id)
+ }
  function forge(t,id,message=''){
    modal='forge';currentSlot=category.indexOf(t);
-   const p=init(),ids=items.flatMap((it,n)=>it[1]===t&&!jewels.includes(n)&&!p.bag.includes(n)&&!p.reserve.includes(n)?[n]:[]);
+   const p=init(),ids=p.plans.filter(n=>items[n]?.[1]===t&&!p.bag.includes(n)&&!p.reserve.includes(n));
    chosen=ids.includes(id)?id:ids[0]??-1;
    const money=s.coin+' linh thạch'+(s.campaign?' · '+s.ore+' quặng · '+s.herb+' sen':'');
    catalogue('Xưởng chế tác & thuần dưỡng',ids,currentSlot,message||'Vật tư',money,true)
@@ -478,5 +572,5 @@ const Gear=(()=>{
    document.body.append(box);box.showModal();chime(1)
  }
  document.addEventListener('close',showHalo,true);
- const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,jewels,gem,tier,desc,open,category,slotsList,weaponRound,compatible,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid,showHalo};
+ const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,jewels,gem,tier,desc,open,category,slotsList,weaponRound,compatible,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid,showHalo,groups,ability,preview,plans,plan,learn,findPlan,emptyPlans,validPlan,craftable};
 })();

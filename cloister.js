@@ -83,14 +83,15 @@ const Cloister=(()=>{
      x.task=null;adjust(x,-6);report(x,'Ủy thác hết hạn · Lòng người −6.')
    }
    if(x.trip&&s.age>=x.trip.due){
-     const j=x.trip.job,p=tripChance(x,j),win=Math.random()*100<p;
+     const j=x.trip.job,die=Ritual.test(tripChance(x,j)),win=die.win;
+     const roll=die.text+' ';
      x.trip=null;x.skill=Math.min(100,x.skill+(win?10:4));
      if(win){
        const loot=[{pill:1},{xp:44},{coin:40}][j],d=apply(loot);
        credit(7);x.stock+=8;adjust(x,4);
-       report(x,students[x.apprentice][0]+' trở về thành công · +7 '+unit()+' · Kho +8 · Lòng người +4'+(d?' · '+d:''))
+       report(x,roll+students[x.apprentice][0]+' trở về thành công · +7 '+unit()+' · Kho +8 · Lòng người +4'+(d?' · '+d:''))
      }else{
-       adjust(x,-4);report(x,students[x.apprentice][0]+' trở về tay trắng, đã học được cách rút lui · Học lực +4 · Lòng người −4.')
+       adjust(x,-4);report(x,roll+students[x.apprentice][0]+' trở về tay trắng, đã học được cách rút lui · Học lực +4 · Lòng người −4.')
      }
    }
    if(x.due===s.age)s.log[0].body+=' • Tông môn gửi thư mời nghị sự.'
@@ -168,15 +169,22 @@ const Cloister=(()=>{
        const price=[cost&&cost+' '+unit(),coin&&coin+' linh thạch'].filter(Boolean).join(' và ');
        const text=owned?'Đã có trong tàng thư':locked||price+(detail?' · '+detail:'');
        return action(key,label,text,ask=>ask('Đổi '+label+'?','Dùng '+price+'. Sau khi đổi còn '+(points()-cost)+' '+unit()+'.','Xác nhận đổi',()=>{
-         if(member()!==g||g.hall29!==x||!Desk.is('guild')||x.page!==5||points()<cost||s.coin<coin||key>=10&&Dao.owned().includes(key-10))return;
+         if(member()!==g||g.hall29!==x||!Desk.is('guild')||x.page!==5||points()<cost||s.coin<coin||
+           (key>=100?s.pack.plans.includes(key-100):key>=10&&Dao.owned().includes(key-10)))return;
          if(cost)credit(-cost);s.coin-=coin;
          quick('Đổi thưởng · '+label,receive()+' · Đã dùng '+price+'.')
        }),!!locked||!!owned||points()<cost||s.coin<coin)
      };
      const books=Dao.names.map((n,i)=>offer(i+10,[n+(i===local?' · Bản môn':''),i===local?Orders.bookFee:96,0,()=>Dao.findBook(i),false,Dao.owned().includes(i)]));
+     const specialties=wMode()?[[1,7],[2,4],[0,1],[3,6]][g.member]:[[0,1],[1,2],[2,4],[3,6],[1,7],[0,6]][local];
+     const plans=Gear.plans().filter(id=>specialties.includes(Gear.plan(id).type)&&!s.pack.plans.includes(id)).map(id=>{
+       const {name,grade,detail}=Gear.plan(id);
+       return offer(100+id,[name,[6,12,22,36][grade],0,()=>Gear.learn(id),false,false,detail])
+     });
      return info+'<div class="orderLine"><b>Kho phái '+x.stock+' · Lòng người '+x.spirit+'/100</b><span>'+x.jobs+' ủy thác · '+x.cups+' lần đoạt khôi</span></div>'+
       heading('Đổi thưởng','Đang có '+points()+' '+unit()+' và '+s.coin+' linh thạch. Đổi không tốn năm. '+(wMode()?'Hãy để dành công trạng để thăng chức.':'Tiêu cống hiến vẫn giữ nguyên công trạng.'))+
-      cards(goods.map((v,i)=>offer(i,v)).join(''))+heading('Tàng thư các','Bí kíp bản môn được ưu đãi. Công pháp đã đổi vẫn thuộc về ngươi khi rời phái.')+cards(books.join(''))
+      cards(goods.map((v,i)=>offer(i,v)).join(''))+heading('Bản vẽ bản môn',school()+' chuyên về '+specialties.map(k=>Gear.groups[k].toLowerCase()).join(' và ')+'. Bản vẽ đã học vẫn dùng được khi rời phái.')+
+      (plans.length?cards(plans.join('')):'<p>Đã học đủ bản vẽ của phái.</p>')+heading('Tàng thư các','Bí kíp bản môn được ưu đãi. Công pháp đã đổi vẫn thuộc về ngươi khi rời phái.')+cards(books.join(''))
    }
    if(x.page===1){
      if(!x.task)return heading('Bảng treo thưởng','Nhận một việc, chuẩn bị rồi chọn cách giải quyết. Nhận việc và chuẩn bị không mất năm. Hoàn thành được tính vào nhiệm vụ thăng chức.')+
@@ -194,12 +202,12 @@ const Cloister=(()=>{
       heading('Chọn phương án · 1 năm','Thất bại vẫn nhận 2 '+unit()+', lòng người giảm 4. Nếu để quá hạn, lòng người giảm 6.')+
       cards([0,1].map(k=>{
        const [title,type,body]=job[k+3],chance=odds(x,j,k),n=k?22:14,m=k?18:12;
-       return action(k,title+' · '+chance+'%',duties[type][0]+' · +'+n+' '+unit()+' · Kho +'+m+' · '+gains(reward(k)),()=>{
-         const die=1+rand(100),win=die<=chance;
+       return action(k,title+' · '+chance+'%',Ritual.hint(chance)+' · '+duties[type][0]+' · +'+n+' '+unit()+' · Kho +'+m+' · '+gains(reward(k)),()=>{
+         const die=Ritual.test(chance),win=die.win;
          const together=t.prep===3&&ally?Fate.assist(win):'';
          x.task=null;x.report='';credit(win?n:2,win);adjust(x,win?6:-4);
          if(win){x.stock+=m;x.jobs++;if(wMode())s.w.region[s.land]+=3}
-         year(title,'Gieo '+die+'/100 · Cần ≤ '+chance+'. '+(win?body+' +'+n+' '+unit()+' · Kho +'+m+' · Lòng người +6.':'Đội rút về trước khi trời tối. +2 '+unit()+' · Lòng người −4.')+together,win?reward(k):{xp:12})
+         year(title,die.text+' '+(win?body+' +'+n+' '+unit()+' · Kho +'+m+' · Lòng người +6.':'Đội rút về trước khi trời tối. +2 '+unit()+' · Lòng người −4.')+together,win?reward(k):{xp:12})
        })
       }).join(''))
    }
@@ -261,7 +269,7 @@ const Cloister=(()=>{
    if(!x||wMode()&&member().view!=='hall')return original();
    const nav=`<div class="threadTabs">${tabs.map((t,i)=>'<button data-do="hallPage:'+i+'" aria-pressed="'+(x.page===i)+'">'+t+(i===1&&x.task||i===3&&x.due<=s.age?' •':'')+'</button>').join('')}</div>`;
    const exchange=x.page===0?'<div class="hallExchange">'+btn('hallPage:5','Đổi thưởng tại Thông tin','store')+'</div>':'';
-   const note=x.report?'<div class="threadNote">'+esc(x.report)+btn('hallRead','Đã đọc')+'</div>':'';
+   const note=x.report?'<div class="threadNote">'+Ritual.report(x.report,'Đệ tử xuất hành')+btn('hallRead','Đã đọc')+'</div>':'';
    return '<section class="hall29">'+nav+note+(x.page?'<article>'+section(x,new Map())+'</article>':exchange)+'</section>'+(x.page?'':original())
  }
  function go(id,key,tab,ask){

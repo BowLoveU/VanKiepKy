@@ -71,12 +71,12 @@ const Desk=(()=>{
   return `<div class="hud27-vital ${kind}"><span ${Glossary.attrs(kind==='health'?'hp':'xp')}>${label}</span><progress aria-label="${label}" max="${complete?1:max}" value="${complete?1:value}"></progress><b>${complete?'Viên mãn':`${value}/${max}`}</b></div>`;
  };
  const brief=Stats.values().map((value,i)=>'<span '+Glossary.attrs('stat'+i)+' aria-label="'+Stats.names[i]+' '+value+'">'+['Thân','Pháp','Căn','Ngộ','Vận','Thức'][i]+' <b>'+value+'</b></span>').join('');
- return `<header class="hud hud27"><button data-do="home" class="crest" title="Về trang chủ">${seal}<span><b>Vạn Kiếp Ký</b><small>${Road.at()} · Kiếp ${meta.lives+Number(alive())}</small></span></button>
+ return `<header class="hud hud27"><div class="crest row">${seal}<span><b>Vạn Kiếp Ký</b><small>${Road.at()} · Kiếp ${meta.lives+Number(alive())}</small></span></div>
  <button data-do="tab-hero" class="who" title="${esc(s.name)}"><b>${esc(s.name)}</b></button>
  <div class="hud27-stage"><span ${Glossary.attrs('realm')}>${esc(Stage27.title())}</span><small ${Glossary.attrs('age')}>${s.age} / ${Stats.life()} tuổi</small></div>
  <div class="hud27-vitals">${vital('Sinh lực',s.hp,s.max,'health')}${vital('Tu vi',s.xp,n,'cultivation')}</div>
  <div class="spirit23" aria-label="Căn cốt">${brief}</div><div class="purse" ${Glossary.attrs('coin')}>${icon('coin')} ${s.coin}<small>Linh thạch</small></div>
- <div class="tools">${ib('files','save','Bản lưu')+ib('help','help','Cách chơi')+(s.carry>=0?ib('echo','leaf','Tín vật'):'')+tools()+ib('home','home','Trang chủ')}</div></header>`
+ <div class="tools">${ib('files','save','Bản lưu')+ib('help','help','Cách chơi')+(s.carry>=0?ib('echo','leaf','Tín vật'):'')+tools()}</div></header>`
  }
  function dock(){
   const alerts=Notices.collect();
@@ -120,13 +120,50 @@ const Desk=(()=>{
  }
  const title=(t,v='')=>`<div class="sectionHead"><h2>${esc(t)}</h2>${v?'<small>'+esc(v)+'</small>':''}</div>`;
  function outcome(){return Receipt.html(s.outcome16)}
+ let order=null;
+ function product(x,i){
+   const skill=Gear.ability(x.gear);
+   const body=`<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${skill?'<small class="productSkill">'+esc(skill.join(' · '))+'</small>':''}
+    <span><strong>${x.price} linh thạch</strong><small>${esc(x.lock||x.tag)}</small></span>`;
+   return '<article class="marketProduct">'+btn('counter:'+i,body,'','productInfo')+(x.limit>1?btn('bulk:'+i,'Mua sỉ','','productBulk'):'')+'</article>'
+ }
+ function purchase(i,bulk){
+   const x=Bazaar.goods('buy')[i];if(!x||bulk&&x.limit<2)return;
+   modal='purchase';order={stock:x.stock,i};
+   const quantity=bulk?'<label>Số lượng <select id="orderCount">'+Array.from({length:x.limit-1},(_,j)=>'<option>'+(j+2)+'</option>').join('')+'</select></label>':'';
+   const details=x.gear!=null?Gear.preview(x.gear):'<div class="gearName">'+(x.art||Stock.supply(x.name)||icon(x.icon))+'<b>'+esc(x.desc)+'</b></div>';
+   const plan=x.cat===9?'<p>Học một lần, dùng suốt kiếp.'+(x.gear!=null?' Tại xưởng cần thêm '+Gear.plan(x.gear).cost+'.':'')+'</p>':'';
+   dlg.innerHTML=`<div class="spread modalHead"><h2>${esc(x.name)}</h2>${ib('close','close','Đóng')}</div>
+    <section class="inventory15 purchase"><div class="productDetails">${plan}${details}</div>
+    <div class="orderLine"><span>Đơn giá ${x.price} linh thạch · ${x.tag}</span>${quantity}</div>
+    <div class="orderBill" role="status"></div><footer>${btn('close','Quay lại')}${x.limit>1?btn((bulk?'counter:':'bulk:')+i,bulk?'Mua lẻ':'Mua sỉ'):''}${btn('confirmBuy','Đồng ý mua','','primary')}</footer></section>`;
+   const select=dlg.querySelector('#orderCount');
+   function update(){
+     const n=select?Number(select.value):1,bill=Bazaar.quote(x,n),confirm=dlg.querySelector('[data-do="confirmBuy"]');
+     confirm.disabled=true;order.n=0;
+     if(!bill)return;
+     order.n=n;order.total=bill.total;
+     const {retail,total,rate,e}=bill;
+     const reason=x.lock||(s.coin<total?'Thiếu '+(total-s.coin)+' linh thạch':'');
+     const short=e.hp>s.max+(e.max||0)-s.hp||e.xp&&xpGain(e.xp)>Stage27.need()-s.xp;
+     const {coin,...gain}=e;
+     const note=Object.keys(gain).length?gains(gain)+(short?' · Phần hồi máu hoặc tu vi vượt mức tối đa sẽ mất.':''):x.cat===9?'Học bản vẽ':x.cat===8?'Thay túi hiện tại':'Vào túi · '+esc(x.name)+' ×'+n;
+     dlg.querySelector('.orderBill').innerHTML=`<span>${note}</span>${rate?'<span>Giảm '+rate+'% · Tiết kiệm '+(retail-total)+' linh thạch tại '+esc(Road.at())+'</span>':''}
+       <strong>Tổng ${total} linh thạch · ${reason?esc(reason):'Còn '+(s.coin-total)+' sau khi mua'}</strong>`;
+     confirm.disabled=!!reason
+   }
+   if(select)select.onchange=update;
+   update();if(!dlg.open)dlg.showModal();dlg.scrollTop=0
+ }
  function market(){
   const t=Bazaar.town(),options=Bazaar.goods(sub),buy=sub==='buy',sell=sub==='sell';
   const tabs=Object.keys(goodsTabs).slice(0,wMode()?5:seaMode()?4:3);
   return title('Phường thị',Road.at())+`<div class="tradeTabs">${tabs.map(k=>btn('mart-'+k,goodsTabs[k],'','mt-'+k+(sub===k?' active':''))).join('')}</div>
    <div class="money">${[...['coin','pill'],...(s.campaign?['herb','ore']:[])].map(k=>'<span><b>'+s[k]+'</b> '+Glossary.resource(labels[k])+'</span>').join('')}</div>
    <div role="status" class="cycle ${result?'dealDone':''}">${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới'+(result?'':' · Mỗi đợt kéo dài 1–3 năm'):sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Dùng tài nguyên đang có · Không mất năm'}</div>
-   ${Stock.shop(options,sub)}<div class="merchandise">${options.map((x,i)=>(buy||sell)&&!Stock.accept(x)?'':`<div class="itemLine"><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${Glossary.equipment(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,buy?'Mua · '+x.price:sell?'Bán · +'+x.price:sub==='house'?'Xây':sub==='relic'?'Rèn':'Thực hiện',buy||sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`).join('')}</div>`;
+   ${sub==='forge'?btn('forge:0','Xưởng chế tác · Trang bị và linh thú','store'):''}
+   ${!options.length&&['forge','relic'].includes(sub)?Gear.emptyPlans():''}
+   ${Stock.shop(options,sub)}<div class="merchandise ${buy?'productGrid':''}">${options.map((x,i)=>(buy||sell)&&!Stock.accept(x)?'':buy?product(x,i):`<div class="itemLine"><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${Glossary.equipment(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,sell?'Bán · +'+x.price:sub==='house'?'Xây':sub==='relic'?'Rèn':'Thực hiện',sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`).join('')}</div>`;
  }
  function feed(){
   return title('Nhật ký',s.log.length+' ghi chép')+`<div class="row wrap">${wMode()?btn('ledger','Sổ đời','book'):''}${btn('archive','Luân hồi các','crown')+btn('files','Bản lưu','save')}</div>`+logs();
@@ -204,7 +241,7 @@ const Desk=(()=>{
    case 'market':return market();
    case 'map':return Road.chart();case 'manual':return Dao.panel();case 'bag':return Stock.panel();
    case 'roam':return daybook()+(s.age>=35?btn('restLife','Quy ẩn · Chọn đoạn kết','book','plain'):'' );
-   case 'end':return title(ends[s.ending][0],'Kết cục '+(s.ending+1)+'/'+ends.length)+`<p class="copy finale">${Reading.html(ends[s.ending][1])}</p>${Life.epilogue()}${Fate.ending()}${Cloister.ending()}${Chronicle.earned(s.ending)}<p class="dedication">${s.age} tuổi · ${Stage27.title()} · +${s.reward} mảnh ký ức</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')}</div>`;
+   case 'end':return (typeof s.fatalTrial32==='string'?Stage27.effect('miss')+Ritual.report(s.fatalTrial32)+'<p>Ngươi không qua khỏi lôi kiếp.</p>':'')+title(ends[s.ending][0],'Kết cục '+(s.ending+1)+'/'+ends.length)+`<p class="copy finale">${Reading.html(ends[s.ending][1])}</p>${Life.epilogue()}${Fate.ending()}${Cloister.ending()}${Chronicle.earned(s.ending)}<p class="dedication">${s.age} tuổi · ${Stage27.title()} · +${s.reward} mảnh ký ức</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')}</div>`;
    case 'duel':return Auto.arena();
    case 'train':return title('Tu hành',Road.at())+Stage27.panel(p);
    default:return options(p)+(tab==='event'&&s.event!==null?'<br>'+btn('passEncounter','Đi tiếp · 1 năm','back'):tab==='event'&&!Road.compulsory()?'<br>'+btn('leaveBranch','Để sau · Trở về du ngoạn','back'):'');
@@ -300,6 +337,7 @@ function confirmPage(t,msg,yes,op){
     let dest=Receipt.target(x);
     if(roadResume()&&x.from21==='roam'&&tab==='map')dest='map';
     s.outcome16=null;result=null;s.lastNotice=null;
+    if(x.guard32&&alive()){Wander.confront(x.guard32);return true}
     swap(dest);save();render();if(tab===dest)Receipt.restore(x);if(x.rise26===s.level&&alive()&&!Road.compulsory())Spirit26.open(s.level,true);return true
   }
   if(id==='accept'){if(!dlg.open||!dlg.querySelector('[data-do=accept]'))return true;let run=ask;ask=null;dlg.close();if(run)run();return true}
@@ -331,9 +369,16 @@ function confirmPage(t,msg,yes,op){
     dlg.close();swap('last');save();render();return true
   }
   if(id.startsWith('mart-')){Stock.reset();sub=id.slice(5);s.lastNotice=null;result=null;save();render();return true}
-  if(id==='counter'){
+  if(['counter','bulk','confirmBuy'].includes(id)){
+    if(tab!=='market'||dlg.open&&modal!=='purchase')return true;
+    if(sub==='buy'&&id!=='confirmBuy'){purchase(i,id==='bulk');return true}
+    if(id==='confirmBuy'){
+      if(sub!=='buy'||!dlg.open||modal!=='purchase'||!order?.n)return true;
+      i=order.i;dlg.close()
+    }else if(id!=='counter')return true;
     const sc=document.querySelector('.paper').scrollTop;
-    result=Bazaar.transact(sub,i);if(result)s.lastNotice=result;save();render();
+    result=id==='confirmBuy'?Bazaar.transact(sub,i,order.n,order):Bazaar.transact(sub,i);
+    order=null;if(result)s.lastNotice=result;save();render();
     document.querySelector('.paper').scrollTop=sc;
     if(result&&sc>90)notify(result.t+' · '+result.body);
     return true;
@@ -368,7 +413,7 @@ function confirmPage(t,msg,yes,op){
  let lastTap=null,lastKey=0;
  function guard(e){
   const click=e.target.closest?.('button[data-do]');
-  if(click?.matches('[data-do="textSize"],.textOptions button')||click?.dataset.do==='close'&&modal==='textSize')return;
+  if(click?.dataset.do==='settings'||click&&dlg.open&&modal==='settings'&&dlg.contains(click)&&click.dataset.do!=='home')return;
 
   if(click&&Receipt.blocked(click.dataset.do.split(':')[0])){e.stopImmediatePropagation();e.preventDefault();Receipt.refuse();return}
 
@@ -386,7 +431,7 @@ function confirmPage(t,msg,yes,op){
   const b=document.querySelectorAll('.paper .decision,.paper .choice')[Number(e.key)-1];if(b&&!b.disabled)b.click();
  }
  function remember(){if(s&&owner===s){Receipt.remember();pin();s.screen=tab;s.marketPage=sub}}
- function refresh(receipt=false){
+ function refresh(receipt=false,guard=0){
    if(!alive()||s.battle||Road.compulsory()||tab==='duel')tab=auto();
    const entry=s.log[0];result=alive()&&!s.battle&&entry?{t:entry.title,body:entry.body}:null;s.lastNotice=null;
    if(receipt&&result){
@@ -394,6 +439,7 @@ function confirmPage(t,msg,yes,op){
       const events=s.log.slice(0,Math.min(4,a<0?1:a+1)).reverse();
       s.outcome16=events.length>1?{t:events[0].title,body:events.map((e,j)=>(j?e.title+' · ':'')+e.body).join(' • ')}:result
      s.outcome16.story=true;
+     if(guard)s.outcome16.guard32=guard
    }else if(result)notify(result.t);
    save();render()
  }

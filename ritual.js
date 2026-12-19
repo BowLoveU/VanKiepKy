@@ -42,12 +42,21 @@ const Ritual=(()=>{
  }
  // All attempted checks are settled and saved before playback. Skipping only shortens playback.
  const sides=dc=>10*(1+Math.floor(dc/10));
+ // dc is the minimum total in existing saves. Convert bonuses into a single
+ // threshold on the raw die so equality always fails, even after a reload.
+ const threshold=(dc,value)=>Math.max(0,dc-1-value);
+ const hint=chance=>'Gieo trên '+(100-chance)+' để đạt';
+ function test(chance,sample=rand(100)){
+   // Mirror the zero-based stream so an existing seeded encounter keeps its outcome.
+   const face=100-sample,mark=100-chance;
+   return {face,mark,win:face>mark,text:'Gieo '+face+'/100 · Mốc '+mark+'.'}
+ }
  const result=(dc,value,face)=>{
-   const size=sides(dc),score=value+face;
-   const grade=score<dc?'miss':score>dc&&score>=size-2?'great':'pass';
-   return {dc,value,face,size,score,grade,label:{miss:'Thất bại',pass:'Thành công',great:'Hoàn hảo'}[grade]}
+   const size=sides(dc),score=value+face,mark=threshold(dc,value);
+   const grade=face>mark?score>dc&&score>=size-2?'great':'pass':'miss';
+   return {dc,value,face,size,score,mark,grade,label:{miss:'Thất bại',pass:'Thành công',great:'Hoàn hảo'}[grade]}
  };
- const chance=(dc,value)=>Math.round(100*Math.max(0,Math.min(1,(sides(dc)-dc+value+1)/sides(dc))));
+ const chance=(dc,value)=>Math.round(100*(sides(dc)-threshold(dc,value))/sides(dc));
  let run=null,frame;
  const shape=`<svg viewBox="0 0 200 200" class="dieBody" aria-hidden="true"><defs>
  <linearGradient id="jade15" x2=".65" y2="1"><stop stop-color="#65e4da"/><stop offset=".4" stop-color="#267875"/><stop offset="1" stop-color="#0b343a"/></linearGradient>
@@ -62,25 +71,24 @@ const Ritual=(()=>{
    // Settle and save the receipt first. The transient score screen never pays out.
    if(!resuming&&thunder&&alive()){
      if(dlg.open)dlg.close();
-     s.outcome16={...(attr==='hộ thể'&&r.grade!=='miss'?{rise26:s.level}:{}),t:s.log[0]?.title||title,body:detail+' · '+r.label+' ('+r.score+'/'+r.dc+')',destination:attr==='hộ pháp'?'manual':'train'};
+     s.outcome16={...(attr==='hộ thể'&&r.grade!=='miss'?{rise26:s.level}:{}),t:s.log[0]?.title||title,body:detail+' · '+summary(r),destination:attr==='hộ pháp'?'manual':'train'};
      save();render()
    }
    modal='fortune';
-   const ceiling=r.size+r.value,pct=x=>100*Math.max(0,Math.min(1,(x-1)/(ceiling-1)));
+   const ceiling=r.size,pct=x=>100*x/ceiling;
    const host=(returnRoam||thunder)&&app.querySelector('.paper')||dlg;
    if(!resuming&&host!==dlg&&s.outcome16){
      s.outcome16.roll212={dc:r.dc,value:r.value,face:r.face,title,attr,stat:r.stat??r.value*2,thunder};save()
    }
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-   const stat=r.stat??r.value*2;
-   const formula=thunder?'Điểm '+attr+' +'+r.value:attr+' '+stat+'/2 = +'+r.value+(stat%2?' (làm tròn xuống)':'');
-   host.innerHTML=`<section class="fortune ${thunder?'storm':''}" style="--cut:${pct(r.dc)}%;--score:${pct(r.score)}%">
+   const formula='Gieo trên '+r.mark+' để đạt';
+   host.innerHTML=`<section class="fortune ${thunder?'storm':''}" style="--cut:${pct(r.mark)}%;--score:${pct(r.face)}%">
      <div class="diceTop"><small>${thunder?'LÔI KIẾP':'THỬ VẬN'}</small><b>${esc(title)}</b></div>
      <div class="dieStage"><div class="poly rolling">${shape}<strong>?</strong></div></div>
      <h2 aria-live="polite">Đang gieo…</h2>
      <div class="equation">${esc(formula)}</div>
-     <div class="total18">Gieo ${r.face} + ${r.value} = <b>${r.score}</b>　·　Cần ${r.dc}</div>
-     <div class="dieScale"><div class="tick"><b>${r.dc}</b></div><div class="fill"></div><span class="low">1</span><span class="high">${ceiling}</span><strong>${r.score}</strong></div>
+     <div class="total18">Mốc đã tính ${esc(thunder?'điểm '+attr:attr)}</div>
+     <div class="dieScale"><div class="tick"><b>${r.mark}</b></div><div class="fill"></div><span class="low">1</span><span class="high">${ceiling}</span><strong>${r.face}</strong></div>
      <small class="rollHint212" aria-live="polite">Bấm để xem kết quả ngay.</small>
      ${btn('revealRoll','Bỏ qua hiệu ứng','next','rollNext')}</section>`;
    if(host===dlg&&!dlg.open)dlg.showModal();host.scrollTop=0;
@@ -101,6 +109,7 @@ const Ritual=(()=>{
      r.done=true;
      cancelAnimationFrame(frame);poly.classList.remove('rolling');el.classList.add(r.grade,'settled');
      number.textContent=r.face;el.querySelector('h2').textContent=r.label;
+     el.querySelector('.total18').textContent=explain(r.face,r.mark);
      const next=el.querySelector('button');
      next.dataset.do='confirmOutcome';next.innerHTML='Xác nhận '+icon('next');
      el.querySelector('.rollHint212').textContent='Bấm bất kỳ đâu để tiếp tục.';
@@ -151,6 +160,32 @@ const Ritual=(()=>{
    if(mode==='setup'&&step===2&&id==='forward'&&!ready()){notify('Hãy đặt tay lên quả cầu trước.');return true}
    return false
  }
- return {validRoll,resumeRoll,reset,ready,orb,go,showRoll,result,sides,chance}
+ const explain=(face,mark)=>'Gieo được '+face+(face>mark?' · Vượt mốc':face===mark?' · Bằng mốc, chưa đạt':' · Thấp hơn mốc');
+ const summary=r=>r.label+' (gieo '+r.face+', mốc '+r.mark+')';
+ function percentile(face,mark,title=''){
+   const won=face>mark;
+   return `<div class="cast32 ${won?'won32':'lost32'}" role="status">
+     <div class="face32"><span>${face}</span></div>
+     <div class="rule32"><div>${title?esc(title)+' · ':''}<strong>${won?'Thành công':'Thất bại'}</strong></div>
+       <span>Gieo trên <b>${mark}</b> để đạt</span>
+       <div class="track32" aria-hidden="true" style="--limit:${mark}%;--result:${face}%"></div>
+       <span>${explain(face,mark)}</span>
+     </div></div>`
+ }
+ function unpack(text,label=''){
+   let cards='';
+   const rest=text.replace(/Gieo (\d{1,3})\/100(?: · |, )(Mốc |cần ≤ |cần từ 1 đến )(\d{1,3})\.\s*/gi,(raw,face,rule,n,at)=>{
+     const event=text.slice(0,at).match(/(Thiên kiếp|Tai kiếp) · $/);
+     const legacy=rule!=='Mốc ';
+     cards+=percentile(legacy?101-face:+face,legacy?100-n:+n,(event?.[1]||label)+(legacy?' (quy đổi)':''));
+     return ''
+   });
+   return {cards,rest}
+ }
+ function report(text,label){
+   const {cards,rest}=unpack(text,label);
+   return cards+esc(rest)
+ }
+ return {validRoll,resumeRoll,reset,ready,orb,go,showRoll,result,sides,chance,unpack,report,test,hint,threshold,summary}
 })();
 

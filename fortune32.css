@@ -1,0 +1,63 @@
+/* An inline check uses the same saved result on the page, in the log and after reload. */
+#gamePrompt #promptBody{white-space:pre-line}
+.cast32{
+ --glow:#89ebbc;--wash:#15443e;
+ box-sizing:border-box;display:flex;align-items:center;gap:clamp(12px,2vw,22px);
+ width:100%;margin:12px 0;padding:14px clamp(12px,2vw,22px);
+ border:1px solid #ad8955;border-radius:12px;
+ background:linear-gradient(112deg,var(--wash),#131e27 65%);color:#fff1d0;
+ text-align:left;font:500 max(.94rem,14px)/1.46 system-ui,sans-serif;
+}
+.cast32.lost32{--glow:#ffb096;--wash:#552824}
+.cast32 .face32{
+ width:clamp(62px,7vw,86px);aspect-ratio:1;flex:none;position:relative;
+ background:conic-gradient(from 22.5deg,#d3a970,#875638,#fff1bd,#a06e44,#ffda88,#94643d,#f8cf8c,#d3a970);
+ clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+ display:grid;place-items:center;isolation:isolate
+}
+.cast32 .face32:before,.cast32 .face32:after{
+ content:"";position:absolute;inset:2px;z-index:-1;clip-path:inherit;
+ background:conic-gradient(from 22.5deg,#297671,#0d393b 12.5%,#1f6664 12.5%,#092e34 25%,#388981 25%,#103c3c 37.5%,#0c4142 37.5%,#092d30 50%,#1b6965 50%,#0d3434 62.5%,#32837b 62.5%,#144744 75%,#369089 75%,#0d4649 87.5%,#256760 87.5%,#87bbb1)
+}
+.cast32 .face32:after{inset:15%;background:radial-gradient(ellipse at 50% 10%,#185550,#082829)}
+.cast32 .face32 span{font:700 clamp(21px,2.2vw,28px)/1 var(--serif);color:#ffe4ac;letter-spacing:-.04em}
+.cast32 .rule32{flex:1;min-width:0;overflow-wrap:anywhere}
+.cast32 .rule32>div:first-child{font-weight:700;font-size:1.06em}
+.cast32 .rule32 strong,.cast32 .rule32 b{color:var(--glow);font-weight:750}
+.cast32 .track32{height:6px;border-radius:8px;margin:10px 3px;position:relative;
+ background:linear-gradient(to right,#b85343 var(--limit),#6dcea8 var(--limit))}
+.fortune .equation{font:700 1.35rem/1.4 var(--serif);color:#ffe4a3}
+.track32:after{content:"";position:absolute;top:50%;left:var(--result);width:8px;height:13px;border:1px solid #33220c;border-radius:3px;transform:translate(-50%,-50%);background:#fff1c2;box-shadow:0 0 6px #0008}
+.verse32{font:600 1.02rem/1.6 var(--serif);color:#ffd596;margin:10px 0}
+.threadNote:has(.cast32),.threadNote:has(.verse32){display:block;line-height:1.6}
+.threadNote>.cast32{margin-top:2px}
+.threadNote:has(.cast32) button{display:block;margin-top:10px}
+.fateEmpty .rule32 b{display:inline;margin:0}
+.fateEmpty>div{min-width:0}
+.log .cast32,.log .cast32 *{animation:none}
+.surge32{display:flex;align-items:center;justify-content:center;gap:18px;overflow:hidden;isolation:isolate;
+ --core:#83f6da;background:radial-gradient(ellipse at center,#206353,#0b292c 80%);border-radius:12px;
+ color:#ffedba;padding:10px 14px;margin-top:14px;font:700 clamp(18px,2.1vw,27px)/1.35 var(--serif)}
+.surge32.fall32{--core:#ffa37f;background:radial-gradient(ellipse at center,#793731,#321c26 80%)}
+.surge32>div{position:relative;flex:none;width:clamp(58px,8vw,92px);aspect-ratio:1}
+.surge32 .ring27{position:absolute;inset:0;width:100%;height:100%;color:var(--core);opacity:.95;transform:none;animation:none}
+.surge32 i{position:absolute;inset:38%;background:#fff6c6;transform:rotate(45deg);box-shadow:0 0 18px 7px var(--core)}
+.fall32 i{clip-path:polygon(0 0,45% 0,26% 69%,74% 32%,55% 100%,0 100%)}
+@media(max-width:540px){
+ .cast32{gap:10px;padding:12px 10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .face32{animation:cast32 .78s cubic-bezier(.22,.73,.18,1) both}
+ .cast32 .face32 span,.cast32 .rule32{animation:appear32 .35s .4s both}
+ .surge32.rise32 .ring27{animation:bloom32 1.35s cubic-bezier(.16,.73,.32,1) both}
+ .surge32.rise32 i{animation:flare32 1.4s both}
+ .surge32.fall32 .ring27{animation:crack32 1.2s both}
+ .surge32.fall32 i{animation:fracture32 1s both}
+ .surge32 b{animation:appear32 .48s .52s both}
+}
+@keyframes cast32{from{transform:translateY(-18px) rotate(-290deg) scale(.6)}65%{transform:translateY(3px) rotate(14deg)}to{transform:none}}
+@keyframes appear32{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes bloom32{0%{transform:scale(.25) rotate(-180deg);opacity:0}65%{transform:scale(1.12) rotate(12deg)}100%{transform:none}}
+@keyframes flare32{0%{opacity:0}45%{box-shadow:0 0 52px 28px #fff5be;transform:rotate(135deg) scale(1.4)}}
+@keyframes crack32{0%{transform:scale(.4) rotate(-80deg)}40%{transform:scale(1.1)}48%,61%{transform:translateX(-5px)}54%,68%{transform:translateX(4px)}100%{opacity:.55;transform:scale(.88) rotate(-20deg)}}
+@keyframes fracture32{0%,40%{clip-path:none}50%{transform:scale(1.4) rotate(90deg);background:white}100%{transform:translateY(6px) rotate(35deg)}}

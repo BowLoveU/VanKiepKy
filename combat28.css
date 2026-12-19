@@ -1,4 +1,8 @@
 /* The encounter takes the full page. The log scrolls independently. */
+#notice.on.envy28 {
+  width:min(90vw,560px);padding:12px 16px;background:#481d20;color:#ffe1a6;
+  font:600 0.9375rem/1.5 "Segoe UI",sans-serif;border-radius:9px;
+}
 body .desk.d-duel.wide21 .paper.sheet {
   padding:clamp(8px,1vw,16px);
   background:#101216;
@@ -51,6 +55,13 @@ body .desk.d-duel.wide21 .paper.sheet {
 }
 .d-duel .score28 .duelNotes>div b {min-width:51px;font-size:0.8125rem}
 .score28 .duelNotes>div strong {color:#fff0cd;font-weight:600}
+.score28 .duelNotes>div .damage28 {color:#ffda76}
+.score28 .duelNotes>div .heal28 {color:#87f3a3}
+.score28 .duelNotes>div .foeHeal28 {color:#ffc7b8}
+.score28 .duelNotes>div .ward28 {color:#b1eaff}
+.score28 .duelNotes>div .poison28 {color:#e3bcff}
+.score28 .duelNotes>div .art28 {color:#d8caff}
+.score28 .duelNotes>div.pet28 {color:#b6f5e9}
 .score28 .reward18 {padding:10px}
 .d-duel .field28 .detail28 {
   position:absolute;top:9px;right:9px;padding:5px 9px;min-height:32px;

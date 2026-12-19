@@ -43,6 +43,8 @@
 .lootTile[aria-pressed=true] small{color:#ffe4b2}
 .gearIcon{display:grid;place-items:center;background:radial-gradient(#2f5552,#113330);border:1px solid var(--gem);width:44px;height:44px;border-radius:6px}
 .gearIcon svg{width:32px;height:32px}
+.gearIcon:has(>.gearGem){display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#274740,#07151b 85%)}
+.gearIcon>.gearGem{width:77%;height:77%}
 .itemPreview{padding:14px 18px;background:#fff9ebba;border:1px solid var(--line);border-radius:8px;margin-top:12px;display:grid;gap:5px}
 .itemPreview h3 small{font:0.9375rem 'Segoe UI',sans-serif}
 .itemPreview .row{justify-content:space-between;margin-top:8px}
@@ -96,3 +98,37 @@
 .daoBox .haloGoal{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;padding:10px 12px;margin:12px 0;border:1px solid #a8864d88;border-radius:6px;background:#c58b2920;color:#ffd98e}
 .daoBox .haloGoal span{font:600 0.875rem/1.5 system-ui;color:#91e7c3}
 .daoBox .haloGoal small{width:100%;color:#e2d3b5}
+
+/* Keep the workshop tabs readable in both the empty and populated dialog. */
+dialog .inventory15 .forgeTabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+dialog .inventory15 .forgeTabs .bPick[aria-pressed]{flex:1 0 auto;min-height:38px;background:#191b20;color:#eddfc4;border:1px solid #846f4c;box-shadow:none}
+dialog .inventory15 .forgeTabs .bPick[aria-pressed=true],
+dialog .inventory15 .forgeTabs .bPick[aria-pressed]:hover{background:#e5bf74;color:#211a11;border-color:#ffdc93;text-shadow:none}
+dialog .inventory15 footer .recipeCost b{color:#ffa994}
+.planHint{padding:14px 0;line-height:1.5}
+.planHint p{margin:0 0 12px}
+.d-market .merchandise.productGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:10px}
+.marketProduct{display:flex;flex-direction:column;min-width:0}
+.d-market .paper .marketProduct button.productInfo{display:flex;flex:1;flex-direction:column;align-items:stretch;text-align:left;justify-content:start;gap:6px;padding:12px 14px;background:linear-gradient(120deg,#262721,#191b19);white-space:normal}
+.marketProduct .productInfo b{font:bold 1.04rem/1.35 var(--serif);color:#ffe1a3}
+.d-market .paper .marketProduct .productInfo small{font-size:.85rem;line-height:1.4;color:#d6cbb0}
+.d-market .paper .marketProduct .productInfo .productSkill{color:#a7dbca}
+.productInfo>span{display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;border-top:1px solid #a8874b55;margin-top:auto;padding-top:7px;color:#edc677;font-size:.85rem}
+.d-market .paper .marketProduct button.productBulk{margin-top:3px;min-height:36px;font-size:.875rem;color:#ffdfa1}
+body dialog:has(.inventory15.purchase){width:min(620px,96vw)}
+.purchase .productDetails{overflow-y:auto;max-height:max(190px,calc(92dvh - 260px));scrollbar-width:thin;overscroll-behavior:contain;scrollbar-color:#bc965d #1a1a1d}
+.purchase .gearName{display:flex;align-items:center;gap:14px;padding:12px}
+.purchase .gearName>.gearIcon{flex-shrink:0}
+.purchase .details15{padding:12px}
+dialog .purchase .orderLine{color:#e6ddca}
+.purchase .orderLine select{padding:7px 12px;background:#14171e;color:#ffe1a4;border:1px solid #b19359;border-radius:6px;font:inherit}
+.purchase .orderBill{display:grid;gap:4px;padding:10px 12px;border:1px solid #bb965755;border-radius:6px;background:#10141b;color:#b6decf;font-size:.9rem}
+.purchase .orderBill strong{color:#ffdc95}
+dialog .purchase footer button{flex:1;white-space:normal}
+@media(max-width:520px){
+ dialog .inventory15 .forgeTabs .bPick[aria-pressed]{padding:7px;font-size:.8rem}
+ dialog .purchase .productDetails{max-height:max(175px,calc(90dvh - 290px))}
+}
+@media(max-width:760px){
+ dialog .inventory15:has(.forgeTabs) .columns15{height:clamp(170px,calc(91dvh - 360px),470px)}
+}

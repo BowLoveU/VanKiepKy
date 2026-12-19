@@ -41,6 +41,7 @@ const glyph={
  next:'M6 4l13 8-13 8z',sound:'M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14',
  mute:'M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6',full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
  home:'M2 11 12 3l10 8M5 10v11h14V10m-9 11v-7h4v7',
+ settings:'M10 2h4l.7 2.5 1.5.9 2.5-.7 2 3.4-1.8 1.8v1.8l1.8 1.8-2 3.4-2.5-.7-1.5.9L14 20h-4l-.7-2.5-1.5-.9-2.5.7-2-3.4 1.8-1.8V10L3.3 8.2l2-3.4 2.5.7 1.5-.9ZM15 11a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z',
  save:'M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3v.25',
  map:'M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15',
@@ -77,20 +78,24 @@ function valid(m){
 }
 
 function save(){if(s){Chronicle.claim();capXP();Orders.init();Road.mark()}Desk.remember();try{localStorage.setItem(Accounts.scope(),JSON.stringify(meta));storage=true;return true}catch{storage=false;notify("Không thể tự lưu. Hãy xuất bản lưu JSON.");return false}}
-function notify(t){el('notice').textContent=t;el('notice').className='on';clearTimeout(timer);timer=setTimeout(()=>el('notice').className='',2600)}
+function notify(t,duration=2600){el('notice').textContent=t;el('notice').className='on';clearTimeout(timer);timer=setTimeout(()=>el('notice').className='',duration)}
 function chime(start=0){if(!sound)return;try{ctx??=new AudioContext();ctx.resume();[330,495,660,990].slice(0,start?4:1).forEach((v,i)=>{let a=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+.12*i;a.frequency.value=v;g.gain.setValueAtTime(.038,t);g.gain.exponentialRampToValueAtTime(.0001,t+.65);a.connect(g);g.connect(ctx.destination);a.start(t);a.stop(t+.7)})}catch{sound=false}}
 const textSizes={small:'Nhỏ',medium:'Vừa',large:'To'};
 const textSizeKey='vankiepky.textSize';
+const frameWidths={auto:'Tự động',1280:'1.280 px',1600:'1.600 px',1920:'1.920 px'};
+const frameWidthKey='vankiepky.frameWidth';
 function applyTextSize(size){
  document.documentElement.dataset.textSize=Object.hasOwn(textSizes,size)?size:'small';
 }
 try{applyTextSize(localStorage.getItem(textSizeKey))}catch{applyTextSize('small')}
-function tools(){
- return btn('textSize','Aa','','icon textSize',false,'Cỡ chữ')+
- btn('theme','','theme','icon '+(Soundscape.current()?'playing':''),false,Soundscape.current()?'Nhạc nền · '+Soundscape.current():'Chọn nhạc nền')+
- ib('sound',sound?'sound':'mute',sound?'Tắt hiệu ứng':'Bật hiệu ứng')+ib('full','full','Toàn màn hình')
+function applyFrameWidth(width){
+ document.documentElement.dataset.frameWidth=Object.hasOwn(frameWidths,width)?width:'auto';
 }
-function header(crumb,play){return `<div class="top spread"><div class="row">${seal}<h3>Vạn Kiếp Ký</h3><span class="crumb">${crumb}</span></div><div class="tools">${play?btn('map','Địa đồ','map','',!!s.battle||s.event!==null||!alive())+btn('shop','Phường thị','bag','',!!s.battle||!alive())+ib('files','save','Lưu và tải'):''}${play&&s?.carry>=0?ib('echo','leaf','Tín vật tiền kiếp'):''}${ib('help','help','Cách chơi')}${tools()}${ib('home','home','Về màn hình chính')}</div></div>`}
+try{applyFrameWidth(localStorage.getItem(frameWidthKey))}catch{applyFrameWidth('auto')}
+function tools(){
+ return ib('settings','settings','Cài đặt')+ib('full','full','Toàn màn hình')
+}
+function header(crumb,play){return `<div class="top spread"><div class="row">${seal}<h3>Vạn Kiếp Ký</h3><span class="crumb">${crumb}</span></div><div class="tools">${play?btn('map','Địa đồ','map','',!!s.battle||s.event!==null||!alive())+btn('shop','Phường thị','bag','',!!s.battle||!alive())+ib('files','save','Lưu và tải'):''}${play&&s?.carry>=0?ib('echo','leaf','Tín vật tiền kiếp'):''}${ib('help','help','Cách chơi')}${tools()}</div></div>`}
 function home(){
  return `<div class="homepage"><div class="homeTools tools">${btn("logout",'<span>'+Accounts.label()+'</span><span> · Đổi hồ sơ</span>',"person","logout")}${tools()}</div><div class="intro">
  <div class="row">${seal}<span class="eyebrow">Vạn lối nhân sinh &nbsp;·&nbsp; Bản 2.7</span><span class="line"></span></div>
@@ -148,7 +153,10 @@ function scene(){
  <div class="choices two">${[['Bế quan','+'+retreatGain()+' tu vi'],['Du ngoạn','Kỳ ngộ hoặc giao đấu'],['Làm việc','+'+income(wage())+' linh thạch · +1 công'],['Dưỡng thương',care().label],['Tìm Miên','Kết giao · +1 công đức'],['Gặp Kha','Kết giao · +1 công đức']].map(([t,v],i)=>choice('act',i,t,v)).join('')}</div>`;
  return `<section class="sheet scene"><div class="painting l${l}"><div class="stamp">${s.age} tuổi</div><div class="place"><small>${!alive()?'HỒI KẾT':p||b?lands[l][0].toUpperCase():'TU HÀNH'}　·　${missions[Math.min(3,Math.floor((s.age-16)/6))].toUpperCase()}</small><h2>${title}</h2></div></div><div class="text">${content}</div></section>`;
 }
-const logs=()=>'<div class="log">'+s.log.map(x=>`<article><b>${x.age} tuổi · ${esc(x.title)}</b><p>${Reading.html(x.body)}</p></article>`).join('')+'</div>';
+const logs=()=>'<div class="log">'+s.log.map(x=>{
+ const {cards,rest}=Ritual.unpack(x.body);
+ return `<article><b>${x.age} tuổi · ${esc(x.title)}</b>${cards}<p>${Reading.html(rest)}</p></article>`
+}).join('')+'</div>';
 function play(){if(wMode())return wScreen();if(seaMode())return oceanPlay();
  return `<div class="shell">${header('Kiếp thứ '+(meta.lives+Number(alive()))+'　·　Căn cứ '+lands[s.land][0],true)}<div class="grid">${side()}${scene()}<aside class="sheet diary"><div class="spread"><h3>Nhật ký tu hành</h3>${ib('log','book','Đọc toàn bộ nhật ký')}</div>${logs()}<div class="goal"><b>${!alive()?'Kiếp này đã khép':s.battle?'Thiên cơ':'Lời nhắc'}</b>${!alive()?'Vào Luân hồi các để dùng ký ức.':s.battle?'Thủ thế trước đòn mạnh, dùng tuyệt kỹ khi đủ khí.':s.hp<=breakCost()&&s.xp>=Stage27.need()?'Hồi máu trước khi đột phá.':s.xp>=Stage27.need()?'Đã đủ tu vi. Hãy đột phá khi còn đủ máu.':'Cổng mở năm 39 tuổi. Tìm mảnh chuông, kết giao và tăng cảnh giới.'}</div></aside></div></div>`
 }
@@ -171,11 +179,19 @@ function render(){
 
 function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type);return}if(wShow(type))return;if(oceanDialog(type))return;
  modal=type;let title='',body='';
- if(type==='textSize'){
-  title='Cỡ chữ';
-  body=`<div class="textOptions" role="group" aria-label="Cỡ chữ">${Object.entries(textSizes).map(([size,label])=>
+ if(type==='settings'){
+  title='Cài đặt';
+  body=`<div class="settingsPanel">
+  <div class="textOptions" role="group" aria-labelledby="settingsTextLabel"><b id="settingsTextLabel">Cỡ chữ</b>${Object.entries(textSizes).map(([size,label])=>
    `<button data-do="setTextSize:${size}" aria-pressed="${document.documentElement.dataset.textSize===size}">${label}</button>`
-  ).join('')}</div><p class="typeSample">Ba thiên truyện và một kiếp tự do.</p>`;
+  ).join('')}</div>
+  <label for="settingsTheme"><b>Nhạc nền</b></label><select id="settingsTheme">${Soundscape.options()}</select>
+  <button data-do="sound" aria-pressed="${sound}">Hiệu ứng âm thanh <span aria-hidden="true">· ${sound?'Bật':'Tắt'}</span></button>
+  <label for="settingsWidth"><b>Độ phân giải</b></label><select id="settingsWidth" aria-describedby="settingsWidthHelp">${['auto','1280','1600','1920'].map(width=>
+   `<option value="${width}" ${document.documentElement.dataset.frameWidth===width?'selected':''}>${frameWidths[width]}</option>`
+  ).join('')}</select><small id="settingsWidthHelp">Giới hạn chiều rộng khung game web. Khung tự thu theo kích thước cửa sổ.</small>
+  ${mode==='home'?'':btn('home','Về màn hình tiêu đề','home','',Receipt.blocked('home'))}
+  </div>`;
  }
  if(type==='files'){
  title='Bản lưu · '+Accounts.label();body=`<p>${storage?'Game tự lưu sau mỗi quyết định trên máy này.':'Không thể tự lưu. Hãy tải bản sao trước khi đóng game.'} Bản lưu bao gồm cả ký ức các kiếp trước. Nếu đổi máy hoặc đổi trình duyệt, hãy xuất bản lưu rồi nhập lại ở nơi mới.</p><br>
@@ -186,12 +202,15 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  body=`<div class="guide"><h3>Không có lộ trình bắt buộc</h3>
  <p><b>Hồ sơ</b> · về trang chủ để đổi hồ sơ. Hồ sơ và các ô lưu chỉ có trên trình duyệt, hồ sơ và đường dẫn đang dùng. Hãy xuất JSON trước khi chuyển bản hoặc đổi máy.</p>
  <p><b>Du ngoạn</b> · Mở một nhánh rồi xem Túi đồ hoặc Nhân vật. Bấm Du ngoạn để trở lại đúng chỗ. Dùng nút Về Du ngoạn để rời nhánh. Qua năm vẫn có thể lỡ hẹn.</p>
- <p><b>Âm thanh</b> · Bấm nốt nhạc để chọn một trong năm bản nhạc nền hoặc tắt nhạc. Nút loa bật tắt riêng tiếng bấm, đổ thạch và giao đấu.</p>
+ <p><b>Cài đặt</b> · Chọn cỡ chữ, chiều rộng khung game web, nhạc nền và tiếng hiệu ứng. Có thể về màn hình tiêu đề từ đây.</p>
  <p><b>Giao đấu</b> · Thân pháp cao hơn ra tay trước, hòa thì ngươi đi trước. Hai bên luân phiên, mỗi lượt chỉ một bên hành động. Chu kỳ chiêu thức tính riêng cho mỗi bên. Mỗi đại cảnh giới chênh lệch giúp bên mạnh tăng 45% sát thương và chia sát thương nhận vào cho 1 + 0,55 × số bậc chênh lệch.</p>
  <p><b>Tu hành</b> · Bế quan nhận 20–25 tu vi mỗi năm, đã gồm phần qua năm và dừng ở ngưỡng đột phá. Tu liên tiếp làm giảm phần thưởng thêm. Với chuyên tu, hiệu suất tu vi lần lượt là 100%, 85%, 70%, 55% rồi 40%. Làm việc khác một năm để phục hồi. Kinh nghiệm công pháp tính riêng. Chuyên tu 1, 5 hoặc 10 năm có thể dừng sớm khi có tin mới hoặc đủ điểm đột phá.</p>
  <p><b>Dưỡng thương</b> · Mỗi điểm sinh lực tốn 2 linh thạch. Nếu thiếu tiền, y sư chỉ chữa phần ngươi trả được. Uống đan dùng vật phẩm đã có.</p>
  <p><b>Trắc linh căn</b> · Bước chọn đường tu cho một lần trắc miễn phí và ba lần thử lại. Mỗi lần thay kết quả trước đó.</p>
- <p><b>Gieo xúc xắc</b> · Số mặt là bội số 10 đầu tiên lớn hơn độ khó. Gieo 1 đến số mặt, cộng một nửa chỉ số liên quan, làm tròn xuống. Bằng ngưỡng là đạt. Vượt ngưỡng và cách số mặt tối đa không quá 2 điểm hoặc cao hơn là hoàn hảo. Bấm khi đang gieo để hiện điểm ngay. Sau đó trang kết quả tự mở để ngươi đọc chuyện và xem phần thưởng.</p>
+ <p><b>Gieo xúc xắc</b> · Gieo cao hơn mốc thì thành công. Bằng hoặc thấp hơn mốc thì thất bại. Ví dụ, với mốc 19 trên xúc xắc 100 mặt, từ 20 đến 100 là đạt. Vạch sáng đánh dấu kết quả, phần xanh là khoảng thắng.</p>
+ <p><b>Thử chỉ số khi du ngoạn</b> · Mốc đã giảm theo nửa chỉ số liên quan, làm tròn xuống. Bấm khi đang gieo để xem điểm ngay rồi bấm tiếp để xem phần thưởng.</p>
+ <p><b>Rủi ro đột phá</b> · Trượt tiểu kỳ mất một nửa tu vi của kỳ. Trượt đại cảnh giới mất hết tu vi kỳ này và chịu thương tổn bằng 50–70% máu tối đa. Từ bậc 4/7, lôi kiếp có thể đoạt mạng. Dưỡng thương hoặc kết Ấn hộ kiếp trước khi thử.</p>
+ <p><b>Bản vẽ</b> · Mua ở Phường thị, đổi bằng cống hiến hoặc công trạng tại tông môn phù hợp, hoặc tìm khi du ngoạn. Xưởng chỉ hiện công thức đã học. Trong chợ, chọn món để xem chi tiết và chọn Mua sỉ nếu quầy còn nhiều món cùng loại.</p>
  <p><b>Đạo đồ</b> · Từ Du ngoạn, chọn Tu hành rồi mở Đạo đồ để xem bảy bậc, vận linh tức và chọn năng lực. Mỗi năm hồi linh tức. Khi giao đấu, chọn thần thông để gia trì đòn kế tiếp.</p>
  <p><b>Lôi kiếp</b> · Tu vi dừng ở ngưỡng cảnh giới. Từ khi lên bậc 4/7 (tương đương Kim Đan), phải vượt lôi kiếp. Thất bại được cộng 8 điểm phần trăm cho lần thử tiếp theo. Hai bậc đầu chia ba kỳ với 30%, 30% và 40% tu vi. Từ 3/7, chọn Thăng Phúc địa để tiến cảnh. Vượt kiếp mở Lôi Kiếm, tự gây thêm sát thương sau mỗi 4 lần ngươi ra tay.</p>
  <p><b>Công pháp</b> · Một số xuất thân có sẵn bí kíp gia truyền. Du ngoạn giang hồ để nhặt bí kíp. Vào Công pháp → Công pháp sở hữu để chọn học. Lần đầu học miễn phí. Đổi bộ cùng hệ mất 10% tu vi hiện có, khác hệ mất 20%. Bấm Xem 5 cấp để cân nhắc trước khi học. Khi đầy kinh nghiệm, tự bấm Đột phá. Thiên phẩm phải vượt lôi kiếp. Du ngoạn cho ít kinh nghiệm hơn chuyên tu. Bản Linh chỉ đủ sức đưa ngươi đến bậc thứ ba. Dùng linh thạch để nâng phẩm và giữ độ tinh thông. Thiên phú Song thức hoặc thể chất Song mạch cho phép song tu với chi phí kinh nghiệm gấp ba.</p>
@@ -220,9 +239,9 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <h3>Tu tiên tự do · Mười sáu miền</h3><p>Vào Du ngoạn → Địa đồ để xem bản đồ. Rê chuột lên một địa danh để xem tuyến phi chu. Bấm để so sánh cả ba cách đi. Di chuyển qua một cạnh lãnh thổ tính một chặng. Có thể ghi địa chí mỗi nơi một lần, cứ hai dấu ấn nhận một công pháp chưa sở hữu nếu còn. Không có mốc truyện bắt buộc.</p>${wHelp()}${guideSea()}<h3>Làng Dâu · Cổng đồng năm 39 tuổi</h3><p>Đến gặp Miên và Kha hoặc đi tìm mảnh chuông. Bỏ qua cánh cổng, ngươi vẫn có thể sống tiếp và mở đoạn kết riêng.</p></div>`
  }
  if(type==='profile'&&Free.active()){
- title='Mô tả · '+esc(s.name);body=`${Gear.biography()}<div class="col"><div class="preview"><h3>${paths[s.path][0]} · ${roots[s.root][0]} linh căn</h3>${paths[s.path][1]} ${roots[s.root][1]}<p>${Free.jobs()[s.job].join(' · ')}</p></div><h3>Địa chí · ${Free.count()}/16</h3><p>${s.free.marks.map(i=>Free.sites[i][0]).join(' · ')||'Chưa ghi miền đất nào'}</p><p>${Gear.petName()} · Đã thắng ${s.won} trận</p></div>`;
+ title='Mô tả · '+esc(s.name);body=`${Gear.biography()}<div class="col"><div class="preview"><h3>Năng lực bẩm sinh và đường tu</h3><p><b>Đường tu · ${paths[s.path][0]}</b> — ${paths[s.path][1]}</p><p><b>Linh căn · ${roots[s.root][0]}</b> — ${roots[s.root][1]}</p><p><b>Nghề nghiệp</b> · ${Free.jobs()[s.job].join(' · ')}</p></div><h3>Địa chí · ${Free.count()}/16</h3><p>${s.free.marks.map(i=>Free.sites[i][0]).join(' · ')||'Chưa ghi miền đất nào'}</p><p>${Gear.petName()} · Đã thắng ${s.won} trận</p></div>`;
  }else if(type==='profile'){
- title='Mô tả · '+esc(s.name);body=`${Gear.biography()}<div class="col"><div class="preview"><h3>${paths[s.path][0]} · ${roots[s.root][0]} linh căn</h3>${paths[s.path][1]} ${roots[s.root][1]}<p>Kỷ vật ban đầu · ${origins[s.origin][1]}</p></div>
+ title='Mô tả · '+esc(s.name);body=`${Gear.biography()}<div class="col"><div class="preview"><h3>Năng lực bẩm sinh và đường tu</h3><p><b>Đường tu · ${paths[s.path][0]}</b> — ${paths[s.path][1]}</p><p><b>Linh căn · ${roots[s.root][0]}</b> — ${roots[s.root][1]}</p><p>Kỷ vật ban đầu · ${origins[s.origin][1]}</p></div>
  <hr class="wide"><p>Miên · ${s.mien} tình nghĩa ${s.vow?'· Đã hứa giữ chuông':''}<br>Kha · ${s.kha} tình nghĩa ${s.book?'· Đã công bố sổ làng':''}</p><p>${Gear.petName()}<br>Vũ khí +${s.weapon} · Pháp y +${s.robe} · Đã thắng ${s.won} trận</p><p>${['Chưa chọn tông môn','Thính Vân · Bế quan thuận lợi hơn (tối đa 25 tu vi/năm)','Hội Đèn Sông · Làm việc thêm 15 linh thạch','Tán tu · Du ngoạn thêm 8 tu vi'][s.sect]}</p></div>`;
  }
  if(type==='map'){
@@ -237,13 +256,14 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  }
  dlg.innerHTML=`<div class="spread modalHead"><h2>${title}</h2>${ib('close','close','Đóng')}</div>${body}`;
  if(!dlg.open)dlg.showModal();
+ if(type==='settings')dlg.scrollTop=0;
 }
 function begin(){randomDraft();draft.origin=0;draft.talents=[];draft.path=0;draft.campaign=1;draft.race=0;draft.carry=-1;draft.job=0;draft.diff=1;step=-1;mode='setup'}
 function go(a){
  if(gamePrompt.open||el('haloAward')?.open||el('termCard').open)return;
- // Changing the reading size never dispatches a turn or rebuilds the current scene.
- if(a==='textSize'){pop(a);return}
- if(a.startsWith('setTextSize:')){
+ if(a==='settings'){pop(a);return}
+ if(dlg.open&&modal==='settings'&&a==='close'){dlg.close();return}
+ if(dlg.open&&modal==='settings'&&a.startsWith('setTextSize:')){
   const size=a.split(':')[1];
   if(!Object.hasOwn(textSizes,size))return;
   applyTextSize(size);
@@ -251,12 +271,20 @@ function go(a){
   try{localStorage.setItem(textSizeKey,size)}catch{notify('Cỡ chữ chỉ áp dụng trong phiên này.')}
   return
  }
+ if(dlg.open&&modal==='settings'&&a==='sound'){
+  sound=!sound;
+  try{localStorage.setItem('vankiepky.effects',sound?'on':'off')}catch{}
+  Soundscape.effect('tab');
+  const button=dlg.querySelector('[data-do="sound"]');
+  button.setAttribute('aria-pressed',sound);
+  button.querySelector('span').textContent=sound?'· Bật':'· Tắt';
+  return
+ }
  
  if(!Receipt.begin(a.split(":")[0]))return;
  if(Accounts.handle(a))return;
- let [id,v]=a.split(':'),i=Number(v);if(id==='theme'){Soundscape.select(i);return}if(Stage27.handle(id)||Spirit26.go(id,i)||Ritual.go(id)||Birth.go(id,i,v)||mode==='play'&&(Stock.go(id,i)||Dao.go(id,i)||Auto.go(id,i)||Life.go(id,i)||Gear.go(id,i)||Wander.go(id,i))||Desk.go(id,i)||echoGo(id,i)||slotAction(id,i)||navAction(id,i)||wUI(id,i))return;
+ let [id,v]=a.split(':'),i=Number(v);if(Stage27.handle(id)||Spirit26.go(id,i)||Ritual.go(id)||Birth.go(id,i,v)||mode==='play'&&(Stock.go(id,i)||Dao.go(id,i)||Auto.go(id,i)||Life.go(id,i)||Gear.go(id,i)||Wander.go(id,i))||Desk.go(id,i)||echoGo(id,i)||slotAction(id,i)||navAction(id,i)||wUI(id,i))return;
  if(id==='close'){dlg.close();return}
- if(id==='sound'){sound=!sound;try{localStorage.setItem('vankiepky.effects',sound?'on':'off')}catch{}Soundscape.effect('tab');render();return}
  if(id==='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>notify('Hãy dùng phím F11'));return}
  if(['help','profile','archive','log','files','map','shop'].includes(id)){pop(id);return}
  if(id==='export'){
@@ -265,7 +293,7 @@ function go(a){
  if(id==='import'){el('file').click();return}
  if(id==='land'){s.land=i;if(seaMode())island().route='port';dlg.close();save();render();return}
  if(id==='buy'){buy(i);save();render();pop('shop');return}
- if(id==='home'){mode='home'}
+ if(id==='home'){if(dlg.open&&modal==='settings')dlg.close();mode='home'}
  if(id==='new')begin();
  if(id==='continue')mode='play';
  if(mode==='setup'){
@@ -303,6 +331,15 @@ function go(a){
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(b&&!b.disabled){if(e.detail>1&&/^(buyKey:|gift:|unlockBirth:)/.test(b.dataset.do))return;go(b.dataset.do)}});
 document.addEventListener('keydown',e=>{if(mode!=='play'||dlg.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!/^([1-9])$/.test(e.key))return;document.querySelectorAll('.scene .choice')[Number(e.key)-1]?.click()});
 document.addEventListener('input',e=>{if(e.target.id==='hero')draft.name=e.target.value});
+dlg.addEventListener('change',e=>{
+ if(!dlg.open||modal!=='settings')return;
+ const choice=e.target;
+ if(choice.id==='settingsTheme')choice.value=Soundscape.select(Number(choice.value));
+ if(choice.id==='settingsWidth'&&Object.hasOwn(frameWidths,choice.value)){
+  applyFrameWidth(choice.value);
+  try{localStorage.setItem(frameWidthKey,choice.value)}catch{notify('Chiều rộng chỉ áp dụng trong phiên này.')}
+ }
+});
 // A failed write must never be presented as a successful migration or slot restore.
 function restore26(copy,success){
  const prior={meta,s,mode};

@@ -108,7 +108,7 @@
  .desk .hud{padding-block:6px;min-height:0}
  .desk .hud .crest b,.desk .hud .who b,.desk .hud .purse{font-size:calc(clamp(17px,1.34vw,22px) * var(--text-scale))}
  .desk .hud :is(.who,.crest,.purse) small{font-size:0.8125rem}
- .desk .hud button.crest svg{max-height:38px}
+ .desk .hud .crest svg{max-height:38px}
  .desk .dock button{font-size:calc(clamp(13px,1vw,16px) * var(--text-scale));padding:7px 2px;gap:3px;min-height:0}
  .desk .dock button svg{height:20px;width:20px}
  .desk .artColumn h1{font-size:calc(clamp(27px,2.13vw,38px) * var(--text-scale))}
