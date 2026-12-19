@@ -81,7 +81,7 @@ const Life=(()=>{
     c.oath=4;details.push('Lạc Ninh rời đài sau ba mùa mưa. Trong lá thư cuối, người ấy chúc ngươi đi hết con đường mình đã chọn.');
   }
   if(details.length)s.log[0].body+=' • '+details.join(' ');
-  Orders.annual();Cloister.annual();Fate.annual();Haven.annual();Dao.year(healingYear);if(s.age>=c.limit)finish(outcome());
+  Orders.annual();Cloister.annual();SonMon.annual();Fate.annual();Haven.annual();Dao.year(healingYear);if(s.age>=c.limit)finish(outcome());
  }
  function outcome(){
    if(Free.active()&&Free.count()===Free.sites.length)return offset+6;

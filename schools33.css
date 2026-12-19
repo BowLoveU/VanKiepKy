@@ -31,3 +31,30 @@ body.play #dlg .event33 button{background:#16242e;color:#d0ecfa;border:1px solid
 body.play #dlg .event33 .primary{background:#624422;color:#ffe4b5;border-color:#cc9c58}
 body.play #dlg .event33 button:is(:hover,:focus-visible){border-color:#ffda92}
 .batch34{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}.batch34 span{flex:1 1 235px;overflow-wrap:anywhere}.batch34 button{flex:1 0 auto;min-height:42px;padding:6px 10px}
+
+/* Son Mon */
+.smEntry,.sm37{min-width:0;margin:10px 0;overflow-wrap:anywhere}
+.smEntry .smGate,.sm37 header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;padding:13px 17px;border:1px solid #a88b52;border-radius:8px;background:linear-gradient(112deg,#143b38,#263631);color:#ffedc7;text-align:left}
+.smGate span,.sm37 header span{font:500 .87rem/1.5 system-ui;color:#f5dfb5}
+.sm37 header h2{margin:0 0 4px;color:#ffedc7}
+.sm37 header>div{min-width:0;flex:1 1 210px}
+.sm37 .smTabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.sm37 button,.smEntry button{min-height:44px;white-space:normal;max-width:100%;height:auto}
+.sm37 button.smSelected,.sm37 button.smSelected:hover{background:linear-gradient(115deg,#17483d,#16332e)!important;color:#fff1c9!important;box-shadow:inset 4px 0 #e9bb63!important;border-color:#d8ad61!important}
+.sm37 button.smSelected b:before{content:"\2713  ";color:#efc887}
+.sm37 button.smChoice small,.sm37 article>small{font-size:max(.9rem,13px)!important;line-height:1.55;color:inherit}
+.sm37 .smChoice b,.sm37 label{font-size:max(1rem,14px)}
+.sm37 input::placeholder{color:#998470;opacity:1}
+.sm37 .smTabs button{font-size:max(.95rem,13px)}
+.sm37 .smGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:10px;margin:12px 0}
+.sm37 article,.sm37 .smChoice{min-width:0;padding:14px;text-align:left;border:1px solid #99733766;border-radius:8px}
+.sm37 article{background:rgba(156,121,64,.085)}
+.sm37 article h3{margin:0 0 8px}
+.sm37 .smChoice,.sm37 article button{width:100%;display:block;margin:6px 0}
+.sm37 small{display:block;margin:5px 0;line-height:1.5;font-size:.87rem}
+.sm37 label{display:block;font-weight:700}
+.sm37 input{display:block;margin:6px 0;box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px 10px;font-size:16px;border-radius:6px;border:1px solid #a2834e;background:#fffaeb;color:#362614;user-select:text;caret-color:auto}
+.sm37 blockquote{margin:12px 0;padding:6px 14px;border-left:3px solid #947746}
+.sm37 #smError:not(:empty){background:#562c23;color:#ffedcb;padding:10px;border-radius:6px;margin:8px 0;font-weight:700}
+.sm37 :focus-visible,.smEntry button:focus-visible{outline:2px solid #ad6020;outline-offset:2px}
+@media(max-width:520px){.sm37 .smTabs button{flex:1 1 42%;padding:6px}.sm37 article,.sm37 .smChoice{padding:10px}.smEntry .smGate,.sm37 header{padding:10px;gap:6px}}

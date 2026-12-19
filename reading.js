@@ -65,9 +65,65 @@ const Reading=(()=>{
    if(!cache.has(key))cache.set(key,{start:performance.now(),done:false});
    return cache.get(key)
  }
+ /* VKK reading 36 */
+ const pendingReads=new Set();
+ const motion36=new Set();
+ const feedback=document.createElement('style');
+ feedback.textContent=[
+   '[data-vkk36-wait]{visibility:hidden!important}',
+   '[data-vkk36-choice]{transition:translate .16s ease,scale .12s ease,box-shadow .18s ease,background-color .18s ease}',
+   '[data-vkk36-choice]:focus-visible{outline:2px solid #773510;outline-offset:2px}',
+   '@media (hover:hover) and (pointer:fine){[data-vkk36-choice]:enabled:hover{translate:0 -2px;box-shadow:inset 3px 0 #9c431a,0 4px 10px #622d0928}}',
+   '[data-vkk36-choice]:enabled:active{scale:.988;translate:0 1px}',
+   '@media (prefers-reduced-motion:reduce){[data-vkk36-choice]{transition:none!important;translate:none!important;scale:none!important}}'
+ ].join('\n');
+ document.head.append(feedback);
+ function choicesFor(anchor){
+   if(anchor.closest('[data-reading-log]'))return [];
+   const box=anchor.closest('.receipt21,.wandering,.day25,.paper,.narrative25,.deskBody,dialog')||anchor.parentElement;
+   if(!box)return [];
+   return [...box.querySelectorAll('button')].filter(el=>
+     !!(anchor.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)
+     && !anchor.contains(el) && !el.closest('details,.notes21,.totals21,.dock,.hud,.dayHead25')
+     && el.getClientRects().length
+   );
+ }
+ function animateChoices(anchor){
+   choicesFor(anchor).forEach((el,i)=>{
+     el.setAttribute('data-vkk36-choice','');
+     if(reduced.matches||!el.animate)return;
+     const a=el.animate([{opacity:0,translate:'0 9px'},{opacity:getComputedStyle(el).opacity,translate:'0 0'}],
+       {duration:290,delay:Math.min(i,5)*75,easing:'cubic-bezier(.2,.74,.26,1)',fill:'backwards'});
+     motion36.add(a);
+     a.onfinish=a.oncancel=()=>motion36.delete(a);
+   });
+ }
+ function completeText(event){
+   if(!pendingReads.size||event.defaultPrevented)return;
+   if(event.type==='keydown'){
+     if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||!['Enter',' '].includes(event.key))return;
+   }else if(event.button!==0)return;
+   const target=event.target;
+   if(target instanceof Element && target.closest('input,textarea,select,[contenteditable=true]'))return;
+   if(window.getSelection()?.toString().trim())return;
+   const modal=document.querySelector('dialog[open]');
+   const active=[...pendingReads].filter(r=>r.anchor.isConnected && r.anchor.getClientRects().length &&
+     (!modal||modal.contains(r.anchor)));
+   if(!active.length)return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   for(const r of active)r.finish();
+ }
+ window.addEventListener('click',completeText,true);
+ window.addEventListener('keydown',completeText,true);
+ reduced.addEventListener?.('change',()=>{
+   if(!reduced.matches)return;
+   for(const a of motion36)a.cancel();
+   for(const r of [...pendingReads])r.finish();
+ });
  function reveal(paragraphs,progress,anchor){
    if(progress.done||!paragraphs.length)return;
-   if(reduced.matches){progress.done=true;return}
+   if(reduced.matches){progress.done=true;animateChoices(anchor);return}
    let length=0;
    const runs=[];
    for(const paragraph of paragraphs){
@@ -87,30 +143,38 @@ const Reading=(()=>{
      shade.className='readingPending';shade.textContent=run.original;
      run.node.data='';run.node.after(shade);run.shown=0
    }
-   const skip=document.createElement('button');
-   skip.type='button';skip.className='readingSkip';skip.textContent='Hiện toàn bộ';
-   anchor.after(skip);
+   const notes=anchor.closest('.notes21');
+   const noteStart=notes?runs.find(r=>notes.contains(r.node))?.offset:undefined;
+   if(noteStart!=null)notes.setAttribute('data-vkk36-wait','');
+   function showNotes(animate){
+     if(!notes?.hasAttribute('data-vkk36-wait'))return;
+     notes.removeAttribute('data-vkk36-wait');
+     if(!animate||reduced.matches||!notes.animate)return;
+     const a=notes.animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:230,easing:'ease-out'});
+     motion36.add(a);
+     a.onfinish=a.oncancel=()=>motion36.delete(a)
+   }
+   const waiting=choicesFor(anchor);
+   for(const el of waiting)el.setAttribute('data-vkk36-wait','');
+   function release(){showNotes(false);for(const el of waiting)el.removeAttribute('data-vkk36-wait')}
    let finished=false;
+   const entry={anchor,finish};
+   pendingReads.add(entry);
    function finish(){
      if(finished)return;
      finished=true;
+     pendingReads.delete(entry);
+     release();
      progress.done=true;
      for(const run of runs){run.node.data=run.original;run.shade.remove()}
-     if(document.activeElement===skip){
-       skip.setAttribute('aria-disabled','true');
-       skip.addEventListener('blur',()=>skip.remove(),{once:true})
-     }else skip.remove();
-     for(const p of paragraphs)p.removeEventListener('click',skipText)
+     if(anchor.isConnected)animateChoices(anchor);
    }
-   function skipText(event){
-     if(!event.target.closest('a,button')&&!window.getSelection()?.toString())finish()
-   }
-   skip.addEventListener('click',()=>{if(!progress.done)finish()});
-   for(const p of paragraphs)p.addEventListener('click',skipText);
    function frame(now){
-     if(finished||!anchor.isConnected)return;
+     if(finished)return;
+     if(!anchor.isConnected){pendingReads.delete(entry);release();return;}
      const count=1+Math.floor((now-progress.start)/step);
      if(progress.done||count>=length||reduced.matches){finish();return}
+     if(noteStart!=null&&count>noteStart)showNotes(true);
      for(const run of runs){
        const shown=Math.min(run.chars.length,Math.max(0,count-run.offset));
        if(shown===run.shown)continue;
@@ -139,7 +203,7 @@ const Reading=(()=>{
    if(node&&s.log[0])reveal(verses(node),state(entries,s.log[0]),node)
  }
  function result(panel,entry){
-   const paragraphs=[...panel.querySelectorAll('.telling17,.totals21 summary strong,.notes21 > span')];
+   const paragraphs=[...panel.querySelectorAll('.telling17,.totals21 summary strong,.notes21 > b,.notes21 > span')];
    if(paragraphs.length){
      const last=paragraphs[paragraphs.length-1];
      reveal(paragraphs,state(results,entry),last.closest('.notes21,.totals21')||last)

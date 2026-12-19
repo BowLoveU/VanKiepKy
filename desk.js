@@ -231,15 +231,15 @@ const Desk=(()=>{
   }).join('')}</div>`
  }
  function main(p){
-  if(tab==='guild')return (wMode()&&!s.w.guild.rank&&s.w.guild.view==='hall'?Admission.ways():'')+Cloister.panel(()=>wMode()?options(s.w.guild.rank&&s.w.guild.view==='hall'?{...p,title:'Đại điện',body:p.body.split('\n')[0]}:p):Orders.panel());
+  if(tab==='guild')return SonMon.panel(()=>(wMode()&&!s.w.guild.rank&&s.w.guild.view==='hall'?Admission.ways():'')+Cloister.panel(()=>wMode()?options(s.w.guild.rank&&s.w.guild.view==='hall'?{...p,title:'Đại điện',body:p.body.split('\n')[0]}:p):Orders.panel()));
   if(tab==='haven')return Haven.panel();
-  if(tab==='heart')return Fate.panel();
+  if(tab==='heart')return SonMon.shortcut(true)+Fate.panel();
   switch(tab){
    case 'hero':return Gear.panel();case 'oath':return Life.oath();case 'study':return Life.school();case 'wander':return Wander.panel();
    case 'journal':return feed();
    case 'work':return VanBao.entry()+(wMode()?options(p):routine()||options(p));
    case 'market':return market();
-   case 'map':return Road.chart();case 'manual':return Dao.panel();case 'bag':return Stock.panel();
+   case 'map':return Road.chart();case 'manual':return SonMon.shortcut()+Dao.panel();case 'bag':return Stock.panel();
    case 'roam':return daybook()+(s.age>=35?btn('restLife','Quy ẩn · Chọn đoạn kết','book','plain'):'' );
    case 'end':return (typeof s.fatalTrial32==='string'?Stage27.effect('miss')+Ritual.report(s.fatalTrial32)+'<p>Ngươi không qua khỏi lôi kiếp.</p>':'')+title(ends[s.ending][0],'Kết cục '+(s.ending+1)+'/'+ends.length)+`<p class="copy finale">${Reading.html(ends[s.ending][1])}</p>${Life.epilogue()}${Fate.ending()}${Cloister.ending()}${Chronicle.earned(s.ending)}<p class="dedication">${s.age} tuổi · ${Stage27.title()} · +${s.reward} mảnh ký ức</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')}</div>`;
    case 'duel':return Auto.arena();
@@ -319,7 +319,7 @@ function confirmPage(t,msg,yes,op,details){
  function goDesk(id,i){
   if(mode!=='play'||!s)return false;
   sync();
-  if(Haven.go(id,i,tab)||Fate.go(id,i,tab,confirmPage)||Cloister.go(id,i,tab,confirmPage)||Chronicle.go(id,i,tab)||VanBao.go(id,i,tab))return true;
+  if(SonMon.onAction(id,i,tab,confirmPage)||Haven.go(id,i,tab)||Fate.go(id,i,tab,confirmPage)||Cloister.go(id,i,tab,confirmPage)||Chronicle.go(id,i,tab)||VanBao.go(id,i,tab))return true;
   if(tab==='map'&&Atlas.go(id,i))return true;
   if(Orders.go(id,i,confirmPage))return true;
   if(['localGuild','localRoam','localRecord','localNode'].includes(id)&&tab==='map'&&dlg.open&&modal==='province'){

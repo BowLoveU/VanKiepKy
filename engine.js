@@ -261,7 +261,7 @@ const Clash=(()=>{
    const f=state(b),w=Gear.duel(b),boost=f.foe%3===0&&w.edge!==1&&w.enemy===0?1.25:1;
    const factor=f.shield*Dao.defense()*boost*Arts26.ward(b)*Spirit26.guard()*Chronicle.guard();
    const armor=Math.floor(Gear.bonus().defense+Stats.values()[2]/8)+4*has(2)+3*(s.path===2)+9*has(45)*(s.hp*2<s.max)+6*art(7)+8*relic(2);
-   return damage(Math.floor(factor*raw(b))-armor,f.level-s.level)
+   return Math.max(0,damage(Math.floor(factor*raw(b))-armor,f.level-s.level)-(b.sonArt?.shield||0))
  }
  function record(b,hero,lines){
    const f=state(b);if(hero)f.hero++;else f.foe++;
@@ -281,6 +281,11 @@ const Clash=(()=>{
    }
    const attack=threat(b),dodge=attack>0&&Math.random()<Math.min(.24,Stats.values()[1]/150);
    const taken=dodge?0:Math.min(s.hp,attack);
+   if(!dodge&&b.sonArt?.shield){
+     const shield=b.sonArt.shield;b.sonArt.shield=0;
+     const used=Math.min(shield,threat(b));b.sonArt.shield=shield-used;
+     if(used)lines.push('Khiên chặn '+used)
+   }
    s.hp-=taken;
    f.lost=(f.lost||0)+taken;
    if(b.hp!==prior)lines.push('Tự hồi '+(b.hp-prior));
@@ -324,6 +329,7 @@ function strike(i){
   if(s.path===7)apply({hp:Math.ceil(s.max*.2)});
   if(s.path===9){factor=0;bonus=1}
  }
+ if(i===0&&b.sonArt?.next)hit=SonMon.technique(b,atk,m,hit);
  if(i===3)heal();else{
  if(i===0)hit+=9*art(0)+16*relic(0);if(i===1)hit+=26*relic(4);if(i===2)hit+=38*art(6)+50*relic(3);if(f.hero===0)hit+=25*has(7);
  if(i===2)hit+=m.ult;

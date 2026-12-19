@@ -49,7 +49,7 @@ const Auto=(()=>{
   return ['Xuất chiêu','Thủ thế',paths[s.path][2],'Uống linh đan',techniques[s.path]?.[0]||'Bí chiêu','Bùa hộ mệnh'][i]
  }
  function record(b,i,m,hit,gain){
-   const lines=[name(i),...(m.notes||[])];
+   const lines=[m.sonMove||name(i),...(m.notes||[])];
    if(m.aura>=0)lines.push('Hào quang '+skills[m.aura]);
    if(hit)lines.push((m.critical?'Bạo kích ':'Gây ')+hit+' sát thương');
    if(gain>0)lines.push('Hồi '+gain);
@@ -57,6 +57,7 @@ const Auto=(()=>{
    Clash.record(b,true,lines)
  }
  function choose(b){
+  if(b.sonArt?.next)return 0;
   const a=config(),i=s.path;
   if(a.pill&&s.pill>0&&s.hp*100<s.max*a.pill)return 3;
   const canSpecial=(wMode()||seaMode())&&!b.used;
@@ -96,6 +97,7 @@ const Auto=(()=>{
   dlg.showModal();dlg.scrollTop=0
  }
  function go(id,i){
+  if(mode==='play'&&s&&SonMon.fight(id,i))return true;
   if(id==='battleDetail28'){
    const b=s.battle;
    if(!b||dlg.open)return true;
@@ -257,6 +259,7 @@ const Auto=(()=>{
      ${v?'<b class="won18">Đã kết thúc</b>':btn('pauseFight',paused?'Tiếp tục':'Tạm dừng','','autoPause')+speedBar(a)+btn('battleSettings','Cài đặt','pill','autoOpen')+
      '<div class="pace18"><b>'+(turn?'Kế tiếp · ':'Mở trận · ')+(heroTurn?'Ngươi':'Địch')+'</b><div class="duelProgress"><i></i></div></div>'}
     </div>
+    ${!v&&s.sonMon?.books.length?btn('smArts',b.sonArt?.next?'Đã chọn · '+esc(b.sonArt.next):'Truyền thừa · '+Spirit26.energy()+' linh tức','book','smBattle'):''}
     ${Clash.banner(b)}
     <div class="duelBoard">
      <div class="duelSide ${!v&&heroTurn?'turn22':''}">

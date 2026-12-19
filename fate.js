@@ -224,6 +224,7 @@ const Fate=(()=>{
    }
    if(!a)return true;
    if(id==='fateReply'&&a.ready&&sane(i,2)){
+     if(a.step===3&&s.sonMon?.partner){notify('Hãy giải ước ở Sơn môn trước khi kết duyên.');return true}
      const [label,,,,hard]=scene(a)[2][i];
      if(hard||a.frays===2)ask(label+'?',odds(a,i)+'% thành công. '+Ritual.hint(odds(a,i))+'. Nếu thất bại, ngươi sẽ không thể gặp lại '+name(a)+' trong kiếp này.','Gieo duyên',()=>{if(state().active===a&&a.ready)decide(a,i)});
      else decide(a,i)
@@ -272,7 +273,7 @@ const Fate=(()=>{
     <span>${t[3]+s.age-a.year} tuổi · Gặp tại ${Free.sites[a.site][0]} năm ${a.year} tuổi</span></div>
     <div class="threadMeter"><span>Tin cậy · ${a.trust}/100</span><progress max="100" value="${a.trust}"></progress></div></div>
     <div class="fateStages">${stages.map((v,i)=>'<span class="'+(i<=a.step?'lit':'')+'">'+v+'</span>').join('')}</div>`;
-   const replies=a.ready?`<h3>${title}</h3><p class="fateStory33">${line}</p><div class="threadChoices">${opts.map(([choice,,trust,,hard,e],i)=>{
+   const replies=a.step===3&&s.sonMon?.partner?'<p>Đã có hẹn ước ở Sơn môn. Hãy giải ước trước khi kết duyên.</p>'+btn('tab-guild','Tông môn','hall'):a.ready?`<h3>${title}</h3><p class="fateStory33">${line}</p><div class="threadChoices">${opts.map(([choice,,trust,,hard,e],i)=>{
      const risk=hard||a.frays===2;
      return btn('fateReply:'+i,'<b>'+choice+'</b><strong>'+odds(a,i)+'%</strong><small>'+Ritual.hint(odds(a,i))+'</small><small>Thành công · Tin cậy +'+Math.min(trust,100-a.trust)+(e?' · '+replyRewards(e):'')+'</small><small class="'+(risk?'risk':'')+'">'+(risk?'Thất bại sẽ đoạn duyên':'Thất bại · Tin cậy −'+Math.min(12,a.trust)+' và chờ gặp lại')+'</small>','','threadChoice')
    }).join('')}</div>`:
