@@ -139,3 +139,24 @@ body .desk .hud27 .who {
 @media (max-width: 350px) {
   body .desk .hud27 .who b { font-size: .875rem }
 }
+
+@media (max-width: 760px) {
+  body .desk .hud.hud27 { row-gap: 1px; padding-block: 3px }
+  body .desk .hud.hud27 .who { min-height: 32px }
+  body .desk .hud.hud27 .who b { font-size: max(14px, 1rem) }
+  body .desk .hud.hud27 .tools button { width: 34px; min-height: 34px; padding: 6px }
+  .hud27 .hud27-stage, .hud27 .hud27-stage small, .hud27 .hud27-vitals,
+  body .desk .hud.hud27 .spirit23, body .desk .dock button { font-size: max(11px, var(--fine-print)) }
+  .hud27-stage > :is(span,small), .hud27-vital > span { display: inline-flex; align-items: center; min-height: 24px; min-width: 24px }
+  .hud27 .hud27-vitals { row-gap: 0 }
+  .hud27 .spirit23 > span { min-height: 24px; display: inline-flex; gap: 3px; align-items: center }
+  .desk .hud27 .purse { min-height: 24px; min-width: 24px; align-content: center }
+  body .desk .dock button { min-height: 44px }
+}
+@media (max-width:760px) {
+  .hud27 .hud27-vitals { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 14px }
+  .hud27 .hud27-vital { grid-column: auto; grid-template-columns: auto minmax(0,1fr); gap: 0 4px }
+  .hud27 .hud27-vital progress { grid-column: 1/-1; grid-row: 2; height: 6px }
+  .hud27 .hud27-vital b { font-size: max(10px, .75rem) }
+  body .desk .hud.hud27 { padding-block: 1px }
+}

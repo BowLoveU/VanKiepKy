@@ -74,7 +74,7 @@ dialog .bio17 .radar19 span{color:#48351c}
  body .desk.d-hero .gearDeck{--sq:clamp(40px,calc(15dvh - 46px),52px);padding-top:4px;gap:3px}
  body .desk.d-hero .gearCaption{padding-bottom:4px}
  body .desk.d-hero .gearCaption button{padding-block:5px}
- body .desk.d-hero .paperDoll{min-height:clamp(238px,calc(100dvh - 328px),320px);gap:2px 0;padding:0}
+ body .desk.d-hero .paperDoll{min-height:clamp(224px,calc(100dvh - 342px),320px);gap:2px 0;padding:0}
  body .desk.d-hero .socket{gap:1px}
 }
 body .desk .river24 .routeAction.promise24 em,body .desk .river24 .routeAction[data-do="tab-wander"] em{display:block;flex:none;white-space:nowrap}

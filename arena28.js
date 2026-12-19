@@ -102,6 +102,13 @@ const Arena28=(()=>{
      <svg class="a28-fight" viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet">
        ${fighter('player','<g transform="scale(-1 1)">'+player()+'</g>',s.pack.worn[0])}
        ${fighter('enemy',enemy(b.name),'claw')}
+       <g class="a28-ward" stroke="#ffedae" stroke-width="2.4" stroke-linejoin="round">
+        <path d="M143 94Q160 113 178 115Q179 180 143 203Q108 180 109 115Q126 113 143 94Z" fill="#116861" fill-opacity=".65"/>
+        <path d="M143 108Q154 121 169 122Q169 169 143 191Q117 169 117 122Q132 121 143 108Z" opacity=".75"/>
+        <path d="M143 126L156 146 143 170 130 146Z" fill="#fff5bb" fill-opacity=".4"/>
+        <path d="M183 141l20-9m-18 18 25 2m-28 7 15 12" stroke-linecap="round"/>
+       </g>
+       <path class="a28-slip" d="M57 119Q95 121 143 133M49 154Q87 146 139 159M54 188Q74 178 124 182" stroke="#b1faff" stroke-width="3" stroke-linecap="round"/>
        ${pet?`<g class="a28-pet"><g transform="translate(60 205)"><g class="a28-leap">${pet}</g></g>
        <g transform="translate(349 160)">${strike('claw')}<circle class="a28-spark" r="33" fill="none" stroke="#9dfcf0" stroke-width="4"/></g></g>`:''}
      </svg></div>`;
@@ -115,6 +122,8 @@ const Arena28=(()=>{
    stage.querySelectorAll('.a28-acts').forEach(el=>el.classList.remove('a28-acts'));
    stage.style.setProperty('--strike28',Math.min(ms,920)+'ms');
    moving.parentNode.append(moving);
+   // Keep the impact layer above the attacker at the point of contact.
+   if(stage.dataset.defense==='guard')moving.parentNode.append(stage.querySelector('.a28-ward'));
    void stage.offsetWidth;
    moving.classList.add('a28-acts');
    stage.classList.add(hit?'a28-hit':'a28-miss');

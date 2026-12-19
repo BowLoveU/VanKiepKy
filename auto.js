@@ -135,6 +135,7 @@ const Auto=(()=>{
   pendingStrike=null;
   if(move&&mode==='play'&&(s.battle===move.b||s.victory18?.b===move.b)){
    const ms=Math.min(990,pace/config().speed),stage=document.querySelector('.arena28');
+    if(stage&&move.defense)stage.dataset.defense=move.defense;
    if(move.pet&&move.actor==='player'){
     Arena28.play('player',ms*.5,move.hit);
     setTimeout(()=>{if(stage?.isConnected)Arena28.play('pet',ms*.5,true)},ms*.5)
@@ -196,7 +197,9 @@ const Auto=(()=>{
    const parts=b.note.split(' · '),hit=parts.some(part=>damageText.test(part)),pet=parts.some(part=>petText.test(part));
    if(b.turn>turn)Soundscape.effect(ours&&i===3&&!hit?'pill':!hit&&!pet?'miss':b.note.includes('Bạo kích')?'crit':ours?'player':'enemy');
    if(b.turn>turn&&(!ours||i!==3||hit||pet)){
-    pendingStrike={b,actor:!ours?'enemy':i===3&&!hit?'pet':'player',hit:hit||i===3&&pet,pet}
+    const defense=ours?'':parts.includes('Ngươi né đòn')?'dodge':
+      parts.some(t=>/^(Khiên chặn |Ngươi đỡ trọn đòn|Bị vô hiệu hóa)/.test(t))?'guard':'';
+    pendingStrike={b,actor:!ours?'enemy':i===3&&!hit?'pet':'player',hit:hit||i===3&&pet,pet,defense}
    }
    if(b.hp!==0||s.battle)return;
    const entries=s.log.slice(0,s.log.indexOf(first)<0?10:s.log.indexOf(first)).reverse();

@@ -58,6 +58,31 @@
  71% {transform:none;filter:none}
 }
 @keyframes a28-focus {40%{transform:translateY(-6px);filter:drop-shadow(0 0 7px #8cd4c7)}}
+.arena28 :is(.a28-ward,.a28-slip){opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference) {
+ .arena28[data-defense] .a28-enemy.a28-acts .a28-step{animation:a28-strike var(--strike28) ease-in-out}
+ .arena28[data-defense] .a28-enemy.a28-acts .a28-wake{animation:a28-wake var(--strike28) linear}
+ .arena28[data-defense="dodge"] .a28-player .a28-step{animation:a28-evade var(--strike28) ease-in-out}
+ .arena28[data-defense="dodge"] .a28-slip{animation:a28-drift var(--strike28) ease-out}
+ .arena28[data-defense="guard"] .a28-ward{transform-origin:143px 151px;animation:a28-parry var(--strike28) ease-out;filter:drop-shadow(0 0 5px #ffc958)}
+}
+@keyframes a28-evade{
+ 15%,92%{transform:none}
+ 36%,51%{transform:translate(-46px,-6px) rotate(-8deg)}
+ 70%{transform:translate(-20px,0)}
+}
+@keyframes a28-drift{
+ 18%{opacity:0;transform:translateX(18px)}
+ 34%{opacity:.88}
+ 57%,100%{opacity:0;transform:translateX(-20px)}
+}
+@keyframes a28-parry{
+ 0%,22%{opacity:0;transform:scale(.55)}
+ 39%{opacity:.94;transform:scale(1)}
+ 46%{opacity:1;transform:translateX(-5px) scale(.94)}
+ 58%{opacity:.82;transform:scale(1.05)}
+ 84%,100%{opacity:0;transform:scale(1.12)}
+}
 @media(prefers-reduced-motion:reduce) {
  .arena28 .a28-fight * {animation:none!important}
 }

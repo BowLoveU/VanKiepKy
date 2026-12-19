@@ -18,7 +18,7 @@ const encounters = {
  bell: ["Tạ Vân Chi",24,"Thợ rèn linh khí","Mưa đá làm nứt chuông trước lễ khai phái. Vân Chi đặt chiếc búa cuối cùng của cha lên đe.","Chuông có thể vá, lời hứa thì phải giữ.",
  ["Góp hai phần vật tư đúc lại chuông","Vân Chi đúc thêm một đôi chuông nhỏ. Chiếc còn lại nằm trên thắt lưng nàng.",-2,2,1],
  ["Gõ ba nhịp vào vành chuông nứt","Âm trầm đục vang tới chân núi. Về sau, đó là hiệu lệnh tập hợp đệ tử.",0,1,2],
- "Nàng hỏi liệu mùa khai phái sang năm, hai người có thể cùng đánh hồi chuông đầu."],
+ "Nàng mời ngươi cùng đánh hồi chuông đầu trong lễ khai phái kế tiếp."],
  pulse: ["Mộc Thanh Nghi",27,"Y sư du phương","Một đệ tử ngã bệnh giữa đèo. Thanh Nghi đang giữ mạch bằng cả hai tay.","Cứ kể cho ta nghe chuyện dưới núi. Phải giữ cậu ấy tỉnh.",
  ["Mở kho thuốc cứu người","Thanh Nghi ở lại dạy cách nhận ra độc thảo qua mùi nhựa cây.",-1,2,1],
  ["Thay nàng cõng người về trạm xá","Gần sáng, nàng tự tay băng hai bàn chân rớm máu của bạn.",0,1,2],
@@ -202,9 +202,9 @@ function annual(){
 function reward(k){
  const t=work[k];return [[t.rep,'uy danh'],[t.stock,'vật tư'],[t.trust,'lòng tin']].filter(a=>a[0]).map(([n,l])=>'+'+n+' '+l).join(' · ')
 }
-function detail(t){
+function detail(t,compact=false){
  const [power,heal,guard,cost,delay]=skills[library.indexOf(t)];
- return 'Công ×'+power+(heal?' · Hồi '+heal+'% máu':'')+(guard?' · Khiên '+guard+'% máu':'')+' · '+cost+' linh tức · Hồi '+delay+' lượt'
+ return 'Công ×'+power+(heal?' · Hồi '+heal+'% máu':'')+(guard?' · Khiên '+guard+'% máu':'')+(compact?'':' · '+cost+' linh tức')+' · Hồi chiêu '+delay+' lượt'
 }
 function available(b,t){
  if(!s.sonMon?.books.includes(t))return false;
@@ -219,16 +219,26 @@ function technique(b,atk,m,normal){
  m.sonMove=t+(a.shield?' · Khiên '+a.shield:'');
  return Math.round(Math.max(1,Math.floor(atk))*skills[library.indexOf(t)][0])
 }
+function artSheet(x,b){
+ const qi=Spirit26.energy(),cap=Spirit26.cap();
+ const rows=x.books.map((t,j)=>{
+   const idx=library.indexOf(t),cost=skills[idx][3],turns=(b.sonArt?.ready[t]||0)-Clash.state(b).hero;
+   const state=turns>0?'Còn '+turns+' lượt':cost>cap?'Cần nâng giới hạn linh tức lên '+cost:cost>qi?'Thiếu '+(cost-qi)+' linh tức':b.sonArt?.next===t?'Đã chọn':'';
+   const label=sealMark(Math.floor(idx/4))+'<span class="smArtName"><b>'+t+'</b><small>'+detail(t,true)+'</small></span>'+
+     '<span class="smCost">'+cost+' linh tức</span>'+(state?'<span class="smState">'+state+'</span>':'');
+   return btn('smCast:'+j,label,'','smArt'+(b.sonArt?.next===t?' smQueued':''),!available(b,t))
+ }).join('');
+ return '<div class="modalHead spread"><h2>Truyền thừa</h2>'+ib('close','close','Đóng')+'</div><section class="sm37 smArts">'+
+   meter('Linh tức',qi,cap)+'<p>Trận đấu đang tạm dừng. Chọn chiêu cho lượt tới.</p>'+
+   (b.sonArt?.next?btn('smClear','Hủy chiêu đã chọn'):'')+'<div class="smArtList">'+rows+'</div></section>'
+}
 function fight(id,i){
  if(!['smArts','smCast','smClear'].includes(id))return false;
  const b=s.battle,x=s.sonMon;
  if(!b||!alive()||!x)return true;
  if(id==='smArts'&&!dlg.open){
   modal='smArts';
-  dlg.innerHTML='<div class="modalHead spread"><h2>Truyền thừa · '+Spirit26.energy()+' linh tức</h2>'+ib('close','close','Đóng')+'</div><section class="sm37"><p>Chọn một chiêu cho lượt ra tay kế tiếp. Trận đấu tạm dừng khi chọn.</p>'+x.books.map((t,j)=>{
-    const left=(b.sonArt?.ready[t]||0)-Clash.state(b).hero;
-    return btn('smCast:'+j,'<b>'+t+'</b><small>'+detail(t)+(left>0?' · Còn '+left+' lượt':!available(b,t)?' · Thiếu linh tức':'')+'</small>','book','smChoice',!available(b,t))
-  }).join('')+(b.sonArt?.next?btn('smClear','Hủy chiêu đã chọn'):'')+'</section>';
+  dlg.innerHTML=artSheet(x,b);
   dlg.showModal();dlg.scrollTop=0
  }else if(dlg.open&&modal==='smArts'&&id!=='smArts'){
   if(id==='smCast'&&(!number(i,x.books.length-1)||!available(b,x.books[i])))return true;
@@ -241,7 +251,8 @@ const views=new WeakMap();
 const view=()=>{if(!views.has(s))views.set(s,{page:-1,focus:0,actions:[]});return views.get(s)};
 function control(title,fn,off=false,cls=''){
  const actions=view().actions,n=actions.length;actions.push(off?null:fn);
- return btn('smDo:'+n,title,'',cls,off)
+ const markup=btn('smDo:'+n,title,'',cls,off);
+ return /smBranch|smTabItem/.test(cls)?markup.replace('<button ','<button aria-pressed="'+cls.includes('smSelected')+'" '):markup
 }
 function openPage(page){
  const v=view();v.page=page;v.focus=0;render();
@@ -260,32 +271,71 @@ function onAction(id,i,tab,ask){
  }
  if(id!=='smDo')return false;
  if(tab!=='guild'||!alive()||s.battle||s.victory18||s.outcome16||dlg.open||Road.compulsory())return true;
- try{view().actions[i]?.(ask)}catch(e){const err=el('smError');if(err)err.textContent=e.message;else notify(e.message)}
+ try{view().actions[i]?.(ask)}catch(e){const err=el('smError');if(err){err.textContent=e.message;const input=el('smName');if(input){input.setAttribute('aria-invalid','true');input.focus()}err.scrollIntoView({block:'nearest'})}else notify(e.message)}
  return true
+}
+// One landscape for the gate and the hall. It stays behind the text at narrow widths.
+const ridge=`<svg class="smRidge" aria-hidden="true" viewBox="0 0 480 136" preserveAspectRatio="xMaxYMax meet">
+ <circle cx="343" cy="55" r="40" fill="#f4ca7b" opacity=".12"/><circle cx="343" cy="55" r="32" fill="#ffdfa0"/>
+ <path fill="#829d86" d="M0 132L65 86 109 96 189 43 203 53 238 31 292 76 340 55 387 85 455 21 480 34V136H0Z"/>
+ <path fill="#486c63" d="M0 120L119 71 168 95 227 63 279 94 310 73 342 90 423 55 447 71 480 46V136H0Z"/>
+ <path fill="#244e47" d="M0 110L100 88 175 112 242 85 287 108 358 72 404 88 480 53V136H0Z"/>
+ <g fill="#092e2e">
+ <path d="M0 136L109 99 158 120 237 99 286 115 335 98 359 94 370 85 417 85 438 74 468 82 480 74V136Z"/>
+ <path d="M368 90V69h47v21zm4-25V51h39v14zm6-18V35h27v12zm12-35h3v15h-3z"/>
+ <path d="M391 19Q384 32 364 32l9 6h37l9-6q-18 0-28-13m0 15q-11 13-36 12l13 8h47l13-8q-25 1-37-12m0 15q-14 14-44 15l16 8h57l16-8q-29 0-45-15"/>
+ <path d="M451 75V29l-11 21h7l-14 14h9l-12 11zm3 0V35l10 18h-6l13 13h-9l11 10zM311 112V70l-10 19h6l-12 12h6l-8 10zm2-5V72l10 17h-6l12 12h-6l6 6z"/>
+ </g>
+ <path stroke="#ffe4a6" stroke-width="3" d="M383 40v4m8-4v4m8-4v4m-22 12v5m9-5v5m10-5v5m9-5v5m-30 13v8m11-8v8m10-8v8m11-8v8"/>
+ <path d="M224 32q7 0 10 4 4-6 11-6m10-8q5 0 7 3 3-4 9-4m-14 24q4-1 7 2 3-4 9-3" stroke="#ffe6ab" fill="none" stroke-width="1.5"/>
+ </svg>`;
+const signs=['atk','leaf','shard'],traits=['Tấn công','Hồi phục','Hộ thân'];
+function sealMark(j){return '<span class="smMark">'+icon(signs[j])+'</span>'}
+function banner(title,rank,action=''){
+ return '<header class="smBanner">'+ridge+'<div><span>'+rank+'</span><h2>'+esc(title)+'</h2></div>'+action+'</header>'
+}
+function meter(label,n,goal){
+ return '<div class="smMeter"><span>'+label+'</span><b>'+n+' / '+goal+'</b><progress aria-label="'+label+'" max="'+goal+'" value="'+Math.min(n,goal)+'"></progress></div>'
+}
+function selectBranch(j){
+ const input=el('smName'),name=input?.value;
+ view().focus=j;render();
+ if(name!=null&&el('smName'))el('smName').value=name;
+ app.querySelector('.smBranch.smSelected')?.focus({preventScroll:true})
 }
 function enlist(){
  const v=view(),hall=keys[v.focus],school=titles[v.focus];
- return '<h3>Chọn truyền thừa</h3><p>Học nghề ở một môn phái hoặc tự dựng cơ nghiệp. Chức vị tại tông môn địa phương được giữ nguyên.</p><div class="smGrid">'+keys.map((k,j)=>control('<b>'+branches[k][0]+'</b><small>'+branches[k].slice(1).join(' · ')+'</small>',()=>{v.focus=j;render()},false,'smChoice'+(v.focus===j?' smSelected':''))).join('')+'</div><div class="smGrid"><article><h3>Nhập môn</h3><p>'+school+' · Từ Ngoại môn tu đến Trưởng lão rồi tách phái.</p>'+control('Gia nhập '+school,ask=>ask('Gia nhập '+school+'?', 'Học '+branches[hall][1]+'. Đến Trưởng lão, cần 6 vật tư để lập phái riêng.','Bái sư',()=>commit({type:'join',hall,name:school},'Bái sư · '+branches[hall][1])),false,'primary')+'</article><article><h3>Khai tông lập phái</h3>'+field('Tên môn phái','Thanh Vân Môn')+control('Tự lập phái',ask=>{
+ const options=keys.map((k,j)=>control(sealMark(j)+'<b>'+branches[k][0]+'</b><small>'+traits[j]+'</small>',()=>selectBranch(j),false,'smBranch'+(v.focus===j?' smSelected':''))).join('');
+ return banner('Chọn truyền thừa','Sơn môn')+'<div class="smBranches" role="group" aria-label="Truyền thừa">'+options+'</div>'+
+  '<div class="smPath" aria-live="polite">'+branches[hall].slice(1).map((t,j)=>'<span>'+(j?icon('next'):icon('book'))+t+'</span>').join('')+'</div>'+
+  '<div class="smGrid smRoutes"><article><h3>Nhập môn</h3><p>Từ Ngoại môn tu đến Trưởng lão. Tích đủ 6 vật tư để lập phái riêng.</p><p class="smStarter">'+icon('book')+' Học '+branches[hall][1]+' ngay khi bái sư</p>'+
+  control('Gia nhập '+school,ask=>ask('Gia nhập '+school+'?', 'Học '+branches[hall][1]+'. Đến Trưởng lão, cần 6 vật tư để lập phái riêng.','Bái sư',()=>commit({type:'join',hall,name:school},'Bái sư · '+branches[hall][1])),false,'primary')+
+  '</article><article><h3>Khai tông lập phái</h3>'+field('Tên môn phái','Thanh Vân Môn')+control('Tự lập phái',ask=>{
    const name=el('smName').value.trim();
    const evt={type:'found',name,hall};act(null,evt);
    ask('Khai lập '+name+'?', 'Ngươi sẽ làm chưởng môn và mở '+branches[hall][0]+'.','Khai phái',()=>commit(evt,'Khai phái · '+branches[hall][1]))
- })+'</article></div>'
+ })+'</article></div><p class="smHint">Cả hai con đường đều giữ chức vị tại tông môn địa phương.</p>'
 }
-function field(label,example){return '<label>'+label+'<input id="smName" autocomplete="off" maxlength="30" placeholder="'+example+'"></label><small>2–30 chữ cái và khoảng trắng</small>'}
+function field(label,example){return '<label>'+label+'<input id="smName" aria-describedby="smError" autocomplete="off" maxlength="30" placeholder="'+example+'"></label><small>2–30 chữ cái và khoảng trắng</small>'}
 function jobs(x,name){
  const pending=x.orders.find(o=>o.name===name);
- if(pending)return '<p>'+work[pending.task].label+' · Còn '+(pending.due-x.day)+' năm</p>';
- return tasks.map(task=>control('<b>'+work[task].label+' · '+work[task].days+' năm</b><small>'+reward(task)+'</small>',()=>commit({type:name?'send':'duty',name,task},(name||'Ngươi')+' nhận việc · '+work[task].label),false,'smChoice')).join('')
+ if(pending){
+   const job=work[pending.task],left=pending.due-x.day;
+   return '<div class="smActiveJob"><b>'+job.label+'</b><small>'+reward(pending.task)+'</small><strong>Còn '+left+' năm</strong></div>'
+ }
+ return tasks.map(task=>control('<span class="smDuration">'+work[task].days+' năm</span><b>'+work[task].label+'</b><small>'+reward(task)+'</small>',()=>commit({type:name?'send':'duty',name,task},(name||'Ngươi')+' nhận việc · '+work[task].label),false,'smChoice')).join('')
 }
 function manage(x){
  if(x.path==='member'){
    const n=x.rank,can=n===3&&!x.orders.length&&x.stock>=6;
-   const rise=n<3?control('Thăng '+ranks[n+1]+' · '+[4,10,18][n]+' cống hiến, '+(n+1)+' lòng tin',()=>commit({type:'promote'},'Thăng '+ranks[n+1]+' · Học '+branches[x.lineage][n+2]),x.standing<[4,10,18][n]||x.trust<=n,'primary'):
+   const rise=n<3?control('Thăng '+ranks[n+1],()=>commit({type:'promote'},'Thăng '+ranks[n+1]+' · Học '+branches[x.lineage][n+2]),x.standing<[4,10,18][n]||x.trust<=n,'primary'):
       field('Tên phái mới','Vân Sơn Các')+control('Tách phái · 6 vật tư',ask=>{
         const evt={type:'establish',name:el('smName').value.trim(),confirm:true};
         act(x,evt);ask('Rời '+x.name+'?', 'Dùng 6 vật tư lập '+evt.name+'. Giữ công pháp và tình duyên, rời chức Trưởng lão.','Xác nhận tách phái',()=>commit(evt,'Tách phái từ '+x.name))
       },!can,'primary');
-   return '<div class="smGrid"><article><h3>'+ranks[n]+' · '+x.standing+' cống hiến</h3><p>Mỗi năm làm nhiệm vụ được 1 cống hiến. Lên Trưởng lão, trả 6 vật tư khi đã hoàn thành mọi nhiệm vụ để tách phái.</p>'+rise+'</article><article><h3>Nhiệm vụ bản môn</h3>'+jobs(x)+'</article></div>'
+   const progress=n<3?'<div class="smProgress">'+meter('Cống hiến',x.standing,[4,10,18][n])+meter('Lòng tin',x.trust,n+1)+'</div>'+'<p>Mỗi năm làm nhiệm vụ được 1 cống hiến.</p>':
+     meter('Vật tư',x.stock,6)+'<p>'+(x.orders.length?'Hoàn thành nhiệm vụ trước khi tách phái.':x.stock<6?'Mỗi lần mở vườn nhận 3 vật tư.':'Đã đủ điều kiện tách phái.')+'</p>';
+   return '<div class="smGrid smMember"><article><h3>'+(n<3?'Tiến tới '+ranks[n+1]:'Tách phái')+'</h3>'+progress+rise+'</article><article><h3>Nhiệm vụ bản môn</h3>'+jobs(x)+'</article></div>'
  }
  const cap=2+Math.floor(x.rep/5);
  return '<div class="smGrid"><article><h3>Đệ tử · '+x.pupils.length+'/'+cap+'</h3><p>Mỗi 5 uy danh thêm một chỗ. Cử đệ tử đi làm việc để mở phân đường.</p>'+field('Tên đệ tử','Thanh Tùng')+control('Thu nhận',()=>{
@@ -313,16 +363,27 @@ function bonds(x){
    else if(a.stage==='pledged')body+='<p>Đã hẹn ước</p>'+control('Giải ước',ask=>ask('Giải ước với '+e[0]+'?', 'Hai người sẽ mãi là bằng hữu.','Giải ước',()=>commit({type:'release',id},'Giải ước với '+e[0])));
    else body+='<p>Đã kết bằng hữu</p>'
  }
- return '<div class="smTabs">'+people.map((k,j)=>control(encounters[k][0]+(x.partner===k?' ♥':''),()=>{v.focus=j;render()},false,j===v.focus?'smSelected':'')).join('')+'</div><article>'+body+'</article>'
+ return '<div class="smTabs">'+people.map((k,j)=>control(encounters[k][0]+(x.partner===k?' ♥':x.bonds[k]?.stage==='met'?'<small>'+(x.bonds[k].next>x.day?'Còn '+(x.bonds[k].next-x.day)+' năm':'Đã tới hẹn')+'</small>':''),()=>{v.focus=j;render()},false,'smTabItem'+(j===v.focus?' smSelected':''))).join('')+'</div><article>'+body+'</article>'
 }
 function panel(original){
  const v=view(),x=s.sonMon;v.actions=[];
  if(v.page<0)return '<div class="smEntry">'+control('<b>'+(x?esc(x.name):'Mở Sơn Môn')+'</b><span>'+(x?(x.path==='member'?ranks[x.rank]:'Chưởng môn')+' · '+x.books.length+' công pháp':'Nhập môn hoặc tự lập phái')+' ›</span>',()=>openPage(0),false,'smGate')+'</div>'+original();
- const nav=control('‹ Tông môn',()=>openPage(-1))+(x?['Sơn môn','Phân đường & công pháp','Tình duyên'].map((n,j)=>control(n,()=>openPage(j),false,v.page===j?'smSelected':'')).join(''):'');
- const head=x?'<header><div><h2>'+esc(x.name)+'</h2><span>'+(x.path==='member'?ranks[x.rank]:'Chưởng môn')+' · '+x.rep+' uy danh · '+x.stock+' vật tư · '+x.trust+' lòng tin</span></div>'+control('Qua 1 năm',()=>{
-   Life.year('Sơn môn · '+x.name,'Ngươi trông nom việc trong môn phái.',{});save();render()
- },s.age+1>=Stats.life(),'primary')+'</header><small>Nhiệm vụ và cuộc hẹn vẫn tiến triển khi tu luyện hoặc đi đường.</small>':'';
- return '<section class="sm37"><nav class="smTabs">'+nav+'</nav>'+head+'<div role="alert" id="smError"></div>'+(!x?enlist():v.page===1?books(x):v.page===2?bonds(x):manage(x))+'</section>'
+ const nav=control('‹ Tông môn',()=>openPage(-1),false,'smReturn')+(x?['Sơn môn','Phân đường & công pháp','Tình duyên'].map((n,j)=>control(n,()=>openPage(j),false,'smTabItem'+(v.page===j?' smSelected':''))).join(''):'');
+ let head='';
+ if(x){
+   const advance=control('Qua 1 năm',()=>{
+     Life.year('Sơn môn · '+x.name,'Ngươi trông nom việc trong môn phái.',{});save();render()
+   },s.age+1>=Stats.life(),'primary');
+   head=banner(x.name,(x.path==='member'?ranks[x.rank]:'Chưởng môn')+' · Năm thứ '+(x.day+1),advance)+
+     '<div class="smLedger">'+[['Uy danh',x.rep,'crown'],['Vật tư',x.stock,'bag'],['Lòng tin',x.trust,'pair']].map(([l,n,k])=>'<div>'+icon(k)+'<span>'+l+'</span><b>'+n+'</b></div>').join('')+'</div>';
+   const dates=people.filter(id=>x.bonds[id]?.stage==='met').map(id=>[id,x.bonds[id].next-x.day]).sort((a,b)=>a[1]-b[1]);
+   if(dates.length&&v.page!==2){
+     const [id,left]=dates[0];
+     head+=control(icon('letter')+'<span>'+encounters[id][0]+' · '+(left>0?'Hẹn sau '+left+' năm':'Đã tới hẹn')+'</span>'+icon('next'),()=>{v.page=2;v.focus=people.indexOf(id);render()},false,'smAppointment')
+   }
+ }
+ return '<section class="sm37"><nav class="smTabs" aria-label="Sơn môn">'+nav+'</nav>'+head+'<div role="alert" id="smError"></div>'+(!x?enlist():v.page===1?books(x):v.page===2?bonds(x):manage(x))+
+   (x?'<p class="smHint">Nhiệm vụ và cuộc hẹn vẫn tiến triển khi tu luyện hoặc đi đường.</p>':'')+'</section>'
 }
 function shortcut(heart=false){
  const x=s.sonMon;if(!x)return '';

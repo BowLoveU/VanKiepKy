@@ -41,7 +41,6 @@ body.play #dlg .event33 button:is(:hover,:focus-visible){border-color:#ffda92}
 .sm37 .smTabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .sm37 button,.smEntry button{min-height:44px;white-space:normal;max-width:100%;height:auto}
 .sm37 button.smSelected,.sm37 button.smSelected:hover{background:linear-gradient(115deg,#17483d,#16332e)!important;color:#fff1c9!important;box-shadow:inset 4px 0 #e9bb63!important;border-color:#d8ad61!important}
-.sm37 button.smSelected b:before{content:"\2713  ";color:#efc887}
 .sm37 button.smChoice small,.sm37 article>small{font-size:max(.9rem,13px)!important;line-height:1.55;color:inherit}
 .sm37 .smChoice b,.sm37 label{font-size:max(1rem,14px)}
 .sm37 input::placeholder{color:#998470;opacity:1}
@@ -58,3 +57,108 @@ body.play #dlg .event33 button:is(:hover,:focus-visible){border-color:#ffda92}
 .sm37 #smError:not(:empty){background:#562c23;color:#ffedcb;padding:10px;border-radius:6px;margin:8px 0;font-weight:700}
 .sm37 :focus-visible,.smEntry button:focus-visible{outline:2px solid #ad6020;outline-offset:2px}
 @media(max-width:520px){.sm37 .smTabs button{flex:1 1 42%;padding:6px}.sm37 article,.sm37 .smChoice{padding:10px}.smEntry .smGate,.sm37 header{padding:10px;gap:6px}}
+.sm37{--smGold:#f2cf89;--smJade:#87dfbe;--smLine:#bea16b54;--smPad:clamp(12px,1.5vw,20px);line-height:1.55;font-size:max(14px,1rem)}
+.sm37 header.smBanner{isolation:isolate;position:relative;overflow:hidden;min-height:116px;padding:18px 24px;border-radius:10px;background:linear-gradient(110deg,#0a2828,#17463f 48%,#486d61);border-color:#bda067aa;flex-wrap:nowrap}
+.sm37 .smBanner .smRidge{position:absolute!important;inset:auto 0 0 auto!important;width:min(100%,430px)!important;height:100%!important;max-width:none;opacity:.94;pointer-events:none;z-index:-2;mask-image:linear-gradient(90deg,transparent,#000 36%)}
+.smBanner:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#092d2b 4%,#0b292988 38%,transparent 65%)}
+.sm37 header.smBanner span{font:650 12px/1.5 system-ui;letter-spacing:.09em;color:#eac481;text-transform:uppercase}
+.sm37 header.smBanner h2{font-size:clamp(22px,2.4vw,32px);color:#fff0d0;line-height:1.24;margin:4px 0 0;text-shadow:0 2px 6px #041913}
+.sm37 .smBanner:has(button) .smRidge{right:94px!important;mask-image:linear-gradient(90deg,transparent,#000 36%,#000 85%,transparent)}
+.sm37 .smBanner button.primary{min-width:104px;flex:none;margin:0;align-self:end}
+.sm37 .smTabs{gap:6px;margin:0 0 12px}
+.sm37 .smTabs button,.sm37 .smRoutes button,.sm37 article button{font-size:max(14px,1rem)}
+.sm37 .smTabs .smReturn{margin-right:auto;flex:0 0 auto}
+.sm37 .smBranches,.sm37 .smLedger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;gap:12px}
+.sm37 button.smBranch{display:grid;grid-template-columns:auto 1fr;gap:0 14px;padding:16px;align-items:center;justify-items:start;min-width:0;margin:0;position:relative}
+.sm37 .smBranch b{font-size:clamp(16px,1.32vw,20px);line-height:1.35;color:#ffe6b4}
+.sm37 .smBranch small{margin:0;color:#e5d5b7;font-size:max(13px,.94rem)}
+.sm37 .smBranch.smSelected:after{content:'✓';position:absolute;right:10px;top:6px;color:#ffdf93;font-weight:700}
+.smMark{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--smGold);background:#16180e66;border:1px solid #c79f59;box-shadow:inset 0 0 0 3px #17170f,inset 0 0 0 4px #97794299;grid-row:span 2}
+.smMark svg{width:24px!important;height:24px!important;margin:0!important}
+.sm37 .smPath,.sm37 .smStarter,.sm37 button.smAppointment,.sm37 .smPath span,.sm37 .smLedger div{display:flex;align-items:center;gap:8px}
+.sm37 .smPath{flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:12px 0;color:#ffe6b7;border-bottom:1px solid var(--smLine)}
+.sm37 .smPath svg,.sm37 .smLedger svg,.sm37 .smStarter svg{color:#d2b070;width:18px;height:18px;flex:none}
+.sm37 .smGrid{gap:14px;margin:12px 0}
+.sm37 .smRoutes{margin-bottom:6px}
+.sm37 .smRoutes article{padding-block:14px}
+.sm37 .smRoutes label{font-size:14px}
+.sm37 article{padding:var(--smPad);border-radius:10px;background:linear-gradient(130deg,#b099681b,#9680550a);border-color:var(--smLine)}
+.sm37 article h3{font-size:clamp(17px,1.3vw,21px);margin:0 0 10px;color:var(--smGold)}
+.sm37 .smRoutes article{display:flex;flex-direction:column;align-items:stretch}
+.sm37 .smRoutes article button{margin:auto 0 0}
+.sm37 .smRoutes p,.sm37 .smRoutes small{margin:0 0 12px}
+.sm37 .smRoutes p.smStarter{color:var(--smJade)}
+.sm37 .smHint{margin:6px auto;font-size:max(13px,.94rem);color:#cdc4ac;text-align:center}
+.sm37 .smLedger{gap:0;padding:10px 0;border-bottom:1px solid var(--smLine);margin:0 0 12px}
+.sm37 .smLedger div{justify-content:center;flex-wrap:wrap;color:#e7d8b7}
+.sm37 .smLedger div+div{border-left:1px solid var(--smLine)}
+.sm37 .smLedger b{font-size:18px;color:var(--smGold);font-variant-numeric:tabular-nums}
+.sm37 .smGrid p{font-size:max(14px,.95rem);line-height:1.6}
+.sm37 .smMeter{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;margin:12px 0;font-variant-numeric:tabular-nums}
+.sm37 progress{grid-column:1/-1;width:100%;height:6px;appearance:none;border:0;overflow:hidden;border-radius:6px;background:#8885}
+.sm37 progress::-webkit-progress-bar{background:#8885}
+.sm37 progress::-webkit-progress-value{background:linear-gradient(90deg,#378874,#80d8ad)}
+.sm37 progress::-moz-progress-bar{background:#61bb99}
+.sm37 .smGrid button:disabled{opacity:1!important;color:#c1b9a3!important;border-style:dashed!important;background:#262620!important}
+.sm37 .smDuration{float:right;font-size:13px;font-weight:500;color:#ffda8f;margin-left:6px}
+.sm37 .smChoice small{margin:4px 0 0}
+.sm37 article .smChoice{padding:10px 12px;margin:8px 0 0}
+.sm37 button.smAppointment{width:100%;text-align:left;color:#fae7ba}
+.sm37 .smAppointment span{flex:1}
+.sm37 .smActiveJob{border-left:2px solid #7bc6aa;padding:8px 12px;background:#367c6826}
+.sm37 input[aria-invalid=true]{outline:2px solid #e29b81}
+.sm37 :focus-visible,.smEntry button:focus-visible{outline:2px solid #ffdd9e;outline-offset:2px}
+#dlg .sm37 :focus-visible{outline-color:#743610}
+#dlg .smArts .smMeter{margin:0 0 6px}
+#dlg .smArts p{font-size:14px;margin:8px 0 12px}
+#dlg .smArtList{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+#dlg .sm37 button.smArt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:12px;margin:0;width:100%;text-align:left;line-height:1.4;white-space:normal}
+#dlg .smArt .smMark{grid-row:1/3;width:34px;height:34px;background:#265143;box-shadow:none;color:#fff1bf}
+#dlg .smMark svg{width:19px!important;height:19px!important}
+#dlg .smArtName{display:contents}
+#dlg .smArtName b{font-size:16px;grid-column:2}
+#dlg .smArtName small{grid-column:2/-1;grid-row:2;font-size:13px;margin:0;line-height:1.45}
+#dlg .smArt .smCost{grid-column:3;grid-row:1;font-size:13px;font-weight:700}
+#dlg .smArt .smState{grid-column:2/-1;font-size:13px;font-weight:700}
+#dlg .sm37 button.smArt:disabled{opacity:1!important;background:#79613c19!important;border-style:dashed;color:#60472e!important}
+#dlg .sm37 button.smArt.smQueued{box-shadow:inset 4px 0 #296052}
+@media(max-width:680px){
+ .sm37 header.smBanner{min-height:88px;gap:8px;padding:12px}
+ .sm37 .smBanner .smRidge{opacity:.7}
+ .sm37 .smBanner:has(button) .smRidge{opacity:.32;right:0!important}
+ .sm37 .smProgress{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .sm37 .smMember .smMeter{margin:0;font-size:13px}
+ .sm37 .smMember article>p{margin:8px 0}
+ .sm37 .smMember article button{margin-bottom:0}
+ .sm37 .smMember article .smChoice{padding:9px 10px}
+ .sm37 .smMember article h3{margin-bottom:6px}
+ .sm37 header.smBanner h2{font-size:20px}
+ .sm37 header.smBanner span{font-size:11px;letter-spacing:.04em}
+ .sm37 .smBanner button.primary{min-width:auto;padding-inline:10px}
+ .sm37 .smBranches{gap:6px;margin-top:10px}
+ .sm37 button.smBranch{display:flex;flex-direction:column;justify-content:center;padding:10px 2px;gap:3px}
+ .sm37 button.smBranch.smSelected:after{right:5px;top:2px}
+ .sm37 .smBranch b{font-size:14px;font-family:system-ui}
+ .sm37 .smBranch small{font-size:13px}
+ .sm37 .smMark{height:34px;width:34px}
+ .sm37 .smMark svg{height:19px!important;width:19px!important}
+ .sm37 .smPath{font-size:13px;gap:4px 10px;padding:10px 0}
+ .sm37 .smPath span{gap:4px}
+ .sm37 .smPath svg{width:14px;height:14px}
+ .sm37 .smGrid{gap:10px;margin:10px 0;grid-template-columns:1fr}
+ .sm37 .smLedger div{gap:2px 5px;font-size:13px}
+ .sm37 .smLedger svg{display:none}
+ .sm37 .smLedger b{font-size:16px}
+ .sm37 .smTabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px}
+ .sm37 .smTabs button,.sm37 .smTabs .smReturn{font-size:13px;margin:0;padding:5px;width:100%}
+ .sm37 .smTabs .smReturn:only-child{width:auto;justify-self:start;padding-inline:12px}
+ .sm37 .smRoutes p.smStarter{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .sm37 .smGrid>article,.sm37 .smBranch,.sm37 .smArt,.sm37 .smPath,.sm37 .smAppointment,.sm37>article{animation:smEnter .24s ease-out backwards}
+ .sm37 :is(.smGrid>article,.smBranch,.smArt):nth-child(2){animation-delay:45ms}
+ .sm37 :is(.smGrid>article,.smBranch,.smArt):nth-child(3){animation-delay:90ms}
+ .sm37 .smBanner h2,.sm37 .smChoice b,.sm37 .smArtName b{animation:smInk .35s ease-out}
+ @keyframes smEnter{from{opacity:0;translate:0 5px}}
+ @keyframes smInk{from{opacity:.1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
+}
