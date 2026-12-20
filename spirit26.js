@@ -48,7 +48,7 @@ const Spirit26=(()=>{
   const z=s.spirit26;
   if(s.level<4||z.reborn||!spend(6))return false;
   z.reborn=true;s.hp=Math.ceil(s.max*.45);
-  log('Nguyên thần quy khiếu','Hồn phách tìm lại được đường về. Ngươi mở mắt giữa đống tro nguội. · Linh tức −6 · Sinh lực +'+s.hp);
+  log('Nguyên thần quy khiếu','Từ rất xa, ngươi nghe một tiếng tim đập, rồi thêm một tiếng nữa. Khi nhận ra đó là tim mình, ngươi đã mở mắt giữa lớp tro nguội. · Linh tức −6 · Sinh lực +'+s.hp);
   return true
  }
  function power(){

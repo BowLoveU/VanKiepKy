@@ -4,108 +4,108 @@ const Tales=(()=>{
  const names=['Vân Kinh','Trúc Hải','Lò Thiên Sơn','Đầm Mộng'];
  const arcs=[
   ['Lời khai dưới đáy kênh',18,
-   'Ngươi đến kênh Ngự lúc một mái nhà vừa đổ xuống dòng nước cạn. Trên bờ, nha dịch giấu chiếc đục sau lưng, còn bia đá dưới kênh có mười bảy tên người đang rỉ nước. Một bà lão níu áo ngươi. “Đừng cho họ đục nữa, nhà ta kế tiếp.” Ngươi nhìn nhát đục còn mới rồi quay về kho thuyền. Người thợ khắc tên cuối cùng còn sống đang trốn ở đó.',
+   'Mỗi nhát đục dưới kênh Ngự làm một nóc nhà trên bờ nghiêng thêm chút nữa. Đến nhát thứ ba, mái ngói đổ ầm. Bà cụ cạnh ngươi cuống cuồng lục tìm kính. “Đọc hộ ta, tên kế là ai?” Mười bảy cái tên rịn nước trên bia. Nha dịch giấu đục sau lưng. Từ kho thuyền, một bàn tay vẫy ngươi rồi rụt vào.',
    [
-    ['Tìm người thợ khắc','Trong kho thuyền, người thợ nhận đã bán tên người cho chủ cống để đổi lấy gạo cho con. Bà giữ bản rập, nhưng dấu tay bà cũng in rõ trên đó.','Người thợ trao chìa khóa kho cống rồi theo ngươi đến nhà thuyền.'],
-    ['Đọc dấu đục dưới lòng kênh','Ba nét đục cuối đi ngược thớ đá. Kẻ sửa bia đã làm việc từ phía bên kia cánh cống, nơi chỉ người giữ chìa khóa công vụ mới vào được.','Ngươi lấy vệt rỉ sắt trên bậc cống làm mốc rồi lặn xuống tìm chỗ bọn họ giấu dụng cụ.']
+    ['Tìm người thợ khắc','Người thợ trải bản rập. “Một tên một đấu gạo. Con ta ăn hết mùa đó.” Bà lấy tay áo chùi mãi dấu tay mình in dưới dấu chủ cống.','Bà tháo chìa kho cống khỏi cổ, nhờ ngươi đi trước. Ra tới cửa nhà thuyền, bà đã theo kịp.'],
+    ['Đọc dấu đục dưới lòng kênh','Ngươi miết tay lên ba nét đục ngược thớ. Muốn đưa đục theo chiều này phải đứng sau cửa cống khóa bằng chìa công vụ.','Theo vệt gỉ trên bậc đá, ngươi lặn xuống tìm hốc cất đục.']
    ],
    ['Đưa người làm chứng rời bến','Giữ dấu tên còn nguyên','Giữ bản rập dưới dấu ấn của hội thuyền hoặc tự chép khi nước chưa lên.'],
-   'Đêm mở cống, ngươi đặt ngọn đèn giữa bàn để nhìn rõ mặt chủ cống. Ông đẩy chìa khóa về phía ngươi, hứa mở nước và dời những nhà sắp đổ nếu tấm bia biến mất. “Nhà còn thì người còn”, ông nói. Bên kia bàn, người thợ khắc tập đọc từng cái tên, cứ đến tên cuối lại vấp. Ngoài kia, dân bến đang ôm hành lý chờ tiếng cửa cống nâng lên.',
+   'Chủ cống thả chìa vào bát. “Đập bia đi. Đêm nay ta mở nước, mai cấp đất dựng nhà.” Người thợ ngồi ngoài quầng đèn đọc nhẩm mười bảy tên. Đến tên cuối bà cứ lắp bắp. Bà cụ lúc chiều đeo kính cho bà. “Tên tôi đấy, chị cứ đọc.” Ngoài sân, nước đã chạm đáy những quang gánh chờ đi.',
    [
-    ['Buộc khai tên giữa bến','Trước cả bến, người thợ đọc đủ mười bảy tên. Triều đình cử người coi cống mới. Hai phường phải thay nhau vét bùn suốt mùa sau để giữ dòng nước thông.',4,8,{xp:36,good:1},'Bia đá được dựng ngang tầm mắt trẻ con. Người coi cống mới cho mở sổ nước ngay dưới bia.',4],
-    ['Đổi bia lấy nhà và giấy tha','Cánh cống mở trước lúc triều lên. Những người mất nhà nhận đất mới, còn chủ cống giữ chức. Người thợ khắc đốt bản khai ở bếp nhà mình.',7,2,{coin:56},'Dãy nhà mới lên đèn từ đầu bến. Trên cửa nhà người thợ có khắc mười bảy vạch nhỏ.',1],
-    ['Giao bản chứng cho hội thuyền','Hội thuyền giữ chìa cống theo phiên và chép tên vào sổ hàng. Người thợ khắc tự xin nhận phiên trực đầu để trả phần gạo từng lấy.',9,7,{xp:27,coin:24,good:1},'Một thuyền lạ đến đòi lệ phí cũ. Hội thuyền đưa sổ ra ngay trên cầu, buộc họ quay về tay không.',5]
+    ['Buộc khai tên giữa bến','Người thợ đọc tên cuối bằng một hơi dài. Quan coi cống mới về khi bùn đã lấp nửa kênh. Hai phường gánh bùn thay phiên hết một mùa.',4,8,{xp:36,good:1},'Trẻ con tập đánh vần trên bia thấp. Ngay dưới chân bia, sổ nước mở sẵn cho cha mẹ chúng xem.',4],
+    ['Đổi bia lấy nhà và giấy tha','Nước về kịp con triều. Chủ cống còn ghế, dân bến có nền nhà mới. Người thợ châm bếp bằng bản khai của mình.',7,2,{coin:56},'Đêm tân gia, ngươi nhận ra mười bảy vạch nhỏ bên khuôn cửa người thợ. Vạch cuối còn dính bụi đá.',1],
+    ['Giao bản chứng cho hội thuyền','Hội thuyền chép tên vào sổ hàng, truyền chìa theo ca. Người thợ nhận ca đầu. “Để ta trả dần mấy đấu gạo.”',9,7,{xp:27,coin:24,good:1},'Thuyền thu phí cũ cập bến. Một tay chèo mở sổ hỏi tiền vào mục nào. Họ nhổ neo trước khi mực kịp mài xong.',5]
    ]],
   ['Đứa trẻ trong sắc chỉ',25,
-   'Ống tre rơi khỏi xe công vụ, lăn đến chân ngươi giữa phố. Ngươi nhặt sắc chỉ còn thơm mùi hồ, đọc thấy lệnh dỡ cả xóm Sậy mang tên đứa bé ở quán cơm đầu đường. Em đang tập viết trên mặt bàn dính nước, nét cuối giống hệt chữ ký trong lệnh. “Thầy bảo ký cho đẹp.” Em ngước nhìn ngươi, lo mình viết sai. Ngoài ngõ, người ta đã khiêng búa tới.',
+   '“Con ký lệnh dỡ nhà mình từ bao giờ?” Bà bán cơm giật tờ sắc ngươi vừa nhặt cạnh xe công vụ. Đứa nhỏ ngơ ngác lấy nước viết tên lên bàn. Đúng nét móc dài quá lề trên lệnh phá xóm Sậy. “Thầy khen con viết đẹp nhất lớp mà.” Đầu ngõ đã vang tiếng thử búa.',
    [
-    ['Theo em về lớp cũ','Thầy giáo đã gỡ biển lớp. Sau chân bảng, em tìm ra một xấp bài tập với tên người sống lẫn người chết. Tất cả đều được sửa cùng một nét mực đỏ.','Em bọc bài tập của mình trong vạt áo rồi dẫn ngươi vào hẻm sau trường.'],
-    ['Xem ấn và giấy ở nha môn','Từng nếp gấp trùng khớp với khay hong sắc của nha môn. Kẻ làm giả có thể in ấn triều đình, nhưng mực trên giấy lên màu trước cả ngày ghi ở đầu lệnh.','Ngươi lần theo dấu hồ giấy vào một gian nhà nhỏ chuyên hong ấn sắc.']
+    ['Theo em về lớp cũ','Biển lớp đã tháo. Em chui xuống chân bảng kéo ra xấp bài tập ghi tên cả người đã chết. Thầy chữa đỏ đúng một nét trên mỗi tờ.','Em bọc giấy vào áo, dắt ngươi đi theo lối học trò vẫn dùng khi trốn học.'],
+    ['Xem ấn và giấy ở nha môn','Nếp gấp vừa khay hong sắc ở nha môn. Dấu quan thật. Riêng mực đã ngả màu từ trước ngày ghi ở đầu lệnh.','Ngươi men theo vệt hồ dán từ khay hong tới chỗ người ta cất giấy thừa.']
    ],
    ['Đưa em sang ở nhà bếp chung','Giữ giấy gốc và mực gốc','Tìm hai thứ đối chứng trước khi người coi kho khóa cửa.'],
-   'Ngươi trở lại xóm Sậy khi vôi trên cột nhà chưa khô. Viên quan coi ấn chặn trước đội tháo dỡ, xin nhận lỗi và viết lệnh thay thế ngay tại chỗ. “Cho dân giữ nhà đã”, ông nói, tay lấm mực. Qua vai ông, ngươi thấy người thầy đẩy một xấp tên vào bếp than. Đứa bé đứng cạnh ngươi chợt nhận ra bài tập của bạn mình, đưa tay kéo mạnh vạt áo ngươi.',
+   'Quan giữ ấn đứng chắn búa, kê giấy lên lưng lính để viết lệnh hủy. “Cứu nhà trước đã, tội ta nhận sau.” Đứa nhỏ bấu tay ngươi. Qua vai quan, thầy nó đang nhét từng nắm giấy vào lò. Một góc giấy vẽ con dế cong lên trong lửa. “Bài của bạn con! Bạn ấy còn có mỗi tờ đó thôi.”',
    [
-    ['Giữ xóm Sậy bằng lệnh thay thế','Ngươi giữ viên quan ở đầu xóm cho tới khi người cuối cùng nhìn thấy lệnh hủy. Thầy giáo rời thành trong chuyến thuyền sớm nhất.',6,3,{xp:31,coin:20},'Xóm Sậy dành gian nhà sát mé nước cho lớp học mới. Trò tự đóng sách và giữ sách ở nhà.',2],
-    ['Đưa cả kho tên ra công đường','Nha môn hủy lệnh dỡ nhà sau ba phiên xét. Người dân nghỉ buôn để đi nhận mặt sắc giả. Hai viên chức phải tự tay tháo từng tờ lệnh mình đã treo.',-3,10,{xp:45,mind:1},'Người trong các xóm được xem sổ lệnh trước ngày thi hành. Vết vôi cũ vẫn nằm dưới nước sơn mới.',7],
-    ['Lập sổ đối chiếu ở cả bốn bến','Mỗi bến giữ một trang giấy gốc để đối chiếu. Em viết tên mình dưới bản hủy lệnh, nét đầu nắn nót, nét cuối kéo dài quá lề.',8,8,{xp:28,good:2},'Những lá đơn đầu tiên từ xóm xa đến có đủ bốn dấu đối chiếu. Em bé nhận việc đọc tên cho người không biết chữ.',5]
+    ['Giữ xóm Sậy bằng lệnh thay thế','Ngươi bắt quan đọc lệnh hủy đến khi người cuối xóm nghe rõ. Búa hạ xuống. Chuyến đò rạng sáng chở thầy đi mất.',6,3,{xp:31,coin:20},'Lớp mới nhìn ra mé nước. Tan học, đứa nào cũng ôm vở về nhà, kể cả hôm trời mưa.',2],
+    ['Đưa cả kho tên ra công đường','Ba phiên xử, chợ nghỉ ba ngày để người dân đi nhận mặt sắc giả. Nha môn hủy lệnh. Hai viên chức cầm thang tự bóc từng tờ mình dán.',-3,10,{xp:45,mind:1},'Người có tên trong kho lần lượt đến lĩnh lại bài. Có ông già ngồi bệt xuống thềm tập viết lại tên cha.',7],
+    ['Lập sổ đối chiếu ở cả bốn bến','Mỗi bến giữ một trang gốc. Em ký dưới bản hủy lệnh, cố tình kéo nét cuối dài đến tận mép bàn.',8,8,{xp:28,good:2},'Lá đơn giả đầu tiên bị trả lại ngay bến. Người so chữ là đứa trẻ từng vẽ dế bên lề.',5]
    ]],
   ['Lời hứa của bụi trúc',18,
-   'Ngươi vừa xuống chân dốc thì hoa tre rụng trắng cả vai. Trên núi vẫn xanh, nhưng tre cạnh nhà đã già đi cả một đời người. Trong bếp, một vại gạo mọc rễ xuyên nền đất. Cụ coi giống dùng dao chặt thử, rễ bật ra tiếng khóc trẻ đói. “Ta chỉ xin một mùa đủ ăn.” Cụ run rẩy chỉ về ruộng, nơi từng cắm thẻ tre năm mất mùa.',
+   'Hoa tre rơi trắng nắp vại gạo. Ngươi mở ra, thấy rễ đã xuyên qua cả đáy sành. Cụ coi giống chặt thử một nhát. Từ vết cắt bật lên tiếng trẻ đòi cơm. “Năm đó ta chỉ xin đủ ăn đến vụ sau.” Ngoài đồng, thẻ tre cắm từ năm đói đang lần lượt nhú mầm.',
    [
-    ['Hỏi cụ coi giống về thẻ tre','Cụ moi một mẩu thẻ thứ hai từ ống tay. Lời xin được viết cả mặt sau: “Đến mùa trúc trổ, ruộng thuộc về kẻ giữ hạt.” Cụ từng tưởng kẻ giữ hạt là mình.','Cụ dẫn ngươi ra ruộng cạn và chỉ chỗ đã dùng lưỡi liềm chôn thẻ.'],
-    ['Lần theo rễ dưới vại gạo','Rễ non bò về gian nhà từng dùng làm kho đói. Di vật dưới sàn còn dính vỏ trấu. Những nhà từng vay gạo đều có chỗ rễ chui qua bậc cửa.','Ngươi đánh dấu những đoạn rễ còn sống. Đầu nào cũng quay về kho đói.']
+    ['Hỏi cụ coi giống về thẻ tre','Cụ giấu nửa thẻ trong tay áo. Mặt sau còn lời hẹn khi tre trổ hoa, người giữ hạt được lấy ruộng. “Ta cứ ngỡ hạt ở trong tay ta.”','Cụ đỡ vai ngươi đi ra ruộng, chỉ từng chỗ ngày xưa có người xếp hàng lĩnh gạo.'],
+    ['Lần theo rễ dưới vại gạo','Dưới nền kho cứu đói còn trấu dính trong rãnh. Mỗi rễ từ đấy bò đi đều chui qua bậc cửa một nhà từng vay thóc.','Ngươi buộc sợi lạt vào từng đầu rễ, lần ngược về chỗ chúng gặp nhau.']
    ],
    ['Dời giống sang nền đá','Ươm hạt từ hai nhà cùng vay','Lấy thuốc dưỡng mầm để thử xem lời hứa có theo hạt sang ruộng mới.'],
-   'Ngươi đẩy cửa kho nhưng thân tre đã chẹn ngang lối. Từ trong đốt rỗng, tiếng người cân gạo nhắc lại lời khắc trên thẻ, đòi ruộng đúng kỳ hẹn. Cụ coi giống chống tay lên cửa, không dám nhìn dân làng vừa kéo tới. Một người đặt phần gạo cuối cùng xuống chân ngươi. “Trả bằng thứ này được không?” Ngươi nghe rễ tre cựa dưới đất, tiến thêm về phía những thửa ruộng còn xanh.',
+   'Thân tre phình to chẹn cửa kho. Trong ống rỗng có người gõ đấu đong gạo. “Đến hẹn. Giao ruộng.” Cụ coi giống bốc nắm gạo cuối chìa qua khe. Một hạt rơi xuống, rễ lập tức xiết nứt nền. Ngoài sân, những bàn chân trần bắt đầu lún vào đất.',
    [
-    ['Nhổ rễ, để ruộng nghỉ một mùa','Ngươi cùng người làng nhổ luống tre đến sáng. Nhà còn gạo chia cho nhà mất giống. Sang đông, cả xóm học cách làm luống cao trên bùn cũ.',-4,7,{xp:34,hp:-8,good:2},'Vụ đậu đầu tiên mọc trên ruộng cạn. Bữa cơm mừng vụ được nấu bằng chiếc vạc của kho đói năm xưa.',9],
-    ['Dành một thửa làm kho hạt chung','Tiếng người cân gạo im khi từng nhà đổ hạt vào cùng một máng. Cụ coi giống giao thẻ tre cho trẻ con dùng làm thước học.',7,4,{xp:23,herb:5},'Kho chung xuất hạt cho một nhà vừa cháy bếp. Tên họ nằm ở mục “đã nhận”, phía dưới có chỗ để họ tự ghi ngày trả.',4],
-    ['Dời rễ sống qua bờ đá','Hạt ươm chứng tỏ lời hứa theo người từng vay. Hai nhà cùng sang tên kho, rồi dẫn phần rễ còn sống ra thửa đá để giữ đất cho cả xóm.',9,8,{xp:26,herb:4,good:1},'Bờ đá nay có măng mọc vừa đủ che lối gió. Sổ kho dành một hàng trống cho người làng khác gặp mất mùa.',4]
+    ['Nhổ rễ, để ruộng nghỉ một mùa','Nhổ xong gốc cuối, trời vừa sáng. Nhà còn gạo nuôi nhà mất giống. Đến đông, cả xóm đắp luống cao trên mặt bùn lầy.',-4,7,{xp:34,hp:-8,good:2},'Vụ đậu đầu chỉ đủ một nồi. Cụ coi giống ngồi chia cho từng nhà, lần này úp cái đấu xuống làm ghế.',9],
+    ['Dành một thửa làm kho hạt chung','Mỗi nhà đổ một phần vào máng, dành một thửa nuôi kho chung. Tiếng đòi đất im dần. Cụ vót thẻ nợ thành thước cho trẻ học.',7,4,{xp:23,herb:5},'Lần đầu mở kho, đứa nhỏ cầm thước tre gạt ngang miệng đấu. Phần dư được đong cho nhà cuối hàng.',4],
+    ['Dời rễ sống qua bờ đá','Hạt vừa nảy đã quay về phía người vay. Hai nhà cùng đứng tên kho mới dẫn được rễ ra bờ đá, ghì đất lại cho cả xóm.',9,8,{xp:26,herb:4,good:1},'Măng đội đá nhú lên. Người đi hái nhớ chừa một hàng ngay mép vực, chỗ năm xưa đất từng sụt.',4]
    ]],
   ['Ngày gió quay lại',28,
-   'Sợi diều rơi xuống trước mặt ngươi dù trời Trúc Hải không một gợn mây. Guồng nước đứng im, người giữ ruộng lấy hết sức đẩy cũng không nhúc nhích. Trên đồi, gian nhà đan bằng lạt phồng lên rồi xẹp xuống. Ngươi đến gần, nghe tiếng ho mắc trong vách. “Ông ấy ho như thế trước đêm bão.” Người đàn bà ôm bó lạt đứng sau ngươi, mắt không rời khe cửa khép.',
+   'Diều rơi thẳng xuống chân ngươi. Cả Trúc Hải im gió, guồng nước đứng cứng. Trên đồi chỉ có căn nhà đan bằng lạt phập phồng thở. Ngươi áp tai vào vách, nghe một cơn ho. Bà ôm lạt sau lưng ngươi đếm đến tiếng thứ tư rồi khẽ bảo “Đúng ông ấy. Đêm bão ông ấy cũng ho thế.”',
    [
-    ['Chờ người đan nhà về','Người đan để ngươi đứng cạnh giàn lạt. Bà nhận đã giữ hơi chồng trong vách nhà. Lạt cũ đang trót giữ cả gió mới cùng tiếng ho của người đàn ông.','Bà chỉ cách buộc một nút lạt có thể mở bằng hai đầu ngón tay.'],
-    ['Đo sức nén của gió trong vách','Mỗi lần guồng nước lắc, nhà phồng lên một đốt lạt. Nếu vách vỡ cùng lúc, mọi luồng gió sẽ dội trở xuống thung lũng.','Ngươi ghi nhịp vách phồng trên bậc đá và tính được lúc áp lực yếu nhất.']
+    ['Chờ người đan nhà về','Bà cho ngươi sờ nút đầu tiên. “Ta buộc hơi cuối của ông ấy ở đây.” Bao mùa vá vách, lạt cũ giữ cả gió mới vào nhà.','Bà đặt tay ngươi lên mối buộc, chỉ cách thắt sao cho kéo một đầu là tuột.'],
+    ['Đo sức nén của gió trong vách','Guồng nhích một nan, vách phồng một đốt. Ngươi thử nhả tay, gió dội xuống ép rạp cỏ dưới thung.','Ngươi đếm nhịp nan guồng rồi khía lên tre chỗ phải dừng tay.']
    ],
    ['Hạ guồng để dân sửa mái','Thử thoát gió từng nút','Cần hiểu luồng khí hoặc có người quen phụ giữ vách.'],
-   'Ngươi áp tay vào vách lạt, cảm thấy từng nút buộc đang cứa sâu vào lòng bàn tay. Qua khe hở, bóng một người cúi xuống tìm then cửa. Ba tiếng gõ vang lên, người đan nhà lập tức bước tới. “Chờ ta một chút nữa.” Bà nói với vách. Ngoài đồi, lúa bắt đầu ngả vì sức ép dưới đất. Ngươi phải giữ bà lại khi cả gian nhà nhấc khỏi nền một gang tay.',
+   'Hai tiếng gấp, một tiếng thưa. Sau vách, một cái bóng cúi tìm then. Bà ôm chặt cửa. “Đợi tôi tháo, ông đừng đẩy!” Căn nhà bỗng bổng lên một gang, lúa ngoài đồng rạp sát bùn. Ngươi túm được đai lưng bà. Trong tay kia, lạt cứa rướm máu.',
    [
-    ['Cắt vách phía khe núi','Gió phóng qua khe, cuốn phăng giàn phơi của mấy nhà. Người đan nhặt được chiếc khuy áo trong lớp lạt rối. Tiếng ho dứt.',-4,7,{xp:42,hp:-10,mind:1},'Người làng dựng giàn phơi thấp hơn. Người đan sửa mái cho các nhà bị gió quật rồi trở về mở cửa gian nhà trống.',7],
-    ['Mở đường gió quanh thung lũng','Tốn hết số lạt dự trữ mới làm được máng gió. Hơi người trong vách thoát ra theo luồng đầu tiên. Những đứa bé thả diều ở bên kia đồi báo gió đã về.',7,4,{xp:28,coin:25},'Cả thung lũng góp tre dựng một mái hiên đón gió ở chỗ nhà cũ. Buổi chiều có người đem lá đến hong.',4],
-    ['Mở vách theo nhịp người đan','Bà tháo từng nút khi giàn lạt vừa xẹp. Gió chạy qua tay bà thành từng dòng mảnh. Tiếng ho đổi thành một hơi thở dài rồi tan hẳn.',10,8,{xp:34,mind:1,good:1},'Guồng nước giữ một nút lạt dễ tháo cạnh ổ trục. Người đan dạy bọn trẻ tự mở nút mỗi khi mùa gió đổi.',4]
+    ['Cắt vách phía khe núi','Gió thoát qua khe cuốn theo mấy giàn phơi. Bà bới lạt rối tìm được chiếc khuy áo cũ. Áp khuy vào tai, bà đợi mãi một tiếng ho.',-4,7,{xp:42,hp:-10,mind:1},'Dân làng dựng giàn mới thấp ngang vai bà. Bà đem phơi chiếc áo vừa đơm đủ khuy.',7],
+    ['Mở đường gió quanh thung lũng','Ngươi dùng đến sợi lạt cuối cùng mới nối xong máng. Hơi người thoát trước. Rồi bên kia đồi, lũ trẻ reo ầm khi diều giật căng dây.',7,4,{xp:28,coin:25},'Cả thung góp lạt trả bà. Bà chọn những nan mềm nhất đan đuôi diều.',4],
+    ['Mở vách theo nhịp người đan','Đợi vách xẹp, bà tháo một nút. Thêm một nút. Gió rịn qua kẽ tay, tiếng ho giãn thành một hơi thở dài rồi thôi.',10,8,{xp:34,mind:1,good:1},'Guồng quay đều. Mỗi vòng có một thoáng lặng vừa đủ để bà luồn thêm một nan vào mái mới.',4]
    ]],
   ['Mẻ thép cuối mùa tuyết',20,
-   'Nước bể tôi bắn lên áo ngươi khi thợ lò kéo thanh thép đỏ ra ngoài. Từ lõi thép vọng tiếng cuốc, ngừng một nhịp rồi gõ tiếp. Người đưa than bỏ cả sọt xuống, ghé tai nghe đến cháy sém tóc mai. “Chị ta vẫn gõ thế để gọi đổi ca.” Chủ lò vội lấy vải phủ thanh thép, xin giữ kín tới ngày giao hàng. Ngươi giữ mép vải lại trước khi tiếng gõ tắt.',
+   'Tiếng cuốc vang lên từ thanh thép vừa nhúng nước. Người đưa than ném sọt xuống, ghé tai đến sém tóc. “Chị ta gọi đổi ca. Chị ở dưới đó từ hôm qua!” Chủ lò vội trùm vải lên thép. “Qua ngày giao hàng đã.” Dưới lớp vải, tiếng gõ thưa hẳn.',
    [
-    ['Theo phu than xuống hầm cũ','Người đưa than lần được đường tới một vỉa quặng mới mọc. Quặng cuộn thành hình thang dưới chân hai người, mỗi bậc dài đúng bằng một nhịp cuốc.','Ngươi cùng phu than kê lại cột chống và tìm được một luồng hơi từ hầm cũ.'],
-    ['So thanh thép với khuôn đầu','Khuôn thép ăn mòn vào đúng chỗ ghi sổ thợ. Đường rỗng chạy từ khuôn xuống bếp lò, vừa đủ truyền tiếng gõ tới bể tôi.','Thử khuôn bằng một mẩu quặng nguội, ngươi nghe cùng một người gõ trả lời.']
+    ['Theo phu than xuống hầm cũ','Phu than dẫn ngươi xuống vỉa mới. Quặng trồi lên thành bậc, cứ một nhịp cuốc lại cao thêm một nấc.','Hai người chống vai vào nhau xuống thử, đánh phấn từng bậc còn chịu được sức người.'],
+    ['So thanh thép với khuôn đầu','Khuôn thủng đúng chỗ khắc tên thợ. Một đường rỗng xuyên bếp lò truyền tiếng từ dưới hầm tới tận bể tôi.','Ngươi áp khuôn thử lên miệng bếp. Bên dưới có người gõ trả đúng nhịp.']
    ],
    ['Đổi ca lò, giữ người ngoài hầm','Dựng miệng thoát hơi bằng quặng','Bọc luồng hơi bằng vật liệu chịu nhiệt để có đường đưa thợ ra.'],
-   'Lửa lò hắt đỏ những gương mặt bám bụi than. Ngươi vừa đặt khuôn xuống thì tiếng gõ đổi từ ba tiếng sang một, chậm đến mức ai cũng nín thở đợi. Người đưa than quỳ bên miệng dẫn, gọi chị cố giữ cửa hầm. Muốn phá lớp quặng quanh cô, phải tháo thép nóng đúc lại ngay đêm nay. Chủ lò tháo găng tay, nhìn dấu giao hàng trên khuôn rồi chờ ngươi quyết định.',
+   'Ba tiếng cuốc rút lại còn một. Người đưa than quỳ sát ống gọi chị, môi chạm sắt nóng cũng chẳng hay. Muốn xuyên vỉa quặng phải rót lại mẻ thép ngay bây giờ. Chủ lò tháo găng đặt lên dấu hẹn giao hàng. “Khuôn nào? Nói đi, ta còn kịp trở tay.”',
    [
-    ['Đổ cả mẻ thành cột chống','Các cột chống giữ được mái hầm đúng lúc người cuối cùng chui ra. Chủ lò mất hợp đồng và mang chăn của mình đắp cho thợ nằm trên xe than.',-4,9,{xp:37,atk:2,good:1},'Dưới hầm mỗi cột có một tên. Người từng bị vùi kiểm tra cột trước ca rồi mới để phu mới xuống.',8],
-    ['Đúc rãnh dẫn thép trở lại bể','Cả nhóm kéo được thợ ra bằng một đường hẹp. Mẻ hàng giao đủ, nhưng lò phải trả phần tiền công cao nhất cho những người chờ dưới hầm.',6,3,{xp:22,coin:48},'Những người trở lại làm thuê được quyền từ chối xuống hầm khi chưa nhìn thấy sổ gia cố.',2],
-    ['Chia thép thành cột và thang','Miệng thoát hơi giữ được cửa lò mở lâu hơn một nhịp cuốc. Đủ thép để đúc thang vuông nấc, đủ quặng để chủ lò giữ được một nửa hợp đồng.',8,8,{xp:31,atk:2,ore:2},'Phu than dựng một xưởng đúc thang ở chân núi. Hai kiện đầu gửi vào hầm, trên kiện ghi giá lấy bằng đúng tiền sắt.',4]
+    ['Đổ cả mẻ thành cột chống','Cột thép gánh mái hầm đến khi người cuối bò ra. Khách xé hợp đồng. Chủ lò chẳng ngẩng lên, còn bận kéo chăn mình đắp cho người trên xe than.',-4,9,{xp:37,atk:2,good:1},'Mỗi cột dưới hầm mang tên một người đã chui qua. Cột trong cùng mang tên chị người đưa than.',8],
+    ['Đúc rãnh dẫn thép trở lại bể','Qua rãnh hẹp, từng người được kéo ra nằm nghiêng. Hàng giao đủ. Đến buổi lĩnh tiền, người phải đợi dưới hầm nhận công cao nhất.',6,3,{xp:22,coin:48},'Người trở lại lò đòi thử rãnh mỗi ca. Chủ lò là người đầu tiên phải nằm nghiêng chui thử.',2],
+    ['Chia thép thành cột và thang','Hơi nóng thoát vừa đủ lâu để thợ đặt thang. Ngươi đếm từng bước lên nấc vuông, chủ lò đếm lại số thép đủ giao nửa đơn.',8,8,{xp:31,atk:2,ore:2},'Phu than dựng một cái thang cạnh cửa. Ai xuống hầm treo một thẻ lên nấc, hết ca phải trống trơn.',4]
    ]],
   ['Bếp lửa trên vai núi',31,
-   'Ngươi hơ tay trước bếp thì một bông tuyết rơi vào, cháy đỏ rồi cuốn theo cả hơi ấm cuối cùng. Trưởng trạm vội phủ tro, bảo mọi bếp dưới núi đều mượn lửa từ trạm canh trên đèo. Người gác cuối cùng đã mất. “Trên đó còn ai châm dầu?” Ngươi hỏi. Ông không đáp, chỉ đưa ngươi chiếc áo bông. Giữa đỉnh núi trắng xóa, chân đèn cạn dầu vẫn giữ một đốm ấm.',
+   'Một bông tuyết rơi vào bếp, cháy đỏ. Nồi nước lập tức đóng váng băng. Trưởng trạm khoác áo bông lên vai ngươi. “Bếp cả làng ăn lửa đèn đèo.” Ngươi hỏi ai đang châm dầu trên ấy. Ông kéo cổ áo cho ngươi kín hơn. “Vừa chôn người gác hôm kia.”',
    [
-    ['Lên đèo qua đường gác','Bà góa người gác ngồi vá áo trước trạm. Bà kể người gác từng lấy lửa từ bếp mình cho khách lỡ đường, rồi mỗi nhà đều tự đến nối một đoạn bấc.','Bà cùng ngươi đi kiểm sổ khách. Người qua đèo được chia lửa cho tới hôm trạm vắng.'],
-    ['Tìm nguồn ấm trong mạch đá','Một vết cạy mới rạch ngang mạch đá ấm. Hơi ấm từng thoát đều qua bốn ống dẫn, ba ống đã bị thợ săn gỡ ra đem bán.','Ngươi nhấc viên đá nứt lên và tìm ra mạch ấm thứ hai, chạy sát chân trạm.']
+    ['Lên đèo qua đường gác','Bà góa ngồi vá áo ngoài trạm. “Ban đầu ông nhà chỉ kéo bấc sang cho một khách nhỡ đường. Rồi nhà nọ sang nhà kia xin nối.”','Bà khoác áo, cùng ngươi đếm từng đoạn bấc còn nóng dưới tuyết.'],
+    ['Tìm nguồn ấm trong mạch đá','Đá còn vết nạy trắng phau. Bốn rãnh chia hơi ấm chỉ còn một ống. Thợ săn đã tháo ba ống kia đem bán.','Ngươi nhấc đá lần theo đường ấm, đánh dấu nơi còn có thể ghép ống.']
    ],
    ['Dồn người về trạm sớm','Mắc lại đường dẫn lửa','Dùng đá và thảo dược giữ những đường dẫn khỏi nứt vì đổi nhiệt.'],
-   'Ngươi đi một vòng quanh trạm, đếm khách co ro dưới ngọn đèn. Bà góa xé vạt áo bện thêm bấc, nhưng lửa chỉ cao lên thoáng chốc. Dưới núi, từng bếp đá tắt dần, người làng bắt đầu chuyển giường vào kho. “Mang xuống thì khách đêm nay thấy đường nào?” Một người hỏi. Ngươi nhìn màn tuyết nuốt mất cọc mốc ngoài cửa. Ngọn lửa này chỉ đủ giữ đèo hoặc sưởi thêm một mái nhà.',
+   'Bà góa xé vạt áo vừa vá, se bấc. Lửa nhô lên rồi rụt xuống. Khách trên trạm chen sát hơn. Dưới làng, người ta khiêng cả giường bệnh vào kho. “Mang đèn đi thì người lên sau nhìn vào đâu?” Ngoài cửa, tuyết vừa lấp mất cọc cuối.',
    [
-    ['Đem đèn xuống kho làng','Nhà kho ấm lại từ nền, rồi từng nhà tới hong chăn. Trạm trên đèo phải đóng cửa tới lúc tuyết tan. Người dân căng dây chỉ đường tới kho cho khách muộn.',5,5,{xp:32,hp:24,good:1},'Trên tường kho có một hàng móc cho khách lạ treo áo. Mỗi nhà cử người đi dò dây một lần trong mùa tuyết.',3],
-    ['Giữ đèn đèo, thuê người tải than','Đèn báo đường sáng suốt mùa. Làng đổi công với các đoàn qua núi để kéo than về. Vài mái nhà vẫn bỏ trống sau những trận tuyết lớn.',-2,9,{xp:30,coin:47},'Ba quán trọ góp lò than đặt ở chỗ rẽ. Người đưa than được ngủ trong trạm với khách đầu tiên của đêm.',5],
-    ['Chia mạch lửa cho làng và đèo','Ống đá mới giữ được nhiệt dưới lớp tuyết. Bà góa thắp lửa ở trạm, chờ người dưới làng thắp đèn báo bếp đã bén.',9,8,{xp:36,max:8,hp:20},'Dưới kho có thêm một bàn dài. Người đi đèo để đồ khô trên bàn, người ở làng để lại một phần cho chuyến sau.',5]
+    ['Đem đèn xuống kho làng','Hơi ấm từ nền kho thấm qua đệm người bệnh. Trạm đèo đóng tới ngày tan tuyết. Ngươi căng dây xuống kho cho khách muộn lần về.',5,5,{xp:32,hp:24,good:1},'Trên vách kho có hàng móc treo găng. Đôi nào còn ướt thì chủ nó được ngủ thêm một đêm.',3],
+    ['Giữ đèn đèo, thuê người tải than','Đèn đèo sáng trọn mùa. Dân làng đổi công kéo than với đoàn khách qua núi. Sau trận tuyết lớn vẫn còn mấy mái bếp lạnh.',-2,9,{xp:30,coin:47},'Ba quán trọ góp xe chở than. Chuyến đầu dừng trước những nhà đã phải bỏ đi trú rét.',5],
+    ['Chia mạch lửa cho làng và đèo','Ống đá ngậm hơi nóng xuyên tầng tuyết. Bà góa thắp đèn trạm rồi đứng đợi. Dưới làng, từng cửa sổ lần lượt giơ đèn báo bếp đã bén.',9,8,{xp:36,max:8,hp:20},'Kho có thêm một cuộn bấc dài từ làng lên đèo. Trẻ trong trạm tập se từ lúc mới biết tết tóc.',5]
    ]],
   ['Bến đò không có bóng',18,
-   'Ngươi dừng trước nhịp cầu mới, thấy bóng mình ngắn lại dù mặt trời chưa dịch. Người lái đò ném sào chắn đường, bảo ai bước lên đó cũng mất bóng. Ông thú nhận đã nhận tiền chở những chiếc bóng sang bờ bên kia. “Ta thấy thằng con mình trong số ấy.” Ông cúi xuống gỡ nút dây vốn đã tháo xong. Ngươi nhìn mặt nước, nơi một dáng người đang đứng chờ mà không có thuyền.',
+   'Mặt trời chưa nhích mà bóng ngươi đã ngắn mất một bàn chân. Ông lái ném sào ngang cầu. “Lùi lại!” Ông nhận đã lấy tiền chở bóng người qua sông. Đến chuyến vừa rồi mới nhìn kỹ mặt khách. Con trai ông đang đứng giữa dòng đợi đò, nước chảy xuyên qua ngực.',
    [
-    ['Ngồi chung chuyến đò đêm','Người lái giữ tiền công trong một vỏ ốc. Từng đồng có rìa sắc như răng người. Ông sẽ chèo qua nếu được gặp con; dưới gầm đò, có vật vừa gõ vào mũi ba lần.','Ngươi hỏi ngày tháng từng chuyến. Người lái nhớ rõ chuyến có bóng con mình.'],
-    ['Dò chân nhịp cầu mới','Nhịp cầu vừa đặt đè lên dấu chống sào cũ. Dưới đó căng một sợi dây gắn những vật chủ nợ lấy từ hành khách, kể cả chiếc lược của người đã bỏ làng.','Ngươi luồn dây từ chân cầu xuống một cọc cũ để giữ được đường về.']
+    ['Ngồi chung chuyến đò đêm','Ông trút tiền công từ vỏ ốc, đồng nào cũng sắc cứa cả tay. “Cho ta gặp nó, ta chèo tiếp.” Dưới mũi đò có tiếng gõ ba lần.','Ngươi hỏi ngày nhận chuyến đầu. Ông lần từng đồng cho tới khi mắc lại ở một đồng sứt.'],
+    ['Dò chân nhịp cầu mới','Nhịp cầu đè đúng lỗ chống sào. Bên dưới căng dây buộc vật cầm của từng khách nợ. Chiếc lược của người bỏ làng còn mắc tóc.','Ngươi luồn dây qua chân cầu, thử kéo. Hàng chục cái bóng dưới nước cùng quay đầu.']
    ],
    ['Chặn khách ở đầu cầu','Gỡ vật cầm tên người','Cần nhẫn nại dò dây hoặc có đủ linh thảo để soi vật trong nước.'],
-   'Ngươi theo người lái bước xuống bến thấp hơn mặt nước. Trên đầu, cá bơi qua bóng đèn lồng mà không làm ướt tim đèn. Người cho vay chỉ vào các bóng đang đợi, bắt ông chọn con mình hoặc tất cả những người còn lại. “Ta chở họ tới đây.” Ông đặt mái chèo xuống, hai vai sụp hẳn. Chiếc lược mắc trên dây bỗng tách đôi. Ngươi nghe từ bóng người con một tiếng gọi rất nhỏ.',
+   'Bến dưới nước khô đến mức tim đèn vẫn cháy khi cá lướt qua. Chủ nợ đẩy chiếc cân ra. “Một bên con ông. Bên kia tất cả khách ông chở. Chọn đi.” Ông lái đặt chèo xuống. Lược trên dây nứt đôi. Từ bóng người con bật ra một tiếng “Cha” nhỏ đến nỗi ông phải quỳ xuống nghe.',
    [
-    ['Cắt nhịp cầu và thả các bóng','Những chiếc bóng chạy qua nước bằng chân người. Con trai người lái bước lên bờ sau cùng, trả món nợ đầu bằng cách giao lại chiếc lược đã dùng làm tin.',4,8,{xp:39,hp:-5,good:1},'Dân bến dùng gỗ cầu cũ làm ghế chờ. Người lái đò ghi giờ sang sông cho khách đứng ngoài vệt đèn.',4],
-    ['Mua lại quyền qua bến','Người cho vay nhận tiền rồi trả từng bóng tại chỗ cân. Người lái được gặp con và nhận ra cậu đã lấy tên khác ở bờ bên kia.',6,3,{coin:-57,xp:25,mind:1},'Quán cạnh bến thay vỏ ốc đựng tiền bằng hòm có tên người giữ. Người lái gửi thư đầu tiên cho con theo chuyến đò sớm.',3],
-    ['Đưa vật cầm về tay chủ','Ngươi đọc từng cái tên từ vật cầm. Người ở cả hai bờ đồng thanh nhận đồ; nước lấp bến thấp ngay khi chủ nợ mất vật cuối cùng.',9,8,{xp:31,herb:3,good:1},'Chiếc lược gãy nằm sau lưng ghế của người lái. Con trai ông trở về vá mái thuyền vào ngày chiếc ghế vừa được sơn.',5]
+    ['Cắt nhịp cầu và thả các bóng','Nhịp cầu đứt, những cái bóng chạy trên mặt nước bằng chân người. Con ông lên cuối, đặt chiếc lược cầm nợ vào tay cha.',4,8,{xp:39,hp:-5,good:1},'Gỗ cầu thành ghế chờ đò. Hai cha con ngồi đấy gắn từng răng lược bằng nhựa cây.',4],
+    ['Mua lại quyền qua bến','Tiền nặng trĩu đĩa cân. Chủ nợ trả bóng ngay tại chỗ. Ông lái gọi đến khản giọng mới hay ở bờ bên kia con mình đã mang tên khác.',6,3,{coin:-57,xp:25,mind:1},'Quán bến thêm một cái bát. Trước bữa, ông lái đọc thầm tên mới của con cho khỏi nhầm.',3],
+    ['Đưa vật cầm về tay chủ','Ngươi đọc tên trên từng vật, hai bờ gọi nhau đến nhận. Vật cuối rời dây, nước ập xuống lấp bến ngay dưới chân chủ nợ.',9,8,{xp:31,herb:3,good:1},'Chiếc lược gãy được đặt trong hộp ở bến. Ai đến nhận đồ đều kể được một nửa chuyện về nó.',5]
    ]],
   ['Chợ đổi một giấc mơ',34,
-   'Ngươi ghé chợ nổi, hỏi ngày về bến thì không ai nhớ tên ngày trên lịch. Họ trả tiền quầy bằng giấc mơ, đêm xuống dần quên cả mặt người bên cạnh. Bà bán canh đặt trước ngươi bát nước trong, dưới đáy hiện gương mặt cháu gái. Cô bé đứng sát bà kéo tay áo. “Cháu ở đây mà.” Bà vuốt tóc em, gọi nhầm một cái tên khác. Ngươi đặt thìa xuống, chưa thể rời thuyền.',
+   'Chợ nổi bán đủ thứ trừ tờ lịch có tên ngày. Người ta đóng tiền quầy bằng giấc ngủ, bán dần cả những sáng thức dậy cạnh nhau. Bà bán canh soi đáy bát, vuốt mặt đứa cháu hiện trong nước. “Cháu ở đây cơ mà.” Con bé kéo tay bà. Bà quay sang hỏi em ăn mấy bát.',
    [
-    ['Giúp bà tìm giấc mơ gốc','Bà nấu lại món canh cô cháu thích. Khói vẽ ra một đường từ nắp nồi đến thúng người bán vải. Trong thúng có những giấc mơ đã cắt thành từng tấm.','Ngươi tìm được một giấc có nửa gương mặt và ngày tháng còn nguyên.'],
-    ['Đọc đường chỉ trên quầy vải','Giữa các sợi chỉ có những chỗ đứt không đều, như thương hồ cố tình cắt bỏ tên người trả nợ khỏi giấc mơ. Một cuộn vải thô còn giữ nguyên đầu sợi.','Ngươi nhờ người bán hong cuộn vải trước cửa rồi nhận ra người đang giữ tên các con nợ.']
+    ['Giúp bà tìm giấc mơ gốc','Bà nấu món cháu thích. Hơi canh quấn thành sợi, kéo từ nắp nồi tới thúng vải đựng từng mảnh mơ cắt vuông.','Ngươi lần tới mảnh vải còn thơm mùi hành chưng, giữ mép cho bà nhìn.'],
+    ['Đọc đường chỉ trên quầy vải','Đường chỉ đứt nham nhở đúng chỗ phải có tên người trả nợ. Chỉ cuộn vải thô còn nguyên mối đầu.','Ngươi nhờ người giữ hai đầu cuộn, lần từng mối nối dưới ánh đèn chợ.']
    ],
    ['Gọi khách đã đổi mơ về chợ','Se chỉ, nối tên với giấc đã bán','Cần đủ định lực hoặc thảo dược để giữ tên trong lúc thắt nút.'],
-   'Người bán vải mang thúng tới bên mạn thuyền, đặt trước ngươi những mảnh mơ gấp vuông vức. Ông nhận trả lại phần đã cắt nếu chợ giữ cho mình một quầy. Bà bán canh đưa tay chạm vào một mảnh rồi rụt lại, sợ nhận nhầm đời người khác. Cô bé nhấc nắp nồi, gọi đúng tên món canh mẹ từng nấu. “Bà nhớ không?” Hơi nước che mặt bà trong lúc cả chợ chờ câu trả lời.',
+   'Ông bán vải kê thúng lên mạn đò. “Cho tôi giữ quầy, tôi trả phần đã cắt.” Bà cụ thò tay vào, chợt rụt lại. “Nhận nhầm đời người ta thì sao?” Con bé mở nắp nồi, đọc tên món canh mẹ từng nấu. Bà đưa thìa lên nếm. Cả chợ chờ xem bà sẽ gọi ai.',
    [
-    ['Chấm dứt việc đổi giấc mơ','Chợ bỏ một dãy quầy và dùng tiền thuê vải trả lại các giấc tìm được. Bà vẫn gọi nhầm tên cháu vài lần mỗi sớm, rồi nhớ ra trước khi bưng bát canh.',-3,10,{xp:43,mind:1,good:1},'Trên lịch mới có ngày họp riêng cho người đi tìm mộng cũ. Họ ngồi quanh nồi canh đến lúc có chuyện để kể.',8],
-    ['Để quầy lại và đòi trả giấc nguyên','Những người nhận giấc phải tự khai tên. Ông bán vải cắt phần chỉ giữ lại cho họ. Chợ đông thêm, và tên người vay được ghi ở mặt trước cuộn vải.',7,3,{xp:23,coin:48},'Quầy vải bán thêm chỉ thường. Cô bé tự viết một bảng nhỏ chỉ những người đã nhận lại đủ giấc.',2],
-    ['Để cả chợ tự nối từng giấc','Người đã bán gỡ tên khỏi thúng rồi thắt vào sợi mình nhận ra. Ông bán vải cầm đèn cho bà cụ tìm tới đoạn cuối của câu ru.',9,8,{xp:32,mind:1,good:2},'Cô bé ăn canh dưới một dãy đèn mới. Ông bán vải nay nhận sửa áo và gọi tên khách trước khi lấy số đo.',5]
+    ['Chấm dứt việc đổi giấc mơ','Chợ dẹp một dãy quầy, lấy tiền thuê vải chuộc những giấc còn tìm được. Sáng bà vẫn gọi nhầm. Đến lúc bê canh ra đã nhớ đúng tên cháu.',-3,10,{xp:43,mind:1,good:1},'Lịch mới in đủ tên ngày. Bà khoanh riêng hôm đầu tiên nhớ ra tên cháu trước khi nhóm bếp.',8],
+    ['Để quầy lại và đòi trả giấc nguyên','Người nhận đọc tên, ông bán vải cắt chỉ trao tận tay. Quầy lại đông. Tên người vay nằm ngay mặt ngoài cuộn vải, ai ngang qua cũng đọc được.',7,3,{xp:23,coin:48},'Quầy bán thêm bao vải trơn. Người ngại lộ tên phải mua một cái bọc cuộn của mình.',2],
+    ['Để cả chợ tự nối từng giấc','Từng người tháo tên khỏi thúng, buộc vào sợi mình nhận ra. Ông bán vải cầm đèn cho bà lần đến cuối câu ru. Lần này chính bà hát nốt.',9,8,{xp:32,mind:1,good:2},'Cô bé ăn canh được nửa bát đã ngủ gật. Bà bế cháu về, miệng ngân câu hát, bỏ quên cả tiền chợ.',5]
    ]]
  ];
 
@@ -187,8 +187,8 @@ const Tales=(()=>{
   record.stage=2;
   if(source===contacts[i][1])call(i,3);
   wYear(title+' · '+(source?action:fallback),source
-   ? 'Ngươi đã chuẩn bị: '+source+'. Giờ có thể đem việc đã dò rõ ra trước mặt mọi người.'
-   : 'Ngươi dành một mùa thu xếp cho người trong cuộc. Đến ngày hẹn, họ đã có mặt.',
+   ? 'Ngươi ghi vào sổ những gì đã có trong tay. “'+source+'”. Đến lúc mở sổ trước mặt mọi người rồi.'
+   : 'Ngươi đi từng nhà suốt một mùa. Đến hẹn, những người từng tránh mặt nhau đã chịu ngồi chung một bàn.',
    {xp:source?22:19,...effect});
  };
  const finishArc=(i,ending)=>{

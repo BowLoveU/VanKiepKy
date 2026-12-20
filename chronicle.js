@@ -3,11 +3,11 @@
 const Chronicle=(()=>{
  const tales=[
    ['Làng Dâu','Pháp Mạch Chuông Sớm','mảnh chuông',3,'Người Nghe Chuông Dâu','Dư Âm Chuông Cũ','bell25',
-    'Trong vết nứt trên vành đồng, ngươi nghe lại tiếng chày giã dâu. Ba nhịp chày hợp thành một tiếng chuông.'],
+    'Áp tai vào vành đồng nứt, ngươi nghe ba nhịp chày giã dâu nối nhau thành hồi chuông sớm. Thuở trước, đó là tiếng người dưới làng vẫn nghe trước khi lên núi chép kinh.'],
    ['Biển Vong Triều','Hải Ấn Quy Tức','hải ấn',4,'Khách Qua Vong Triều','Hải Ấn Tĩnh Triều','boat',
-    'Bốn hòn đảo cùng in một vệt thủy triều lên mạn thuyền. Đặt tay lên đó, ngươi nhận ra biển cũng có nhịp thở.'],
+    'Mỗi hải ấn giữ một nhịp nước của hòn đảo nơi ngươi tìm thấy nó. Đặt cả bốn lên mạn thuyền, ngươi nghe được quãng biển lặng giữa hai lần triều đổi.'],
    ['Tứ Châu','Địa Mạch Tứ Phương','địa mạch đã vá',4,'Kẻ Khai Mạch Tứ Châu','Địa Đồ Linh Mạch','mountain',
-    'Trải bốn tờ địa đồ lên bàn, ngươi thấy mạch đất nối qua cả những mép giấy đã rách.'],
+    'Ngươi đặt bốn tờ địa đồ lên cùng một bàn. Nét mạch ở Vân Kinh chạy qua mép giấy rách, nối đến rừng trúc, chân lò và bãi đèn trong đầm.'],
    ['Tu tiên tự do','','miền đã ghi địa chí',16,'Lữ Khách Mười Sáu Miền']
  ];
  function progress(r){

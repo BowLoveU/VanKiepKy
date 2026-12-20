@@ -162,3 +162,5 @@ body.play #dlg .event33 button:is(:hover,:focus-visible){border-color:#ffda92}
  @keyframes smEnter{from{opacity:0;translate:0 5px}}
  @keyframes smInk{from{opacity:.1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
 }
+
+.schoolText .gain37,.schoolText .loss37{display:inline-block;white-space:nowrap;font:inherit}.schoolText .gain37{color:#a2dec5}.schoolText .loss37{color:#ffb39e}

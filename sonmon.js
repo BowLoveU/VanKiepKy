@@ -15,30 +15,30 @@ const work = {
 // [tên, tuổi, nghề, cảnh, thoại, lựa chọn A, lựa chọn B, lời mời tái ngộ]
 // Mỗi lựa chọn gồm hành động, kết quả, biến động vật tư, mức thân thiết, uy danh.
 const encounters = {
- bell: ["Tạ Vân Chi",24,"Thợ rèn linh khí","Mưa đá làm nứt chuông trước lễ khai phái. Vân Chi đặt chiếc búa cuối cùng của cha lên đe.","Chuông có thể vá, lời hứa thì phải giữ.",
- ["Góp hai phần vật tư đúc lại chuông","Vân Chi đúc thêm một đôi chuông nhỏ. Chiếc còn lại nằm trên thắt lưng nàng.",-2,2,1],
- ["Gõ ba nhịp vào vành chuông nứt","Âm trầm đục vang tới chân núi. Về sau, đó là hiệu lệnh tập hợp đệ tử.",0,1,2],
- "Nàng mời ngươi cùng đánh hồi chuông đầu trong lễ khai phái kế tiếp."],
- pulse: ["Mộc Thanh Nghi",27,"Y sư du phương","Một đệ tử ngã bệnh giữa đèo. Thanh Nghi đang giữ mạch bằng cả hai tay.","Cứ kể cho ta nghe chuyện dưới núi. Phải giữ cậu ấy tỉnh.",
- ["Mở kho thuốc cứu người","Thanh Nghi ở lại dạy cách nhận ra độc thảo qua mùi nhựa cây.",-1,2,1],
- ["Thay nàng cõng người về trạm xá","Gần sáng, nàng tự tay băng hai bàn chân rớm máu của bạn.",0,1,2],
- "Mùa thuốc mới, nàng chừa một luống bạch chỉ sát cửa sổ và mời bạn cùng gieo."],
- ink: ["Lục Hoài Sương",31,"Thủ thư","Hoài Sương phát hiện một nét mực lạ trong bản tâm pháp sắp truyền cho đệ tử.","Chỉ một nét ngược là chân khí đi nhầm đường.",
- ["Đối chiếu bản khắc trong đêm","Bên đèn sắp cạn, hai người tìm thấy chỗ người chép đã sửa sai.",0,2,1],
- ["Dừng buổi giảng để thử lại từng thức","Đệ tử tránh được tẩu hỏa. Hoài Sương trao bạn chìa khóa thư lâu.",0,1,2],
- "Trong trang cuối bản sách mới, nàng để trống một dòng cho tên người đồng biên soạn."],
- boat: ["Đoàn Nhạn Thu",26,"Sứ giả hòa giải","Nước dâng ở bến Vô Đăng. Hai phái cùng giành chuyến thuyền cuối.","Thắng cuộc cãi vã rồi, ai đưa chúng ta về?",
- ["Đóng bè chở hành lý","Nhạn Thu chèo chuyến cuối cùng cùng bạn. Từ đó bến có thêm một bến bè.",-2,1,3],
- ["Nhường thuyền cho người bị thương","Hai người đốt lửa đợi nước rút. Nàng kể vì sao mình thôi mang kiếm.",0,2,1],
- "Nhạn Thu gửi tấm vé không ghi ngày về và hỏi bạn có muốn cùng nàng qua sông."],
- stone: ["Phan Tố Liên",29,"Người chép sử","Bia khai phái thiếu tên những người đã mở đường lên núi. Tố Liên mang theo một túi đục.","Đá nhớ được bao lâu là do người cầm đục.",
- ["Tìm con cháu thợ mở đường","Tố Liên ghi lại từng cái tên. Khuya ấy hai người ngủ gục bên tập gia phả.",0,2,1],
- ["Dựng bia phụ dưới chân núi","Đệ tử thay nhau khắc chữ. Dân làng mang trà đến suốt ba năm.",-2,1,3],
- "Nàng muốn viết một cuốn du ký riêng, bắt đầu từ nơi hai người từng lạc đường."],
- trail: ["Bùi Chiếu Ảnh",25,"Thợ săn linh thú","Một con hươu mắc bẫy trước cửa hang. Chiếu Ảnh hạ cung khi nghe tiếng hươu con.","Ta săn dấu chân, đâu phải săn kẻ đã chịu thua.",
- ["Che mắt hươu để nàng gỡ bẫy","Hươu mẹ dẫn hai người về khe nước. Nàng đặt tên khe theo màu áo bạn.",0,2,1],
- ["Rào lối mòn rồi tháo hết bẫy","Đệ tử tìm ra cả dây bẫy. Đêm ấy Chiếu Ảnh khắc tặng bạn chiếc còi gỗ.",-1,1,2],
- "Đến mùa hươu thay gạc, nàng rủ bạn trở lại khe nước, lần này để ngắm trăng."]
+ bell: ["Tạ Vân Chi",24,"Thợ rèn linh khí","Mưa đá làm nứt chuông trước lễ khai phái. Vân Chi gõ nhẹ quanh vành, đánh dấu chỗ tiếng đồng đột ngột tắt.","Cha ta dặn, nghe hết tiếng chuông rồi mới nhấc búa. Ngươi đứng bên kia nghe giúp ta.",
+ ["Góp hai phần vật tư đúc lại chuông","Vân Chi đúc thêm hai chuông nhỏ bằng phần đồng còn lại. Nàng thử từng chiếc rồi đưa ngươi chiếc có âm trầm.",-2,2,1],
+ ["Gõ ba nhịp vào vành chuông nứt","Nhịp thứ ba xuống tới chân núi. Khi đệ tử tìm lên, Vân Chi đưa búa cho ngươi gõ lại để họ nhớ hiệu lệnh.",0,1,2],
+ "Trước lễ ở sơn môn, Vân Chi để hai chiếc ghế bên giá chuông. Nàng hỏi ngươi có muốn ngồi lại sau hồi chuông đầu, nghe đến khi tiếng ngân dứt hẳn."],
+ pulse: ["Mộc Thanh Nghi",27,"Y sư du phương","Giữa đèo, một đệ tử lên cơn mê. Thanh Nghi quỳ bên vệ đường giữ mạch, còn hòm thuốc nằm ngoài tầm với.","Gọi tên cậu ấy đi. Hỏi xem xuống núi muốn ăn gì. Ta cần cậu ấy còn sức trả lời.",
+ ["Mở kho thuốc cứu người","Khi người bệnh đã ngủ yên, Thanh Nghi đặt hai cành thuốc cạnh nhau. Nàng bẻ cuống cho ngươi ngửi thứ nhựa đã khiến cậu ấy ngã bệnh.",-1,2,1],
+ ["Thay nàng cõng người về trạm xá","Đến trạm, nàng đợi người bệnh uống xong mới đặt chậu nước xuống trước mặt ngươi. Bấy giờ ngươi mới thấy máu đã thấm qua giày.",0,1,2],
+ "Mùa gieo thuốc, Thanh Nghi giữ một luống bạch chỉ sát cửa sổ. Nàng mang hai chiếc cuốc ra, hỏi ngươi muốn trồng thêm vị gì bên cạnh."],
+ ink: ["Lục Hoài Sương",31,"Thủ thư","Hoài Sương chặn bản tâm pháp ngay trước buổi giảng. Trên trang sắp đem phát, có một nét móc quay về phía gáy sách.","Nhìn nét này. Chép xuôi thì đẹp hơn, nhưng thử dẫn khí theo nó xem chân khí sẽ dồn về đâu.",
+ ["Đối chiếu bản khắc trong đêm","Đèn đã lụi một bấc khi hai người tìm ra chỗ sửa. Hoài Sương ghi cả nét sai bên lề để lần sau ai chép cũng nhận ra.",0,2,1],
+ ["Dừng buổi giảng để thử lại từng thức","Sau khi đệ tử tập lại an toàn, Hoài Sương trao ngươi chìa khóa thư lâu. Nàng muốn lần đọc duyệt sau có đủ hai người.",0,1,2],
+ "Ở cuối bản in mới, Hoài Sương đã đề tên mình. Nàng đẩy nghiên mực sang phía ngươi và giữ ngón tay trên dòng trống ngay bên dưới."],
+ boat: ["Đoàn Nhạn Thu",26,"Sứ giả hòa giải","Nước dâng ở bến Vô Đăng. Người hai phái kéo dây buộc cùng một chiếc thuyền, mỗi bên một đầu.","Buông dây đã. Trên thuyền có mấy chỗ? Ai ở đây cần sang bờ trước?",
+ ["Đóng bè chở hành lý","Hàng lên bè, người lên thuyền. Chuyến cuối chỉ còn bó dây ướt, Nhạn Thu ngồi giữ lái để ngươi có thể thả lỏng tay chèo.",-2,1,3],
+ ["Nhường thuyền cho người bị thương","Hai người hong dây bên lửa. Nhạn Thu kể lần cuối mang kiếm tới một cuộc hòa giải, nàng đã phải dùng chính vỏ kiếm để nẹp chân cho người bị thương.",0,2,1],
+ "Nhạn Thu gửi một tấm vé qua bến Vô Đăng, để trống ngày về. Nàng hỏi lần này ngươi có muốn sang bờ chỉ vì hai người còn chuyện để kể."],
+ stone: ["Phan Tố Liên",29,"Người chép sử","Tố Liên đặt túi đục bên bia khai phái. Nàng lần tay qua một hàng chức tước, rồi chỉ xuống những bậc đá dẫn lên núi.","Tên người khai phái ở cả đây. Tìm giúp ta một người còn nhớ ai đã đục bậc đầu tiên.",
+ ["Tìm con cháu thợ mở đường","Mỗi nhà nhớ một tên. Đến khuya, Tố Liên và ngươi còn ngồi ghép lời kể với gia phả, giữ nguyên cách gọi mà từng nhà đã dặn.",0,2,1],
+ ["Dựng bia phụ dưới chân núi","Đệ tử tập khắc trên đá vụn trước khi chạm vào bia. Hôm dựng bia, dân làng mang trà đến và đọc từng tên cho đám trẻ nghe.",-2,1,3],
+ "Tố Liên mang đến một quyển sổ chưa đề tựa. Nàng muốn cùng ngươi đi lại con đường lên núi, lần này ghi cả tên những người từng chỉ đường."],
+ trail: ["Bùi Chiếu Ảnh",25,"Thợ săn linh thú","Hươu mẹ mắc dây trước cửa hang. Chiếu Ảnh hạ cung khi nghe một tiếng gọi non nớt từ phía khe nước.","Đứng xuôi gió. Để nó nghe tiếng con trước khi nghe tiếng chân mình.",
+ ["Che mắt hươu để nàng gỡ bẫy","Hươu mẹ vừa thoát đã lần về khe nước. Chiếu Ảnh chờ ngươi nhìn thấy hai mẹ con từ xa rồi mới rủ quay về.",0,2,1],
+ ["Rào lối mòn rồi tháo hết bẫy","Đệ tử lần từng sợi dây đến tận khe nước. Tối ấy Chiếu Ảnh gọt một chiếc còi gỗ để lần sau hai người gọi nhau mà khỏi làm động đàn hươu.",-1,1,2],
+ "Mùa hươu thay gạc, Chiếu Ảnh rủ ngươi quay lại khe nước. Nàng đã tìm được một mô đá đủ chỗ cho hai người ngồi đợi trăng lên."]
 };
 // [hệ số sát thương theo công, hồi % máu tối đa, khiên % máu tối đa, chi phí Linh tức, hồi chiêu]
 const moves = {
@@ -372,7 +372,7 @@ function panel(original){
  let head='';
  if(x){
    const advance=control('Qua 1 năm',()=>{
-     Life.year('Sơn môn · '+x.name,'Ngươi trông nom việc trong môn phái.',{});save();render()
+     Life.year('Sơn môn · '+x.name,'Ngươi khép sổ việc cuối năm, để lại một trang trắng cho việc đầu tiên sau hồi chuông sáng.',{});save();render()
    },s.age+1>=Stats.life(),'primary');
    head=banner(x.name,(x.path==='member'?ranks[x.rank]:'Chưởng môn')+' · Năm thứ '+(x.day+1),advance)+
      '<div class="smLedger">'+[['Uy danh',x.rep,'crown'],['Vật tư',x.stock,'bag'],['Lòng tin',x.trust,'pair']].map(([l,n,k])=>'<div>'+icon(k)+'<span>'+l+'</span><b>'+n+'</b></div>').join('')+'</div>';

@@ -45,12 +45,12 @@ const Dao=(()=>{
    return 'Nhận '+names[i]+' (Công pháp, hệ '+element(i)+'). Mở Công pháp sở hữu để học.'
  }
  const offers=[
-  ['Người giữ cổng','Trong màn mưa, một dòng chữ lơ lửng bên cổng thành. “Hãy cho ta xem sức mạnh của thân xác mới. Trên đài diễn võ có kẻ đang chờ.”','Thắng trận, kể cả Diễn võ',1,4],
-  ['Mảnh bản đồ lỗi','Một con đường chưa từng có trên địa đồ kéo dài từ chân ngươi. Mỗi lần đi qua, một đoạn ký ức lại hiện về.','Du ngoạn giang hồ',3,6],
-  ['Tín hiệu trong gương','Bóng trong gương chậm hơn ngươi một nhịp. Hãy rèn thân tâm để hai người lại cùng bước.','Rèn sáu chỉ số, chọn bất kỳ',2,5],
-  ['Tiếng chuông ngược','Chiếc đồng hồ bắt đầu đếm ngược. Chỉ có tiếng lật trang bí kíp khiến kim giây khựng lại.','Chuyên tu công pháp',2,5],
-  ['Cửa ải vô danh','Hai người canh cửa đứng quay lưng vào nhau. Đánh bại cả hai, ngươi sẽ biết ai đã gửi tín hiệu đầu tiên.','Thắng trận, kể cả Diễn võ',2,5],
-  ['Dấu chân ngoài cõi','Cái bóng của ngươi vụt chạy qua rừng. Bắt kịp nó trước khi ký ức cuối cùng về quê nhà tan biến.','Du ngoạn giang hồ',4,7]
+  ['Người giữ cổng','Mưa xoá sạch chữ trên cổng thành. Riêng một hàng mực còn lơ lửng giữa trời. “Thân xác mới này có theo kịp ý ngươi chăng? Lên đài diễn võ thử một trận. Ta đợi.”','Thắng trận, kể cả Diễn võ',1,4],
+  ['Mảnh bản đồ lỗi','Từ vết rách trên địa đồ, một con đường mảnh như sợi chỉ tuột xuống chân ngươi. Qua mỗi khúc quanh, ngươi lại nhớ thêm một quãng đường từng đi ở quê nhà.','Du ngoạn giang hồ',3,6],
+  ['Tín hiệu trong gương','Ngươi đã hạ tay mà bóng trong gương còn siết chặt nắm đấm. “Chậm một nhịp thôi mà suýt lạc mất nhau đấy. Cùng luyện lại nhé?” Lần này, nó đợi ngươi gật đầu.','Rèn sáu chỉ số, chọn bất kỳ',2,5],
+  ['Tiếng chuông ngược','Chuông đồng hồ vừa điểm, kim giây bỗng chạy ngược. Ngươi cuống quýt giở bí kíp tìm cách ngăn lại. Lạ thay, cứ mỗi lần giấy sột soạt, đầu kim lại đứng yên trong chốc lát.','Chuyên tu công pháp',2,5],
+  ['Cửa ải vô danh','Hai người gác ải đứng tựa lưng nhau. Một người hỏi “Còn nhớ hàng chữ trong mưa chứ?” Người kia rút kiếm. “Thắng được cả hai chúng ta rồi hẵng hỏi ai viết.”','Thắng trận, kể cả Diễn võ',2,5],
+  ['Dấu chân ngoài cõi','Bóng ngươi bỗng vượt lên trước, chạy vào rừng. Đến chỗ rẽ, nó ngoái lại giục “Nhanh lên!” Ngươi vẫn nhớ lối ấy dẫn về nhà, nhưng đã quên màu cánh cửa.','Du ngoạn giang hồ',4,7]
  ];
  function init(){
    if(s.dao){
@@ -82,7 +82,7 @@ const Dao=(()=>{
    const n=amount(i,b);
    return ['Đòn đánh đầu tiên ×'+n,'Giảm '+n+'% sát thương nhận vào (công pháp và thế ngũ hành giảm tối đa 60%)','Hồi '+n+' máu sau mỗi lượt địch','Tuyệt kỹ thêm '+n+'% sát thương','Nếu tấn công ở lượt ra tay chẵn, gây thêm '+n+' sát thương','Hút máu bằng '+n+'% sát thương đòn đánh',
      'Mỗi lượt thứ ba, đòn đánh mạnh thêm '+n+'%','Khi còn nửa máu trở xuống, tăng '+n+'% sát thương',
-     'Khi địch còn nửa máu trở xuống, tăng '+n+'% sát thương','Đòn đầu cộng '+n+' sát thương',
+     'Khi địch còn nửa máu trở xuống, tăng '+n+'% sát thương','Đòn đầu cộng '+n+' sát thương'+(i===18?'. Mỗi đòn trúng có 50% gây Cháy. Hai đòn trúng tiếp theo mỗi đòn thêm 8 sát thương. Kích hoạt lại sẽ làm mới thời hạn.':''),
      'Đánh thường thêm '+n+'% sát thương','Từ đòn thứ hai, sát thương tăng '+n+'%'][kind(i)]
  }
  const ready=b=>b.r<4&&b.x>=goal[b.r]*3;
@@ -278,14 +278,59 @@ const Dao=(()=>{
  }
  const canStudy=()=>active().some(j=>s.dao.books[j].r<4&&!ready(s.dao.books[j]))||here()&&s.dao.sys.busy&&s.dao.sys.id===3;
  // A personal seal for each manual. Colours follow the elemental stance.
- const emblems=[
-   '<path d="M40 72L76 27L94 16L88 37L49 79Z M30 63L58 88 M42 77L28 92 M21 90L30 99 M47 71L87 26"/><path d="M15 58Q36 38 60 34M60 73Q86 64 101 42" fill="none"/>',
-   '<path d="M28 78C48 53 25 28 60 28S72 53 92 78L98 85H22Z M51 28V25A9 9 0 0 1 69 25V28 M47 85Q60 107 73 85 M34 69H86M39 45H81"/><path d="M60 48L68 57L60 66L52 57Z M24 44Q15 55 21 66 M96 44Q105 55 99 66" fill="none"/>',
-   '<path d="M60 93Q60 49 92 27 M58 76C44 42 23 61 16 44Q20 81 58 76Z M62 63Q52 20 101 18Q100 61 62 63Z M60 93Q73 69 101 72Q91 95 60 93Z"/><path d="M31 58L58 76M62 62L86 33M39 93H80" fill="none"/>',
-   '<path d="M73 15L28 68H55L43 106L92 51H65Z"/><path d="M41 29Q13 41 16 74M79 91Q109 77 104 47M33 22Q9 35 8 54M88 98Q105 90 112 70" fill="none"/>',
-   '<path d="M12 81Q30 76 45 45C58 19 89 25 96 51Q82 40 74 53Q63 74 91 76L106 76Q77 101 42 89Q23 82 12 81Z"/><path d="M25 82Q45 79 55 53Q61 38 75 38M38 83Q52 84 61 69Q68 80 79 82M33 39L37 32 M22 58L25 52" fill="none"/>',
-   '<path d="M78 20A41 41 0 1 0 100 70A36 36 0 0 1 78 20Z"/><path d="M71 47C64 57 58 63 58 69A13 13 0 0 0 84 69C84 63 78 57 71 47Z M94 31V47M86 39H102"/>'
+ // Brush paths follow the permanent manual IDs, in a 120 × 120 square.
+ const strokes=[
+ 'M30 91L83 19 76 48 41 78M29 59L62 86M72 64L95 36',
+ 'M26 80Q40 77 39 40L60 22 81 40Q80 77 94 80H26M49 91Q60 100 71 91M60 43V67',
+ 'M52 99Q48 58 76 33M58 67Q24 62 24 38Q48 38 58 67M67 49Q64 22 95 21Q92 48 67 49M56 85L81 70',
+ 'M69 15L34 61H57L48 103 90 48H67ZM32 34L19 53M86 85L100 64',
+ 'M19 74Q46 27 81 39Q105 48 89 63Q72 73 69 53M91 82Q59 100 35 73L52 66M44 30L62 21',
+ 'M74 20C16 18 16 105 91 88Q49 75 74 20M82 43Q62 71 82 68T82 43',
+ 'M21 77H96M40 95H80M61 78V23L43 38M59 52C29 31 15 68 37 62M65 42Q100 16 89 57L76 54',
+ 'M43 21L64 36 51 50M24 63Q51 36 78 60L92 47M79 71Q68 88 38 97L52 73',
+ 'M59 17Q74 35 58 57Q40 50 48 38M29 57Q60 90 91 57M60 74V91M41 96H79',
+ 'M77 17L45 66 65 56 34 101M46 29L24 63M95 48L68 91',
+ 'M65 20C18 37 28 94 79 94Q38 67 65 20M69 74Q61 40 94 33Q97 58 69 74',
+ 'M23 78L41 41 51 55 63 21 97 78ZM62 51V94M39 94H85',
+ 'M41 24H79M29 42H53M67 42H91M19 60H101M36 82L60 60 84 82M60 75V100',
+ 'M60 98L42 73 47 45 27 39 23 24M47 45L44 19M60 98L78 73 73 45 93 39 97 24M73 45L76 19M52 62H68',
+ 'M59 99L61 40 43 24M61 56Q35 80 22 45Q30 25 61 56Q85 18 97 46Q91 79 61 56M58 36L71 19',
+ 'M26 36L53 23 44 66Q43 96 75 90Q99 78 77 59L56 66M65 30L92 42',
+ 'M22 63Q36 41 50 63T78 63T99 61M60 20V94M34 36L46 46M87 36L74 46M39 81L60 98 81 81',
+ 'M60 93C-6 41 41 17 60 49C79 17 126 41 60 93M60 49V72M50 20L60 30 70 20',
+ 'M58 89C27 75 63 60 65 44L63 12M53 25C47 43 22 53 41 62M78 37C76 63 105 77 48 106M61 74L66 69 70 74 65 79Z',
+ 'M28 56Q61 6 92 56M21 61H99M35 72Q60 111 85 72M60 36V84',
+ 'M25 40Q63 54 85 24L78 48 96 58Q66 65 49 92L44 72 23 69M61 55L53 65',
+ 'M61 20L86 54 61 91 35 54ZM62 40Q37 62 67 69L76 56M46 92L60 101 74 92',
+ 'M22 78Q35 57 56 72T97 65M49 59Q24 49 55 30L62 17Q82 41 64 58M40 91L70 92 82 84',
+ 'M61 18L32 73 61 61 88 72 61 18V95M26 84Q54 108 92 80',
+ 'M21 44Q41 19 60 43T99 42M21 65Q41 40 60 64T99 63M29 86Q45 68 61 86T91 85',
+ 'M60 95L55 53 68 24 83 21M56 53L21 31 36 63 56 71M56 71L94 39 84 69 68 77',
+ 'M35 29L86 50 43 72 76 87M54 18L28 49M92 68L63 99',
+ 'M33 27L60 43 87 27M60 43V99M22 59L33 81 60 99 87 81 98 59M44 56H76',
+ 'M25 76C20 41 89 83 82 38L67 24 52 38 69 42M84 70Q78 95 39 92L49 80',
+ 'M42 96L66 21M40 45L73 51M32 67L64 73M58 48Q88 17 92 38Q88 56 58 48',
+ 'M24 31L48 46 33 77 56 97M96 31L72 46 87 77 64 97M68 18L51 58H66L53 79',
+ 'M60 17L71 45 98 60 71 72 60 102 49 72 22 60 49 45ZM60 46L67 60 60 71 53 60Z',
+ 'M60 100L45 38 60 16 75 38ZM27 53L60 71 93 53M23 68L39 80M97 68L81 80',
+ 'M28 87V43L60 21 92 43V87M43 87V49H77V87M21 95H99',
+ 'M60 21L99 60 60 99 21 60ZM40 60H80M60 40V80M34 33H45M75 87H86',
+ 'M24 81Q81 86 75 19Q116 88 24 81M34 56L49 39 59 53M47 95L78 91',
+ 'M57 57Q12 57 32 28Q53 18 57 57Q74 13 92 40Q97 61 57 57Q95 82 66 96Q42 91 57 57L25 82',
+ 'M30 37L60 20 91 45 80 76 52 85 39 62 56 42 72 55 61 67M26 55L29 81 53 100',
+ 'M21 77Q34 71 41 40L58 21 56 47 81 39 70 62 95 61Q87 92 44 97L62 77',
+ 'M19 76L43 37 53 57 65 25 99 76H71M61 52L49 78 62 75 52 103',
+ 'M22 42Q57 20 86 37L50 59H74L36 96M40 22L61 22M73 83L94 61',
+ 'M60 99V51M60 77Q31 77 20 49Q45 41 60 77Q75 41 100 49Q89 77 60 77M60 51Q38 29 60 16Q82 29 60 51',
+ 'M89 38Q48 1 28 53Q18 93 74 98Q43 79 57 50M79 49L67 73 82 80 93 67Z',
+ 'M28 28Q60 45 92 28L85 76 60 98 35 76ZM46 51H74M60 52V74L73 64',
+ 'M60 60C12 3 7 95 60 60S110 117 60 60M60 17V42M60 78V103',
+ 'M58 99L59 21M42 34L76 33M40 61L78 57M59 79L91 62 85 81 59 88M58 53L24 32 30 52Z',
+ 'M61 17L52 57 60 101 68 57ZM19 60L46 73M101 60L74 73M35 41L23 31M85 41L97 31',
+ 'M61 21L30 47 42 77H80L92 47ZM61 41Q43 65 61 67Q79 65 61 41M60 78Q62 102 40 94'
  ];
+ const seal=i=>`<path d="${strokes[i]}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const color=i=>['#ffbf32','#29ec84','#26bfff','#ff291c','#e4914a'][elements[i]];
  function sealArt(i,b){
    return `<div class="seal28">
      <h3>${names[i]}</h3>
@@ -293,7 +338,7 @@ const Dao=(()=>{
        <svg viewBox="0 0 120 120" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" fill-opacity=".2">
          <circle cx="60" cy="60" r="58" stroke-width=".8" fill="none" opacity=".38"/>
          <circle cx="60" cy="60" r="54" stroke-width="2" stroke-dasharray=".1 6" opacity=".6" fill="none"/>
-         ${emblems[kind(i)%6]}
+         ${seal(i)}
        </svg>
        <i></i><i></i><i></i><i></i><i></i>
      </div>
@@ -311,7 +356,7 @@ const Dao=(()=>{
      <section class="folio28 element28-${elements[i]}">
        ${sealArt(i,b)}
        <div class="facts28">
-         <div class="spread"><b>${main?Glossary.mark('main','Tu chính'):Glossary.mark('side','Tu phụ')} · ${Glossary.grade(b.g)}</b>${btn('bookElements:'+i,'Hệ '+element(i),'leaf')}</div>
+         <div class="spread"><b>${Glossary.group([main?'main':'side','grade'+b.g],(main?'Tu chính':'Tu phụ')+' · '+Dao.grades[b.g]+' phẩm')}</b>${btn('bookElements:'+i,'Hệ '+element(i),'leaf')}</div>
          <strong>${detail(i,b)}</strong>
          ${max?'<b>Đã đạt Tông sư</b>':meter('Kinh nghiệm',Math.floor(b.x*m/3),goal[b.r]*m)}
          <small>Giới hạn · ${Birth.realm(s.path,caps[b.g])} (${caps[b.g]+1}/7) · ${m===3?'Song tu':'Đơn tu'} · ${s.coin} linh thạch</small>
@@ -329,7 +374,7 @@ const Dao=(()=>{
  }
  const eligible=()=>[2,5].every(k=>Stats.values()[k]-Gear.mods()[k]>=19);
 
- const vs=b=>Gear.duel(b);
+
  function defense(){
    const v=s.dao.main<0?1:1+stance[elements[s.dao.main]][4]/100;
    return Math.max(.4,active().reduce((m,i)=>kind(i)===1?m*(1-amount(i,s.dao.books[i])/100):m,v))
@@ -340,7 +385,7 @@ const Dao=(()=>{
  const regenName=()=>active().filter(i=>kind(i)===2).map(i=>names[i]).join(' & ')||names[s.dao.main];
  function combat(b,i,m,hit,factor){
    const turn=Clash.state(b).hero;
-   const notes=m.notes=[],weapon=vs(b),strike=i!==3&&hit>0;
+   const notes=m.notes=[],pairs=Gear.duels(b),strike=i!==3&&hit>0;
    for(const j of active()){
      const n=amount(j,s.dao.books[j]),k=kind(j);let used=true;
      if(k===0&&strike&&!b.firstDao)hit=Math.floor(hit*n);
@@ -350,7 +395,7 @@ const Dao=(()=>{
      else if(k===9&&strike&&!b.firstDao)hit+=n;
      else if(strike&&(k===6&&turn%3===2||k===7&&2*s.hp<=s.max||k===8&&2*b.hp<=b.max||k===10&&i===0||k===11&&b.firstDao))hit+=Math.floor(hit*n/100);
      else used=false;
-     if(used)notes.push('Công pháp '+names[j])
+     if(used){(m.seals??=[]).push(j);notes.push('Công pháp '+names[j])}
    }
    if(s.dao.main>=0){
      const e=elements[s.dao.main], [,,,attack]=stance[e];
@@ -358,18 +403,20 @@ const Dao=(()=>{
      
    }
    if(strike)b.firstDao=true;
-   if(weapon.edge===1)hit=Math.floor(hit*1.2);
+   // The attack bonus belongs to the character. Only the matching item is silenced.
+   if(pairs.some(w=>w.edge===1))hit=Math.floor(hit*1.2);
+   m.assists=[];
    if(turn%3===0){
-     if(weapon.id>=0&&weapon.edge!==-1){
-       const {element,power,title}=weapon;
-       if(element===0)hit+=power;
-       if(element===1)factor*=.4;
-       if(element===2)apply({hp:power});
-       notes.push((Gear.items[weapon.id][1]===6?'Pháp bảo ':'Pháp khí ')+title)
+     for(const w of pairs){
+       if(w.id<0||w.edge===-1)continue;
+       const a={w,heal:0};
+       if(w.element===1)factor*=.4;
+       if(w.element===2){
+         const before=s.hp;apply({hp:w.power});a.heal=s.hp-before
+       }
+       m.assists.push(a)
      }
-     if(weapon.edge!==1&&weapon.enemy===1){
-       hit=Math.floor(hit*.8);notes.push('Pháp khí '+weapon.foe+' của địch giảm 20% sát thương')
-     }
+     m.ward=pairs.find(w=>w.edge!==1&&w.enemy===1)
    }
    return [hit,factor]
  }
@@ -450,6 +497,6 @@ const Dao=(()=>{
    if(id==='bookPay'&&returnRaise)inspect(i);
    return true
  }
- return {grades,caps,ranks,haloGoal,defense,regen,regenName,go,init,year,valid,artIndex:i=>kind(i)%6,preview:i=>element(i)+' · '+detail(i,{g:0,r:0}),owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
+ return {reactive:k=>active().filter(i=>kind(i)===k),seal,color,grades,caps,ranks,haloGoal,defense,regen,regenName,go,init,year,valid,artIndex:i=>kind(i)%6,preview:i=>element(i)+' · '+detail(i,{g:0,r:0}),owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
 })();
 

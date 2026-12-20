@@ -1,23 +1,23 @@
 'use strict';
 const wMode=()=>s?.campaign===2;
 const provinces=[
- ['Vân Kinh','Dọc kênh Ngọc có chín cây cầu. Chợ trên cầu mở từ khi đèn chưa tắt.','Hộ tống thêm 17 linh thạch'],
- ['Trúc Hải','Gió qua rừng trúc nghe như tiếng người lật sách. Mùa này hạc trắng đã về.','Hái thêm 4 sen'],
- ['Lò Thiên Sơn','Xa dãy lò rực lửa mười dặm, tuyết vẫn rơi trên những con đường mòn.','Khai thác thêm 4 quặng'],
- ['Đầm Mộng','Trên mặt nước phẳng, bóng một con rồng bơi ngang những vì sao.','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm)']
+ ['Vân Kinh','Lúc cầu thứ nhất trên kênh Ngọc vừa lên đèn, cầu thứ chín đã dọn chợ. Người bán giấy đi ngược dòng, rao bản đồ cho khách lạc đường.','Hộ tống thêm 17 linh thạch'],
+ ['Trúc Hải','Gió lật từng tầng lá trúc. Giữa tiếng xào xạc như ai giở sách, hạc trắng đáp xuống thửa ruộng còn in dấu chân người gieo mạ.','Hái thêm 4 sen'],
+ ['Lò Thiên Sơn','Tuyết rơi cách dãy lò mười dặm đã lẫn bụi than. Dọc đường đèo, trẻ con áp tai lên đá, thi xem ai nghe tiếng búa trước.','Khai thác thêm 4 quặng'],
+ ['Đầm Mộng','Đêm quang, người chèo đò lấy sao dưới nước làm mốc. Gặp đêm rồng bơi ngang, cả một chòm sao dạt sang bờ bên kia.','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm)']
 ];
 const weathers=[['Thái bình','Giá hàng ổn định.'],['Linh triều','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm).'],['Xuân muộn','Thu hái thêm 3 sen.'],['Chợ phiên','Hộ tống thêm 20 linh thạch.'],['Nứt núi','Thu hái thêm 3 quặng.'],['Hàn thực','Giá sen tăng. Địch đánh mạnh hơn 10%.']];
 const worldEnd=[
- ['Một mái nhà sáng đèn','Đêm tuyết rơi, người trong nhà gọi ngươi trở vào ăn. Ngươi treo tấm áo giang hồ sau cửa. Năm sau, có kẻ tìm đến hỏi đường thành tiên. Ngươi đưa họ một chiếc ghế và bát canh nóng.','Có đạo lữ hoặc người thừa kế'],
- ['Chưởng môn đời cuối','Ngươi tháo tấm biển cấm người ngoài sơn môn. Đám trẻ trong vùng chạy thẳng vào thư các, nơi một đời ngươi từng phải quỳ ba ngày mới được bước chân qua.','Đạt chức chưởng môn'],
- ['Người vá địa mạch','Bốn nơi cùng gửi tới một nắm đất. Đặt cạnh nhau, bốn nắm đất tỏa mùi thơm sau mưa. Bản đồ trước mặt ngươi không còn một vết đứt nào.','Bốn vùng phồn thịnh, mỗi vùng đạt 65'],
- ['Thư sinh của muôn nhà','Các bản chép tay từ bốn châu trở về, mỗi bản kể một chuyện khác nhau về ngươi. Ngươi đóng chúng thành sách, để trống trang cuối cho người đọc.','Hoàn tất 6 chuỗi kỳ ngộ'],
- ['Thương lộ không thuế','Ngày từ giã thương hội, ngươi mua lại mọi trạm thu phí. Sáng hôm sau, chẳng ai hiểu vì sao cái giá một bát cháo lại vừa túi tiền cả người kéo xe.','Giao 6 chuyến hàng, giữ 520 linh thạch'],
- ['Thiên ngoại hữu thiên','Lên tới đầu kia lôi kiếp, ngươi bắt gặp một lão nông đang dựng lại giàn mướp vừa bị sét đánh gãy. Ngươi vén tay áo giúp ông. Hôm ấy là ngày đầu ngươi làm tiên.','Đạt cảnh giới thứ 7 và thắng lôi kiếp'],
- ['Vạn cổ cô vương','Ngai đá còn ấm khi ngươi đặt tay lên. Từ đây mọi con đường đều phải đi qua tên ngươi. Thứ duy nhất ngươi không ra lệnh được là lòng người.','Công đức ≤ −5, thắng 6 trận'],
- ['Lời đáp của bốn mùa','Đứa trẻ đến gõ cửa mang cả chiếc chuông làng và một mảnh hải đồ. Lần này ngươi đã biết đặt chúng vào đâu. Bốn mạch đất cùng đập một nhịp. Một người từng khuất sau màn sương bước ra, gọi đúng tên ngươi.','Đã sống kiếp trước, khôi phục 4 mạch, có 2 tri kỷ và 8 công đức'],
- ['Cây cầu của phàm nhân','Không ai nhớ người đầu tiên bắc cây cầu trúc qua kênh. Họ chỉ biết cây cầu chưa bao giờ gãy. Mỗi năm, lại có một người qua đường tự nguyện thay một đốt già.','Sống tới lúc cuối đời hoặc chọn quy ẩn'],
- ['Giữa chợ có ngôi sao','Sáu món pháp khí được gắn lên một vòng gỗ quay trước sân. Khi gió nổi, trong vòng gỗ ấy hiện lên cả bầu trời. Bao nhiêu người đã chen nhau đến xem buổi tối đầu tiên không có mây.','Rèn đủ 6 pháp khí, tu vi đạt Hóa Thần']
+ ['Một mái nhà sáng đèn','Đêm tuyết, ngươi vừa giơ tay định gõ, người nhà đã kéo cửa. “Biết ngay tiếng chân mà. Vào ăn đi.” Áo giang hồ treo sau cửa từ dạo ấy. Có khách đường xa hỏi phép trường sinh, ngươi lại nhích ghế, xới thêm một bát.','Có đạo lữ hoặc người thừa kế'],
+ ['Chưởng môn đời cuối','Ngươi dùng quyền chưởng môn lần cuối, hạ biển cấm người ngoài. Đám trẻ ùa vào thư các, kéo tấm biển làm cầu trượt trên chính bậc đá ngươi từng quỳ suốt ba ngày. Trưởng lão chạy theo. Ông sợ chúng trượt phải đinh.','Đạt chức chưởng môn'],
+ ['Người vá địa mạch','Bốn gói đất gửi về cùng ngày. Ngươi đổ chúng vào kẽ nứt trên địa đồ, tưới nốt chén trà nguội. Một mầm cỏ xuyên qua giấy. Từ bốn châu, tin giếng đầy, lò đỏ, đồng xanh theo nhau về tới tận mùa gặt.','Bốn vùng phồn thịnh, mỗi vùng đạt 65'],
+ ['Thư sinh của muôn nhà','Sáu bản chép gửi về kể sáu chuyện, chẳng ai chịu nhận bản kia chép đúng. Ngươi giữ cả những dòng cãi nhau ngoài lề. Sách vừa đóng xong, bà bán giấy mang bút đến. “Dịch ra cho ta thêm một chuyện.”','Hoàn tất 6 chuỗi kỳ ngộ'],
+ ['Thương lộ không thuế','Ngươi mua hết trạm thu phí, đem thanh chắn đường chẻ làm củi cho quán cháo. Người kéo xe gọi một bát như thường lệ. Chủ quán trả lại nửa tiền. Anh đếm đi đếm lại rồi gọi thêm một bát cho con.','Giao 6 chuyến hàng, giữ 520 linh thạch'],
+ ['Thiên ngoại hữu thiên','Vượt hết tầng sét, ngươi nghe tiếng mắng. “Ai vừa đánh gãy giàn mướp nhà ta?” Ngươi xắn áo dựng lại giàn cho ông lão. Chiều ấy trên thiên giới, vị tiên mới đắc đạo lĩnh tiền công bằng hai quả mướp.','Đạt cảnh giới thứ 7 và thắng lôi kiếp'],
+ ['Vạn cổ cô vương','Ngươi bắt mọi con đường đi qua ngai đá. Mỗi sáng, cả thiên hạ quỳ xin lối. Một đêm ngươi cải trang đi gõ cửa, muốn nghe thử người đời kể gì về vua. Nhà nào cũng thuộc lệnh giới nghiêm ngươi ban.','Công đức ≤ −5, thắng 6 trận'],
+ ['Lời đáp của bốn mùa','Hai tiếng liền, một tiếng thưa. Đứa trẻ ngoài cửa ôm chuông Làng Dâu bọc trong hải đồ. Ngươi trải giấy lên bốn mạch đất đã liền, đặt chuông vào chỗ biển còn để trắng. Từ đầu kia con đường, có người gọi tên ngươi. Lần này ngươi kịp mở cửa trước tiếng gõ thứ ba.','Đã sống kiếp trước, khôi phục 4 mạch, có 2 tri kỷ và 8 công đức'],
+ ['Cây cầu của phàm nhân','Ngươi thay một đốt trúc mục trên cầu rồi về nghỉ. Năm sau có người khác thay đốt kế. Đến khi đốt cuối cùng do tay ngươi buộc đã thôi kẽo kẹt, trẻ con vẫn chạy qua cây cầu ấy mỗi sáng đi học.','Sống tới lúc cuối đời hoặc chọn quy ẩn'],
+ ['Giữa chợ có ngôi sao','Sáu pháp khí ghép vào guồng gỗ giữa chợ. Gió lên, cả trời sao quay dưới mái hiên. Bà cụ bán rau nắm tay ngươi kéo xuống thấp một chút. “Cho người ngồi xe cũng thấy với.” Ngươi cúi xuống, thấy ngôi sao đầu tiên trong mắt bà.','Rèn đủ 6 pháp khí, tu vi đạt Hóa Thần']
 ];
 ends.push(...worldEnd.map(x=>x.slice(0,2)));
 const wId=()=>s.w;
@@ -42,10 +42,10 @@ function wYear(title,body,e={}){
  w.area='main';year(title,body,e2,(pass.coin||0)+9*art(5)+5*w.estate[0]);
  if(!alive())return;
  const result=s.log[0];
- if(w.cargo&&--w.cargo.left<=0){log('Trễ hẹn','Khách đã lên chuyến khác. Ngươi mất tiền đặt cọc.');w.cargo=null}
+ if(w.cargo&&--w.cargo.left<=0){log('Trễ hẹn','Khách đã xuống thuyền khác. Chủ bến gạch tên ngươi, giữ lại tiền đặt cọc.');w.cargo=null}
  w.sales=0;w.weather=wRoll(6);
  const i=wRoll(4);w.region[i]+=w.weather===5?-5:w.weather===4?-2:2;
- if(s.age%4===0){let j=wRoll(4);w.region[j]-=7;log('Dân tình · '+provinces[j][0],['Giá gạo tăng. Các lều cháo bên sông đã hết gạo.','Nước suối cạn. Hạc trắng bay sang bờ khác.','Tuyết lấp lối vận chuyển. Các xưởng phải ngừng lò.','Sương che lối. Thuyền hàng bỏ neo giữa đầm.'][j]+' Phồn thịnh −7.')}
+ if(s.age%4===0){let j=wRoll(4);w.region[j]-=7;log('Dân tình · '+provinces[j][0],['Bà hàng cháo úp nồi. Tiền mua cả đấu hôm qua nay chỉ đủ một bơ gạo.','Đáy suối phơi trắng. Đôi hạc tha từng cọng rơm sang bờ khác làm tổ.','Xe than mắc trong tuyết. Lò cuối cùng vừa tắt, thợ đã chia nhau nhặt củi.','Sương dày đến nỗi đứng mũi chẳng thấy lái. Thuyền hàng đành thả neo giữa đầm.'][j]+' Phồn thịnh −7.')}
  wAdjust();Folk.tick();Guild.tick();Tales.tick();wAdjust();
  const changes=w.region.map((n,i)=>n-region[i]).filter(n=>n!==0);w.news=s.log.filter(x=>x!==result&&x.age===s.age).slice(0,4).map(x=>x.title);
  if(s.log[0]!==result){const idx=s.log.indexOf(result);if(idx>=0){s.log.splice(idx,1);s.log.unshift(result)}}
@@ -68,14 +68,14 @@ function wVictory(b){
  const owner=b.tag.split(':')[0];if(['guild','tales','folk'].includes(owner)){({guild:Guild,tales:Tales,folk:Folk})[owner].win(b.tag);return}
  if(b.tag==='climb'){
   w.tower++;const i=w.tower;
-  wYear('Vượt tầng '+i,'Trên đá hiện một dòng chữ. “'+['Đi một bước, đừng hỏi núi cao bao nhiêu.','Đứng yên cũng là một lựa chọn.','Ta đã đợi ngươi từ ngày tuyết đầu tiên.','Người thắng có quyền mở cửa.','Dưới chân ngươi là mây.','Có ai ở nhà chờ ngươi không?','Ta đã quên mình canh giữ thứ gì.','Cánh cửa cuối cùng không có khóa.','Thì ra ngươi tới đây để mở cửa cho ta.'][i-1]+'”',{atk:i%3===0?4:1,xp:40+5*i,coin:38+4*i,ore:3,herb:2});return
+  wYear('Vượt tầng '+i,'Trên đá hiện một dòng chữ. “'+['Ta khắc dòng này để người đến sau biết đã có kẻ lên tới đây.','Ta ngồi chờ một người. Tuyết vừa rơi.','Dấu chân ta ở tầng dưới lấp cả rồi.','Ai thắng được ta thì cứ đẩy cửa.','Mây đã ngập đến thềm. Dưới ấy còn nhà chứ?','Có người chờ ngươi về không?','Lạ thật. Ta quên mất mình giữ cửa cho ai.','Ngươi thử đẩy từ phía ấy xem. Bên ta chẳng có then cài.','Hóa ra bấy lâu người bị nhốt là ta. Đa tạ ngươi mở cửa.'][i-1]+'”',{atk:i%3===0?4:1,xp:40+5*i,coin:38+4*i,ore:3,herb:2});return
  }
  if(b.tag==='node'){wRestore();return}
- wYear('Khuất phục '+b.name,'Người trong trấn đem trà đến tạ ơn.',{xp:32,coin:42,ore:2});
+ wYear('Khuất phục '+b.name,'Trà tạ ơn chuyền từ tay này sang tay khác. Đến lượt ngươi uống chỉ còn một ngụm, vẫn nóng.',{xp:32,coin:42,ore:2});
 }
 function wRestore(){
  const w=s.w,a=s.land;w.sites[a]=1;w.region[a]+=16;w.renown+=7;Guild.credit(3);
- wYear('Địa mạch · '+provinces[a][0],['Mực chảy qua các rãnh đá. Hàng nghìn cái tên hiện ra dưới cầu.','Bụi trúc đầu tiên thở ra một đám mây nhỏ.','Trái tim dưới núi đập đều. Cả dãy lò tắt lửa trong một nhịp.','Mặt đầm phẳng lại. Rồng cúi đầu chào cái bóng dưới nước.'][a],{xp:58,good:2})
+ wYear('Địa mạch · '+provinces[a][0],['Mực chạy đầy rãnh cầu. Tên những người gánh đá xây cầu hiện lên ngay dưới bước chân con cháu.','Một đốt trúc huýt gió. Rồi cả rừng phả ra mùi mưa đầu hạ.','Dưới núi, tim đất đập trở lại. Lửa các lò cùng cúi rạp một nhịp rồi vươn cao.','Sóng lặng. Rồng cúi chào bóng mình dưới đầm. Lần này cái bóng cũng cúi đầu.'][a],{xp:58,good:2})
 }
 const wTitles=['Vân Kinh','Trúc Hải','Lò Thiên Sơn','Đầm Mộng'];
 const wGate=()=>[18,25,34,48,62].includes(s.age);
@@ -84,35 +84,35 @@ function wStory(){
  const ask=(title,body)=>Object.assign(p,{title,body});
  const choose=(t,r,e,fn,lock='')=>p.options.push({t,sub:gains(e),lock:lock||allowed(e),cmd:()=>{fn?.();wYear(t,r,e)}});
  if(s.age===18){
- ask('Địa đồ có mạch đập','Ông lão bán giấy trải tấm địa đồ lên chiếc bàn gỗ xước. Bốn vùng đất hiện ra, mỗi nơi có một nét mực đỏ khẽ phập phồng như mạch dưới da. Ông bảo đã đi qua cả Tứ Châu, nhưng chưa từng chọn thay ai con đường phải bước. Ngươi đặt tay lên mép giấy; mực liền lan về phía đầu ngón tay. “Ta chỉ bán giấy. Đời mình, ngươi tự viết.”');
- choose('Cùng đoàn buôn vào kinh','Ngươi theo đoàn xe đến Vân Kinh, học cách cân hàng, tính đường và mặc cả giữa những thương nhân lão luyện. Phần vốn ban đầu đủ thuê một phòng trọ sát khu chợ, nơi mỗi sáng tiếng rao hàng đánh thức ngươi trước cả tiếng chuông thành.',{coin:78,good:1},()=>{w.estate[0]=1;w.flags.push('merchant')});
- choose('Bái sư dưới chân núi','Vị thầy ẩn cư dưới chân núi thử ngươi bằng một đêm ngồi giữa gió lạnh. Sáng ra, ông trao cuốn tâm kinh đã sờn góc, dặn hãy đọc chậm từng trang rồi quay lưng vào rừng. Ngươi giữ lời, ở lại bên suối tập thở theo nhịp nước.',{xp:55,mind:2},()=>{s.land=2;w.flags.push('pupil')});
- choose('Chữa bệnh dọc đường','Ngươi dừng chân ở những thôn xóm ven đường, hái thuốc, sắc thang và chỉ người bệnh cách chăm vết thương. Trong rừng trúc, ngươi gặp '+Folk.name(0)+'.',{herb:8,good:3,pill:2},()=>{s.land=1;Folk.bond(0,22);w.flags.push('doctor')});
- choose('Đi theo ký ức kiếp trước','Ngươi lần theo vệt son đang chảy trên địa đồ. Nó dừng ở Đầm Mộng, nơi lau sậy che kín lối xuống bến cũ. Cảnh vật khiến ngươi thấy thân thuộc dù chưa từng đặt chân tới; một tiếng gọi mơ hồ vọng lên từ mặt nước. Ký ức kiếp trước để lại hướng đi, còn bước tiếp hay không là do ngươi.',{xp:38,ore:5,good:2},()=>{s.land=3;w.flags.push('echo');w.renown+=6},meta.lives?'':'Cần hoàn thành một kiếp');
+ ask('Địa đồ có mạch đập','Ông bán giấy giật phắt tấm địa đồ khỏi tay ngươi. “Đừng cuộn, nó đang thở.” Quả nhiên, bốn đường son phập phồng dưới thớ giấy. Ông đặt ngón tay ngươi lên một đường. Mạch yếu đến nỗi phải nín thở mới bắt được. “Đi đâu trước thì chấm vào đấy. Ta còn phải biết chỗ tìm ngươi sau này.”');
+ choose('Cùng đoàn buôn vào kinh','Đoàn buôn cho ngươi đi nhờ tới Vân Kinh, đổi lại phải tính tiền cỏ cho cả đàn la. Tính xong còn dư một khoản. Bà chủ cười, đẩy sang. “Vốn đấy. Mai thử tự mua bán xem.”',{coin:78,good:1},()=>{w.estate[0]=1;w.flags.push('merchant')});
+ choose('Bái sư dưới chân núi','Thầy bắt ngươi ngồi nghe suối qua một đêm gió bấc. “Đếm được mấy hơi?” Ngươi thú nhận chỉ nghe ra hơi thở của mình. Ông gật đầu trao tâm kinh, mở sẵn đúng trang ấy.',{xp:55,mind:2},()=>{s.land=2;w.flags.push('pupil')});
+ choose('Chữa bệnh dọc đường','Ngươi dừng lại băng chân cho một người hái măng. Lúc ngẩng đầu, cả xóm đã ngồi chờ dưới trúc. Người xắn tay áo đến sắc thuốc cùng ngươi là '+Folk.name(0)+'.',{herb:8,good:3,pill:2},()=>{s.land=1;Folk.bond(0,22);w.flags.push('doctor')});
+ choose('Đi theo ký ức kiếp trước','Vệt son len qua lau sậy ở Đầm Mộng. Ngươi chưa tới đây bao giờ, vậy mà biết dưới bậc thứ ba có hốc giấu chìa khóa. Chìa còn đó, buộc bằng sợi chỉ đỏ đã bạc.',{xp:38,ore:5,good:2},()=>{s.land=3;w.flags.push('echo');w.renown+=6},meta.lives?'':'Cần hoàn thành một kiếp');
  }
  if(s.age===25){
  ask('Kỷ vật · '+o[1],o[2]);
- choose(o[3],o[4]+' Ngươi đặt kỷ vật lại đúng nơi cất giữ, dù cạnh viền đã sờn theo năm tháng. Người trong vùng nhận ra ngươi, có người gọi tên, có người chỉ lặng lẽ nhường lối. Những câu chuyện cũ trở lại trong tiếng cửa mở và mùi khói bếp. Từ nay dân trong vùng nhận ra ngươi.',{good:2,hp:-10,xp:45},()=>{w.region[s.land]+=10;w.renown+=9;w.flags.push('home')});
- choose('Đổi kỷ vật lấy lộ phí','Ngươi trao món đồ cho người buôn, nhận tiền đi đường rồi rời quán trước khi đổi ý. Suốt chuyến đi, bàn tay vẫn nhiều lần tìm đến ngăn túi cũ. Nơi đó giờ trống không, chỉ còn nếp vải hằn lại hình dáng món đồ đã theo ngươi qua bao năm.',{coin:120,good:-1},()=>w.flags.push('pawn'));
+ choose(o[3],o[4]+' Ngươi cất kỷ vật vào chỗ cũ. Một người hàng xóm gọi trúng tên hồi nhỏ của ngươi. Chưa đi hết ngõ, ngươi đã phải quay lại chào đến lần thứ bảy.',{good:2,hp:-10,xp:45},()=>{w.region[s.land]+=10;w.renown+=9;w.flags.push('home')});
+ choose('Đổi kỷ vật lấy lộ phí','Ông chủ hiệu hỏi có cần ghi tên để sau còn chuộc. Ngươi lắc đầu, nhận tiền đường. Ông vẫn buộc vào món đồ một mảnh giấy ghi ngày tháng.',{coin:120,good:-1},()=>w.flags.push('pawn'));
  }
  if(s.age===34){
- ask('Vết nứt trên giấy','Đêm ấy, đường chỉ khâu trên địa đồ bật tung, để lộ những vết rạn mảnh chạy khắp Tứ Châu. Mỗi vùng đều có một địa mạch yếu dần; đất khô, suối cạn, lò tắt lửa. Người bán giấy năm xưa tìm đến, đặt tấm bản đồ rách trước mặt ngươi và nhờ ngươi dò nguyên do. Ngươi nhớ từng con đường đã đi qua, nhưng lần này phải chọn cách cứu cả vùng đất.'+(w.flags.includes('home')?' Kỷ vật dưới gối vẫn còn ấm.':''));
- choose('Vẽ lại bản đồ cùng dân làng','Ngươi mời người các vùng cùng ngồi xuống, hỏi họ đường nước đổi dòng và lối núi nào đã sạt. Mỗi người góp một nét, sửa một địa danh, ghi thêm nơi cần khơi giếng hay dựng cầu. Khi bản đồ mới hoàn thành, đường nối giữa bốn phương đã rõ ràng hơn. Phồn thịnh mỗi nơi tăng 8.',{good:2,coin:-92},()=>{w.region=w.region.map(n=>n+8)});
- choose('Cho thương hội thuê bản đồ','Thương hội trả bạc để dùng đường đi trên bản đồ. Thuyền buôn sớm ken kín kênh, hàng hóa đổ về kinh thành, nhưng đoàn xe cũng chặt lối xuyên rừng trúc để đi nhanh hơn. Ngươi nhận tiền thuê, nhìn những vệt bánh xe in dày trên con đường vốn yên tĩnh.',{coin:185,good:-3},()=>{w.region[1]-=12;w.region[0]+=10});
- choose('Chép lại kinh mạch lên tay','Ngươi đặt tấm địa đồ cạnh đèn, lần theo các vết nứt rồi chép đường kinh mạch lên cánh tay. Nét cuối vừa khép, linh lực chạy thành vòng dưới da, hiện rõ mối liên hệ giữa những vùng đất. Cơn đau buốt nhắc ngươi rằng bản đồ giờ đã nằm ngay trên thân mình.',{xp:90,hp:-15,mind:1});
+ ask('Vết nứt trên giấy','Chỉ khâu gáy địa đồ đứt phựt. Bốn vết rạn chạy ngang trang, đến đâu tin dữ về đến đó. Giếng trơ đáy. Trúc chết ngọn. Than trong lò lạnh ngắt. Ông bán giấy ngồi xuống bên ngươi, đưa kim. “Vá giấy thì ta làm được. Còn những chỗ rách ngoài kia?”'+(w.flags.includes('home')?' Dưới gối, kỷ vật truyền sang tay ngươi chút hơi ấm.':''));
+ choose('Vẽ lại bản đồ cùng dân làng','Ngươi trải giấy giữa sân. Người gánh nước sửa dòng suối, phu xe dịch đèo sang phía tây. Chỗ kim vừa xuyên qua, một cây cầu đã được hẹn ngày dựng. Phồn thịnh mỗi nơi tăng 8.',{good:2,coin:-92},()=>{w.region=w.region.map(n=>n+8)});
+ choose('Cho thương hội thuê bản đồ','Bạc thuê bản đồ vừa đủ nặng tay thì thuyền hàng đã kín kênh kinh thành. Để kịp phiên chợ, đoàn xe mở đường tắt. Cả vạt trúc non nằm rạp dưới bánh.',{coin:185,good:-3},()=>{w.region[1]-=12;w.region[0]+=10});
+ choose('Chép lại kinh mạch lên tay','Ngươi đồ từng mạch đất lên tay. Khép nét cuối, linh lực chạy một vòng bỏng rát dưới da. Từ nay mỗi khi suối cạn, ngươi biết trước ở chỗ khuỷu tay đau.',{xp:90,hp:-15,mind:1});
  }
  if(s.age===48){
- const i=w.region.indexOf(Math.min(...w.region));ask('Bát cháo ngày tuyết',provinces[i][0]+' vừa trải qua một mùa lạnh kéo dài. Kho thóc đã cạn, vài mái nhà sập dưới tuyết, trẻ nhỏ ho suốt đêm. Người quen từ phương xa tìm đến, đặt trước mặt ngươi một bát cháo loãng rồi hỏi có thể giúp mấy gia đình cầm cự đến ngày tan băng không. Ngoài cửa, dân làng đang chuyền củi cho nhau qua con ngõ phủ trắng.');
- choose('Mở kho nuôi cả trấn','Ngươi mở kho, chia gạo và củi theo từng nhà, dặn mọi người lấy vừa đủ dùng rồi báo lại khi đường bị tuyết vùi. Không ai giữ tờ ghi nợ; người nhận được phần ăn quay sang giúp nhà bên cạnh nhóm bếp. Qua vài ngày, khói lại bốc lên từ những mái nhà trong trấn. Phồn thịnh vùng suy yếu nhất tăng 24.',{coin:-159,good:4},()=>{w.region[i]+=24;w.renown+=10});
- choose('Gọi cố nhân giúp sức','Ngươi gửi lời nhắn đến những người từng cùng mình đi qua các vùng đất. Người đầu tiên gõ cửa mang một cái nồi, người tiếp theo vác bao gạo trên vai. Chẳng mấy chốc, căn bếp chung đỏ lửa, mọi người thay nhau nấu và chuyển thức ăn đến nhà neo người. Phồn thịnh tăng 20.',{good:3,xp:42},()=>w.region[i]+=20,Folk.best()?'':'Cần 1 tri kỷ');
- choose('Thu mua kho cũ','Ngươi dùng bạc mua lại những kho hàng bỏ không, sửa cửa và sang nhượng cho người có thể trữ lương thực. Một số căn nhà trống cũng đổi chủ theo cách ấy. Việc mua bán giúp ngươi thu lời, song không đủ bù những mái nhà đã đóng cửa vì thiếu ăn. Phồn thịnh giảm 12.',{coin:190,good:-4},()=>w.region[i]-=12);
- choose('Đi phát thuốc một mình','Ngươi mang thuốc ho và củi khô đến từng nhà, dừng lại lâu hơn ở những căn có trẻ nhỏ. Một nồi cháo gừng được đặt lên bếp đầu ngõ, rồi hàng xóm lần lượt đem thêm rau và nước. Chuyến đi khiến ngươi kiệt sức, nhưng đêm ấy cả xóm đều có bữa nóng. Phồn thịnh tăng 8.',{hp:-15,good:1},()=>w.region[i]+=8);
+ const i=w.region.indexOf(Math.min(...w.region));ask('Bát cháo ngày tuyết',provinces[i][0]+' rét đến nứt chum nước. Người đến cầu viện mang theo một bát cháo, bảo ngươi thử đếm hạt gạo. “Từng này cho một nhà một ngày. Tuyết còn rơi nửa tháng nữa.” Ngoài hiên, đứa bé đi cùng liếm chiếc thìa gỗ đã sạch bóng.');
+ choose('Mở kho nuôi cả trấn','Ngươi tháo then kho, lấy luôn cánh cửa kê làm bàn đong gạo. Đêm ấy, khắp trấn có tiếng vét cơm cháy ở đáy nồi.',{coin:-159,good:4},()=>{w.region[i]+=24;w.renown+=10});
+ choose('Gọi cố nhân giúp sức','Thư gửi đi chỉ kịp viết hai chữ “thiếu gạo”. Cố nhân đến cùng đoàn xe, vừa cởi áo tuyết vừa mắng ngươi sao không viết sớm.',{good:3,xp:42},()=>w.region[i]+=20,Folk.best()?'':'Cần 1 tri kỷ');
+ choose('Thu mua kho cũ','Ngươi mua dãy kho cũ khi giá xuống tận đáy. Người bán xin ở lại trông kho, tiền công chỉ cần tính bằng gạo.',{coin:190,good:-4},()=>w.region[i]-=12);
+ choose('Đi phát thuốc một mình','Ngươi giắt thuốc ho trong ngực cho khỏi đông, đi hết các ngõ hẹp. Đến sáng giọng ngươi khàn hơn cả người bệnh.',{hp:-15,good:1},()=>w.region[i]+=8);
  }
  if(s.age===62){
- ask('Vị khách ngoài cửa','Người bán giấy trở về, trẻ hơn buổi gặp đầu tiên. Ông ta muốn một câu chuyện để đổi lấy mười hai năm tuổi thọ.'+(w.flags.includes('pawn')?' Trên thắt lưng ông có kỷ vật ngươi từng bán.':''));
- choose('Kể lại ba câu chuyện có thật','Ông vẽ thêm mười hai vòng tuổi lên cổ tay ngươi. Thọ nguyên tăng thêm 12 năm.',{mind:3},()=>Life.extend(12),Tales.solved()>=3?'':'Hoàn tất 3 chuỗi kỳ ngộ');
- choose('Đổi tu vi lấy thời gian','Sóng tóc bạc rút khỏi thái dương. Thọ nguyên tăng thêm 12 năm.',{xp:-150},()=>Life.extend(12));
- choose('Để thời gian tự trôi','Ngươi tiễn khách về trước lúc mặt trời lặn.',{good:2,max:38,hp:38});
+ ask('Vị khách ngoài cửa','Người bán giấy gõ cửa. Tóc ông đen hơn buổi đầu gặp mặt, còn ngươi phải nheo mắt mới nhận ra. “Ta mang dư mười hai năm. Ngươi lấy gì đổi?”'+(w.flags.includes('pawn')?' Bên thắt lưng ông, kỷ vật ngươi bán năm xưa vẫn buộc mảnh giấy ghi ngày.':''));
+ choose('Kể lại ba câu chuyện có thật','Đến chuyện thứ ba, ông đặt bút xuống ngồi nghe cho trọn. Mười hai vòng mực hiện trên cổ tay ngươi. “Để dành chuyện sau nhé.” Thọ nguyên tăng thêm 12 năm.',{mind:3},()=>Life.extend(12),Tales.solved()>=3?'':'Hoàn tất 3 chuỗi kỳ ngộ');
+ choose('Đổi tu vi lấy thời gian','Ngươi đẩy tu vi qua đầu bút. Mực rút khỏi nghiên, tóc bạc rút khỏi thái dương. Thọ nguyên tăng thêm 12 năm.',{xp:-150},()=>Life.extend(12));
+ choose('Để thời gian tự trôi','“Từng này đủ dùng rồi.” Ngươi tiễn ông ra ngõ. Trở vào, ngươi ngồi uống hết chén trà khi nó còn nóng.',{good:2,max:38,hp:38});
  }
  return p;
 }
@@ -122,7 +122,7 @@ function wGoals(){
  ]
 }
 function wClose(){
- const p={title:'Để lại gì cho đời?',body:s.age>=s.w.limit?'Đêm cuối đời đã tới. Chọn bút tích muốn lưu lại cho kiếp sau.':'Lựa chọn dưới đây sẽ khép lại kiếp này. Ngươi có thể trở về để tiếp tục tu hành.',options:[]};
+ const p={title:'Để lại gì cho đời?',body:s.age>=s.w.limit?'Đêm cuối đời, ông bán giấy mang tới một tờ trắng. “Còn điều gì muốn nhắn người kiếp sau?”':'Ông bán giấy chờ ngươi viết dòng cuối khép lại kiếp này. Nếu còn việc trần gian, cứ gác bút quay về.',options:[]};
  wGoals().forEach(([ok,t],i)=>p.options.push({t,sub:i===5?'Trận cuối · Thất bại sẽ kết kiếp':worldEnd[i][2],lock:ok?'':worldEnd[i][2],cmd:()=>i===5?wDuel('Thiên lôi cửu sắc',1060,64,'sky'):finish(16+i)}));return p;
 }
 function wNeutral(t,sub,cmd,lock=''){return {t,sub,cmd,lock}}

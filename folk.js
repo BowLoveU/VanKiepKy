@@ -5,96 +5,96 @@ const Folk = (() => {
   const cast = [
     {
       name: 'Mộc Miên', age: 23, home: 0, road: 3, work: 'thầy thuốc ven kênh',
-      intro: 'Miên lấy tiền khám của người giàu để nuôi nhà thuốc miễn phí. Trong ngăn bàn có một chồng đơn chưa giao cho những người đã dọn đi.',
-      visit: ['Sắc thuốc ở bến chợ', 'Hai người dồn sức cứu một chuyến thuyền về giữa mùa sốt. Miên giữ lại chiếc ấm sứ sứt vòi của người lái thuyền.', { hp: 32, herb: 3, xp: 15 }],
-      issue: 'Phường thuốc muốn cấp tiền mở bệnh xá với điều kiện Miên giao sổ bệnh nhân. Nhiều người trong sổ đang trốn chủ nợ.',
+      intro: 'Miên thu của ông chủ hiệu một đồng, kê luôn ba đơn. “Ông ấy uống một. Hai đơn kia cho người khuân hàng.” Ngăn kéo đầy những đơn chưa kịp giao vì người bệnh đã dọn đi trong đêm.',
+      visit: ['Sắc thuốc ở bến chợ', 'Thuyền vừa ghé, người sốt nằm kín khoang. Ngươi rót, Miên đỡ từng cái đầu. Nàng xin lại chiếc ấm sứt vòi. “Cái này rót chậm, người yếu khỏi sặc.”', { hp: 32, herb: 3, xp: 15 }],
+      issue: 'Phường thuốc chịu dựng bệnh xá nếu được xem sổ bệnh. Miên lật đến tên người khuân hàng. Bên mép giấy đã có dấu móng tay chủ nợ bấm vào.',
       choices: [
-        ['Góp 38 linh thạch giữ riêng sổ bệnh', 'Miên lập quỹ bằng tiền góp tự nguyện. Tên người bệnh được khóa lại, còn sổ thu chi treo ngay cửa.', { coin:-38, good: 2, xp: 35 }, 4],
-        ['Dạy các nhà tự lập tủ thuốc', 'Miên sao chép những phương thuốc an toàn và tự đi dạy. Những nhà chưa có người biết chữ được phát thẻ hình.', { herb: 3, hp: 25, xp: 35 }, 2]
+        ['Góp 38 linh thạch giữ riêng sổ bệnh', 'Miên treo sổ thu chi ở cửa, cất sổ bệnh dưới đáy hòm. Ông chủ hiệu tìm đỏ mắt chỉ thấy tên mình ở mục góp tiền.', { coin:-38, good: 2, xp: 35 }, 4],
+        ['Dạy các nhà tự lập tủ thuốc', 'Miên vẽ trăng và mặt trời lên từng ngăn tủ thuốc. Bà cụ mù chữ cuối ngõ là người đầu tiên bắt lỗi nàng dán ngược.', { herb: 3, hp: 25, xp: 35 }, 2]
       ],
       initiative: 'chuyển một gian kho thành chỗ nghỉ cho người đi chữa bệnh',
       gift: { hp: 2 }
     },
     {
       name: 'Đỗ Khả', age: 26, home: 0, road: 2, work: 'người vẽ bản đồ đường bộ',
-      intro: 'Khả chừa một khoảng trắng trên mọi bản đồ. Anh nói đó là chỗ cho con đường mà người xem sẽ tự tìm ra.',
-      visit: ['Đo đạc con đường mùa lũ', 'Khả dùng lau sậy đánh dấu mực nước. Cuối ngày, hai người vẽ lại đường qua đồi cho những đoàn gánh hàng.', { coin: 24, xp: 22 }],
-      issue: 'Một chủ bến giữ độc quyền vận tải muốn mua tấm bản đồ có đường tránh trạm thu phí. Khả còn nợ tiền in cả một mùa.',
+      intro: 'Đỗ Khả vẽ bản đồ đẹp nhất ở những chỗ bỏ trắng. “Chỗ ấy ta chưa đi. Ngươi có tin ta đến mấy cũng đừng đặt chân xuống.”',
+      visit: ['Đo đạc con đường mùa lũ', 'Khả cắm lau dọc bãi. Nước ngập đến đâu, ngươi lùi lên đến đấy. Tối về, hai người nối được một lối gánh hàng qua đồi.', { coin: 24, xp: 22 }],
+      issue: 'Chủ bến ngỏ giá vừa khít món nợ nhà in. Đổi lại, đường tránh trạm thu phí sẽ chỉ còn trên đúng một tờ bản đồ treo trong nhà ông.',
       choices: [
-        ['Góp 32 linh thạch khắc ván in chung', 'Khả giao ván cho ba làng để họ tự in. Mỗi bản bán được trích một phần trả người đo đường.', { coin:-32, good: 2, xp: 44 }, 4],
-        ['Bán bản đồ kèm quyền sao chép', 'Khả ký giao kèo ngay trước cửa bến. Bản đồ được treo cho mọi người chép và tiền bán đủ trả nhà in.', { coin: 45, xp: 25 }, 2]
+        ['Góp 32 linh thạch khắc ván in chung', 'Ba làng thay nhau giữ ván in. Khả khắc thêm tên người đo đường ở góc để mỗi bản bán ra còn biết gửi tiền về đâu.', { coin:-32, good: 2, xp: 44 }, 4],
+        ['Bán bản đồ kèm quyền sao chép', '“Ông mua tờ giấy. Đường vẫn của người đi.” Khả đợi chủ bến ký cho sao chép rồi mới nhận tiền trả nợ. Ngoài cửa đã có người mài mực.', { coin: 45, xp: 25 }, 2]
       ],
       initiative: 'lập các cột chỉ đường có dấu sờ được trong sương',
       gift: { coin: 3 }
     },
     {
       name: 'Tạ Lam', age: 31, home: 1, road: 2, work: 'người giữ đàn và thư khố',
-      intro: 'Lam kê hòm sách dưới đàn để chân đàn đứng vững. Hòm chứa những dị bản người chép trước đó từng định đốt.',
-      visit: ['Chép nhạc cho người hái trúc', 'Lam cho người hái trúc hát trước rồi mới hỏi bài hát có tên gì. Hai người giữ nguyên cả nhịp chân lúc nghỉ.', { xp: 32, hp: 10 }],
-      issue: 'Hai dòng họ tranh quyền hát một khúc đưa tang. Bản chép sớm nhất đề tên một phụ nữ đã rời cả hai họ.',
+      intro: 'Tạ Lam giữ đàn bên cửa thư khố. Ai đến xin xem bản nhạc cổ đều bị hỏi có thuộc điệu ru nào ở quê nhà để đổi không.',
+      visit: ['Chép nhạc cho người hái trúc', 'Lam bắt ngươi chép cả tiếng chân người hái trúc nghỉ giữa dốc. “Bỏ khoảng ấy đi, sang câu sau họ lấy hơi ở đâu?”', { xp: 32, hp: 10 }],
+      issue: 'Hai họ cãi nhau đến lỡ giờ đưa tang. Lam lật mặt sau bản nhạc cổ nhất. Người viết khúc tiễn đưa đã bỏ cả hai họ từ lâu.',
       choices: [
-        ['Đọc tên tác giả ở lễ chung', 'Lam dành ghế đầu cho người nhà của tác giả, để hai họ cùng nghe họ kể đời bà.', { mind: 1, xp: 30, good: 1 }, 3],
-        ['Thu lại từng dị bản của hai họ', 'Lam ghi chú mỗi nơi đổi lời vì chuyện gì. Các gia đình nhận bản phổ để tự giữ giọng hát của mình.', { xp: 50, coin: 22 }, 2]
+        ['Đọc tên tác giả ở lễ chung', 'Lam đọc tên người viết nhạc. Hai họ còn đang ngẩn ra thì bà con của người ấy đã ngồi xuống hàng đầu và cất giọng.', { mind: 1, xp: 30, good: 1 }, 3],
+        ['Thu lại từng dị bản của hai họ', 'Mỗi nhà hát một lượt. Lam chép đủ các cách xuống câu, ghi cả tên người đã đổi một tiếng cho vừa giọng con mình.', { xp: 50, coin: 22 }, 2]
       ],
       initiative: 'mở thư khố vào buổi tối cho những người làm thuê học chữ',
       gift: { xp: 3 }
     },
     {
       name: 'Nguyễn Vân Châu', age: 34, home: 1, road: 3, work: 'người coi ruộng giống',
-      intro: 'Châu giữ giống lúa bằng cách gửi từng túi nhỏ cho mỗi nhà. Dưới nắp túi bao giờ cũng có tên người trồng vụ trước.',
-      visit: ['Chọn giống sau trận rét', 'Châu đánh dấu luống hồi xanh sớm nhất. Hai người mang thóc giống sang nơi nước rút muộn.', { herb: 5, hp: 16, xp: 14 }],
-      issue: 'Thóc giống chịu úng sắp cạn. Một nhà buôn nhận nuôi cả kho nếu Châu cho mình quyền định giá giống vụ sau.',
+      intro: 'Nguyễn Vân Châu đeo túi thóc ngay thắt lưng. Mỗi túi thêu ngày gieo, ngày rét và tên nhà từng cho hạt giống.',
+      visit: ['Chọn giống sau trận rét', 'Ngươi đánh dấu luống hồi xanh đầu tiên. Châu gánh thóc sang ruộng trũng. “Chịu được rét rồi. Giờ xem có chịu được ngập không.”', { herb: 5, hp: 16, xp: 14 }],
+      issue: 'Châu đếm đi đếm lại số hạt chịu úng. Nhà buôn chịu nuôi cả kho qua mùa thiếu, miễn vụ sau được tự ra giá. “Đến lúc ấy chính ta cũng chưa chắc mua nổi.”',
       choices: [
-        ['Gửi 4 dược thảo đổi giống ở vùng lân cận', 'Châu nhận giống từ nhiều xóm. Các nhà đã góp giống cùng đứng tên chìa khóa kho.', { herb: -4, good: 2, xp: 40 }, 5],
-        ['Lập ruộng giống ngay trong thôn', 'Châu bỏ một vụ thu hoạch để nhân giống. Các nhà sát ruộng cùng nhận phần giống đã chia trước.', { hp: -8, xp: 37, herb: 3 }, 2]
+        ['Gửi 4 dược thảo đổi giống ở vùng lân cận', 'Dược thảo đi bốn ngả, hạt giống theo về đủ màu. Châu giao mỗi xóm góp giống một chìa khóa, hẹn nhau ngày mở kho.', { herb: -4, good: 2, xp: 40 }, 5],
+        ['Lập ruộng giống ngay trong thôn', 'Cả thôn nhịn một vụ gặt. Trên bờ, Châu đóng cọc ghi sẵn tên từng nhà nhận giống, nhà sát ruộng trũng đứng đầu.', { hp: -8, xp: 37, herb: 3 }, 2]
       ],
       initiative: 'ghi lại mùa gieo và mực nước trên cửa kho giống',
       gift: { hp: 2, xp: 1 }
     },
     {
       name: 'Chu Tầm', age: 38, home: 2, road: 0, work: 'thợ rèn chuông báo tuyết',
-      intro: 'Tầm đúc chuông bằng hợp kim cũ. Anh ghi dưới vành chuông tên những người từng nhặt được từng mẩu kim loại.',
-      visit: ['Thử chuông ở đèo băng', 'Tầm gọi từ bên này dốc và đợi tiếng vọng phía chân núi. Hai người tìm được một yên ngựa khuất gió.', { ore: 5, xp: 18, hp: -3 }],
-      issue: 'Mỏ đóng cửa sau một vụ sập hầm. Đội cứu hộ muốn nấu lại chuông cũ để đúc cái mới, còn người nhà thợ mỏ xin giữ nguyên.',
+      intro: 'Chu Tầm thử tiếng chuông bằng lưng áp vào vách đá. “Tai thợ mỏ nào còn thính. Phải để xương sườn họ nghe được.”',
+      visit: ['Thử chuông ở đèo băng', 'Ngươi đổi chỗ đứng trên đèo, Tầm lần theo tiếng vọng. Ở yên núi khuất gió, một tiếng chuông xuống tận chân dốc vẫn rõ.', { ore: 5, xp: 18, hp: -3 }],
+      issue: 'Đội cứu hộ cần đồng đúc chuông báo sập. Chiếc chuông cũ đủ cân, nhưng trên vành còn dấu tay những người chưa ra khỏi hầm. Thân nhân họ đang ngồi quanh lò.',
       choices: [
-        ['Góp 5 quặng đúc một chuông mới', 'Tầm treo hai chuông cạnh nhau. Chuông cứu hộ mới ngân trên dốc, chuông cũ được mang xuống nhà tưởng niệm.', { ore: -5, good: 2, xp: 42 }, 4],
-        ['Đục bia từ khuôn chuông cũ', 'Tên những người đã mất được khắc vào đá trước khi đúc. Tầm mời gia đình họ đánh tiếng chuông đầu tiên.', { xp: 31, coin: 35, good: 1 }, 2]
+        ['Góp 5 quặng đúc một chuông mới', 'Quặng góp vừa đủ. Tầm treo hai chuông cách nhau một sải. “Cái trầm để nhớ. Nghe cái thanh thì chạy.”', { ore: -5, good: 2, xp: 42 }, 4],
+        ['Đục bia từ khuôn chuông cũ', 'Tầm ép khuôn lên bia, đục từng tên theo dấu cũ. Người nhà sờ thử mặt đá rồi mới chịu cho nhóm lò.', { xp: 31, coin: 35, good: 1 }, 2]
       ],
       initiative: 'đưa lò rèn xuống chân đèo để đỡ tốn than vận chuyển',
       gift: { atk: 2 }
     },
     {
       name: 'Lê Nhạn', age: 25, home: 2, road: 1, work: 'người dẫn đường qua núi',
-      intro: 'Nhạn từng bỏ đoàn giữa bão để quay lại tìm khách lạc. Bây giờ cô bắt mỗi người đi núi học cách đọc dây thừng bằng tay.',
-      visit: ['Dẫn đoàn theo cọc tuyết', 'Nhạn giao dây đầu cho người mới. Hai người tập quay cả đoàn khi gió đổi và không mất một kiện hàng nào.', { coin: 32, xp: 19 }],
-      issue: 'Đường núi đã thông nhưng một đoàn lái buôn đòi xóa biển cảnh báo để giành chuyến sớm. Dân vận chuyển cần tiền trước mùa rét.',
+      intro: 'Lê Nhạn đếm người từ cuối đoàn. Có lần nàng bỏ cả chuyến hàng để quay lại đón một người chậm chân. Từ ấy chủ hàng tự đi sau chót.',
+      visit: ['Dẫn đoàn theo cọc tuyết', 'Nhạn giao đầu dây cho lính mới. Gió vừa trở, nàng hô quay. Cậu ta dẫn cả đoàn về đủ, kể cả gói trà nhỏ buộc ngoài kiện.', { coin: 32, xp: 19 }],
+      issue: 'Lái buôn hứa trả gấp nếu gỡ biển cảnh báo để vượt trước tuyết. Sau lưng Nhạn, người gùi hàng đang tính xem tiền chuyến này mua được mấy áo bông.',
       choices: [
-        ['Bảo lãnh 44 linh thạch cho trạm gác', 'Nhạn thuê ngay những người vận chuyển đang thiếu việc trông trạm. Họ tự định ngày mở đèo dựa trên mốc tuyết.', { coin:-44, good: 2, xp: 42 }, 4],
-        ['Đi thử lối khuất gió cùng Nhạn', 'Hai người gõ cọc suốt tuần. Đoàn chỉ chở hàng nhẹ qua tuyến mới cho đến khi trạm gác có đủ người.', { hp: -8, xp: 40, coin: 20 }, 2]
+        ['Bảo lãnh 44 linh thạch cho trạm gác', 'Nhạn thuê đội gùi hàng gác trạm. Họ tự sơn vạch tuyết đóng đèo ngang đầu gối người thấp nhất đoàn.', { coin:-44, good: 2, xp: 42 }, 4],
+        ['Đi thử lối khuất gió cùng Nhạn', 'Hai người đóng cọc kín lối khuất gió. Nhạn cân thử từng gùi. Hàng nặng vẫn phải đợi trạm đủ người.', { hp: -8, xp: 40, coin: 20 }, 2]
       ],
       initiative: 'dựng mái trú gió ở nơi hai tuyến qua đèo gặp nhau',
       gift: { atk: 1, hp: 1 }
     },
     {
       name: 'Phạm Diệp', age: 29, home: 3, road: 0, work: 'người chèo đò qua đầm',
-      intro: 'Diệp nghe tiếng nước đập vào cọc để đo độ sâu. Dưới mũi đò buộc một chiếc mõ đổi lấy lời hứa chở khách miễn phí khi nước dâng.',
-      visit: ['Gõ mõ đưa khách qua sương', 'Diệp đợi một khách quay lại lấy bình tro của chị mình. Hai người cập bờ muộn, đúng lúc đèn bếp vừa lên.', { coin: 31, xp: 21 }],
-      issue: 'Bến mới thuận đường nhưng đào kênh vào đó sẽ làm cạn một vạt đầm sống. Các thuyền nhỏ hiện đã phải neo xa chợ.',
+      intro: 'Phạm Diệp chèo đò trong sương, nhớ từng khúc quanh bằng tiếng mõ dội về. Tới đoạn nước im nhất, ông luôn chèo chậm lại.',
+      visit: ['Gõ mõ đưa khách qua sương', 'Một khách chạy về lấy bình tro của chị. Diệp bảo ngươi giữ chỗ. “Khách đi hai, phải đón cho đủ.” Đò cập bến khi bếp vừa đỏ.', { coin: 31, xp: 21 }],
+      issue: 'Muốn đò con cập sát chợ phải đào kênh xuyên vạt đầm cá đẻ. Diệp chống sào xuống bùn. Cá con dạt ra đen cả bóng thuyền.',
       choices: [
-        ['Góp 25 linh thạch đóng sàn nổi', 'Diệp ghép sàn theo con nước. Các thuyền chở hàng tự phân ngày cập để chừa lối cho đò khách.', { coin:-25, good: 2, xp: 38 }, 4],
-        ['Mở chuyến đò ghép cho các thuyền nhỏ', 'Diệp thử ba tuần chở chung và để từng chủ thuyền giữ sổ hàng của mình.', { coin: 38, xp: 28 }, 2]
+        ['Góp 25 linh thạch đóng sàn nổi', 'Diệp ghép sàn nổi lên xuống theo triều. Thuyền hàng bốc thăm ngày cập, riêng bậc thấp nhất luôn dành cho khách.', { coin:-25, good: 2, xp: 38 }, 4],
+        ['Mở chuyến đò ghép cho các thuyền nhỏ', 'Ba tuần đi ghép, người chèo thuyền nhỏ chỉ phải gánh hàng từ cầu tàu. Diệp trả sổ cho từng chủ. “Chung đò thôi, nợ ai người ấy tính.”', { coin: 38, xp: 28 }, 2]
       ],
       initiative: 'lập bảng giờ đò công khai và một chuyến sớm cho người bán cá',
       gift: { coin: 3 }
     },
     {
       name: 'Bùi Mộng Chi', age: 42, home: 3, road: 1, work: 'người chép giấc mộng',
-      intro: 'Chi ghi cả điều người nằm mộng tưởng là vụn vặt. Chị để sẵn một con dấu trắng cho những người muốn đổi tên mình trong bản chép.',
-      visit: ['Gom lời kể bên đèn', 'Chi bỏ trang đầu cho nhân chứng tự đặt câu mở chuyện. Khi nghe cùng một câu kể lần thứ ba, hai người nhận ra nó đã đổi theo từng nhà.', { xp: 34, hp: 12 }],
-      issue: 'Có người muốn trả của để biết tên người kể một giấc mộng. Người kể chính là một người mất nhà sau vụ tranh đất.',
+      intro: 'Bùi Mộng Chi ngồi chép mộng dưới đèn. Ai kể đến đoạn “hình như” là nàng mài thỏi mực nhạt hơn. “Để ngày mai họ còn sửa.”',
+      visit: ['Gom lời kể bên đèn', 'Chi để người kể tự viết câu đầu. Qua ba nhà, cùng một giấc mơ đã có ba người khác nhau nhận mình là kẻ mở cửa.', { xp: 34, hp: 12 }],
+      issue: 'Khách lạ đặt túi tiền lên trang mộng, hỏi tên người kể. Chi nhận ra dấu nhà buôn vừa chiếm mảnh đất trong mơ. Người mất nhà vẫn đang trốn.',
       choices: [
-        ['Mời người kể biên tập bản công khai', 'Họ giữ kín tên và chọn công khai những chi tiết có thể đối chiếu với sổ đất.', { xp: 42, good: 2 }, 4],
-        ['Bù 32 linh thạch để lập kho kín', 'Chi mời từng người gửi mộng viết quy tắc mở hòm. Họ có thể đến lấy bản của mình bất cứ lúc nào.', { coin:-32, xp: 44, mind: 1 }, 2]
+        ['Mời người kể biên tập bản công khai', 'Người kể tự tay bôi tên, giữ lại số thửa và ngày sang đất. Bản treo ngoài chợ đủ cho người biết việc tìm đúng trang địa bạ.', { xp: 42, good: 2 }, 4],
+        ['Bù 32 linh thạch để lập kho kín', 'Chi mua hòm, phát chìa cho người gửi mộng. Mỗi người tự ghi ai được đọc và có thể đến lấy lại cả giấc mơ.', { coin:-32, xp: 44, mind: 1 }, 2]
       ],
       initiative: 'đem kho bản chép lên gác cao trước mùa nước lớn',
       gift: { xp: 3 }
@@ -102,9 +102,9 @@ const Folk = (() => {
   ];
 
   const heirs = [
-    { name: 'An Nhiên', age: 21, work: 'người học nghề thuốc', intro: 'An Nhiên muốn đi học thêm để lập tủ thuốc ở nơi mình từng làm thuê.', art: 'viên thuốc hoàn đầu tiên do chính tay mình chế', gift: { hp: 2 } },
-    { name: 'Trình Vũ', age: 24, work: 'thợ đúc tập sự', intro: 'Trình Vũ muốn học khắc tên thợ vào khuôn và truyền nghề cho người từng làm chung lò.', art: 'một chiếc khuôn có tên tất cả những người làm ra nó', gift: { atk: 2 } },
-    { name: 'Từ Tâm', age: 22, work: 'người học việc ở nhà in', intro: 'Từ Tâm xin giữ quyền về thăm người thầy đã dạy mình xếp chữ.', art: 'một tập sách nhỏ về những năm đầu học việc', gift: { xp: 3 } }
+    { name: 'An Nhiên', age: 21, work: 'người học nghề thuốc', intro: '“Chỗ con làm thuê hồi ấy, muốn xin thuốc phải đi hai ngày.” An Nhiên xin học thêm để về lập tủ thuốc.', art: 'viên thuốc hoàn đầu tiên do chính tay mình chế', gift: { hp: 2 } },
+    { name: 'Trình Vũ', age: 24, work: 'thợ đúc tập sự', intro: 'Trình Vũ chìa đôi tay đen muội. “Con muốn khắc tên cả kíp thợ lên khuôn. Học được rồi con về chỉ lại cho họ.”', art: 'một chiếc khuôn có tên tất cả những người làm ra nó', gift: { atk: 2 } },
+    { name: 'Từ Tâm', age: 22, work: 'người học việc ở nhà in', intro: 'Từ Tâm xếp thử tên mình bằng chữ chì. “Vào nhà rồi, con vẫn được về thăm thầy dạy nghề chứ?”', art: 'một tập sách nhỏ về những năm đầu học việc', gift: { xp: 3 } }
   ];
 
   const friendsAt = 65;
@@ -148,7 +148,7 @@ const Folk = (() => {
         if (person.bond >= 36) {
           const body = person.legacy === 1
             ? npc.name + ' ' + npc.initiative + '.'
-            : npc.name + ' giao công việc mình gây dựng cho một nhóm người học nghề ở ' + regions[npc.home] + '.';
+            : npc.name + ' trao lại chùm chìa khóa cho những người học nghề ở ' + regions[npc.home] + '.';
           log('Thư từ ' + regions[npc.home], body);
         }
       }
@@ -169,7 +169,7 @@ const Folk = (() => {
     person.visits++;
     bond(i, (letter ? 13 : first ? 24 : 19)+4*Number(s.job===4)+4*has(28));
     if (letter) {
-      wYear('Thư gửi ' + npc.name, 'Hai người trao đổi chuyện nghề và chép lại những việc còn dang dở. Thư hồi đáp đến trước mùa cuối năm.', { xp: 24, hp: 10 });
+      wYear('Thư gửi ' + npc.name, 'Thư về kín cả hai mặt giấy. Ngay chỗ ngươi hỏi thăm việc còn dang dở, có một dấu tay lấm mực và lời hẹn ngày gặp lại.', { xp: 24, hp: 10 });
       return;
     }
     const [title, outcome, effects] = npc.visit;
@@ -192,7 +192,7 @@ const Folk = (() => {
     f.lastHome = s.age;
     bond(i, 10);
     s.w.renown += 2;
-    wYear('Kết đạo lữ với ' + name(i), 'Hai người chọn một mái nhà tại ' + regions[f.home] + ' và hẹn dùng ngày đầu xuân để hỏi nhau có cần đổi lời hứa nào không.', { xp: 25, hp: 35, good: 1 });
+    wYear('Kết đạo lữ với ' + name(i), 'Hai người dọn về ' + regions[f.home] + ' giữa lúc đào trổ nụ. “Sang xuân mình đọc lại lời thề nhé. Có điều nào khó giữ thì cùng sửa, đừng giấu nhau.”', { xp: 25, hp: 35, good: 1 });
   }
 
   function adopt(id) {
@@ -201,7 +201,7 @@ const Folk = (() => {
     f.heir = { id, years: 0, taught: false };
     f.lastHome = s.age;
     s.w.renown += 2;
-    wYear('Nhận ' + heirs[id].name + ' làm con nuôi', 'Người trưởng thành ấy tự ghi tên vào gia phả và giữ họ cũ. Hai người thống nhất rằng việc nối nghề và việc thừa kế do cả hai cùng quyết định.', { coin:-51, xp: 32, good: 2 });
+    wYear('Nhận ' + heirs[id].name + 'Người con đã trưởng thành tự viết họ cũ vào gia phả. Hai người chừa trống phần nối nghề và chia gia sản, hẹn hôm nào cùng thuận mới điền.', 'Người trưởng thành ấy tự ghi tên vào gia phả và giữ họ cũ. Hai người thống nhất rằng việc nối nghề và việc thừa kế do cả hai cùng quyết định.', { coin:-51, xp: 32, good: 2 });
   }
 
   function homeWork(inherit) {
@@ -211,7 +211,7 @@ const Folk = (() => {
       f.heir.taught = true;
       s.w.region[f.home] += 4;
       const h = heirs[f.heir.id];
-      wYear('Giao sổ nghề cho ' + h.name, h.name + ' xin thêm trang đầu để ghi tên những người đã cùng mình học nghề. Sau vụ này, cửa nhà mở cho cả người tới xin học.', { xp: 48, mind: 1, good: 2 });
+      wYear('Giao sổ nghề cho ' + h.name, h.name + ' lật sổ về trang đầu, chép thêm tên bạn học. Từ vụ ấy, trước cửa nhà có thêm hàng guốc của những người đến xin học nghề.', { xp: 48, mind: 1, good: 2 });
       return;
     }
     f.household++;
@@ -219,8 +219,8 @@ const Folk = (() => {
     const partner = name(f.partner);
     if (f.partner !== -1) bond(f.partner, 6);
     const activity = f.household % 2
-      ? 'Bữa cơm kéo dài đến tắt đèn. Những người ghé thăm đem về địa chỉ của nhau và số thóc đủ qua mùa.'
-      : 'Mọi người mang đồ nghề ra sân sửa cho nhau. Cuối ngày chỉ còn một chiếc ghế gãy được để lại cho mùa sau.';
+      ? 'Đèn cạn dầu mà nồi cơm vẫn chuyền tay. Khách ra về mang theo thóc đủ qua mùa và địa chỉ người vừa ngồi cạnh.'
+      : 'Cả sân rộn tiếng bào đục. Khách chữa xong đồ cho nhau, hẹn mùa sau trở lại vì còn một chiếc ghế ba chân.';
     wYear('Mở cửa nhà ở ' + regions[f.home], (partner ? partner + ' đứng ra đón khách. ' : '') + activity, { hp: 42, xp: 23, good: 1 });
   }
 

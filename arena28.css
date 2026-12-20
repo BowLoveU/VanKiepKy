@@ -22,9 +22,26 @@
 .arena28.a28-hit .a28-acts .a28-wake {animation:a28-wake var(--strike28) linear}
 .arena28.a28-hit .a28-acts .a28-cut {animation:a28-cut var(--strike28) ease-out}
 .arena28.a28-hit .a28-acts .a28-spark {animation:a28-burst var(--strike28) ease-out}
-.arena28.a28-hit .a28-fight:has(.a28-enemy.a28-acts) .a28-player .a28-model,
-.arena28.a28-hit .a28-enemy:not(.a28-acts) .a28-model {animation:a28-recoil var(--strike28) ease-out}
-.arena28 .a28-pet.a28-acts .a28-leap {animation:a28-pounce var(--strike28) ease-in-out}
+.arena28.a28-hit .a28-pet.a28-acts .a28-leap {animation:a28-pounce var(--strike28) ease-in-out}
+.arena28.a28-hit .a28-acts .a28-orbit {animation:a28-cast var(--strike28) ease-in-out}
+.arena28.a28-miss .a28-acts :is(.a28-orbit,.a28-leap),
+.arena28:is([data-kind="heal"],[data-kind="shield"]) .a28-acts :is(.a28-orbit,.a28-leap,.a28-model){
+ animation:a28-focus var(--strike28) ease-in-out;
+}
+.a28-aid>g {display:none}
+.arena28[data-kind="heal"] .a28-heal,.arena28[data-kind="shield"] .a28-shield {
+ display:block;animation:a28-aid var(--strike28) both;filter:drop-shadow(0 0 6px #c0ffff);
+}
+@keyframes a28-aid {
+ 0%,12% {opacity:0;transform:translateY(12px) scale(.55)}
+ 40%,66% {opacity:1;transform:scale(1)}
+ 100% {opacity:0;transform:translateY(-10px) scale(1.14)}
+}
+@keyframes a28-cast {
+ 14% {transform:translate(-6px,-8px) rotate(-14deg)}
+ 42%,50% {transform:translate(var(--dx),var(--dy)) rotate(38deg);filter:drop-shadow(0 0 7px #ffdf91)}
+ 76% {transform:translate(16px,-14px)}
+}
 @keyframes a28-pounce {
   10% {transform:translate(-9px,3px) scale(1,.8)}
   27% {transform:translate(132px,-104px) rotate(-16deg)}
@@ -52,19 +69,15 @@
  44% {opacity:1;transform:scale(.8)}
  62%,100% {opacity:0;transform:scale(1.3)}
 }
-@keyframes a28-recoil {
- 0%,41% {transform:none}
- 49% {transform:translate(-15px,-3px) rotate(-8deg);filter:brightness(1.9)}
- 71% {transform:none;filter:none}
-}
 @keyframes a28-focus {40%{transform:translateY(-6px);filter:drop-shadow(0 0 7px #8cd4c7)}}
 .arena28 :is(.a28-ward,.a28-slip){opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:no-preference) {
- .arena28[data-defense] .a28-enemy.a28-acts .a28-step{animation:a28-strike var(--strike28) ease-in-out}
- .arena28[data-defense] .a28-enemy.a28-acts .a28-wake{animation:a28-wake var(--strike28) linear}
- .arena28[data-defense="dodge"] .a28-player .a28-step{animation:a28-evade var(--strike28) ease-in-out}
- .arena28[data-defense="dodge"] .a28-slip{animation:a28-drift var(--strike28) ease-out}
- .arena28[data-defense="guard"] .a28-ward{transform-origin:143px 151px;animation:a28-parry var(--strike28) ease-out;filter:drop-shadow(0 0 5px #ffc958)}
+ .arena28[data-kind="attack"][data-actor="enemy"][data-defense] .a28-enemy.a28-acts .a28-step{animation:a28-strike var(--strike28) ease-in-out}
+ .arena28[data-kind="attack"][data-actor="enemy"][data-defense] .a28-enemy.a28-acts .a28-wake{animation:a28-wake var(--strike28) linear}
+
+ .arena28[data-kind="attack"][data-actor="enemy"][data-defense="dodge"] .a28-player .a28-step{animation:a28-evade var(--strike28) ease-in-out}
+ .arena28[data-kind="attack"][data-actor="enemy"][data-defense="dodge"] .a28-slip{animation:a28-drift var(--strike28) ease-out}
+ .arena28[data-kind="attack"][data-actor="enemy"][data-defense="guard"] .a28-ward{transform-origin:143px 151px;animation:a28-parry var(--strike28) ease-out;filter:drop-shadow(0 0 5px #ffc958)}
 }
 @keyframes a28-evade{
  15%,92%{transform:none}
@@ -85,4 +98,23 @@
 }
 @media(prefers-reduced-motion:reduce) {
  .arena28 .a28-fight * {animation:none!important}
+}
+
+.seal37 {animation:seal37-rise var(--seal-time) both;filter:drop-shadow(0 0 6px currentColor)}
+.seal37-rays {animation:seal37-rays var(--seal-time) both}
+.seal37-ink {filter:drop-shadow(0 0 3px currentColor)}
+@keyframes seal37-rise {
+ 0%,10%{opacity:0;transform:scale(.4)}
+ 30%{opacity:1;transform:scale(1.1)}
+ 44%,68%{opacity:1;transform:scale(1)}
+ 94%,100%{opacity:0;transform:translateY(-9px) scale(1.07)}
+}
+@keyframes seal37-rays {
+ 0%,18%{opacity:0;transform:scale(.5)}
+ 35%{opacity:.98}
+ 76%,100%{opacity:0;transform:scale(1.48)}
+}
+@media(prefers-reduced-motion:reduce){
+ .seal37-rays{display:none}
+ .seal37{filter:none}
 }

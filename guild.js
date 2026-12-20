@@ -4,36 +4,36 @@ const Guild = (() => {
   const sects = [
     {
       name: 'Thủy Kính Đường',
-      creed: 'Giữ giao ước và đường thủy. Mỗi điều khoản đều phải có người làm chứng.',
-      study: 'Đọc thủy văn', studyText: 'Bạn đối chiếu thủy triều với những dấu nước trên cột đá.',
-      duty: 'Hộ tống thuyền lương', dutyText: 'Bạn đưa thuyền đầy tải qua cửa cống lúc nước xuống.',
+      creed: 'Giao ước của Thủy Kính Đường được đọc thành tiếng trước người hai bờ. Người chèo đò cũng có quyền hỏi lại một điều khoản.',
+      study: 'Đọc thủy văn', studyText: 'Sư huynh lấy vạch rêu trên cột đá làm mốc rồi bảo ngươi tính lại giờ mở cống. “Sai một khắc, người chèo thuyền phải gánh thay.”',
+      duty: 'Hộ tống thuyền lương', dutyText: 'Nước vừa rút dưới vạch rêu, ngươi ra hiệu cho đoàn thuyền lương lần lượt qua cống. Người giữ bến phía bên kia đếm đủ từng bao mới đóng sổ.',
       reward: {coin: 35, xp: 14}, passive: {coin: 2}, evidence: {coin: 76},
       proof: 'Bảo lãnh kho lương', record: 'Sổ luân chuyển lương qua mùa nước',
       leadership: 'Mở cống cho ghe buôn nhỏ',
     },
     {
       name: 'Trúc Tâm Các',
-      creed: 'Tu bằng việc dưỡng người. Dược phổ được truyền tay qua các làng trong thung lũng.',
-      study: 'Tĩnh tâm dưới rừng trúc', studyText: 'Bạn lần theo nhịp gió qua các tầng lá để điều hòa hơi thở.',
-      duty: 'Đi hái thuốc cho các xóm', dutyText: 'Bạn chuyển thuốc về những mái nhà còn lên đèn lúc nửa đêm.',
+      creed: 'Dược phổ của Trúc Tâm Các đi từ làng này sang làng khác. Người dùng thuốc để lại một dòng cho người đến sau.',
+      study: 'Tĩnh tâm dưới rừng trúc', studyText: 'Thầy bảo ngươi ngồi yên cho đến khi nghe được tiếng lá trúc chạm đất. Đến lúc ấy, ngươi mới nhận ra mình đã thôi nín thở.',
+      duty: 'Đi hái thuốc cho các xóm', dutyText: 'Ở căn nhà cuối xóm, người mẹ còn thức chờ thang thuốc. Ngươi ngồi bên bếp chỉ nàng cách nhận ra lúc nước sắc vừa đủ.',
       reward: {herb: 4, hp: 14, xp: 16}, passive: {hp: 2}, evidence: {herb: 4},
       proof: 'Dâng dược liệu cho y quán', record: 'Dược phổ ghi rõ từng người góp thuốc',
       leadership: 'Chia giống thuốc cho các làng',
     },
     {
       name: 'Lô Vân Kiếm Môn',
-      creed: 'Rèn thân, rèn thép. Ai vượt đèo trong bão cũng có quyền gõ cửa lò sưởi.',
-      study: 'Luyện thế kiếm bên lò', studyText: 'Bạn tập giữ cổ tay vững trước từng luồng hơi nóng.',
-      duty: 'Tu sửa chốt giữ đèo', dutyText: 'Bạn thay đinh neo trên đường đèo và thu quặng từ vách đá.',
+      creed: 'Ở Lô Vân, đinh neo giữ người qua đèo được tôi kỹ như lưỡi kiếm. Gặp bão cứ gõ cửa lò, dù ngươi đeo thẻ phái nào.',
+      study: 'Luyện thế kiếm bên lò', studyText: 'Thợ cả kê một mẩu than lên sống kiếm của ngươi. “Giữ cổ tay cho yên. Khi nó rơi, tự nghe xem mình đã vội ở đâu.”',
+      duty: 'Tu sửa chốt giữ đèo', dutyText: 'Ngươi thay chiếc đinh neo đã cong rồi tự kéo thử cả sợi dây. Lúc xuống đèo, ngươi đem theo giỏ quặng đủ cho mẻ đinh kế tiếp.',
       reward: {ore: 4, xp: 21}, passive: {atk: 1}, evidence: {ore: 4},
       proof: 'Góp quặng sửa lò công', record: 'Bản kiểm đếm các chốt giữ đèo',
       leadership: 'Mở lò mùa đông cho khách đường xa',
     },
     {
       name: 'Mộng Đăng Phái',
-      creed: 'Giữ đèn dẫn lối ở những bến chỉ hiện khi sương xuống. Người về được mới kể chuyện tiếp.',
-      study: 'Giữ đèn qua canh ba', studyText: 'Bạn nhìn bóng đèn trên mặt nước cho tới khi nguyên thần thôi dao động.',
-      duty: 'Đưa người lạc qua bãi sình', dutyText: 'Bạn cắm đèn từng quãng, dẫn một đoàn người qua sương dày.',
+      creed: 'Ở Đầm Mộng có bến chỉ hiện khi sương xuống. Người giữ đèn chờ đến khi nghe tiếng mái chèo cuối cùng mới khép cửa.',
+      study: 'Giữ đèn qua canh ba', studyText: 'Bóng đèn trên mặt nước vỡ ra theo từng gợn sóng. Qua canh ba, ngươi đã có thể nghe tiếng người gọi ngoài sương mà tay vẫn giữ đèn yên.',
+      duty: 'Đưa người lạc qua bãi sình', dutyText: 'Ngươi cắm đèn cách nhau vừa một tiếng gọi. Tới bờ khô, cả đoàn đứng chờ cho đến khi người cuối cùng gọi vọng lên.',
       reward: {xp: 34, coin: 10}, passive: {xp: 2}, evidence: {herb: 2, coin: 34},
       proof: 'Góp dầu và cỏ thơm cho trạm đèn', record: 'Địa đồ các bến đã được thắp đèn',
       leadership: 'Dựng trạm đèn ở các bãi lở',
@@ -139,7 +139,7 @@ const Guild = (() => {
     state.standing[i] = Math.max(0, state.standing[i]);
     go('hall');
     s.w.renown += 1;
-    wYear('Bái nhập ' + current().name, trial.text+' Bạn đọc lời thề trước ba nhân chứng và nhận thẻ ngoại môn.', {xp: 18});
+    wYear('Bái nhập ' + current().name, trial.text+' Ngươi đọc lời thề. Ba người làm chứng lần lượt xưng tên trước khi trao thẻ ngoại môn.', {xp: 18});
   }
 
   function withdraw() {
@@ -153,7 +153,7 @@ const Guild = (() => {
     state.served = 0;
     state.pledges = 0;
     go('hall');
-    wYear('Trả thẻ tông môn', 'Bạn trao lại ấn tín của ' + name + ' và rời đi trước phiên nghị sự cuối năm.', {xp: 12});
+    wYear('Trả thẻ tông môn', 'Ngươi đặt lại ấn tín của ' + name + ' trên bàn nghị sự. Khi tiếng gọi người vào họp vang lên, ngươi đã đi hết bậc đá cuối.', {xp: 12});
   }
 
   function serve() {
@@ -164,7 +164,7 @@ const Guild = (() => {
     changeField(state.member, s.land, state.member === s.land ? 3 : 5);
     s.w.region[s.land] += 2;
     s.w.renown += 1;
-    wYear(current().duty, current().dutyText + ' Dân vùng ' + lands[s.land] + ' nghe danh tông môn.', current().reward);
+    wYear(current().duty, current().dutyText + ' Chuyện ấy được kể lại trong phiên chợ ở ' + lands[s.land] + '.', current().reward);
   }
 
   function study() {
@@ -179,7 +179,7 @@ const Guild = (() => {
     changeField(state.member, s.land, 5);
     s.w.region[s.land] += 3;
     credit(17);
-    wYear('Ghi tên người bảo trợ', 'Hội đồng vùng ' + lands[s.land] + ' đóng dấu vào ' + current().record.toLowerCase() + '.', {coin:-51, xp: 10});
+    wYear('Ghi tên người bảo trợ', 'Người bảo trợ đọc rõ tên mình trước hội đồng vùng ' + lands[s.land] + '. Một thư lại chấm son rồi đóng dấu vào ' + current().record.toLowerCase() + '.', {coin:-51, xp: 10});
   }
 
   function promote(fought) {
@@ -195,9 +195,9 @@ const Guild = (() => {
     s.w.renown += 2 * state.rank;
     go('hall');
     const acceptance = state.rank === 4
-      ? 'Hội đồng tuyên thệ trước dân bản địa. Bạn nhận ấn chưởng môn của ' + current().name + '.'
-      : 'Hội đồng khắc tên bạn vào sổ ' + titles[state.rank].toLowerCase() + ' của ' + current().name + '.';
-    const tale = fought ? 'Người giữ ấn công nhận chiến thắng của bạn. ' : 'Các trưởng lão kiểm tra công trạng và đóng dấu. ';
+      ? 'Hội đồng tuyên thệ trước dân trong vùng. Khi nhận ấn chưởng môn của ' + current().name + ', ngươi đọc lời thề chậm như buổi đầu nhận thẻ.'
+      : 'Thư lại mở sổ ' + titles[state.rank].toLowerCase() + ' của ' + current().name + ' và hỏi ngươi cách viết tên mình.';
+    const tale = fought ? 'Người giữ ấn thu kiếm, tự tay ký nhận kết quả trận đấu. ' : 'Các trưởng lão đọc từng việc ngươi đã làm rồi chuyền tay con dấu. ';
     const cost = fought || stage === 3 ? {} : take(current().evidence);
     wYear('Thăng lên ' + titles[state.rank], tale + acceptance, {xp: 28 + state.rank * 4, ...cost});
   }
@@ -216,7 +216,7 @@ const Guild = (() => {
       changeField(i, s.land, 3);
       s.w.region[s.land] += 4;
       credit(10);
-      wYear('Hòa đàm với ' + sects[i].name, 'Hai bên cam kết cùng bảo vệ chợ và bến. Quan hệ hiện là ' + diplomacy[relation(state.member, i) + 2] + '.', {xp: 16, coin:-34});
+      wYear('Hòa đàm với ' + sects[i].name, 'Hai bên trải bản đồ chợ và bến trên cùng một bàn, ký tên bên cạnh những nơi sẽ cùng bảo vệ. Quan hệ hiện là ' + diplomacy[relation(state.member, i) + 2] + '.', {xp: 16, coin:-34});
       return;
     }
     changeTie(state.member, i, prior >= 1 ? -3 : -1);
@@ -225,7 +225,7 @@ const Guild = (() => {
     s.w.region[s.land] -= prior >= 1 ? 6 : 3;
     state.standing[state.member] = bounded(state.standing[state.member] + (prior >= 1 ? -2 : 1), -4, 12);
     credit(15);
-    wYear('Tranh quyền với ' + sects[i].name, (prior >= 1 ? 'Bạn xé giao ước và lấy lại các trạm thu phí. ' : 'Đệ tử tiếp quản các trạm thu phí. ') + 'Người buôn vùng này bắt đầu dời hàng đi nơi khác.', {xp: 16, coin: 20});
+    wYear('Tranh quyền với ' + sects[i].name, (prior >= 1 ? 'Ngươi xé bản giao ước ngay trước mặt những người từng làm chứng rồi cho lấy lại các trạm thu phí. ' : 'Đệ tử đến đổi người giữ trạm trước khi phiên chợ mở. ') + 'Đến chiều, mấy người buôn đã buộc lại hàng để tìm bến khác.', {xp: 16, coin: 20});
   }
 
   function steward() {
@@ -236,7 +236,7 @@ const Guild = (() => {
     s.w.region[s.land] += 8;
     s.w.renown += 3;
     credit(20);
-    wYear(current().leadership, 'Công trình mở cửa đúng phiên chợ. Người dân ' + lands[s.land] + ' góp sức giữ gìn suốt năm.', {coin:-76, xp: 22, good: 1});
+    wYear(current().leadership, 'Đến phiên chợ đầu tiên, ngươi giao chìa khóa cho những người góp công ở ' + lands[s.land] + '. Họ tự chia phiên trông nom cho đến hết năm.', {coin:-76, xp: 22, good: 1});
   }
 
   function hall() {

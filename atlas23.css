@@ -120,3 +120,25 @@
  body .desk.d-map .dock button{flex:1 0 55px;min-width:0;padding:3px 1px;font-size:10px;gap:2px;white-space:nowrap}
  body .desk.d-map .dock button svg{height:15px;width:15px}
 }
+
+.day25 .local37{margin:18px 0 12px;padding:12px 16px;border:1px solid #8d5528;border-radius:9px;background:#fce4ab66;box-shadow:inset 4px 0 #8f3720;color:#4c2916}
+.local37 header,.local37 footer,.local37 header b,.local37 strong,.day25 button.localAction37{display:flex;gap:10px;align-items:center}
+.local37 header,.local37 footer{justify-content:space-between;flex-wrap:wrap}
+.local37 header b{font:700 1.1rem/1.4 var(--serif)}
+.local37 header small,.local37 footer,.local37 p,.day25 button.localAction37 small{color:#644123;font:500 .875rem/1.45 system-ui}
+.local37 svg{width:20px;height:20px;flex:none}
+.local37 footer{border-top:1px solid #915b3659;padding-top:10px;margin-top:10px}
+.local37 footer span,.local37 button span{flex:1;min-width:0}
+.day25 button.localAction37{margin:10px 0 0;width:100%;background:#ffdfa0;border:1px solid #a45029;color:#492614;text-align:left;white-space:normal;padding:10px 14px;border-radius:7px}
+.day25 button.localAction37:hover{background:#ffedbe;border-color:#853418}
+.day25 button.localAction37 b,.day25 button.localAction37 small{display:block}
+.day25 button.localAction37 b{font:700 1.125rem/1.6 var(--serif)}
+.day25 .local37 strong{font:700 .875rem/1.4 system-ui;color:#7f2a16}
+.routes23 .forecast37 summary{cursor:pointer;padding:12px;color:#f1d18e}
+@media(max-width:560px){
+ .day25 .local37{padding:12px}
+ .day25 button.localAction37{display:grid;grid-template-columns:20px 1fr;gap:6px 10px;padding:10px}
+ .day25 button.localAction37 strong{grid-column:2}
+ .local37 footer{display:grid;grid-template-columns:20px 1fr;gap:4px 10px}
+ .local37 footer strong{grid-column:2}
+}

@@ -14,27 +14,98 @@ const Stats=(()=>{
    return base(s).map((x,i)=>x+mods[i]+Orders.boost(i)+(i===2?s.root27||0:0)+s.level+(s.chron?.study[i]||0)+(s.points27?.[i]||0))
  };
  const practice=()=>Math.floor(values()[3]*1.4)+7*s.level;
- const growth=()=>s.level>=6?0:[18,65,110,180,270,380][s.level]+Math.min(6,Math.floor(values()[5]/5));
+ const growth=()=>s.level>=6?0:[100,125,150,190,230,270][s.level]+(s.level?Math.min(6,Math.floor(values()[5]/5)):0);
  return {names,life,values,base,practice,growth}
+})();
+// One letter per milestone. Delivery and rewards never depend on rendering or opening the inbox.
+const Kin37=(()=>{
+ const dates=[0,4,10,18,28,40,55],titles=['Còi đất','Người vá giày','Tên trên bia','Nước ngược dòng','Chiếc cầu không có tên','Người qua ải','Hai tiếng gọi'];
+ const active=()=>s?.origin===49;
+ const age=(r,i)=>dates[i]+(r.campaign===2?18:16);
+ const state=()=>s.kin37??={read:0,reply:0,gifts:[]};
+ const count=r=>dates.filter((_,i)=>age(r,i)<=r.age).length;
+ const unread=()=>active()&&state().read<count(s);
+ function valid(r){
+   const k=r.kin37;
+   return k===undefined||r.origin===49&&!!k&&sane(k.read,count(r)+1)&&sane(k.reply,3)&&Array.isArray(k.gifts)&&k.gifts.length<=3&&k.gifts.every((v,j)=>v&&sane(v.i,count(r))&&v.i>0&&(!j||v.i>k.gifts[j-1].i)&&typeof v.text==='string'&&v.text.length<150&&typeof v.book==='boolean')&&k.gifts.filter(v=>v.book).length<=1
+ }
+ function roll(i,lane){
+   let n=(s.fairSeed^Math.imul(i*13+lane,0x9e3779b1))>>>0;
+   n=Math.imul(n^(n>>>16),0x7feb352d);n=Math.imul(n^(n>>>15),0x846ca68b);
+   return ((n^(n>>>16))>>>0)/4294967296
+ }
+ function annual(){
+   if(!active())return;
+   const i=count(s)-1;if(i<=0||age(s,i)!==s.age)return;
+   const {gifts}=state(),last=gifts.at(-1);
+   let text='',book=false;
+   if(gifts.length<3&&(!last||age(s,i)-age(s,last.i)>=8)&&roll(i,0)<.4){
+     const options=Dao.names.map((_,id)=>id).filter(id=>!Dao.owned().includes(id));
+     if(options.length&&!gifts.some(g=>g.book)&&roll(i,1)<.35){
+       const id=options[Math.floor(roll(i,2)*options.length)],grade=roll(i,3)<.15?3:2;
+       Dao.findBook(id);s.dao.books[id].g=grade;book=true;
+       text=Dao.names[id]+' · '+Dao.grades[grade]+' phẩm';
+     }else text=apply(roll(i,4)<.5?{coin:55+Math.floor(roll(i,5)*41)}:{pill:2});
+     gifts.push({i,text,book})
+   }
+   s.log[0].body+=' • Thư nhà · '+titles[i]+(text?' · '+text:'')+'. Đọc tại Du ngoạn.'
+ }
+ function letter(i){
+   const choice=state().reply;
+   return [
+    (s.gender==='Nữ'?'Tiểu muội':'Tiểu đệ')+' à,\n\nTrên này người ta bảo anh phải tập nghe tiếng của muôn dân. Sáng nay anh ngồi hết hai canh giờ trên đỉnh núi, chỉ nghe bụng mình réo. Em đừng kể với mẹ.\n\nDưới chân núi có một bà cụ bán bánh. Bà nhận ra anh ngay. Em đoán bà gọi anh là gì? “Thằng nhóc mua chịu ba cái bánh hồi tháng ba!” Thế là Thiên Mệnh Chi Tử phải ở lại bổ củi đến chiều.',
+    'Anh vừa học vá giày. Đừng cười.\n\nSau trận lũ, anh xin sư phụ cho xuống núi dời dòng sông. Sư phụ đưa anh một cái dùi. Dưới trạm dịch có hơn trăm người đi chân trần, da chân rách cả. Anh ngồi bên bậc cửa vá đến sáng. Bà bán bánh mang cho anh một bát canh, bảo còn nợ hai cái.\n\nEm đi xa, lòng bàn chân có hay đau như hồi bé nữa không?',
+    'Giữa sân điện mới dựng một tấm bia. Tên anh đứng đầu, dưới là một hàng chữ vàng ghi công cứu được tám trăm mạng người.\n\nEm có nhớ cậu bé vẫn chạy theo đò nhặt củi không? Cậu tên A Mộc. Chính cậu chèo thuyền suốt đêm ấy. Anh tìm mãi chẳng thấy tên cậu trên bia. Sáng mai họ làm lễ. Anh nên nói gì đây?',
+    (choice===1?'Anh nghe em, đem theo chiếc dùi vá giày. Trước mặt các trưởng lão, anh khắc hai chữ A Mộc ngay dưới tên mình.':choice===2?'Anh làm theo lời em, xuống tận bến đò tìm A Mộc. Cậu ấy nghe xong liền hỏi ai sẽ chèo thay nếu cậu lên núi dự lễ.':'Hôm làm lễ, anh cứ nhìn mãi đôi tay sạch sẽ của mình. Đến lượt đọc văn tế, anh gấp giấy lại và kể chuyện người chèo đò.')+'\n\nĐến chiều, nước sông dâng ngược lên tận chân núi. Người ta bảo trời nổi giận. A Mộc nhổ một cọc tre, chỉ cho anh thấy từng đám mùn cưa bám ở mặt bên kia. “Thượng nguồn có đập mới đắp. Đi với ta một chuyến không?”',
+    'Em ơi, cái đập ấy giữ nước cho ba làng trên núi. Phá đập thì ruộng cạn. Giữ đập thì nước dềnh, người dưới bến phải bỏ nhà. Anh đã rút kiếm ra đến nửa chừng.\n\nA Mộc giắt nó trở lại bao. “Ngươi có chịu ở đây qua một mùa nước không?”\n\nVậy là đã mười mùa. Cả hai bờ cùng đào một con kênh, bắc thêm chiếc cầu. Lần này, lúc họ hỏi nên khắc tên ai lên cầu, anh xin một đêm về nghĩ.',
+    (choice===1?'Mặt dưới cầu có tám trăm cái tên. Nước xuống mới đọc được, muốn đọc phải ngồi thuyền của A Mộc.':choice===2?'Bọn trẻ gọi nó là Cầu Vá Giày. A Mộc mở quán dưới chân cầu, chèo đò quen tay nên rót trà cũng rót thành hai lượt.':'Cuối cùng chẳng ai đợi anh đặt tên. Dân hai bờ cứ gọi là Cầu Mới, gọi đến lúc ba tấm ván đầu tiên đã phải thay.')+'\n\nHôm qua có người đến đón anh về núi nhận thiên mệnh. Anh hỏi đi bao lâu. Họ bảo người đắc đạo còn tính năm tháng làm gì. Anh chợt nghĩ, đã bao nhiêu năm anh chưa được nghe giọng em?',
+    'Lá thư cuối chỉ có một dòng. “Em còn nhớ phải chờ bao lâu giữa hai tiếng còi không?”\n\nNgoài cửa chợt vang lên một tiếng huýt vụng về. Ngươi nín thở. Ngày nhỏ, hai đứa vẫn đợi cho đàn sẻ đậu lại trên mái nhà rồi mới gọi tiếng thứ hai.\n\nĐến khi con sẻ cuối cùng rụt đầu vào cánh, ngươi mở cửa. Anh tóc đã bạc, một tay cầm đôi giày mới, tay kia giấu sau lưng.\n\n“Bà ấy bảo anh hết nợ rồi.” Anh chìa ra hai cái bánh còn nóng. “Lần này anh mua đàng hoàng.”'
+   ][i]
+ }
+ function show(i){
+   const k=state(),n=count(s);
+   if(!sane(i,n)||i>k.read)return;
+   k.read=Math.max(k.read,i+1);
+   const gift=k.gifts.find(x=>x.i===i);
+   modal='kin37';
+   dlg.innerHTML='<div class="spread modalHead"><h2>Thư nhà · '+titles[i]+'</h2>'+ib('close','close','Đóng')+'</div><small>'+age(s,i)+' tuổi · Thư '+(i+1)+' / '+dates.length+'</small>'+
+     letter(i).split('\n\n').map(t=>'<p class="askText">'+esc(t)+'</p>').join('')+
+     (gift?'<p class="perk16">Đã nhận · '+esc(gift.text)+'</p>':'')+
+     (i===2&&!k.reply&&k.read===3?'<p>Ngươi viết gì trong thư hồi âm?</p><div class="row wrap">'+btn('kinReply:1','Khắc tên A Mộc lên bia')+btn('kinReply:2','Đến bến đò hỏi A Mộc')+'</div>':'')+
+     (i===2&&k.reply?'<p>Đã hồi âm · '+(k.reply===1?'Khắc tên A Mộc':'Đến bến đò')+'</p>':'')+
+     '<div class="spread">'+(i?btn('kinRead:'+(i-1),'Thư trước','back'):'<span></span>')+(i+1<n?btn('kinRead:'+(i+1),'Thư sau','next','primary'):i+1<dates.length?'<small>Thư tiếp theo năm '+age(s,i+1)+' tuổi</small>':'')+'</div>';
+   if(!dlg.open)dlg.showModal();dlg.scrollTop=0;save();render()
+ }
+ function go(id,i){
+   if(!active())return false;
+   if(id==='kinOpen'&&!dlg.open){show(Math.min(state().read,count(s)-1));return true}
+   if(!dlg.open||modal!=='kin37')return false;
+   if(id==='kinRead'){show(i);return true}
+   if(id==='kinReply'&&[1,2].includes(i)&&!state().reply&&state().read===3){state().reply=i;show(2);return true}
+   return false
+ }
+ const row=make=>active()?make('kinOpen','Thư nhà · '+(unread()?titles[state().read]:'Huynh trưởng'),Birth.originName(s),'book',unread()?'Đọc thư':'Đọc lại',false,unread()?'event212':''):'';
+ const end=()=>active()?(state().read===dates.length?'Đôi giày anh mang về đã mòn đế. Lần này, chính tay ngươi vá lại.':'Giữa những phong thư nhà còn có tờ giấy gói bánh. Trên đó, anh vẽ đường về.'):'';
+ return {valid,annual,row,go,end,unread}
 })();
 const Life=(()=>{
  const limit=2000; // Exclusive upper bound shared by the save's age fields.
  const lines=[
- ['Dưới hiên trăm tuổi','Một buổi sáng ngươi quên lên dây chiếc đồng hồ nước. Đến khi học trò đến, bếp vẫn ấm. Trên án chỉ còn một hàng chữ nhắn chúng cứ để khu vườn lớn theo ý nó.','Sống trọn thọ nguyên hoặc nghỉ lại từ năm 35 tuổi'],
- ['Lời hẹn đã tròn','Cả hai cùng tháo chiếc khánh trước cửa võ đường. Ai cũng từng muốn thắng, vậy mà điều còn lại sau ba mươi năm là một ngôi trường nơi đệ tử được tự chọn đường đi.','Thắng trận tái ngộ và chọn quy ẩn'],
- ['Người học trò tóc bạc','Năm ấy ngươi thua. Những năm sau, hai người ngồi cạnh nhau mỗi sáng để tìm sơ hở trong từng chiêu. Đến cuối đời vẫn còn một thế cả hai chưa giải được.','Thua trận tái ngộ và chọn quy ẩn'],
- ['Bến không người đợi','Lỡ một cuộc hẹn, ngươi lại kịp bao nhiêu chuyến đò. Khi về tới bến cũ, ngươi mở quán trà để người đến muộn cũng có một nơi trú chân.','Để lỡ lời hẹn ba mươi năm rồi quy ẩn'],
- ['Sau mùa nước lớn','Đèn của những người đã rời đảo mọc lên dọc sườn núi. Ngươi chép lại những tên đường đã chìm. Trẻ con nơi đây lớn lên thuộc cả hai bản đồ.','Sống qua đại triều rồi quy ẩn ở Biển Vong Triều'],
- ['Chuông tan trong gió','Ngôi làng phai khỏi bản đồ. Mỗi khi ai nấu nồi dâu đầu mùa, người già vẫn kể về một tiếng chuông. Ngươi đã giữ tên làng theo cách của chính mình.','Để cổng đồng khép lại rồi quy ẩn ở Làng Dâu']
+ ['Dưới hiên trăm tuổi','Sáng ấy học trò đến sớm, thấy đôi giày vải của ngươi đặt ngay ngắn dưới hiên. Trong bếp còn ấm một nồi cháo. Trên án, dưới viên đá chặn giấy, là mảnh vườn ngươi đã vẽ từ mùa đông. Có đứa hỏi nên trồng gì vào chỗ bỏ trắng. Đứa bé nhất lật tờ giấy lên. Sau lưng là một dòng chữ nhỏ. “Mai kia các con thích ăn quả gì?”','Sống trọn thọ nguyên hoặc nghỉ lại từ năm 35 tuổi'],
+ ['Lời hẹn đã tròn','Ngày rời võ đường, ngươi bắc thang định tháo chiếc khánh mang theo. Dưới sân, một đứa nhỏ ôm kiếm gỗ chạy đến. “Thầy ơi, mai lấy gì gọi chúng con vào học?” Lạc Ninh đứng giữ thang, ngước mắt chờ. Ngươi thắt lại sợi dây cho thật chắc, hạ đầu dây xuống một gang vừa tầm tay đứa bé.','Thắng trận tái ngộ và chọn quy ẩn'],
+ ['Người học trò tóc bạc','Mấy chục năm, trang sách ấy vẫn để ngỏ trên bàn. Một sáng Lạc Ninh ra sân, thấy ngươi chống gậy đứng chờ. Ngươi nghiêng đi nửa bước, đầu gậy vừa vặn gạt được mũi kiếm năm xưa. Lạc Ninh reo to đến nỗi người hàng xóm chạy sang. Ông chỉ thấy hai kẻ tóc bạc tranh nhau cây bút, ai cũng đòi vẽ lại trước khi quên.','Thua trận tái ngộ và chọn quy ẩn'],
+ ['Bến không người đợi','Ngươi mở quán trà ở bến cũ. Khách lỡ đò uống chén đầu chẳng mất tiền, chỉ cần kể mình đang vội đi gặp ai. Đêm nọ, trong lúc ngươi cúi nhóm lò, một người gõ nhẹ lên quầy. Hai nửa ngọc chạm nhau. “Ta đến muộn thế này, còn được uống trà không?”','Để lỡ lời hẹn ba mươi năm rồi quy ẩn'],
+ ['Sau mùa nước lớn','Đứa trẻ trên núi hỏi vì sao con dốc sau nhà lại tên là Ngõ Thuyền. Ngươi dắt nó lên mỏm đá, chờ đến lúc triều rút. Giữa hai vệt đá ngầm, một hàng cọc buộc thuyền trồi lên, thẳng tắp như con ngõ. Tối ấy nó xin ngươi hai tờ giấy, một tờ vẽ quê mình lúc nước lên, tờ kia để dành cho buổi sớm.','Sống qua đại triều rồi quy ẩn ở Biển Vong Triều'],
+ ['Chuông tan trong gió','Cô bé bán dâu buộc miệng túi bằng một sợi chỉ đỏ. Nút thắt ấy làm ngươi đứng lặng giữa chợ. “Ai dạy cháu thế?” Nó chỉ sang bên sông, nơi tấm địa đồ trong tay ngươi chỉ còn một khoảng trắng. “Bà cháu. Bà bảo ở Làng Dâu ai cũng biết buộc như vậy.” Ngươi mua hết rổ, nhờ nó chỉ cho mình thêm lần nữa.','Để cổng đồng khép lại rồi quy ẩn ở Làng Dâu']
  ];
- lines.push(['Địa chí mười sáu miền','Quyển địa chí hoàn thành. Nhiều năm sau, ở cả mười sáu miền, những người lên đường đều mang theo một trang sách ngươi viết. Bên lề, họ chừa lại một khoảng trống để tự ghi lấy cuộc đời mình.','Ghi đủ mười sáu miền trong Tu tiên tự do rồi quy ẩn hoặc sống trọn thọ nguyên']);
+ lines.push(['Địa chí mười sáu miền','Ở Bến Sa Vân, một khách lạ nhờ ngươi sửa giúp cuốn địa chí sắp long gáy. Ngươi nhận ra nét chữ mình trên trang đầu. Sang trang thứ hai đã có người chua thêm một giếng nước ngọt. Qua mười sáu miền, chữ chen kín cả lề, riêng đoạn đường về bến có đến bảy lối đi. Ngươi khâu thêm một tay giấy trắng rồi trả sách cho người khách. Sáng mai, ngươi muốn thử lối thứ tám.','Ghi đủ mười sáu miền trong Tu tiên tự do rồi quy ẩn hoặc sống trọn thọ nguyên']);
  const offset=ends.length;ends.push(...lines);
  const oaths=['Chưa mở thư','Đã nhận lời','Thắng cuộc','Bại trận','Lỡ hẹn','Hòa giải'];
  const calendar=[[16,18,21,24,25,27,28,31,34,37,39,40],[16,20,25,30,36,43,49,52],[18,25,34,48,62],[]];
  const miss=[
- ['Nước mang nửa tấm bản đồ về hạ lưu. Trong làng không ai biết tên khách qua đò.','Lễ nhập môn đã qua. Ngươi giữ thân phận tán tu.','Chợ tan. Dấu vết mảnh chuông chìm dưới những tấm ván sàn.','Ngọn đèn ở đầu ngõ cháy cạn. Một người khác giữ hộ lá thư.','Kỷ vật ở lại đáy rương. Mỗi lần dọn nhà nó lại theo ngươi tới một nơi xa hơn.','Hai bờ đều đóng cổng. Không ai biết bên kia đã nói gì.','Bản giao ước bị cuộn vào sổ cũ.','Con đò cuối cùng rời bến. Miên đã tự chọn đường đi.','Dưới mưa, những dòng chữ trên vách đã phai.','Kha gấp sổ. Cậu để trống dòng cuối cho người đời sau.','Cánh cổng đồng khép lại. Từ nay dân làng sống rải khắp đôi bờ.','Mực trên giao ước đã khô. Tiếng chuông chỉ còn trong lời kể.'],
+ ['Nước mang nửa tấm bản đồ về hạ lưu. Trong làng không ai biết tên khách qua đò.','Khi tiếng chuông điểm danh dứt, người giữ cửa cuộn sổ lại. Tên ngươi vẫn ở ngoài danh sách đệ tử hôm ấy.','Chợ tan. Dấu vết mảnh chuông chìm dưới những tấm ván sàn.','Sáng ra, người gác ngõ gỡ lá thư khỏi chân đèn. Sáp đã đông cứng trên tên người nhận.','Kỷ vật ở lại đáy rương. Mỗi lần dọn nhà nó lại theo ngươi tới một nơi xa hơn.','Hai bờ đều đóng cổng. Không ai biết bên kia đã nói gì.','Bản giao ước bị cuộn vào sổ cũ.','Con đò cuối cùng rời bến. Miên đã tự chọn đường đi.','Dưới mưa, những dòng chữ trên vách đã phai.','Kha gấp sổ. Cậu để trống dòng cuối cho người đời sau.','Cánh cổng đồng khép lại. Từ nay dân làng sống rải khắp đôi bờ.','Mực trên giao ước đã khô. Tiếng chuông chỉ còn trong lời kể.'],
  ['Phong thư ướt bị trả lại biển.','Người trông kho dời thóc giống đi trong đêm.','Kỷ vật lặng lẽ trôi qua eo biển.','Cảng lớn đóng cửa với những thuyền không giấy.','Đảo thứ năm tan khi mặt trời mọc.','Khách rời cảng trước khi đèn được thắp.','Tàu đưa thư khuất sau đá ngầm.','Đại triều tràn bờ. Người sống sót dời lên sườn núi. Những bến mới mở dưới tên cũ.'],
- ['Người bán giấy rời đi. Ngươi tự vẽ con đường đầu tiên của mình.','Kỷ vật đã hóa bụi, mùi hương thì còn nguyên.','Giấy rách ở góc tây nam. Đầm Mộng mất 8 phồn thịnh.','Kho lương đóng cửa. Vùng nghèo nhất mất 10 phồn thịnh.','Người bán giấy đi qua cổng. Không ai đánh thức ngươi dậy để đổi lấy mười hai năm.']
+ ['Người bán giấy rời đi. Ngươi tự vẽ con đường đầu tiên của mình.','Kỷ vật đã hóa bụi, mùi hương thì còn nguyên.','Giấy rách ở góc tây nam. Đầm Mộng mất 8 phồn thịnh.','Kho lương đóng cửa. Vùng nghèo nhất mất 10 phồn thịnh.','Bước chân người bán giấy xa dần. Hôm sau, bên gối ngươi còn một mẩu giấy trắng, vừa đủ viết mười hai chữ. Ngươi đã ngủ qua lời mời đổi lấy mười hai năm.']
  ];
  function init(){
   if(!s)return;
@@ -51,6 +122,7 @@ const Life=(()=>{
   Gear.init();Dao.init();Stock.init();Orders.init();Road.mark();Spirit26.init();Haven.init()
  }
  function valid(r){
+  if(!Kin37.valid(r))return false;
   if(r.practiceChain!==undefined&&!sane(r.practiceChain,5))return false;
   const c=r.chron;
   return (r.race===undefined||sane(r.race,4))&&(!c||sane(c.limit,limit)&&c.limit>=r.age&&c.limit>=78&&(!r.w||r.w.limit===c.limit)&&Array.isArray(c.study)&&c.study.length===6&&c.study.every(x=>sane(x,21))&&(c.drills===undefined||sane(c.drills,2000))&&sane(c.oath,6)&&sane(c.due,2100)&&typeof c.read==='boolean'&&typeof c.echo==='string'&&typeof c.crossed==='boolean');
@@ -81,7 +153,7 @@ const Life=(()=>{
     c.oath=4;details.push('Lạc Ninh rời đài sau ba mùa mưa. Trong lá thư cuối, người ấy chúc ngươi đi hết con đường mình đã chọn.');
   }
   if(details.length)s.log[0].body+=' • '+details.join(' ');
-  Orders.annual();Cloister.annual();SonMon.annual();Fate.annual();Haven.annual();Dao.year(healingYear);if(s.age>=c.limit)finish(outcome());
+  Orders.annual();Cloister.annual();SonMon.annual();Fate.annual();Haven.annual();Dao.year(healingYear);Kin37.annual();if(s.age>=c.limit)finish(outcome());
  }
  function outcome(){
    if(Free.active()&&Free.count()===Free.sites.length)return offset+6;
@@ -91,7 +163,7 @@ const Life=(()=>{
  function rematchEnd(win){
   const c=s.chron;c.oath=win?2:3;s.battle=null;s.hp=Math.max(1,s.hp);
   if(win)s.won++;
-  yearOf(win?'Trên đài còn hai người':'Một chiêu sau ba mươi năm',win?'Lạc Ninh cúi đầu, rồi nở nụ cười. “Bây giờ ngươi đã có thể từ chối ta.” Ngươi đỡ người ấy đứng lên. Hai bên cùng xé bản hôn ước cũ.':'Lạc Ninh hạ tay khi ngươi khuỵu gối. “Học lại từ đầu cùng ta nhé?” Người ấy kéo thêm một chiếc ghế bên án thư. Trận tỷ thí dừng lại, ngươi vẫn sống.',win?{atk:8,good:3,xp:180,hp:65}:{mind:6,xp:110,hp:65})
+  yearOf(win?'Trên đài còn hai người':'Một chiêu sau ba mươi năm',win?'Mũi kiếm vừa khều đứt sợi chỉ ở cổ tay áo, ngươi lập tức thu chiêu. Lạc Ninh nhìn vết sờn, rồi bật cười. “Ba mươi năm, ngươi vẫn nhớ.” Hai người trải hôn thư lên mặt đài. Lần này, bên dưới hai dấu chân trẻ nhỏ, mỗi người tự tay viết một chữ Giải.':'Ngươi khuỵu gối. Mũi kiếm của Lạc Ninh đã dừng ở vạt áo, đúng như lời hứa dưới gốc mai. “Ta thua rồi.” Ngươi đợi một câu đắc ý. Lạc Ninh lại ngồi bệt xuống cạnh ngươi. “Thế vừa rồi, nếu ta đứng ở chỗ ngươi, phải đỡ làm sao?”',win?{atk:8,good:3,xp:180,hp:65}:{mind:6,xp:110,hp:65})
  }
  function ribbon(tab){
    if(!alive()||Road.compulsory()||['event','duel','end'].includes(tab))return '';
@@ -105,7 +177,7 @@ const Life=(()=>{
    const c=s.chron,wait=c.due-s.age,ready=pending(),canBreak=Notices.realmReady();
    const meet=c.oath===1;
    const meeting=Fate.notice()||Fate.otherNotice();
-   return (meeting?row('tab-heart','Tình duyên · '+meeting,'Những người ngươi đã gặp','pair','Hồi đáp',false,'event212'):'')+
+   return Kin37.row(row)+(meeting?row('tab-heart','Tình duyên · '+meeting,'Những người ngươi đã gặp','pair','Hồi đáp',false,'event212'):'')+
      row('tab-wander','Du ngoạn giang hồ',Wander.hint(),'compass','1 năm',false,'prominent')+
      row('tab-train','Tu hành',canBreak?'Đã đủ tu vi để đột phá':'Bế quan, dưỡng thương, rèn căn cốt','leaf',canBreak?'Đột phá':'Vào tu luyện',false,canBreak?'event212':'')+
      (c.oath?row('tab-oath','Hẹn ước', 'Lạc Ninh · Thư dưới gốc mai'+(meet?' · '+c.due+'–'+(c.due+2)+' tuổi':''),'book',meet?(ready?'Đã tới hẹn':('Còn '+wait+' năm')):oaths[c.oath],false,'promise24'+(ready?' event212':'')):'')
@@ -113,12 +185,12 @@ const Life=(()=>{
  function oath(){
   const foe=Clash.preview(680,48,'promise30'); const c=s.chron,n=c.oath,btns=(a,b,cls='')=>btn('pledge:'+a,b,'leaf',cls);
   let story=[
-   'Dưới gốc mai, Lạc Ninh đưa cho ngươi một tờ hôn thư gấp tư. “Chuyện này do hai nhà định từ lúc chúng ta còn chưa biết nói. Ta muốn tự chọn cuộc đời mình.”\n\nMột nửa chiếc khánh ngọc được đặt lên thư. “Nếu vẫn còn điều chưa phục, ba mươi năm sau, chúng ta gặp lại trên đài. Ngươi mang nửa còn lại tới, được chứ?”',
-   'Từ ấy, cứ đến mùa mai, ngươi lại nghe tiếng nửa chiếc khánh chạm vào thành rương. Không ai biết người kia đã luyện đến đâu. Hai bên chỉ hẹn so tài, tuyệt đối không hại đến tính mạng.',
-   'Hai nửa ngọc đã ghép thành chiếc khánh trước cổng học đường. Lạc Ninh nhận dạy buổi sáng, ngươi phụ trách những tiết học sau mưa. Lũ trẻ không biết ai thắng cuộc năm nào.',
-   'Gáy sách đã sờn nơi ngươi và Lạc Ninh thường đánh dấu cùng một trang. Ngươi từng nghĩ thua trận là hết. Hóa ra chỉ từ sau hôm đó, hai người mới có thể trò chuyện thật lòng.',
-   'Ngươi về muộn. Người quét sân trao lại nửa khánh và một nhánh mai khô. Trong lá thư, Lạc Ninh kể đã theo đoàn thuyền vượt biển. Lời hẹn này không còn buộc chân hai người.',
-   'Lạc Ninh thở phào. Giữa buổi chợ xuân, hai người mang tiền sính lễ mua sách cho trẻ trong thôn. Năm sau lại gặp, cả hai cùng bật cười khi nhớ vẻ mặt căng thẳng của mình hôm ấy.'
+   '“Ngươi cầm lấy đầu kia, đừng để gió cuốn.” Lạc Ninh trải tờ hôn thư lên bàn đá. Dưới hai cái tên viết bằng son là hai dấu chân bé xíu. Người lớn đã bế cả hai đứa nhúng chân vào nghiên mực để thay lời ưng thuận.\n\n“Ta vừa xin mẹ cái khánh ngọc làm sính lễ.” Lạc Ninh mở tay. Khánh đã tách đôi. “Ta muốn đi học kiếm, còn ngươi hẳn cũng có việc muốn làm. Nếu vẫn muốn gặp lại, ba mươi năm sau ta chờ ngươi trên đài. Khi ấy, thắng thua gì cũng được, miễn là tự mình bước tới.”',
+   'Nửa khánh theo ngươi qua bao lần đổi áo. Có bận ở quán ven đường, ngươi nghe tiếng ngọc chạm sứ, vội ngoảnh lại. Chỉ là đứa trẻ đang gõ thìa vào bát đòi thêm cơm.\n\nNăm ấy, hai người còn ngoắc tay hứa một điều. Kiếm chạm áo thì dừng. Dẫu ai thắng, người kia cũng phải còn một đôi tay lành lặn để tự viết lời mình muốn viết.',
+   'Lạc Ninh ghép hai nửa khánh treo trước cửa học đường. Buổi đầu, đám trẻ cứ nhè lúc ngươi giảng đến đoạn khó mà giật dây. Ngươi tịch thu sợi dây, chúng bèn lấy sào chọc.\n\n“Ngày xưa thầy thắng thật à?” Một đứa hỏi. Lạc Ninh xoa đầu nó. “Ừ. Thắng ta một trận, rồi phải thay ta dạy cả lớp các con.”',
+   'Sáng hôm sau trận đấu, Lạc Ninh đặt trước mặt ngươi một cuốn kiếm phổ, mở đúng trang có chiêu khiến ngươi ngã. Bên lề đã có ba cách hóa giải, cả ba đều bị gạch.\n\n“Ta nghĩ suốt đêm mà chưa ra. Ngươi thử xem?” Lần đầu tiên ngươi hiểu vì sao người này lại chịu đợi một đối thủ đến ba mươi năm.',
+   'Lúc ngươi tới, người ta đang tháo ván đài. Ông lão quét sân lấy từ trong tay áo ra nửa chiếc khánh bọc bằng tờ lịch tàu. Một chuyến vượt biển đã được khoanh tròn.\n\nMặt sau là nét bút quen thuộc. “Ta đã đợi đủ phần mình rồi. Từ nay nếu có gặp nhau ở một bến đò, cứ gọi ta. Ta vẫn muốn biết ngươi học được chiêu gì.”',
+   'Lạc Ninh đếm lại tiền sính lễ, đổi cả túi bạc lấy giấy bút và sách vỡ lòng. Đến chiều chỉ còn hai đồng, vừa đủ mua một xiên kẹo.\n\nMột đứa bé ngồi ngay dưới gốc mai tập viết tên. Nó nghiêm trang nhấc bút hỏi hai người chữ cuối nên viết thế nào. Lạc Ninh cúi xuống cầm tay nó. “Chậm thôi. Tên của mình, tự tay viết mới đẹp.”'
   ][n];
   return `<div class="sectionHead"><h2>Thư dưới gốc mai</h2><small>${oaths[n]}</small></div><div class="copy">${Reading.html(story)}</div>
    ${n===0?'<p class="dedication">Nếu nhận lời, <strong class="instruction28">có thể tái đấu từ '+(s.age+30)+' đến hết năm '+(s.age+32)+' tuổi.</strong> Không đến cũng có đoạn kết riêng.</p>':n===1?'<p class="dedication"><strong class="instruction28">Đài mở từ '+c.due+' đến hết năm '+(c.due+2)+' tuổi</strong> · '+(pending()?'Lạc Ninh có '+foe.hp+' sinh lực, công lực '+foe.power+'.':'Còn '+(c.due-s.age)+' năm.')+'</p>':'<p class="dedication">Câu chuyện đã khép lại. Ngươi có thể tiếp tục tu hành.</p>'}
@@ -140,7 +212,7 @@ const Life=(()=>{
  }
  function epilogue(){
   const c=s.chron,words=[null,'Lạc Ninh chờ bên gốc mai. Người mang tin tới chỉ đem theo nửa chiếc khánh.','Khánh ngọc đã liền. Lạc Ninh thay ngươi mở cửa lớp mỗi mùa xuân.','Sau trận tỷ thí, Lạc Ninh còn cùng ngươi chép lại những thế võ cũ.','Nơi đặt đài năm xưa, một gốc mai mọc xuyên qua kẽ đá.','Hai nhà đã thôi nhắc đến hôn ước. Sách ngươi tặng ngày ấy vẫn được truyền tay.'];
-  const items=[words[c.oath],c.echo].filter(Boolean).map(Reading.html);
+  const items=[words[c.oath],c.echo,Kin37.end()].filter(Boolean).map(Reading.html);
   return items.length?'<div class="lifeEnd">'+items.join('<br>')+'</div>':''
  }
  function settings(){
@@ -208,13 +280,14 @@ const Life=(()=>{
    if(!alive()||s.battle||(Road.compulsory()&&id!=='passEncounter'))return false;
    const c=s.chron;
    
+   if(Kin37.go(id,i))return true;
    if(id==='passEncounter'&&s.event!==null&&!s.campaign){s.event=null;yearOf('Rời bước','Ngươi đi tiếp, để lại một đoạn nhân duyên cho người đến sau.',{xp:8});Desk.go('tab-roam');return true}
    if(id==='pledge'){
     s.excursion=null;
     if(!c.oath&&s.wander?.scene24==='letter'&&(i===0||i===1)){
      Wander.spend();
      c.oath=i?5:1;c.due=i?0:s.age+30;
-     yearOf(i?'Khánh ngọc trả người':'Lời hẹn sau ba mươi năm',i?'Ngươi bẻ đôi que tre xiên kẹo, đưa cho Lạc Ninh một nửa. Hai người tự tay gỡ từng nút chỉ đỏ trên hôn thư. Chiều ấy, lũ trẻ tan học đều mang về một quyển sách mới.':'Ngươi cất nửa chiếc khánh vào túi áo. Lạc Ninh gõ lên nửa còn lại một tiếng thật trong. “Để đến ngày ấy ta còn nhận ra nhau.” Hai người hẹn gặp lại lúc ngươi '+c.due+' tuổi.',i?{good:2,mind:2}:{xp:38,atk:2});
+     yearOf(i?'Khánh ngọc trả người':'Lời hẹn sau ba mươi năm',i?'Hai người gỡ từng nút chỉ đỏ trên hôn thư. Lạc Ninh gói số bạc sính lễ, chỉ tay về hiệu sách đầu chợ. “Bọn trẻ vẫn phải dùng chung một quyển vỡ lòng. Mình đi mua thêm nhé?”':'Ngươi cất nửa chiếc khánh vào túi áo. Lạc Ninh gõ lên nửa còn lại một tiếng thật trong. “Để đến ngày ấy ta còn nhận ra nhau.” Hai người hẹn gặp lại lúc ngươi '+c.due+' tuổi.',i?{good:2,mind:2}:{xp:38,atk:2});
     }else if(pending()&&i===2){
      fight('Lạc Ninh',false);Object.assign(s.battle,{tag:'promise30',pattern:2,max:680,hp:680,power:48,qi:2*has(9)+has(70)});
     }else return true;

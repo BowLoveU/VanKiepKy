@@ -2,8 +2,16 @@
 // Only mark read-only labels. Action buttons and narrative text keep their own behaviour.
 const Glossary=(()=>{
  const card=document.getElementById('termCard');
- const attrs=key=>'data-term="'+key+'" role="button" tabindex="0" aria-haspopup="dialog"';
- const mark=(key,text)=>'<u '+attrs(key)+'>'+text+'</u>';
+ const help=(keys,label,planned)=>{
+   const list=(Array.isArray(keys)?keys:[keys]).filter(Boolean),key=list.join('|');
+   return '<button type="button" class="termHelp" data-term="'+key+'"'+(list.length>1?' data-term-title="'+esc(label)+'"':'')+(planned==null?'':' data-preview="'+esc(planned)+'"')+' aria-label="Giải thích: '+esc(label)+'">?</button>'
+ };
+ const mark=(key,text,planned)=>'<span class="termLabel">'+text+help(key,String(text).replace(/<[^>]*>/g,''),planned)+'</span>';
+ const group=(keys,text)=>'<span class="termLabel">'+text+help(keys,String(text).replace(/<[^>]*>/g,''))+'</span>';
+ const svgMark=(key,x,y,text,anchor='start')=>{
+   const width=String(text).length*6.1,offset=anchor==='end'?8:anchor==='middle'?width/2+8:width+8,cx=x+offset,cy=y-3;
+   return '<g class="termSvg" data-term="'+key+'" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Giải thích: '+esc(text)+'"><text class="termSvgLabel" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" dominant-baseline="middle">'+esc(text)+'</text><circle class="termSvgCircle" cx="'+cx+'" cy="'+cy+'" r="5.5"/><text class="termSvgQuestion" x="'+cx+'" y="'+(cy+2.7)+'" text-anchor="middle">?</text></g>'
+ };
  const stat=i=>mark('stat'+i,Stats.names[i]);
  const grade=i=>mark('grade'+i,Dao.grades[i]+' phẩm');
  const rank=i=>mark('rank'+i,Dao.ranks[i]);
@@ -30,7 +38,7 @@ const Glossary=(()=>{
      ['mountain','Căn cơ giúp tích lũy tu vi mỗi năm, tăng giáp và cùng Thần thức nâng cơ hội đột phá.','Tu vi cơ bản mỗi năm +'+Math.floor(v/3)+' · Giáp +'+Math.floor(v/8)],
      ['mind','Ngộ tính giúp bế quan hiệu quả hơn, học công pháp nhanh hơn và tăng sát thương tuyệt kỹ.','Kinh nghiệm khi chuyên tu +'+Math.floor(v*.45)+' mỗi bộ mỗi năm từ Ngộ tính'],
      ['shard','Khí vận giúp ngươi dễ gặp hào quang khi du ngoạn, ra đòn bạo kích và đột phá hoàn mỹ.','Tỷ lệ bạo kích '+percent(Auto.critRate(v))+' · Tối đa 35%'],
-     ['moon','Thần thức hỗ trợ đột phá. Cứ 5 điểm giúp kéo dài tuổi thọ thêm 1 năm khi vượt đại cảnh giới, tối đa 6 năm.','Thọ nguyên cộng thêm khi vượt đại cảnh giới +'+Math.min(6,Math.floor(v/5))+' năm']
+     ['moon','Thần thức hỗ trợ đột phá. Từ bậc 2 trở đi, cứ 5 điểm giúp kéo dài tuổi thọ thêm 1 năm khi vượt đại cảnh giới, tối đa 6 năm.','Thọ nguyên cộng thêm khi vượt đại cảnh giới từ bậc 2 +'+Math.min(6,Math.floor(v/5))+' năm']
    ][i];
    if(mode==='setup'&&step===-2)return [symbol,'Căn cốt',Stats.names[i],description,'Chỉ số khởi đầu còn tùy vào xuất thân, thiên phú và linh căn.'];
    return [symbol,(preview?'Dự kiến':'Căn cốt')+' · '+v+' điểm',Stats.names[i],description,effect]
@@ -56,11 +64,11 @@ const Glossary=(()=>{
    const terms={
      breath:['leaf','Tu luyện','Linh tức','Nguồn lực dùng để thi triển các năng lực đã mở trong Đạo đồ. Khi đột phá thành công, linh tức được hồi đầy.','Lên Hậu kỳ giúp trữ thêm 1 linh tức.'],
      rest:['moon','Tu luyện','Bế quan','Dành thời gian để tích lũy tu vi. Bế quan liên tiếp khiến hiệu quả giảm dần.','Chọn số năm muốn tu luyện. Ngươi sẽ dừng khi đủ tu vi đột phá hoặc gặp biến cố.'],
-     bond:['shard','Trang bị','Bản mệnh','Ngươi có thể kết khế với một pháp bảo hoặc pháp khí. Khi khắc chế đúng đối thủ, ngươi gây thêm 20% sát thương và khóa kỹ năng địch.','Kết khế lần đầu miễn phí. Hãy xem phí gỡ trước khi đổi món.'],
+     bond:['shard','Trang bị','Bản mệnh','Pháp bảo và pháp khí có khế ước bản mệnh riêng. Pháp bảo chỉ khắc chế pháp bảo, pháp khí chỉ khắc chế pháp khí. Thắng một hoặc cả hai cặp đều tăng 20% sát thương. Chỉ món bị khắc mới mất kỹ năng.','Gỡ khế tính phí riêng theo món trong ô đó và phẩm của món ấy. Kết khế vào ô trống luôn miễn phí. Thiên phú Giải khế giảm một nửa phí gỡ, làm tròn lên.'],
      halo:['crown','Trang bị','Vòng hào quang','Vòng tăng chỉ số khi trang bị. Khi tương thích với nhân vật, kỹ năng của vòng sẽ kích hoạt sau mỗi 3 lượt ra tay.','Bốn vòng đầu phụ thuộc chủng tộc. Vòng Đảo thời dành cho Người xuyên không.'],
      atk:['atk','Giao đấu','Công lực','Công lực là nền tảng sát thương của các chiêu thức. Khi giao đấu, Nhục thân và trang bị còn cộng thêm công.','Đột phá giúp tăng công lực.'],
      good:['good','Hành trình','Công đức','Công đức ghi nhận những việc thiện và ác trong kiếp này. Một số lựa chọn và kết cục cần đủ công đức.','Hãy để ý phần thay đổi công đức sau mỗi quyết định.'],
-     pill:['pill','Vật phẩm','Linh đan','Dùng linh đan để hồi sinh lực. Trong trận, uống đan tốn một lượt.','Có thể dùng đan từ Nhân vật hoặc Túi đồ.'],
+   pill:['pill','Vật phẩm','Linh đan','Trong trận, uống đan hồi sinh lực và tốn một lượt. Phải chờ thêm '+pillCooldown+' lượt của ngươi mới uống được viên tiếp theo.','Ngoài trận, có thể dùng đan từ Nhân vật hoặc Túi đồ mà không cần chờ.'],
      herb:['leaf','Nguyên liệu',labels.herb,'Dùng để luyện đan và chế tác một số trang bị.','Xem chi phí nguyên liệu trước khi chế tác.'],
      ore:['shard','Nguyên liệu',labels.ore,'Dùng để rèn vũ khí, giáp và nhiều món trang bị khác.','Mỗi món cần lượng quặng khác nhau.'],
      shard:['bell25','Làng Dâu','Mảnh chuông','Những mảnh chuông gắn với câu chuyện của làng và mở thêm lựa chọn cho đoạn kết.','Mảnh chuông chỉ thuộc về kiếp này.'],
@@ -68,7 +76,7 @@ const Glossary=(()=>{
      xp:['mountain','Tu luyện','Tu vi','Tu vi được tích lũy trong kỳ hiện tại. Khi thanh đầy, chuẩn bị sinh lực và từ bậc 3/7 cần thêm vật tư, linh tủy để thăng Phúc địa.','Nếu công pháp chạm giới hạn, cần nâng phẩm trước khi vượt đại cảnh giới.'],
      exp:['book','Công pháp','Kinh nghiệm','Chuyên tu, du ngoạn và thắng trận giúp tích lũy kinh nghiệm công pháp. Đầy thanh thì có thể đột phá cấp tinh thông.','Khi song tu, mỗi bộ cần gấp ba kinh nghiệm.'],
      coin:['coin','Tài nguyên','Linh thạch','Tiền dùng để mua vật phẩm, đi đường, rèn luyện và nâng phẩm công pháp.','Có thể kiếm thêm qua Mưu sinh hoặc bán đồ ở Phường thị.'],
-     age:['moon','Sinh tồn','Thọ nguyên','Số đầu là tuổi hiện tại. Số sau là giới hạn tuổi thọ. Những việc tiêu tốn năm sẽ làm nhân vật già đi.','Hai cảnh giới đầu tăng 2–3 năm mỗi tiểu kỳ. Từ bậc 3/7, mỗi cấp Phúc địa tăng thêm từ 120 năm, tối đa 1.999 tuổi.'],
+     age:['moon','Sinh tồn','Thọ nguyên','Số đầu là tuổi hiện tại. Số sau là giới hạn tuổi thọ. Những việc tiêu tốn năm sẽ làm nhân vật già đi.','Từ bậc 1 lên 2 được thêm 100 năm. Những lần vượt đại cảnh giới sau tăng 125, 150, 190, 230 và 270 năm, chưa tính Thần thức. Giới hạn là 1.999 tuổi.'],
      realm:['mountain','Tu luyện','Cảnh giới','Phúc địa mở ở bậc 3/7. Khi đột phá lên bậc 4, 5, 6 và 7, Phúc địa lần lượt hóa thành Tiểu thế giới, Đại thế giới, Động thiên và Tinh vân.','Phúc địa cấp 1–3 là Sơ kỳ, 4–6 là Trung kỳ, 7–9 là Hậu kỳ. Mỗi lần vượt đại cảnh giới nhận 3 điểm tự do ở Nhân vật.'],
      main:['book','Công pháp','Tu chính','Công pháp chính cho ngươi kỹ năng riêng và hiệu ứng ngũ hành khi giao đấu.','Nhấn vào nút hệ của công pháp để xem ưu và nhược điểm.'],
      side:['book','Công pháp','Tu phụ','Công pháp phụ cho ngươi dùng thêm kỹ năng riêng. Hiệu ứng ngũ hành vẫn theo bộ chính.','Khi song tu, cả hai bộ đều phải đủ phẩm để vượt đại cảnh giới.'],
@@ -79,11 +87,11 @@ const Glossary=(()=>{
    return terms[key]
  }
  function show(target){
-   const item=entry(target.dataset.term,target.dataset.preview);
-   if(!item||card.open)return;
-   const [symbol,group,title,body,effect]=item;
-   card.innerHTML='<header><i>'+icon(symbol)+'</i><div><small>'+esc(group)+'</small><h2 id="termName">'+esc(title)+'</h2></div><button type="button" autofocus aria-label="Đóng giải thích">'+icon('close')+'</button></header>'+
-     '<p id="termDescription">'+esc(body)+'</p><p id="termEffect">'+esc(effect)+'</p>';
+   const keys=target.dataset.term.split('|'),items=keys.map(key=>entry(key,keys.length===1?target.dataset.preview:null));
+   if(items.some(item=>!item)||card.open)return;
+   const [symbol,section,title,body,effect]=items[0],heading=target.dataset.termTitle||title;
+   card.innerHTML='<header><i>'+icon(symbol)+'</i><div><small>'+esc(items.length>1?'Thuật ngữ · '+items.length+' mục':section)+'</small><h2 id="termName">'+esc(heading)+'</h2></div><button type="button" autofocus aria-label="Đóng giải thích">'+icon('close')+'</button></header>'+
+     '<div id="termDescription">'+items.map((item,i)=>'<section class="termDefinition">'+(items.length>1?'<h3>'+esc(item[2])+'</h3>':'')+'<p>'+esc(item[3])+'</p></section>').join('')+'</div><p id="termEffect">'+(items.length>1?items.map(item=>esc(item[4])).join('<br>'):esc(effect))+'</p>';
    card.showModal()
  }
  document.addEventListener('click',e=>{
@@ -101,5 +109,5 @@ const Glossary=(()=>{
    if(e.target.closest('button')||e.target===card&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))card.close()
  });
  card.addEventListener('close',()=>{if(mode==='play'&&s?.battle)Auto.tick()});
- return {attrs,mark,stat,grade,rank,gear,equipment,resource}
+ return {help,mark,group,svgMark,stat,grade,rank,gear,equipment,resource}
 })();

@@ -2,64 +2,64 @@
 // Only Tu tiên tự do. Each life has a private sequence independent of combat, UI renders and reloads.
 const Fate=(()=>{
  const travellers=[
-  ['Liễu Yên','người hái thuốc',0,22,'Ta nhớ đường núi nhờ mùi cỏ. Về đến cửa nhà thì ngửi được mùi trà.'],
-  ['Trần Sóc','khách vẽ đường',1,24,'Ta chừa một góc trắng trên mỗi bức địa đồ. Lỡ có ngày tìm được nơi muốn dừng chân thì sao?'],
-  ['Tống Cầm','nhạc sư',2,26,'Có những khúc đàn chỉ nên gảy cho một người. Ngươi ngồi bên này, sẽ nghe thấy tiếng dây trầm.'],
-  ['Hạ Phong','thợ làm diều',3,21,'Hồi bé ta cứ tưởng ai thả diều cao nhất sẽ gặp tiên. Giờ ta chỉ mong có người giữ giùm cuộn chỉ.'],
-  ['Dương Kính','thợ đúc chuông',4,28,'Ta nghe được vết nứt trong một tiếng chuông. Với người sống, ta lại hay đoán sai.'],
-  ['Lạc Vũ','khách giữ ải',5,25,'Ta đã giữ đèo suốt bảy mùa tuyết. Có một người ta vẫn chưa đưa được về.'],
-  ['Sầm Giang','người đưa đò',6,27,'Đò không nhận bạc. Kể ta nghe một chuyện có thật về nơi ngươi vừa đi qua là đủ.'],
-  ['Vân Chi','người chép mộng',7,23,'Ta từng thấy ngươi trong mơ. Nhưng trong giấc mơ đó, người quay lưng bỏ đi là ta.']
+  ['Liễu Yên','người hái thuốc',0,22,'Ngửi tay ta xem. Đắng thế này mà mẹ ta cứ gọi là trà ngọt. Hồi bé, uống cạn bát được một viên kẹo.'],
+  ['Trần Sóc','khách vẽ đường',1,24,'Ngươi đứng yên cho ta nhờ. Bóng ngươi vừa vặn che chỗ loá này. Đấy, dưới mực còn một con đường!'],
+  ['Tống Cầm','nhạc sư',2,26,'Ngồi sát vào. Tai trái ta hơi nghễnh, ngươi có chê thì chê bên ấy nhé.'],
+  ['Hạ Phong','thợ làm diều',3,21,'Cười gì thế? À, hồ trên má. Ta còn hai tay, một tay giữ diều, một tay giữ gió. Lau hộ ta đi.'],
+  ['Dương Kính','thợ đúc chuông',4,28,'Nghe kỹ đi, có con ong vo ve trong bụng chuông. Ta tìm nó từ thuở còn phải kê ghế mới với tới vành.'],
+  ['Lạc Vũ','khách giữ ải',5,25,'Qua đây sưởi đi. Có lạnh mấy cũng đừng giậm chân. Bảy mùa canh tuyết, ta chỉ phạm lỗi ấy một lần.'],
+  ['Sầm Giang','người đưa đò',6,27,'Cất tiền đi. Ta thu mỗi khách một chuyện thật để dành kể lúc chèo về một mình. Ngươi trả ngay hay đợi tới bờ?'],
+  ['Vân Chi','người chép mộng',7,23,'Ta nhận ra ngươi nhờ vết mực trên tay áo. Trong mộng ta đã định gọi ngươi lại để giặt đền.']
  ];
  // Each answer returns later, when the two decide what to make of their shared memory.
  const tales=[
-  ['Hộp thuốc của mẹ','“Mẹ để lại một phương thuốc chưa thử xong. Ta sợ mình nhớ sai một vị.”',
-   ['Đi tìm người từng bốc thuốc','Một ông lão nhận ra nét chữ. Trong hộp có cả tờ dặn dò mẹ viết cho con.','Mở quán thuốc bên đường','Hai người treo lá thư ấy bên quầy để nhắc mình hỏi kỹ trước khi bốc thuốc.'],
-   ['Cùng ghi lại điều còn nghi ngại','Hai người vẽ một vòng son quanh chỗ trống, để dành cho người sau.','In sách gửi các y quán','Thư từ bốn phương gửi về. Vòng son đầu tiên nay đã kín chữ.']],
-  ['Đường về bị xóa','“Trên bản đồ mới, con đường về quê ta thành một nét mực đen. Ai còn nhớ lối cũ?”',
-   ['Lần theo cột mốc gãy','Hai người đào lên một tấm bia khắc tên những người từng mở đường.','Dựng đình bên lối cũ','Gặp mưa, khách lạ có thể ngồi dưới mái đình đọc hết tên người xưa.'],
-   ['Hỏi chuyện khách qua đò','Mỗi người nhớ một khúc ngoặt. Ghép những câu chuyện lại thành một con đường.','Vẽ lối đi bằng lời hát','Những đứa trẻ chăn trâu vừa đi vừa hát. Không đứa nào lạc đường.']],
-  ['Khúc nhạc khuyết','“Thầy ta mất trước khi viết câu kết. Nếu là ngươi, ngươi muốn nghe gì?”',
-   ['Để tiếng mưa nối khúc','Hai người ngồi bên hiên đến khi giọt mưa cuối rơi. Trang giấy vẫn trắng.','Mở hội đàn đêm mưa','Từ đó mỗi buổi diễn đều có một câu kết khác nhau.'],
-   ['Đáp lại bằng một câu sáo','Tiếng sáo chênh nửa nhịp. Người bên cạnh cười rồi cố tình chậm theo.','Chép thành bản song tấu','Bản nhạc đề hai cái tên, ở giữa có vẽ một nốt nhạc xiêu vẹo.']],
-  ['Cánh diều mắc cạn','“Năm ấy có người buộc điều ước lên đuôi diều. Ta nhặt được nó sau trận lũ.”',
-   ['Mang trả cho người viết','Người viết đã bạc đầu. Ước nguyện khi ấy là được nhìn thấy biển.','Đưa ông lão ra khơi','Ông cột một mẩu vỏ sò vào đuôi diều rồi trao lại cho hai người.'],
-   ['Vá diều trước lễ xuân','Hai người chắp tre nứa thành đôi cánh mới. Lá thư vẫn còn nguyên nếp gấp.','Lập hội thả diều','Mỗi mùa xuân, hai người lại đưa những điều ước lên trời.']],
-  ['Tiếng chuông giữa đèo','“Họ muốn nấu chiếc chuông nứt thành kiếm. Đó là tiếng chuông cuối cùng của quê ta.”',
-   ['Rèn lại chỗ nứt','Ngươi giữ lò suốt ba đêm. Đến hôm thứ tư, tiếng ngân mới có thêm một âm trầm.','Treo chuông ở cửa ải','Từ nay người xa xứ nghe chuông sẽ biết mình đang ở đâu.'],
-   ['Lấy khuôn giữ hoa văn','Dấu tay của người thợ cũ còn hằn trong đất sét.','Đúc đôi chuông nhỏ','Một chiếc treo bên án thư, một chiếc theo người đi xa.']],
-  ['Vết chân trong tuyết','“Dấu chân này giống của sư huynh. Nhưng huynh ấy đã mất bảy năm trước.”',
-   ['Đi theo đến cuối đèo','Trong căn lều chỉ có một đứa trẻ đi đôi giày quá khổ của cha.','Đưa đứa trẻ về làng','Người giữ đèo cất đôi giày đi. Đứa trẻ được chạy trên cỏ bằng chân trần.'],
-   ['Châm đèn làm hiệu','Có người đáp lại từ phía rừng. Một đoàn người lạc đường ôm bức di thư.','Đọc thư dưới chân đèo','Trong thư chỉ có lời dặn phải về trước khi tắt nắng. Hai người cùng làm theo.']],
-  ['Chuyến đò không khách','“Đêm nào cũng có tiếng gọi phía bên kia. Ta chèo sang thì chỉ gặp bóng mình.”',
-   ['Cùng chèo qua bến','Tiếng gọi phát ra từ một ống trúc mắc trong hốc đá, bên trong cuộn kín thư.','Tìm người nhận thư','Đêm ấy bên kia sông có một ngọn đèn thức đến tận sáng.'],
-   ['Ở lại nghe hết câu','Ngọn gió đưa nốt câu hát còn thiếu. Đó là bài ru của người mẹ đã khuất.','Hát đáp bên bờ','Nước trôi êm đến độ hai người nghe được cả tiếng cá trở mình.']],
-  ['Hai trang giấy trắng','“Nếu biết ngày mình mất nhau, ngươi có muốn đọc trước không?”',
-   ['Xin để ngày ấy trống','Người chép mộng gấp tờ giấy làm đôi. Một nửa nằm trong tay ngươi.','Viết điều ước hôm nay','Ghép hai nửa lại mới thấy cả hai đều viết cùng một chữ. Về.'],
-   ['Đọc đến dòng cuối cùng','Trang cuối kể chuyện một người ngồi đợi bên hiên, vẫn còn hai chiếc chén.','Mang trà đến trước hiên','Người ấy bật cười. Giấc mơ kia chẳng hề nói ai sẽ tới trễ.']]
+  ['Hộp thuốc của mẹ','“Mẹ mất, ta mới dám mở ngăn dưới. Đây là phương thuốc người còn thử dở. Chữ này… ta càng nhìn càng giống tên hai vị khác nhau.”',
+   ['Đi tìm người từng bốc thuốc','Ông lang già xoay nghiêng hộp, ấn bật lớp đáy. “Mẹ con biết thế nào con cũng đoán mò.” Lá thư bên dưới mở đầu đúng bốn chữ ấy.','Mở quán thuốc bên đường','Bên quầy treo lời mẹ dặn, giấy đã ám khói. Mỗi khi có người ngập ngừng kể bệnh, chủ quán lại rót trà, kéo ghế ngồi nghe.'],
+   ['Cùng ghi lại điều còn nghi ngại','Ngươi khoanh son chỗ ấy. Bên lề, hai nét bút chen nhau ghi cả điều đã thấy lẫn điều còn ngờ.','In sách gửi các y quán','Các y quán gửi thư về kín một hòm. Hai người thức suốt đêm đối chiếu. Đến sáng, chữ đã điền đủ mà trên mũi ngươi vẫn còn một chấm son.']],
+  ['Đường về bị xóa','“Thuở nhỏ ta đi chân đất từ bến về nhà, thuộc cả chỗ nào phải nhảy lò cò. Giờ họ quét một đường mực kín cả lối. Ta biết hỏi ai đây?”',
+   ['Lần theo cột mốc gãy','Đào đến chân mốc, lưỡi cuốc chạm bia. Dưới tên từng người mở lối còn khắc cả biệt hiệu. Một ngón tay dừng mãi ở hai chữ “Sóc con”.','Dựng đình bên lối cũ','Mưa rào đuổi khách vào đình. Một đứa bé đánh vần tên trên bia, đến “Sóc con” thì người ngồi sát bên ngươi lên tiếng “Có!”'],
+   ['Hỏi chuyện khách qua đò','Bà hàng trầu nhớ dốc, bác lái nhớ cầu. Ngươi đọc lại, cả đò đồng thanh sửa “Qua cầu rồi mới rẽ!”','Vẽ lối đi bằng lời hát','Tiếng sáo chăn trâu đưa câu hát qua đồi. Đến chỗ phải rẽ, cả bọn nhảy lò cò qua một vạt gai, thuần thục như đã đi lối này từ bé.']],
+  ['Khúc nhạc khuyết','“Cứ đến đây là thầy gõ lên thành đàn, bảo mai dạy tiếp. Rồi một sớm ta phải đem đàn đi tiễn thầy. Ngươi nghe thử, sau tiếng gõ ấy nên là gì?”',
+   ['Để tiếng mưa nối khúc','Một giọt rơi trên ngói, hai giọt vỡ trên tàu chuối. Bàn tay cầm bút chờ đến tạnh rồi đặt xuống, để trắng cả dòng.','Mở hội đàn đêm mưa','Khách quen hội đàn bao giờ cũng ngồi tràn ra hiên. Có đêm mưa bụi, phải ghé tai sát vai nhau mới nghe trọn câu cuối.'],
+   ['Đáp lại bằng một câu sáo','Ngươi vào chậm mất nửa phách. Khoé môi nhạc sư cong lên, tiếng tơ cũng nấn ná chờ hơi sáo.','Chép thành bản song tấu','Giữa hai cái tên có một nốt nằm xiên. Ngươi định sửa, đầu bút kia vội chặn lại. “Thế thì ta còn đợi ngươi ở đâu?”']],
+  ['Cánh diều mắc cạn','“Ta vớt được con diều này sau lũ. Người ta gửi cả một điều ước lên trời, ông trời lại đem thả xuống sông. Giờ đến lượt ta lo đây.”',
+   ['Mang trả cho người viết','Ông lão lấy kính ra đọc ước nguyện thuở nhỏ. “Chữ ta xấu quá. Chỗ này viết là biển. Cả đời ta chưa thấy biển.”','Đưa ông lão ra khơi','Ra khỏi cửa vịnh, ông cứ nheo mắt tìm bờ bên kia. Lúc trả diều, ông đã buộc thêm một mẩu vỏ sò vào đuôi. “Để nó nghe cùng.”'],
+   ['Vá diều trước lễ xuân','Ngươi chuốt nan, người kia phết hồ. Lúc đôi cánh mới căng lên, lá thư cũ vẫn nằm gọn trong nếp gấp ban đầu.','Lập hội thả diều','Đầu xuân, sân hội đầy những bàn tay lem hồ. Giữa trăm điều ước bay lên, ngươi nhận ra cánh diều của mình nhờ tiếng người bên cạnh reo to nhất.']],
+  ['Tiếng chuông giữa đèo','“Ngày mai họ đem chuông đi nấu lấy đồng rèn kiếm. Quê ta chìm dưới lòng hồ rồi. Đến tiếng ong này mà cũng mất thì…”',
+   ['Rèn lại chỗ nứt','Ba đêm ngươi giữ than hồng. Sang ngày thứ tư, từ chỗ rạn vừa liền ngân ra một tiếng trầm làm rung cả bát nước cạnh lò.','Treo chuông ở cửa ải','Một đoàn người tha hương dừng chân giữa đèo. Chuông vừa ngân, họ đã gọi nhau bằng thổ âm của ngôi làng dưới đáy hồ.'],
+   ['Lấy khuôn giữ hoa văn','Đất sét ôm lấy từng cánh sen trên vành đồng. Khi bóc khuôn, ngươi thấy giữa lòng sen còn nguyên vân tay người thợ trước.','Đúc đôi chuông nhỏ','Hai đoá sen úp thành đôi chuông. Một treo bên nghiên, một buộc vào tay nải. Sáng ngươi đi, từ trong nhà có tiếng đáp theo từng bước.']],
+  ['Vết chân trong tuyết','“Gót trái khuyết một miếng hình trăng non. Ta tự tay vá cho sư huynh đấy. Tính đến trận tuyết hôm qua, huynh ấy mất vừa tròn bảy năm.”',
+   ['Đi theo đến cuối đèo','Dấu chân dẫn đến túp lều cuối đèo. Một đứa trẻ đang nhồi rơm vào mũi giày. “Giày của cha đấy. Sang năm chắc vừa.”','Đưa đứa trẻ về làng','Cỏ dưới làng đã xanh. Người giữ ải cất đôi giày lên gác, xắn quần chạy chân đất cùng đứa nhỏ, lần đầu ngươi thấy người ấy chạy hết sức.'],
+   ['Châm đèn làm hiệu','Một đốm, rồi ba đốm lửa đáp từ rừng sâu. Đoàn khách lạc đường đem theo di thư của sư huynh, bọc trong mấy lượt áo.','Đọc thư dưới chân đèo','“Nhớ về khi còn nắng.” Đọc hết vỏn vẹn một dòng, người giữ ải kéo tay ngươi xuống núi. Hai chiếc bóng dài chạy trước trên đường.']],
+  ['Chuyến đò không khách','“Có khách gọi đò cứ gọi đến nửa câu là hụt hơi. Đêm nào ta cũng sang. Kẻ đợi ta bên ấy chỉ có cái bóng dưới nước.”',
+   ['Cùng chèo qua bến','Mũi chèo khua trúng hốc đá. Gió lùa qua ống trúc kẹt bên trong, bật thành tiếng gọi. Rút nút ra, thư cuộn chật lòng ống.','Tìm người nhận thư','Người nhận lần từng chữ dưới đèn. Đò về đã khuất sau doi cát, ngươi vẫn thấy bên kia sông một ô cửa sáng cho đến rạng đông.'],
+   ['Ở lại nghe hết câu','Gió đổi chiều, đưa nốt câu ru qua bãi sậy. Người lái đò buông chèo. “Mẹ ta hay đổi chữ cuối thành tên ta.”','Hát đáp bên bờ','Đến chữ cuối, ngươi cũng đổi lời. Người bên cạnh cúi đầu rất lâu. Dưới mạn, tiếng một con cá quẫy nghe rõ mồn một.']],
+  ['Hai trang giấy trắng','“Đêm qua ta mơ thấy ngày hai ta lạc mất nhau. Tỉnh dậy, tay vẫn chép. Nếu ta hong khô hai trang này cho chữ hiện lên, ngươi có đọc cùng ta chăng?”',
+   ['Xin để ngày ấy trống','Người chép mộng ép hai mặt giấy trắng vào nhau rồi chia đôi, lồng một nửa vào tay áo ngươi. “Phần này tuỳ ngươi viết.”','Viết điều ước hôm nay','Hai nửa giấy mở ra cùng lúc. Chữ “về” bên ngươi nghiêng sang phải, chữ “về” bên kia nghiêng sang trái, hai đầu nét vừa chạm nhau.'],
+   ['Đọc đến dòng cuối cùng','Mực khô dần. Dòng cuối hiện một mái hiên, người ngồi đợi và hai chén úp. Đọc đi đọc lại vẫn thiếu tên người vắng mặt.','Mang trà đến trước hiên','Ngươi vừa đặt ấm xuống thì người bên hiên bật cười. “Ta đến sớm cả một canh giờ. Hoá ra trong mộng ta cũng hấp tấp thế.”']]
  ];
  const turns=[
-  ['Một lá thư mời','“Có người mời ta đi xa dạy nghề. Ta muốn đi, nhưng cũng nhớ nhà.”','Cùng lên đường','Hai người chia nhau hành lý. Lớp học đầu tiên mở ở một sân phơi thóc.',{xp:52},'Ở nhà giữ lửa','Ngày trở về, bên cửa sổ có thêm một giá sách đầy thư.',{hp:35,coin:18}],
-  ['Hai mái nhà','“Trận lụt vừa cuốn mất nhà của hàng xóm. Gian phòng trống của chúng ta…”','Nhường gian phòng','Trẻ con vẽ lên tường một bờ sông không bao giờ ngập.',{good:3},'Cùng dựng lại nhà','Gỗ còn thơm khi đôi vợ chồng già dọn về. Họ để lại một hũ mật ong.',{pill:1,hp:12}],
-  ['Ngày không tu luyện','“Hôm nay mình cất kiếm đi được không? Ta muốn biết sau ngần ấy năm ngươi còn thích gì.”','Học nghề của người ấy','Đến chiều vẫn chưa làm xong món đầu tiên. Người ấy cười, xin giữ lấy.',{xp:40,good:1},'Tìm lại nơi gặp gỡ','Gốc cây đầu ngõ đã rất to. Vết chữ khắc ngày trước vẫn còn.',{hp:45}]
+  ['Một lá thư mời','“Họ mời ta đi dạy nghề ở tận bên kia núi. Ta viết thư nhận lời rồi. Đến khi xếp bát đũa cho một người, ta lại cứ lần lữa.”','Cùng lên đường','Ngươi gói thêm đôi đũa thứ hai. Buổi học đầu mở trên sân phơi, học trò xúm lại hỏi ai trong hai người mới là thầy.',{xp:52},'Ở nhà giữ lửa','Ngày về, người ấy tìm mãi mới thấy chỗ cất tay nải. Bên cửa sổ nay có cả một giá sách xếp thư hai người gửi suốt mùa xa nhau.',{hp:35,coin:18}],
+  ['Hai mái nhà','“Nhà bên trôi cả mái rồi. Ta vừa bảo họ nhà mình còn một gian. Ngươi xem, kê giường vào đâu thì ráo?”','Nhường gian phòng','Vách phòng mới có một con sông vẽ bằng than. Đứa nhỏ kê ghế tô bờ đê cao đến tận xà nhà. “Thế này thì nước chịu.”',{good:3},'Cùng dựng lại nhà','Hai người vừa ghép xong cánh cửa cuối thì đôi vợ chồng già dọn về. Sáng sau, bên thềm nhà ngươi có hũ mật ong còn thơm mùi gỗ mới.',{pill:1,hp:12}],
+  ['Ngày không tu luyện','“Cho kiếm nghỉ một hôm nhé. Hồi mới quen, ngươi nói suốt dọc đường về những thứ mình thích. Giờ còn nhớ được mấy thứ?”','Học nghề của người ấy','Mặt trời khuất mái, món đầu tay vẫn dở dang. Ngươi toan làm lại, người dạy đã giấu sau lưng. “Học phí của ta đấy.”',{xp:40,good:1},'Tìm lại nơi gặp gỡ','Lối cũ hẹp đi vì gốc cây đầu ngõ đã lớn. Ngươi vừa tìm thấy nét khắc năm nào, một bàn tay quen đã đặt lên tay ngươi.',{hp:45}]
  ];
  const paths=['Cùng đọc sách','Chăm vườn','Mở quán'];
  const perks=[{xp:8},{hp:6},{coin:5}];
  const gifts=[
-  ['Trang sách chép tay','Người ấy chép lại những đoạn ngươi từng gấp góc, rồi lặng lẽ đặt tập sách bên đèn.',{xp:18}],
-  ['Đan từ vườn nhà','Mẻ dược thảo đầu mùa vừa đủ luyện một viên đan. Người ấy đặt lọ thuốc cạnh túi hành trang của ngươi.',{pill:1}],
-  ['Túi lời của quán','Người ấy khâu một chiếc túi nhỏ, để riêng phần lời của buổi chợ đầu năm.',{coin:15}]
+  ['Trang sách chép tay','Dưới đèn có tập giấy mới khâu. Mở ra toàn những đoạn ngươi từng gấp góc, cả câu mình đọc sai hôm ấy cũng được chép vào lề.',{xp:18}],
+  ['Đan từ vườn nhà','Luống thuốc đầu mùa vừa đủ một viên đan. Lúc thắt tay nải, ngươi sờ thấy lọ nhỏ bọc trong chiếc khăn người ấy vẫn đội ra vườn.',{pill:1}],
+  ['Túi lời của quán','Đếm lời phiên chợ đầu năm, ngươi thấy thiếu một phần. Người ấy cười, lật ve áo ngươi ra. Một túi tiền vừa khâu kín ở mặt trong.',{coin:15}]
  ];
  const homeTrust=40,giftTrust=70,giftInterval=5;
  const openings=[
-  ['Chén trà đắng','Cuối chợ, một người đang lựa từng chiếc lá khỏi giỏ thuốc ướt mưa. Ngươi cúi xuống nhặt giúp.','Hong lá dưới mái hiên','Chỉ ra vị thuốc bị lẫn','“Không phải lá độc. Đó là vị thuốc cuối cùng ta còn giữ của mẹ.” Người hái thuốc đậy giỏ lại.'],
-  ['Lối rẽ trên giấy','Một lữ khách đang xoay ngược tấm bản đồ trước ngã ba. Trên giấy có đường mòn chưa ai từng thấy.','Cùng dò lại từng ngả','Vạch một lối tắt qua rừng','“Ngươi cũng chỉ nhìn thấy đường ngắn nhất.” Lữ khách cuộn giấy, rẽ sang con đường dài.'],
-  ['Dây đàn đứt','Hội tan, người nhạc sư vẫn ngồi dưới gốc cây, giữ một sợi dây đàn vừa đứt.','Ngồi nghe nốt khúc dở dang','Đòi hòa đàn ngay tại chỗ','“Đây là khúc tiễn thầy ta.” Nhạc sư ôm đàn cúi chào, chẳng gảy thêm tiếng nào.'],
-  ['Diều lạc','Một cánh diều vướng vào bao kiếm. Chủ nhân của nó chạy tới, trên má vẫn còn vệt hồ dán.','Gỡ từng nút chỉ','Dùng kiếm cắt dây gỡ diều','Một phong thư buộc ở đuôi diều rơi vào dòng nước xiết. Người kia đuổi theo, không ngoảnh lại.'],
-  ['Tiếng đồng lạ','Mọi người đều bịt tai khi chiếc chuông thử ngân lên. Chỉ có người thợ rèn ghé sát để nghe.','Hỏi về âm vang thứ hai','Gõ vào chỗ rạn bằng cán kiếm','Vết rạn lan đến tận vành. Người thợ kéo tấm vải phủ lên chuông.'],
-  ['Đốm lửa trên đèo','Từ bên đống lửa, một bóng người vẫy ngươi dừng trước quãng đường có tuyết lở.','Góp củi rồi cùng canh gác','Thử vượt qua trước khi tuyết đổ','“Ta đã mất đủ người trên đèo này rồi.” Người gác đèo thu lại ngọn đuốc.'],
-  ['Chuyến đò chiều','Con thuyền cuối ngày đã nhổ neo, chợt quay mũi trở lại khi thấy ngươi.','Kể chuyện dọc đường','Bịa chuyện về kho báu','“Ta chỉ cần một câu thật lòng.” Người lái đò đưa ngươi sang bờ rồi lặng lẽ tháo dây.'],
-  ['Mực chưa khô','Một tờ giấy bay vào tay ngươi. Trên giấy là giấc mơ đêm qua, đến cả chữ viết cũng giống hệt tay ngươi.','Trả lại tờ giấy','Đọc thành tiếng giữa đám đông','“Đó còn là giấc mơ của một người khác.” Người chép mộng xé đôi trang giấy.']
+  ['Chén trà đắng','Mưa dồn khách chợ vào mái quán. Một người hái thuốc nhường ngươi nửa ghế, tay vẫn lựa lá trong giỏ ướt. Ngươi nhặt giúp chiếc lá dính trên thành bát.','Hong lá dưới mái hiên','Chỉ ra vị thuốc bị lẫn','“Lá ấy mẹ ta để lại. Cả giỏ chỉ còn có một.” Nắp giỏ khép xuống. Bát trà trước mặt ngươi đắng đến tận môi.'],
+  ['Lối rẽ trên giấy','Ở ngã ba, có người cầm ngược địa đồ, cứ nhích theo bóng ngươi. Một nét mảnh dưới lớp mực dẫn thẳng vào đám gai.','Cùng dò lại từng ngả','Vạch một lối tắt qua rừng','“Lại thêm một người chỉ muốn đến cho mau.” Khách cuộn giấy, một mình đi vòng chân núi.'],
+  ['Dây đàn đứt','Hội đã tan từ lâu. Dưới gốc hòe, một nhạc sư quấn sợi tơ vừa đứt quanh ngón út, khẽ gõ hai tiếng lên thành đàn.','Ngồi nghe nốt khúc dở dang','Đòi hòa đàn ngay tại chỗ','“Đợi đã. Hôm nay ta tiễn thầy.” Nhạc sư cúi chào, ôm đàn đi qua những dãy ghế trống.'],
+  ['Diều lạc','Một cánh diều sà xuống móc vào bao kiếm. Người đuổi theo vừa chạy vừa guồng chỉ, má trắng một vệt dài.','Gỡ từng nút chỉ','Dùng kiếm cắt dây gỡ diều','Chỉ vừa đứt, phong thư ở đuôi diều đã rơi xuống dòng xiết. Tiếng chân chạy theo xa dần bên bờ.'],
+  ['Tiếng đồng lạ','Tiếng thử chuông làm cả chợ bịt tai. Riêng người thợ đúc nghiêng má sát vành đồng, ra hiệu cho ngươi lại gần.','Hỏi về âm vang thứ hai','Gõ vào chỗ rạn bằng cán kiếm','Từ đầu cán kiếm, vết rạn bò xuống tận vành. Người thợ phủ vải lên chuông, vuốt đi vuốt lại đúng chỗ ấy.'],
+  ['Đốm lửa trên đèo','Một ngọn đuốc vẽ vòng cung chắn ngang lối. Người giữ ải chỉ lên diềm tuyết sắp sụp rồi vén cho ngươi một chỗ cạnh bếp.','Góp củi rồi cùng canh gác','Thử vượt qua trước khi tuyết đổ','“Đủ rồi. Ta không muốn sáng mai lại phải đào tuyết tìm người.” Ngọn đuốc rút về bên kia bếp.'],
+  ['Chuyến đò chiều','Đò chiều đã rời bến được một con sào. Thấy ngươi, người cầm lái quay mũi, lấy chân đẩy chiếc ghế con về phía khách.','Kể chuyện dọc đường','Bịa chuyện về kho báu','“Kho báu ấy ta chở qua sông ba bận hôm nay rồi.” Đến bờ, người lái tháo dây, để chuyến về trôi trong im lặng.'],
+  ['Mực chưa khô','Gió áp một tờ giấy vào tay áo ngươi. Nét sổ dài, nét móc vụng, đúng chữ ngươi và đúng cả giấc mộng đêm qua. Người đuổi theo tờ giấy dừng lại.','Trả lại tờ giấy','Đọc thành tiếng giữa đám đông','“Trong mơ còn có ta. Ngươi đã hỏi ta chưa?” Giữa tiếng cười của đám đông, người chép mộng xé đôi tờ giấy.']
  ];
  const tokens=['túi trà','la bàn','dây đàn','diều giấy','chuông đồng','khăn len','mái chèo','bút mực'];
  const stages=['Gặp gỡ','Tâm sự','Lời hẹn','Định ước','Đạo lữ'];
@@ -148,7 +148,7 @@ const Fate=(()=>{
    const f=state();f.past.unshift({id:a.id,gender:a.gender,age:s.age,step:a.step});
    f.active=null;f.next=s.age+2;
    if(s.order20?.hall29?.task?.prep===3)s.order20.hall29.task.prep=0;
-   return why+' '+name(a)+' rời đi. Duyên này đã khép lại trong kiếp này.'
+   return why+' '+name(a)+' rời đi. Dẫu còn chung một cõi, hai người đã hết duyên trong kiếp này.'
  }
  // A hard failure closes the story. A setback only costs trust and another wait.
  function scene(a){
@@ -156,15 +156,15 @@ const Fate=(()=>{
    const question=turns[a.shared%turns.length];
    const first=openings[id];
    if(a.step===0)return [first[0]+' · '+Free.sites[a.site][0],first[1]+' “'+travellers[id][4]+'”',[
-     [first[2],78,15,'Hai người mải trò chuyện đến khi trời tối. Trước lúc chia tay, '+n+' trao ngươi một kỷ vật · '+tokens[id]+'.'],
-     [first[3],50,30,'“Thật bất ngờ.” Người ấy tặng ngươi một kỷ vật · '+tokens[id]+' và kể cả chuyện chưa từng kể ai.',true]]];
+     [first[2],78,15,'Đến lúc phải nheo mắt mới nhìn rõ mặt nhau, cả hai vẫn còn chuyện để kể. Trước khi đi, '+n+' đặt vào tay ngươi một kỷ vật · '+tokens[id]+'.'],
+     [first[3],50,30,'“Ta cứ tưởng mình biết ngươi sẽ làm gì.” Người ấy bật cười, trao ngươi kỷ vật · '+tokens[id]+' rồi hạ giọng kể một chuyện bấy lâu vẫn giấu kín.',true]]];
    if(a.step===1)return [t[0],t[1],t.slice(2).map(([title,line],i)=>[title,i===id%2?76:55,i===id%2?16:30,line,i!==id%2])];
-   if(a.step===2)return ['Lời hẹn năm xưa',branch[1]+' Nay '+n+' viết thư rủ ngươi cùng hoàn tất việc còn dang dở.',[
+   if(a.step===2)return ['Lời hẹn năm xưa',branch[1]+' Năm nay, thư của '+n+' chỉ vỏn vẹn một dòng. “Việc hôm ấy, ngươi còn muốn làm đến cùng với ta chứ?”',[
      [branch[2],71,22,branch[3],false,{xp:32,good:1}],
-     ['Tự quyết thay người ấy',39,32,'Ngươi đã đoán đúng tâm nguyện. “Lần sau hãy để ta cùng chọn nhé.”',true,{coin:50}]]];
-   if(a.step===3)return ['Hai sợi tơ hồng','“Có lúc ta muốn đi hết mười sáu miền, có lúc chỉ muốn một mái nhà. Ngươi có muốn cùng ta đi tiếp?”',[
-     ['Trao lại '+tokens[id]+' · Kết đạo lữ',65,18,'Hai người buộc tơ hồng vào kỷ vật ngày mưa, cùng thề giữ lời.',true],
-     ['Xin thêm thời gian thấu hiểu',80,10,'“Được. Hãy để ta kể nốt chuyện mình.”',false]]];
+     ['Tự quyết thay người ấy',39,32,'“Ừ, đúng điều ta muốn.” Người ấy nhích sang chừa cho ngươi nửa ghế. “Nhưng lần sau, ngồi xuống đây bàn với ta trước đã.”',true,{coin:50}]]];
+   if(a.step===3)return ['Hai sợi tơ hồng','“Ta đã thử vẽ một mái nhà ở mỗi miền, đủ mười sáu mái. Lạ thật, vẽ đến đâu cũng chừa chỗ cho ngươi. Còn ngươi, có muốn ở cùng ta?”',[
+     ['Trao lại '+tokens[id]+' · Kết đạo lữ',65,18,'Mỗi người giữ một đầu chỉ, cùng buộc tơ hồng quanh kỷ vật. Lời thề vừa dứt, hai bàn tay vẫn nắm chặt.',true],
+     ['Xin thêm thời gian thấu hiểu',80,10,'“Ừ, ta cũng còn nhiều chuyện chưa kể. Hay mình đi bộ về, chọn đường xa một chút?”',false]]];
    return [question[0],question[1],[[question[2],68,12,question[3],false,question[4]],[question[5],64,12,question[6],false,question[7]]]]
  }
  function odds(a,k){
@@ -199,11 +199,11 @@ const Fate=(()=>{
      body+=text+' Tin cậy +'+(a.trust-trust)+' ('+trust+' → '+a.trust+').';
      if(e){const change=apply(e);if(change)body+=' • '+change}
    }else if(hard||a.frays===2){
-     const losses=[openings[a.id][4],'“Ta chỉ mong ngươi chịu lắng nghe.” Bức thư cuối được gửi trả còn nguyên dấu sáp.','“Việc của hai người, sao ngươi có thể tự quyết một mình?”','Người ấy lặng lẽ tháo sợi tơ hồng. “Ta không thể cùng ngươi đi xa hơn nữa.”'];
-     body+=finish(a,hard?losses[a.step]:'Ba lần thất hẹn đã làm nguội lòng người.')
+     const losses=[openings[a.id][4],'“Ta kể vì tưởng ngươi muốn nghe.” Thư ngươi gửi sau đó quay về, dấu sáp vẫn nguyên.','“Từ lúc nào mà chuyện của đôi ta, ta lại là kẻ biết sau cùng?”','Người ấy tháo nút chỉ, vuốt thẳng từng sợi. “Đường sau này, xin để ta đi một mình.”'];
+     body+=finish(a,hard?losses[a.step]:'Đến lần thứ ba lỡ hẹn, chỗ ngồi quen đã có người khác.')
    }else{
      a.frays++;a.trust=Math.max(0,a.trust-12);
-     body+='“Hôm nay ta chưa muốn nói thêm.” Tin cậy giảm '+(trust-a.trust)+' ('+trust+' → '+a.trust+'). Hãy đợi một lần gặp khác.'
+     body+='“Để hôm khác nhé. Lúc này ta sợ mình nói lời khó nghe.” Tin cậy giảm '+(trust-a.trust)+' ('+trust+' → '+a.trust+'). Hãy đợi một lần gặp khác.'
    }
    a.note=body;
    log(title,body);save();render();
@@ -231,21 +231,21 @@ const Fate=(()=>{
    }else if(id==='fatePart'){
      ask('Dừng bước ở đây?','Duyên với '+name(a)+' sẽ khép lại vĩnh viễn trong kiếp này.','Từ biệt',()=>{
        if(state().active!==a)return;
-       const body=finish(a,'Hai người chắp tay từ biệt.');log('Đường ai nấy đi',body);save();render()
+       const body=finish(a,'Hai người chắp tay. Lần này chẳng ai hỏi bao giờ gặp lại.');log('Đường ai nấy đi',body);save();render()
      })
    }else if(id==='fateGift'&&a.ready&&a.step>0&&!a.prep&&s.coin>=24){
      s.coin-=24;a.prep=1;log('Gói một món quà','Gửi '+name(a)+' một món quà · −24 linh thạch.');save();render()
    }else if(id==='fatePath'&&a.step===4&&sane(i,3)&&a.last!==s.age&&i!==a.path){
-     a.path=i;a.last=s.age;log(paths[i],'Ngươi cùng '+name(a)+' đổi nếp sống.');save();render()
+     a.path=i;a.last=s.age;log(paths[i],'Sau bữa cơm, ngươi bàn với '+name(a)+' rồi cùng thu xếp lại việc nhà cho nếp sống mới.');save();render()
    }
    return true
  }
  function letter(body,parted=false){
    const {cards,rest}=Ritual.unpack(body,'Tình duyên');
-   const verse=parted?'Ta từng ngỡ sợi chỉ đỏ buộc được cả đời phiêu bạt. Qua một bến đò, mỗi người đã ở một bờ xa.':
-     rest.includes('Tin cậy giảm')?'Chén trà nguội dưới hiên. Có lời để đến mùa hoa sau, có lẽ sẽ dễ nói hơn.':
-     rest.includes('buộc tơ hồng')?'Từ nay, giữa muôn dặm đường xa, có một ngọn đèn chờ ta trở lại.':
-     'Đường về vẫn ngần ấy dặm, sao hôm nay chỉ bằng một câu chuyện kể?';
+   const verse=parted?'Ta vẫn quen nhích sang một bên mỗi khi ngồi xuống. Chỗ bên cạnh từ nay để gió sông ngồi.':
+     rest.includes('Tin cậy giảm')?'Nước đã nguội. Giá lúc ấy ta chịu ngồi nghe thêm chừng một tuần trà.':
+     rest.includes('buộc tơ hồng')?'Ta học được hai tiếng mới hôm nay. Qua bao nhiêu bến, giờ mới biết gọi một nơi là nhà mình.':
+     'Chợt nhớ ra một chuyện rất buồn cười. Đành để dành, lần tới gặp nhau ta kể.';
    return cards+'<div class="verse32">'+verse+'</div><div>'+esc(rest)+'</div>'
  }
  function panel(){
@@ -304,7 +304,7 @@ const Fate=(()=>{
  function ending(){
    const a=s.fate?.active;
    if(!a||a.step!==4)return '';
-   return '<div class="chapterSeal">'+icon('pair')+'<div><b>'+name(a)+' · '+(s.age-a.since)+' năm kết duyên</b><p>'+tales[a.id][a.branch+1][3]+' Chiếc '+tokens[a.id]+' ngày đầu gặp mặt vẫn còn được gìn giữ.</p></div></div>'
+   return '<div class="chapterSeal">'+icon('pair')+'<div><b>'+name(a)+' · '+(s.age-a.since)+' năm kết duyên</b><p>'+tales[a.id][a.branch+1][3]+' Năm tháng đã làm sờn cả lớp vải bọc ngoài. Riêng kỷ vật buổi đầu, '+tokens[a.id]+', hai người vẫn thay nhau gìn giữ.</p></div></div>'
  }
  return {annual,valid,panel,go,ending,notice,otherNotice,ally,assist}
 })();

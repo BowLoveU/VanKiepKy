@@ -1,17 +1,16 @@
-[data-term]{
- cursor:help;
- text-decoration:underline dotted;
- text-decoration-thickness:1px;
- text-decoration-color:color-mix(in srgb,currentColor 62%,transparent);
- text-underline-offset:.18em;
- touch-action:manipulation
-}
-[data-term]:hover,[data-term]:focus-visible{text-decoration-style:solid;text-decoration-color:currentColor}
-[data-term]:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
-svg text[data-term]{pointer-events:auto}
-.values19>[data-term]{text-decoration:none}
-.values19>[data-term] b{text-decoration:underline dotted;text-underline-offset:.2em}
-.values19>[data-term]:is(:hover,:focus-visible) b{text-decoration-style:solid}
+.termLabel{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;max-width:100%}
+.termHelp{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;min-width:20px;min-height:20px;padding:0;border:1px solid #ad9159;border-radius:50%;background:#242a26;color:#ffe0a0;font:700 12px/1 system-ui,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation;transform:none}
+.termHelp:hover{background:#3a392d;border-color:#f0cf83;color:#fff0c8}
+.termHelp:focus-visible{outline:2px solid #ffdc8a;outline-offset:2px;z-index:1}
+.termSvg{cursor:pointer;touch-action:manipulation}
+.termSvgLabel{fill:currentColor}
+.termSvgCircle{fill:#242a26;stroke:#ad9159;stroke-width:1}
+.termSvgQuestion{fill:#ffe0a0;font:700 7px/1 system-ui,sans-serif;pointer-events:none}
+.termSvg:hover .termSvgCircle,.termSvg:focus-visible .termSvgCircle{fill:#3a392d;stroke:#f0cf83;stroke-width:1.6}
+.termSvg:focus-visible{outline:none}
+.termSvg:focus-visible .termSvgCircle{stroke:#fff0a5;stroke-width:2.2}
+.values19 .valueHead{display:flex;align-items:center;gap:5px;min-width:0}
+.values19 .valueHead strong{margin-left:auto}
 body .desk.d-hero .paper button.pointButton27.hasPoints{background:#184339;border-color:#d5ac5b;color:#ffe29d}
 .desk .statLesson{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:10px;border:1px solid #9c864a55;padding:9px;border-radius:7px;background:#181c1c}
 .desk .statLesson small{display:block;line-height:1.45;margin-top:4px}
@@ -35,3 +34,58 @@ body .desk .paper .statLesson button.decision{display:block;text-align:center;pa
 #termCard button:hover,#termCard button:focus-visible{border-color:#ffd587;color:#ffd587}
 #termCard p{color:inherit;font:400 1rem/1.55 system-ui;margin:16px 0 0}
 #termCard #termEffect{color:#a9e6cc;border-top:1px solid #c0ac764d;padding-top:12px;font:600 0.875rem/1.55 system-ui;margin-top:12px}
+#termCard .termDefinition h3{color:#ffda8a;font:700 1rem/1.4 var(--serif);margin:14px 0 0}
+#termCard .termDefinition p{margin-top:12px}
+@media(max-width:600px){.termHelp{width:24px;height:24px;min-width:24px;min-height:24px;font-size:13px}}
+
+/* App panels set broad button borders later in the cascade; keep help controls circular. */
+button.termHelp{
+ position:relative;
+ z-index:0;
+ border:0!important;
+ border-radius:50%!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ transform:none!important;
+}
+button.termHelp::before{
+ content:"";
+ position:absolute;
+ inset:0;margin:auto;
+ width:var(--helpRing,16px);height:var(--helpRing,16px);box-sizing:border-box;
+ border:1px solid #ad9159;
+ border-radius:50%;
+ pointer-events:none;
+}
+button.termHelp:hover::before,button.termHelp:focus-visible::before{border-color:#ffe0a0;border-width:2px}
+button.termHelp:focus-visible{outline:2px solid #ffdc8a!important;outline-offset:3px!important}
+.desk .hud27 .spirit23{
+ display:flex;
+ width:max-content;
+ max-width:100%;
+ flex-wrap:nowrap;
+ justify-content:flex-start;
+ gap:2px 16px;
+}
+.desk .hud27 .spirit23 .hudStat{justify-content:flex-start}
+@media(max-width:760px){
+ .desk .hud27 .spirit23{display:grid;width:100%;max-width:100%;grid-template-columns:repeat(3,minmax(0,1fr));flex-wrap:wrap;gap:2px 5px}
+ .desk .hud27 .spirit23 .hudStat{justify-content:flex-start;gap:4px}
+}
+
+body button.termHelp{
+ font-size:11px!important;
+ width:var(--helpSize,22px)!important;height:var(--helpSize,22px)!important;
+ min-width:0!important;min-height:0!important;padding:0!important;line-height:1!important;
+ display:inline-grid!important;place-items:center;flex:none
+}
+.hud27{--helpSize:18px;--helpRing:15px}
+.valueHead{--helpRing:15px}
+@media(max-width:760px){body{--helpSize:24px}.hud27{--helpSize:22px}}
+@media(max-width:760px) and (max-height:660px) and (orientation:portrait){
+ body .desk.d-hero .artColumn>.vista{display:none}
+ body .desk.d-hero .paperDoll{min-height:220px;grid-template-rows:repeat(3,1fr) auto}
+ body .desk.d-hero .socket>span{line-height:1.1}
+ body .desk.d-hero .gearDeck{--side:78px}
+ body .desk.d-hero .socket .termLabel{gap:2px}
+}

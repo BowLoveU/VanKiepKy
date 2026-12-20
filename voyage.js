@@ -5,7 +5,7 @@ function setupSea(){
  s.sea={steps:[0,0,0,0],friends:[0,0,0,0],flags:[],arts:[],base:[0,0,0],comp:-1,marks:0,route:'port',abyss:0,trade:0,loot:0,rank:0,inv:[],gear:-1,visits:0};
  s.herb=3;s.ore=3;s.coin+=income(40);s.atk+=5*(s.job===3);
  s.sea.friends[0]+=2*has(25);s.sea.friends[3]+=2*has(26);
- log('Bức thư gửi người còn sống','Triều đen sẽ nhấn chìm quần đảo năm ngươi 52 tuổi. Ngươi có thể tìm bốn hải ấn trước lúc ấy hoặc đợi xem bến cảng đổi thay.');
+ log('Bức thư gửi người còn sống','Phong thư ghi đúng năm ngươi tròn 52 tuổi. Hôm ấy triều đen sẽ ngập cả bốn đảo. Người gửi chừa bốn vòng tròn vừa khít hải ấn. Ngươi còn ba mươi sáu năm để tìm chúng.');
 }
 const affinity=i=>island().comp===i;
 const earnings=()=>37+22*has(22)+18*(s.job===0)+20*(s.land===0)+26*(season()===0)+12*affinity(0);
@@ -46,7 +46,7 @@ function seaPage(){
  return p;
  }
  if(s.age===52&&s.chron?.read||z.route==='last'){
- p.land=3;p.title=s.age>52?'Những bến cảng hồi sinh':'Đêm triều chạm trời';p.body=(s.age>52?'Sau cơn đại triều, các đảo tìm đường gây dựng lại bến.':'Sóng đầu tiên sắp tới.')+' Ngươi đã giữ '+seals()+'/4 hải ấn. Một lựa chọn sẽ định đoạt số phận của những người còn ở đây.';
+ p.land=3;p.title=s.age>52?'Những bến cảng hồi sinh':'Đêm triều chạm trời';p.body=(s.age>52?'Nước vừa rút, người ta mang ván cửa ra bắc lại cầu tàu.':'Ngoài khơi, chân sóng đã nuốt mất trăng.')+' Trong tay ngươi có '+seals()+'/4 hải ấn. Từ bốn phía, những mũi thuyền cùng quay về chờ hiệu.';
  const end=(t,i,ok,need)=>c(t,'Khép lại kiếp này',()=>finish(i),ok?'':need);
  end('Vẽ hải đồ thứ năm',15,seals()===4&&meta.lives>0&&s.good>=8&&z.flags.includes('memory'),'4 ấn · 8 công đức · nhớ kiếp trước lúc nhập thế');
  end('Cùng bốn người bạn hát gọi kình ngư',11,seals()===4&&Math.min(...z.friends)>=4,'4 ấn · tình nghĩa mỗi người ≥ 4');
@@ -60,44 +60,44 @@ function seaPage(){
  if(s.chron?.read&&mainYears.includes(s.age)){
  p.land=[0,1,0,2,3,0,3][mainYears.indexOf(s.age)];
  if(s.age===16){
- p.title='Thư từ một hòn đảo đã chìm';p.body='Người đưa thư đứng trên bến trong lúc triều rút, nước nhỏ khỏi tay áo thành những vệt đen trên ván gỗ. Ngươi vừa định hỏi đường thì hắn đã tan vào màn sương mặn. Phong thư còn lại đề năm ngươi 52 tuổi, giấy sũng nước nhưng nét chữ bên trong giống hệt tay ngươi. “Đừng để người trên bờ quên tên người dưới nước.” Ngoài khơi, những mái nhà chìm thoáng hiện dưới mặt sóng. Lá thư không nói ai còn sống, chỉ để lại một lời nhắn và nhiều năm để tìm câu trả lời.';
- y('Đưa thư đến hội thuyền','Hải Đường cho ngươi chỗ ở trên tàu và một phần lợi nhuận.',{coin:50,good:1},'crew');
- y('Học bí quyết in chìm trong giấy','Nước mặn hiện lên hình một vòng kinh mạch.',{xp:55,mind:2},'ink');
- y('Nhớ lại người viết thư','Ngươi nhớ tiếng chuông và một cái tên. Làng Dâu.',{good:2,pill:1},'memory',meta.lives?'':'Cần kết thúc ít nhất một kiếp');
+ p.title='Thư từ một hòn đảo đã chìm';p.body='Người đưa thư lội từ biển lên, xin ngươi ký nhận. Mới cúi xuống một thoáng, ngẩng lên chỉ còn dấu chân đầy cá bạc. Lá thư gửi từ hòn đảo đã chìm, đề năm ngươi năm mươi hai tuổi. Nét móc ngược này đích thị tay ngươi. “Khi kiểm đèn, nhớ đếm cả những ngọn đã tắt.” Ngươi lật mặt sau. Bốn dấu tròn còn trống.';
+ y('Đưa thư đến hội thuyền','Hải Đường soi thư trước gió. “Có chỗ ngủ cạnh cuộn neo. Biết kéo dây thì được chia lãi. Biết viết nữa à? Tốt, ta ghét cộng sổ.”',{coin:50,good:1},'crew');
+ y('Học bí quyết in chìm trong giấy','Muối kết tinh thành một vòng kinh mạch. Ngươi vận khí theo đường trắng ấy, tới nét cuối nghe thủy triều dội trong lồng ngực.',{xp:55,mind:2},'ink');
+ y('Nhớ lại người viết thư','Ngươi lấy ngón tay gõ lên phong thư. Hai tiếng liền, một tiếng thưa. Tiếng chuông vọng lại từ một kiếp đã xa. Làng Dâu.',{good:2,pill:1},'memory',meta.lives?'':'Cần kết thúc ít nhất một kiếp');
  }
  if(s.age===20){
- p.title='Chiếc thuyền đầy hạt giống';p.body='Nước lên sớm, tràn qua bậc đá trước khi dân làng kịp chuyển hết đồ lên cao. Chiếc thuyền chở hạt giống cuối cùng đã dạt vào kho của thương hội, cửa đóng kín và lính canh đứng thành hàng dưới mái hiên. Sau cánh cửa, ngươi nghe tiếng móng hươu cào lên gỗ, mỗi lúc một gấp. Những bao giống ấy có thể nuôi cả đảo qua mùa tới; cũng có thể bị nước cuốn mất nếu chần chừ. Mùi bùn mặn dâng lên quanh chân, còn người trên bờ đang chờ ngươi quyết định.';
- y('Phá khóa, để hươu dẫn dân làng vào kho','Bạch Lộc dẫn mọi người vào kho, rồi chỉ ngươi một ổ trứng dưới mái hiên.',{hp:-12,good:2},'deer');
- y('Mua lại hạt giống','Chủ kho giao cả chìa khóa. Có cả hạt sen đỏ và đá núi lửa trong bao.',{coin:-84,ore:5,herb:7,good:2},'seed');
- y('Dẫn thương hội đến bán đấu giá','Ngươi được chia phần đầu tiên.',{coin:90,good:-2},'guild');
+ p.title='Chiếc thuyền đầy hạt giống';p.body='Thuyền giống bị sóng hất lọt vào kho thương hội. Chủ kho đứng trên nóc rao giá, dân làng dầm nước dưới chân tường. “Thóc ướt hết thì sang năm ông bán cho ai?” Có tiếng móng hươu cào cửa từ bên trong. Nước đã dâng tới ổ khóa.';
+ y('Phá khóa, để hươu dẫn dân làng vào kho','Khóa bật, Bạch Lộc dẫn người vào chuyển bao. Nó cứ kéo gấu áo ngươi cho đến khi ngươi bưng nốt ổ trứng trên xà xuống.',{hp:-12,good:2},'deer');
+ y('Mua lại hạt giống','Tiền vừa đếm đủ, chìa khóa rơi vào lòng tay. Trong bao cuối có hạt sen đỏ bọc quanh mấy viên đá núi lửa, vẫn còn khô.',{coin:-84,ore:5,herb:7,good:2},'seed');
+ y('Dẫn thương hội đến bán đấu giá','Thương hội trả công môi giới trước. Đến lượt bao giống cuối cùng, người làng chẳng còn ai giơ tay nổi với giá ấy.',{coin:90,good:-2},'guild');
  }
  if(s.age===25){
- const o=origins[s.origin];p.title='Cố hương · '+o[0];p.body=o[2]+' Gió biển kéo mùi muối len qua những con ngõ quen, làm ký ức cũ hiện về rõ đến nhói lòng. Người trong làng vẫn nhận ra ngươi, nhưng chẳng ai biết chuyến trở về này sẽ kéo dài bao lâu. Kỷ vật năm xưa nằm giữa những dấu chân mới trên cát. Ngươi có thể mang nó theo như chiếc la bàn, hoặc để thủy triều giữ lại điều thuộc về quá khứ.';
- y(o[3],o[4]+' Kỷ vật hóa thành la bàn giúp tìm thêm chiến lợi phẩm ở bí cảnh.',{good:2,hp:-10},'compass');
- y('Để kỷ vật theo thủy triều','Ngươi nhìn đến khi bàn tay đã trống không. Từ đó không gì còn níu chân ngươi.',{xp:80,coin:45,good:-1},'drift');
+ const o=origins[s.origin];p.title='Cố hương · '+Birth.originName(s);p.body=o[2]+' Sóng đã bò qua ngõ. Một bên là dấu chân ngươi in từ thuở nhỏ, một bên là lối về tàu. Kỷ vật trong tay cứ xoay về phía mũi thuyền.';
+ y(o[3],o[4]+' Kỷ vật xoay thêm một vòng rồi đứng kim. Chiếc la bàn này sẽ giúp ngươi tìm thêm chiến lợi phẩm ở bí cảnh.',{good:2,hp:-10},'compass');
+ y('Để kỷ vật theo thủy triều','Ngươi mở tay. Bọt sóng xóa dấu chân nhỏ trước, đến dấu chân lớn. Lúc quay về tàu, ngươi thấy bước mình nhẹ hẳn.',{xp:80,coin:45,good:-1},'drift');
  }
  if(s.age===30){
- p.title='Tấm biển cấm người lên bờ';p.body='Tấm biển mới dựng chắn ngang bến, mực còn bóng dưới màn mưa. Hội thuyền ra luật: chỉ người giữ hải ấn mới được đưa dân qua eo biển. Đã có '+seals()+' đảo giao ấn cho ngươi. Phía bên kia, những người không giấy phép ôm con nhỏ đứng chen dưới mái chèo úp, nhìn ánh đèn thành xa dần. Thuyền tuần tra đang quay đầu về bến; một lời bảo lãnh có thể mở lối, nhưng cũng đặt ngươi trước luật lệ mà hội thuyền vừa ban.';
- y('Bảo lãnh người không có giấy','Những người qua eo tặng lại ngươi khoáng thạch từ quê nhà.',{ore:7,good:3},'vouch',seals()>=1?'':'Cần 1 hải ấn');
- y('Nhận việc tuần tra','Năm ấy không còn thuyền nhỏ nào qua eo.',{coin:110,atk:4,good:-3},'guard');
- y('Ngồi thuyền con qua đường vòng','Khi nước cạn nhất, ngươi phát hiện một lối bí mật.',{xp:65,hp:-12},'pass');
+ p.title='Tấm biển cấm người lên bờ';p.body='“Có ấn mới được đưa người qua eo.” Lính gác chỉ tấm biển vừa đóng. Ngươi đã được '+seals()+' đảo giao ấn. Dưới chiếc thuyền úp tránh mưa, một đứa nhỏ đang lấy ngón tay vẽ con dấu lên tay mẹ. Thuyền tuần đã quay mũi.';
+ y('Bảo lãnh người không có giấy','Ngươi ký bảo lãnh đến mỏi cổ tay. Qua eo, mỗi nhà góp một viên quặng quê mình. Đứa nhỏ ấn thêm dấu tay lên miệng túi.',{ore:7,good:3},'vouch',seals()>=1?'':'Cần 1 hải ấn');
+ y('Nhận việc tuần tra','Thuyền tuần đi hết một vòng, chẳng còn chiếc đò con nào dám vượt eo. Hết mùa mưa, dưới gầm thuyền úp vẫn còn hai mẹ con ngồi đợi.',{coin:110,atk:4,good:-3},'guard');
+ y('Ngồi thuyền con qua đường vòng','Ngươi nằm rạp trong thuyền, đợi triều kiệt mới luồn qua vòm đá. Phía bên kia là luồng nước kín gió chưa hề có trên hải đồ.',{xp:65,hp:-12},'pass');
  }
  if(s.age===36){
- p.title='Đảo thứ năm';p.body='Trong giấc ngủ, ngươi đứng trên bờ cát giữa biển khơi. Một cây đa mọc rễ xuống tận đáy nước, tán lá che khuất cả đường chân trời. Mẹ đang phơi áo dưới gốc cây, như thể chưa từng rời ngôi làng xa xưa. Bà nhìn ngươi và nói: “Đừng tỉnh”. '+(z.flags.includes('memory')?'Bà gọi đúng đạo danh của kiếp trước.':'Ngươi không nhớ tên ngôi làng.')+' Sóng vỗ quanh rễ cây, mang theo tiếng gọi từ những hòn đảo đã chìm. Ngươi muốn níu giấc mộng này thêm một chút, hay thức dậy với điều mình còn nhớ?';
- y('Kể lại tên những người đã mất','Gốc đa mọc thêm bốn chiếc rễ, vươn đến bốn hòn đảo.',{good:3,mind:2},'roots');
- y('Hái quả chín trên ngọn','Khi tỉnh, vị ngọt vẫn ở trên môi. Cây đa không còn.',{max:40,hp:40,good:-2},'fruit');
+ p.title='Đảo thứ năm';p.body='Đêm ấy ngươi mơ thấy mẹ đứng phơi áo dưới gốc đa giữa biển. Nước dâng đến ngọn, áo vẫn khô. “Khoan tỉnh đã con. Mẹ hỏi đường một tí.” '+(z.flags.includes('memory')?'Bà gọi đạo danh ngươi mang kiếp trước, đúng cả cái âm thường bị người ta đọc lẫn.':'Ngươi nhận ra từng vết dao trên thân đa, riêng tên làng thì quên bẵng.')+' Bốn rễ lớn chìa về bốn đảo. “Đi lối nào thì gặp được mọi người?”';
+ y('Kể lại tên những người đã mất','Ngươi kể tên từng người đã gặp. Cứ mỗi cái tên, rễ đa lại bám sâu thêm một chút. Đến sáng, bốn cành đã chạm bờ.',{good:3,mind:2},'roots');
+ y('Hái quả chín trên ngọn','Ngươi trèo lên ngọn, cắn quả chín. Vị ngọt theo đến tận lúc tỉnh. Câu mẹ hỏi vẫn mắc trong họng cùng một hạt đa.',{max:40,hp:40,good:-2},'fruit');
  }
  if(s.age===43){
- p.title='Đêm kiểm đèn';p.body='Đêm xuống, thủy thủ lần lượt thắp đèn dọc bến cảng, mỗi ngọn lửa dành cho một người từng ra khơi. Gió lùa qua những mái lều, làm ánh sáng nghiêng ngả như sắp tắt. Những chiếc thuyền trở về nối nhau cập bờ; có người nhận ra tên bạn mình, có người chỉ lặng nhìn mặt nước. Những ai còn sống đều tìm về nơi có ánh sáng. Thành đang thiếu chỗ trú và thuốc men, nhưng cửa bến vẫn rộng mở trước mọi người. Ngươi có thể đón họ, chia phần cứu trợ, hoặc thu phí cập bến.';
- y('Đón họ vào thành','Tất cả cùng dựng lều, chẳng ai hỏi ngươi sẽ trả công ra sao.',{good:2,ore:5,herb:5},'welcome',z.base.some(v=>v>=1)?'':'Cần xây một công trình');
- y('Chia thuốc và lương khô','Một bà cụ tháo chiếc vòng tay cho ngươi, bên trong khắc một bài tâm pháp.',{pill:-2,xp:115,good:3},'relief');
- y('Thu phí cập bến','Đèn tắt dần ngoài khơi.',{coin:140,good:-3},'fee');
+ p.title='Đêm kiểm đèn';p.body='Người kiểm đèn đọc tên thủy thủ. Mỗi tiếng “có” đi cùng một chấm lửa. Hết sổ, ngoài cửa thành vẫn còn cả dải thuyền tối om. Từ chiếc gần nhất vọng vào tiếng gõ mạn dè dặt. “Nhà tôi đi nhờ, các ông có ghi tên đâu mà gọi.”';
+ y('Đón họ vào thành','Cửa thành vừa mở, khách đi nhờ đã chia nhau dựng lều. Trước mỗi lều họ treo một ngọn đèn, dưới đèn viết đủ tên người nhà.',{good:2,ore:5,herb:5},'welcome',z.base.some(v=>v>=1)?'':'Cần xây một công trình');
+ y('Chia thuốc và lương khô','Ngươi chuyền thuốc và lương khô xuống. Một bà cụ lồng chiếc vòng vào cổ tay ngươi. “Đọc mặt trong nhé. Tâm pháp nhà ta đấy.”',{pill:-2,xp:115,good:3},'relief');
+ y('Thu phí cập bến','Mỗi lần lính hô giá, ngoài khơi lại tắt một ngọn. Đến lúc đếm tiền xong, người kiểm đèn phải gạch đi cả một trang.',{coin:140,good:-3},'fee');
  }
  if(s.age===49){
- p.title='Còn ba mùa nước';p.body='Thư báo từ tương lai đến trong một ống tre bị muối ăn gần thủng. Vết mực cuối đã nhòe, nhưng dòng trước vẫn rõ: ba năm nữa triều sẽ chạm trời. Ngươi nhìn ra bến, nơi thuyền bè đang được kéo lên cao hơn từng ngày. Trong kho còn thuốc, quặng và vài món có thể biến thành giáp; thời gian thì không thể tích trữ. Có thể chuẩn bị để cứu người qua mùa nước, gia cố thành trì trước sóng lớn, hoặc thu nợ cũ khi còn kịp. Chỉ một lựa chọn đủ sức đổi thay những năm cuối.';
- y('Tích trữ thuốc và nguyên liệu','Kho thuốc thơm mùi sen.',{pill:3,herb:6,ore:6},'stores');
- y('Đúc giáp trấn hải','Từng mảnh giáp khớp vào nhau như vảy cá.',{atk:8,max:35,hp:65},'mail');
- y('Thu nợ cũ','Lần này chính ngươi đến gõ cửa từng nhà.',{coin:160,good:-1},'debt');
+ p.title='Còn ba mùa nước';p.body='Ống thư năm xưa trôi về, muối gặm thủng một lỗ. Lần này ngươi đọc được hàng chữ sát mép. “Còn ba mùa nước. Đừng cất thứ quý nhất ở tầng dưới.” Ngươi bước xuống kho. Vạch nước cũ ngang tầm mắt.';
+ y('Tích trữ thuốc và nguyên liệu','Ngươi chuyển thuốc và vật liệu lên xà cao, ghi rõ liều lên từng gói. Đi cách bến nửa dặm vẫn ngửi thấy mùi sen.',{pill:3,herb:6,ore:6},'stores');
+ y('Đúc giáp trấn hải','Vảy giáp cuối cài vào sườn, ngươi bước thử xuống nước. Sóng xô mạnh đến bật cọc bến. Chân ngươi vẫn đứng vững.',{atk:8,max:35,hp:65},'mail');
+ y('Thu nợ cũ','Ngươi mang sổ nợ gõ từng cửa. Có nhà trả bằng tiền, có nhà tháo cả chốt đồng. Đến cuối phố ngươi chẳng cần gõ, cửa đã mở sẵn.',{coin:160,good:-1},'debt');
  }
  return p;
  }
@@ -113,7 +113,7 @@ function seaPage(){
  const cost={...q[3]},mind=cost.mind||0;delete cost.mind;if(cost.coin)cost.coin=service(cost.coin);
  const e=Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,-v]));
  c(q[2],(mind?'Ngộ tính ≥ '+mind+' · ':'')+gains(e),()=>sealPort(a,q[4],e),Stats.values()[3]<mind?'Cần '+mind+' ngộ tính':allowed(e));
- c('Nhờ '+npc+' hóa giải','Dùng tình nghĩa, không mất nguyên liệu',()=>sealPort(a,npc+' gọi tất cả những người ngươi từng giúp. Không ai từ chối.',{good:2}),z.friends[a]>=6?'':'Cần 6 tình nghĩa với '+npc);
+ c('Nhờ '+npc+' hóa giải','Dùng tình nghĩa, không mất nguyên liệu',()=>sealPort(a,npc+' gọi một tiếng. Từ bờ, những người ngươi từng giúp lội xuống, vai kề vai đón lấy sức nặng của hải ấn.',{good:2}),z.friends[a]>=6?'':'Cần 6 tình nghĩa với '+npc);
  c('Giao đấu · '+boss,'Địch có '+enemyStats('seal')[0]+' máu · Thưởng pháp bảo',()=>challenge('seal'));
  }
  back();return p;
@@ -171,7 +171,7 @@ const patterns=[[1,1.85,.6,1.2],[.65,.75,2.1,1],[2,.45,1.6,.7],[.6,1.4,.7,2.3],[
 function victory(b){
  const z=island();let e={hp:30*has(33),xp:24*has(11)+20*has(17),coin:32*has(40)+16*has(30),ore:s.job===3?2:0,herb:s.job===3?2:0};
  if(b.type==='last'){finish(13);return}
- if(b.type==='seal'){acquire(s.land);sealPort(s.land,'Ngươi khuất phục '+b.name+'.',e);return}
+ if(b.type==='seal'){acquire(s.land);sealPort(s.land,'Sóng rẽ đôi khi ngươi đánh bại '+b.name+'. Hải ấn nằm yên giữa hai vệt bọt trắng.',e);return}
  z.abyss++;z.loot+=z.abyss+Number(z.flags.includes('compass'));if(z.abyss%3===0)acquire(z.abyss===3?4:5);
  voyageYear('Thắng '+b.name,'Tháp chìm tầng '+z.abyss+' · Kho còn '+z.loot+' chiến lợi phẩm.',addEffects(e,{xp:42,coin:15}));
 }

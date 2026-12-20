@@ -211,8 +211,17 @@ body .desk .paper:not(.folio23) .lifeNews small{color:#e3bf91}
 .vbNews svg{width:17px;height:17px;color:#89dcbb}
 .vbSurvey article,.vbSpecimen{padding:15px;background:#0c1616;border-radius:8px;margin-top:12px}
 .vbSurvey article p{margin:10px 0}
-.vbSpecimen{display:flex;gap:15px;align-items:center}
-.vbSpecimen svg{flex:none;width:72px;height:72px}
+.vbSpecimen{display:flex;gap:12px;align-items:center}
+.vbSpecimen svg{flex:none;width:88px;height:88px}
+.vbSpecimen b{display:block;margin-top:4px}
+.vbSurvey .vbSampleChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vbSampleChoices button{min-height:44px;overflow-wrap:anywhere}
+.vbSurvey summary{color:#edcc88;cursor:pointer;margin-bottom:8px}
+@media(max-width:360px){
+ .vbSpecimen{padding:10px;gap:8px}
+ .vbSpecimen svg{width:76px;height:76px}
+ .vbSampleChoices button{padding-inline:6px}
+}
 .vbSeal{display:inline-block;border:2px double #dc725c;color:#ffc2a4;background:#70251d;padding:3px 7px;border-radius:4px;overflow-wrap:anywhere;font:700 .9375rem/1.4 var(--serif);margin:5px 9px 5px 0}
 .atlas23 .area21 .tradeDot{position:absolute;top:0;right:calc(50% + 12px);display:grid;place-items:center;color:#85ffd0;border:1px solid #679b83;border-radius:50%;background:#132a24;width:17px;height:17px}
 .atlas23 .area21 .tradeDot svg{width:12px;height:12px}

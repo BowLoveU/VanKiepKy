@@ -61,55 +61,55 @@ const Orders=(()=>{
  const oldMin=[0,24,66,126];
  // Name, home, attribute, crafting specialty, duty, story, principle, badge.
  const village=[
-  ['Thính Vân',1,3,1,'Chép kinh trên đỉnh núi','Ngươi đối chiếu những chữ nhòe trong kinh với tiếng chuông ngân từ đáy hồ.','Giữ ký ức của làng trong từng trang kinh.','book'],
-  ['Hội Đèn Sông',0,1,4,'Dẫn đò qua bãi cạn','Đèn treo dọc bờ soi rõ lối về cho chuyến đò cuối.','Giữ đường sông, đưa người lạc trở về.','compass']
+  ['Thính Vân',1,3,1,'Chép kinh trên đỉnh núi','Ngươi chép lại chỗ mực loang theo lời một bà lão thuộc kinh từ thuở nhỏ. Đến hồi chuông, bà còn ngồi đợi để nghe ngươi đọc thử.','Kinh của Thính Vân có chỗ dành cho lời kể của người trong làng.','book'],
+  ['Hội Đèn Sông',0,1,4,'Dẫn đò qua bãi cạn','Đèn bờ vừa lên, người chèo chuyến cuối gọi ngươi để hỏi lối qua bãi cạn. Ngươi đợi khách bước hết lên bờ mới xách đèn về.','Hội còn một ngọn đèn thì bến còn đón người về.','compass']
  ];
  const islands=[
-  ['Triều Âm Các',0,1,4,'Dò luồng nước ngầm','Ngươi căng những sợi chỉ bạc dưới mạn tàu, đọc hướng con nước trước bình minh.','Mượn sức thủy triều để luyện thân pháp.','compass'],
-  ['Bạch Liên Phái',1,2,2,'Cứu sen sau bão','Ngươi buộc từng nhành sen vào cọc trúc. Cuối mùa, hạt đầu tiên đã nảy.','Dưỡng căn cơ bằng nghề trồng linh dược.','leaf'],
-  ['Xích Diệm Môn',2,0,0,'Trấn miệng lò','Mẻ thép đã nguội. Một lưỡi kiếm đỏ dành cho đội giữ bờ được khắc tên ngươi.','Dùng lửa đảo rèn thân và kiếm.','atk'],
-  ['Kính Hải Đường',3,5,3,'Canh tháp trong sương','Ngươi gõ chuông ba nhịp, đánh thức những người thủy thủ đang mộng du.','Dùng tiếng chuông rèn thần thức.','mind']
+  ['Triều Âm Các',0,1,4,'Dò luồng nước ngầm','Sợi chỉ bạc dưới mạn đổi chiều trước khi mặt nước động. Ngươi đánh dấu khúc luồng ấy để người cầm lái chuyến sau khỏi phải dò lại.','Triều Âm Các dạy nhìn con nước trước khi nhấc chân.','compass'],
+  ['Bạch Liên Phái',1,2,2,'Cứu sen sau bão','Sau bão, ngươi cắm cọc đỡ từng ngó sen còn sống. Người giữ ao chia hạt đầu mùa làm hai phần, một để gieo và một gửi sang ao bên.','Bạch Liên Phái giữ giống thuốc qua mùa nước dữ.','leaf'],
+  ['Xích Diệm Môn',2,0,0,'Trấn miệng lò','Mẻ thép nguội, người thợ cả giao ngươi khắc tên lên thanh kiếm dành cho đội giữ bờ. Lần này tên người rèn nằm sát tên người giữ kiếm.','Lửa của Xích Diệm phải tôi được cả tay người rèn lẫn thép.','atk'],
+  ['Kính Hải Đường',3,5,3,'Canh tháp trong sương','Ba hồi chuông trong sương kéo những thủy thủ mộng du khỏi mép tháp. Một người tỉnh dậy vẫn còn nắm chặt tay áo ngươi.','Người của Kính Hải học cách giữ thần trí qua tiếng chuông trong sương.','mind']
  ];
  const frontier=[
-  ['Vân Hải Các',0,1,4,'Hộ tống thương thuyền','Con thuyền qua khỏi bãi cát khi thủy triều vừa rút. Chủ đò cúi chào ngươi từ xa.','Luyện bộ pháp trên dòng nước xiết.','compass'],
-  ['Thanh Trúc Am',2,3,2,'Sao chép dược phổ','Ngươi chép lại màu lá và giờ hoa nở, để mùa sau người hái thuốc không nhầm cây độc.','Lấy y đạo và tĩnh tâm làm gốc.','leaf'],
-  ['Huyền Thiết Môn',5,0,0,'Đúc kiếm giữ ải','Sau ngàn nhát búa, lưỡi kiếm đầu tiên cũng soi rõ được bóng trời.','Rèn nhục thân trong lửa của Xích Hà.','atk'],
-  ['Tinh La Điện',7,5,3,'Vẽ tinh đồ','Ngươi đánh dấu sao dẫn đường để người đi đêm không lạc giữa núi.','Quan sát tinh tú để mở rộng thần thức.','shard']
+  ['Vân Hải Các',0,1,4,'Hộ tống thương thuyền','Đến chỗ nước xiết, ngươi nhảy xuống bãi kéo dây cho thương thuyền qua. Chủ thuyền ghé lại bến đánh dấu nơi nước cạn cho chuyến kế.','Vân Hải Các luyện bộ pháp ở nơi dòng xiết nhất.','compass'],
+  ['Thanh Trúc Am',2,3,2,'Sao chép dược phổ','Một người hái thuốc mang về hai chiếc lá giống hệt nhau. Ngươi chép thêm giờ nở hoa vào dược phổ để người sau biết cách phân biệt.','Thanh Trúc Am để người hái thuốc tự đọc được điều người trước đã học.','leaf'],
+  ['Huyền Thiết Môn',5,0,0,'Đúc kiếm giữ ải','Khi lưỡi kiếm đã nguội, thợ cả soi sống thép dưới ánh cửa lò. Ngươi gói kiếm cho người gác ải rồi quay lại dọn đe.','Huyền Thiết tôi người qua từng mẻ lửa Xích Hà.','atk'],
+  ['Tinh La Điện',7,5,3,'Vẽ tinh đồ','Ngươi đánh dấu ngôi sao vừa nhô khỏi yên núi. Người đi đêm mượn bản đồ, hẹn khi về sẽ chỉ thêm chỗ trời bị vách đá che.','Tinh La Điện vẽ sao để người dưới đất tìm được đường.','shard']
  ];
  // Append only. Region and faction indices are part of the save format.
  village.push(
-  ['Linh Đăng Tự',0,5,3,'Gác đèn đầu bến','Theo ánh đèn của ngươi, ba chiếc thuyền vượt qua màn sương.','Giữ tâm vững giữa sương sông.','mind'],
-  ['Vô Ảnh Cốc',3,1,0,'Trinh sát khe núi','Ngươi mang về địa hình lối đá mới mở sau vụ lở núi.','Lấy tốc độ làm kiếm.','atk'],
-  ['Nguyệt Dược Cung',2,2,2,'Gieo mầm nguyệt thảo','Sương tan, vườn thuốc đã phủ đầy mầm xanh.','Dưỡng linh căn bằng dược thảo.','leaf'],
-  ['Kim Thạch Viện',3,0,1,'Đội đá xây đập','Con đập mới đã giữ được nước cho ba xóm hạ lưu.','Lấy đá làm thầy, lấy sức hộ dân.','mountain'],
-  ['Thiên Cơ Quán',1,4,4,'Giải quẻ mở đường','Ba đồng tiền chỉ đúng con đường không có mai phục.','Tìm vận may trong những điều nhỏ nhặt.','coin'],
-  ['Bạch Lộc Đường',2,3,2,'Lần theo dấu hươu','Bên giếng cũ, ngươi tìm thấy một tập y án thất truyền.','Học cách chữa bệnh từ muông thú.','leaf'],
-  ['Huyết Mai Trang',2,0,5,'Luyện quyền dưới mai','Trận tuyết qua đi, những cành mai trên vai ngươi vẫn nguyên vẹn.','Luyện huyết khí giữa mùa đông.','good'],
-  ['Phù Sinh Các',0,5,4,'Vớt thư dưới đáy sông','Những lá thư mất tích đã về đúng nhà trước mùa lũ.','Đọc ký ức trong dòng chảy.','book']
+  ['Linh Đăng Tự',0,5,3,'Gác đèn đầu bến','Chiếc thuyền thứ ba ra khỏi sương khi đèn gần cạn dầu. Ngươi châm thêm một lượt để người chèo nhìn rõ bậc lên bến.','Linh Đăng Tự giữ đèn suốt canh sương.','mind'],
+  ['Vô Ảnh Cốc',3,1,0,'Trinh sát khe núi','Sau vụ lở, ngươi men theo khe đá mới lộ và đếm đủ bước từ cửa núi. Ngày hôm sau, người dẫn đường dùng chính con số ấy để đưa đoàn qua.','Ở Vô Ảnh Cốc, biết đường rút cũng là một phần của kiếm thuật.','atk'],
+  ['Nguyệt Dược Cung',2,2,2,'Gieo mầm nguyệt thảo','Sương vừa tan, ngươi thấy mầm nguyệt thảo nhú dưới những tấm phên. Người coi vườn cho ngươi tháo từng tấm khi cây đã đứng vững.','Nguyệt Dược Cung dưỡng căn cơ theo nhịp lớn của cây thuốc.','leaf'],
+  ['Kim Thạch Viện',3,0,1,'Đội đá xây đập','Viên đá cuối vừa đặt xuống, ba xóm hạ lưu đã đem thước ra đo nước. Ngươi ở lại canh đập qua đêm đầu tiên.','Kim Thạch Viện tính sức bằng việc dòng nước còn tới được bao xa.','mountain'],
+  ['Thiên Cơ Quán',1,4,4,'Giải quẻ mở đường','Ngươi gieo ba đồng tiền rồi đi bộ kiểm lại đường quẻ chỉ. Ở ngã rẽ, dấu giày còn mới cho ngươi biết đoàn người nên đi lối nào.','Thiên Cơ Quán gieo quẻ rồi tự xuống đường mà xem.','coin'],
+  ['Bạch Lộc Đường',2,3,2,'Lần theo dấu hươu','Dấu hươu dẫn ngươi tới giếng cũ. Tập y án trong hốc đá có ghi đúng thứ lá con hươu vừa gặm.','Bạch Lộc Đường nhìn muông thú để học thêm về bệnh của người.','leaf'],
+  ['Huyết Mai Trang',2,0,5,'Luyện quyền dưới mai','Tuyết phủ trắng sân. Ngươi mở tay sau bài quyền và thấy nhành mai người thầy đặt lên vai vẫn còn nguyên nụ.','Huyết Mai Trang luyện huyết khí từ buổi lạnh nhất trong năm.','good'],
+  ['Phù Sinh Các',0,5,4,'Vớt thư dưới đáy sông','Ngươi hong những lá thư vớt được rồi lần theo tên làng còn đọc được. Lá cuối cùng về đến tay người đợi trước ngày nước dâng.','Phù Sinh Các trả chuyện cũ về cho người còn chờ.','book']
  );
  islands.push(
-  ['Huyền Kình Bang',0,0,1,'Kéo neo trong bão','Cả đoàn tàu đã neo đúng vịnh khuất gió.','Gánh sóng lớn để luyện gân cốt.','boat'],
-  ['Tử San Hô',1,4,5,'Nhặt ngọc san hô','Một viên châu tím lăn vào lưới của ngươi khi thủy triều rút.','Tìm báu vật ở đáy triều.','shard'],
-  ['Hỏa Vân Động',2,3,3,'Giải trận dung nham','Ngươi tìm thấy mắt trận giữa những dòng nham thạch.','Đọc thế trận qua luồng lửa.','mind'],
-  ['Dạ Phàm Hội',3,1,0,'Vượt biển không đèn','Dưới bóng buồm, ngươi thoát vòng vây trước khi trời sáng.','Nương gió đêm, ra đòn bất ngờ.','moon'],
-  ['Thương Hải Lâu',0,4,4,'Tìm thuyền buôn mất tích','Ngươi nhận ra màu cờ quen giữa đoàn thương thuyền.','Thấu hiểu vận hội trên thương lộ.','coin'],
-  ['Hạc Trắng Am',1,5,2,'Gọi hạc hồi hương','Tiếng sáo gọi được cả đàn hạc về tổ cũ.','Điều hòa hơi thở cùng linh thú.','leaf'],
-  ['Đoạn Lãng Tông',2,1,0,'Thử kiếm giữa sóng','Một đường kiếm mở ra lối nhỏ giữa hai bức tường nước.','Xuất kiếm nhanh hơn đầu sóng.','atk'],
-  ['Trầm Châu Điện',3,2,1,'Trục vớt chuông cổ','Ngươi đưa quả chuông bị vùi trong cát về lại điện thờ.','Tôi luyện căn cơ dưới biển sâu.','hall']
+  ['Huyền Kình Bang',0,0,1,'Kéo neo trong bão','Ngươi kéo neo cho chiếc cuối đoàn vào được vịnh. Qua bão, cả nhóm mới cởi sợi dây đã buộc chung quanh thắt lưng.','Người Huyền Kình rèn gân cốt trên cùng một sợi dây neo.','boat'],
+  ['Tử San Hô',1,4,5,'Nhặt ngọc san hô','Khi triều rút, một viên châu tím mắc trong mắt lưới. Ngươi ngồi đợi cá con ra hết mới nhấc lưới lên.','Tử San Hô học giờ biển trả lại báu vật.','shard'],
+  ['Hỏa Vân Động',2,3,3,'Giải trận dung nham','Ngươi chờ hai luồng nham thạch tách nhau mới đặt dấu vào mắt trận. Người đi sau nhìn dấu ấy để biết lúc nào có thể bước.','Hỏa Vân Động đọc trận theo đường lửa đang chảy.','mind'],
+  ['Dạ Phàm Hội',3,1,0,'Vượt biển không đèn','Ngươi chùng buồm đúng lúc gió đổi. Khi trời hửng, thuyền đã qua vòng vây mà bấc đèn vẫn còn khô.','Dạ Phàm Hội nhớ đường bằng gió, giữ đèn cho lúc về.','moon'],
+  ['Thương Hải Lâu',0,4,4,'Tìm thuyền buôn mất tích','Giữa đoàn thuyền, ngươi thấy một lá cờ bạc màu có đường vá quen. Người trên bến nghe ngươi tả đường vá mới tin chuyến hàng đã trở lại.','Thương Hải Lâu nhìn dấu trên thuyền để biết lúc thương lộ đổi chiều.','coin'],
+  ['Hạc Trắng Am',1,5,2,'Gọi hạc hồi hương','Tiếng sáo đầu chỉ gọi được một con hạc. Ngươi giữ hơi đến tiếng cuối, lúc ấy cả đàn mới lần lượt về tổ cũ.','Hạc Trắng Am học giữ hơi theo nhịp cánh linh thú.','leaf'],
+  ['Đoạn Lãng Tông',2,1,0,'Thử kiếm giữa sóng','Ngươi rút kiếm khi sóng vừa nhô. Khe nước mở ra chỉ đủ lâu cho người đứng sau bước lên mỏm đá.','Đoạn Lãng Tông tập chém vào lúc đầu sóng vừa lên.','atk'],
+  ['Trầm Châu Điện',3,2,1,'Trục vớt chuông cổ','Chiếc chuông lên khỏi cát còn đầy nước. Ngươi cùng người trong điện nghiêng chuông thật chậm rồi để nó hong khô trên bậc thờ.','Trầm Châu Điện tôi căn cơ từ những chuyến lặn sâu.','hall']
  );
  frontier.push(
-  ['Băng Hà Kiếm Tông',9,1,0,'Hộ tống qua băng','Ngươi dùng kiếm dò trước từng bước, đưa khách qua mặt hồ mỏng.','Kiếm đi trước tiếng băng vỡ.','atk'],
-  ['Thiết Quan Trại',10,0,1,'Canh đèo Vân Quan','Ngươi gánh gỗ chống lại cổng ải đã mục.','Dùng thân làm khiên giữ ải.','mountain'],
-  ['Ngọc Hư Đạo Viện',11,3,3,'Giải cổ tự','Ngươi đọc được dòng cuối trên tấm bia sau chín lần đối chiếu.','Từ một nét bút ngộ lẽ trời.','book'],
-  ['Quảng Hàn Cung',12,5,4,'Thu ánh nguyệt','Bóng trăng trong gương đồng soi tỏ đường về của ngư dân.','Mượn trăng sáng để định thần.','moon'],
-  ['Đào Hoa Ổ',13,4,2,'Tìm hạt giống quý','Từ chiếc bình vỡ, ngươi nhặt được hạt đào nở hoa giữa tuyết.','Gieo duyên lành dưới tán đào.','leaf'],
-  ['Hắc Sa Giáo',14,2,5,'Thu phục sa linh','Luồng cát đen xoáy quanh người rồi lặng xuống trong lòng tay.','Luyện căn cơ trong cát độc.','shard'],
-  ['Long Uyên Phủ',15,0,4,'Trấn thủy nhãn','Ngươi nén được dòng nước xoáy trước khi nó nuốt cả xóm chài.','Luyện sức lực dưới vạn trượng nước.','boat'],
-  ['Phá Sơn Môn',1,2,0,'Đục lối thông sơn','Một đường hầm mở ra sau lớp đá chắn cuối cùng.','Ý chí bền bỉ xuyên núi đá.','mountain'],
-  ['Phong Lôi Các',3,1,3,'Đón sét trên vách đá','Ngươi lướt qua khe núi khi tiếng sấm còn chưa dứt.','Mượn thế sấm gió để tiến lui.','compass'],
-  ['Vạn Thảo Cốc',4,2,2,'Chăm vườn thuốc','Linh thảo hồi sinh từ rễ cây cháy dở trong trận lửa rừng.','Đào sâu căn cơ bằng thảo mộc.','leaf'],
-  ['Xích Nguyệt Tông',6,4,5,'Tìm châu dưới trăng','Con trai già hé vỏ, để lộ hạt châu màu máu.','Dõi theo hồng nguyệt tìm kỳ duyên.','moon'],
-  ['Thanh Mặc Lâu',8,5,1,'Vẽ phù hộ thân','Lá phù trên cửa bảo vệ cả thư viện qua cơn hỏa hoạn.','Lấy thần thức dẫn ngòi bút.','book']
+  ['Băng Hà Kiếm Tông',9,1,0,'Hộ tống qua băng','Ngươi gõ mũi kiếm xuống trước từng bước. Khách đi sau đặt chân vào chính những vết ngươi để lại cho đến bờ.','Băng Hà Kiếm Tông dùng mũi kiếm dò chỗ băng còn chịu được người.','atk'],
+  ['Thiết Quan Trại',10,0,1,'Canh đèo Vân Quan','Ngươi gánh gỗ lên đèo và chống lại cổng ải trước phiên gác đêm. Người đổi ca tựa tay vào cột mới, rồi yên tâm khép cổng.','Thiết Quan Trại rèn người giữ ải từ việc nhỏ nhất ở cổng.','mountain'],
+  ['Ngọc Hư Đạo Viện',11,3,3,'Giải cổ tự','Sau chín lần đối chiếu, ngươi đọc được dòng cuối trên bia. Thầy bảo chép luôn những chữ còn ngờ để người sau có chỗ bắt đầu.','Ngọc Hư Đạo Viện giữ cả nét đã hiểu lẫn nét còn phải tra.','book'],
+  ['Quảng Hàn Cung',12,5,4,'Thu ánh nguyệt','Ngươi nghiêng gương đồng cho ánh trăng bắt đúng lạch nước. Thuyền cuối vào bến, người lái vẫn dõi theo bóng sáng trên tay ngươi.','Quảng Hàn Cung luyện định thần bằng ánh trăng khó giữ.','moon'],
+  ['Đào Hoa Ổ',13,4,2,'Tìm hạt giống quý','Ngươi nhặt một hạt đào trong đáy bình vỡ. Chủ ổ mang chậu ra ngoài tuyết để chỉ nơi cây đầu tiên từng bén rễ.','Đào Hoa Ổ để dành hạt cho cả những mùa rét.','leaf'],
+  ['Hắc Sa Giáo',14,2,5,'Thu phục sa linh','Cát đen xoáy lên đến cổ tay rồi lắng xuống lòng bàn tay ngươi. Người dẫn lễ đợi hạt cuối cùng nằm yên mới mở cửa lều.','Hắc Sa Giáo dưỡng căn cơ qua từng lần giữ yên cát độc.','shard'],
+  ['Long Uyên Phủ',15,0,4,'Trấn thủy nhãn','Ngươi ghì dòng xoáy cho đến khi chiếc thuyền cuối rời xóm. Lúc trở lên, người chài đã thả dây đợi ngay trên miệng thủy nhãn.','Long Uyên Phủ rèn sức dưới nước để giữ người trên bờ.','boat'],
+  ['Phá Sơn Môn',1,2,0,'Đục lối thông sơn','Ngươi đục thủng lớp đá cuối. Người bên kia chuyền ngọn đèn qua lỗ hẹp, soi cho ngươi mở đủ lối đi.','Phá Sơn Môn nghe tiếng đục từ hai sườn núi mà tìm nhau.','mountain'],
+  ['Phong Lôi Các',3,1,3,'Đón sét trên vách đá','Tia sét vừa tắt, ngươi đã qua được khe núi. Người đứng đợi ở bờ kia còn nghe tiếng sấm dội sau lưng ngươi.','Phong Lôi Các luyện bước tiến lui trong khoảng giữa chớp và sấm.','compass'],
+  ['Vạn Thảo Cốc',4,2,2,'Chăm vườn thuốc','Ngươi vén tro quanh những gốc cháy dở. Một mầm thuốc bật lên, khiến người coi vườn bỏ cuốc xuống để bới đất bằng tay.','Vạn Thảo Cốc học sức sống của rễ qua những mùa cháy rừng.','leaf'],
+  ['Xích Nguyệt Tông',6,4,5,'Tìm châu dưới trăng','Đến khi trăng lên, con trai già mới hé vỏ. Ngươi chờ bóng trăng rời khỏi mép vỏ rồi mới đưa tay nhặt viên châu.','Xích Nguyệt Tông đợi hồng nguyệt để nhận ra những dịp chỉ đến một lần.','moon'],
+  ['Thanh Mặc Lâu',8,5,1,'Vẽ phù hộ thân','Lửa bén tới ngạch cửa thì lá phù giữ lại được ngọn cuối. Sáng hôm sau, ngươi mài mực trên chiếc bàn ám khói để vẽ tờ khác.','Thanh Mặc Lâu đặt thần thức vào ngòi bút như người giữ kho đặt tay lên cửa.','book']
  );
  let schoolFilter=-1,ownerRun=null;
  const list=()=>Free.active()?frontier:seaMode()?islands:village;
@@ -141,7 +141,27 @@ const Orders=(()=>{
    return {id:key,name:list()[key][0],home:list()[key][1]===i,ours:key===get()?.id}
  }
  const target=()=>wMode()?null:get()?.parcel?.to??null;
- const boost=j=>{const g=get();return !wMode()&&g?.rank&&list()[g.id][2]===j?g.rank:0};
+ // Indexed like the school lists. Only the first stat improves with rank.
+ // Each pair is [supporting discipline, sacrifice]. No permanent character mutation.
+ const tradeoffs=[
+   [[5,0],[4,2],[2,1],[0,5],[3,0],[2,3],[5,2],[2,4],[1,3],[3,4]],
+   [[5,2],[4,1],[1,5],[3,1],[2,1],[3,2],[0,4],[4,0],[1,2],[1,0],[0,3],[5,1]],
+   null, // Tứ Châu uses Guild.passive and diplomatic standing.
+   [[5,0],[2,0],[2,4],[4,0],[0,4],[5,1],[5,1],[3,2],[1,5],[5,4],[2,3],[0,1],[5,2],[3,1],[0,2],[2,0]]
+ ];
+ function attributes(id,rank=1){
+   const [plus,minus]=tradeoffs[s.campaign||0][id];
+   return [[list()[id][2],rank+1],[plus,1],[minus,-2]]
+ }
+ const boost=j=>{
+   const g=get();
+   if(wMode()||!g?.rank)return 0;
+   return attributes(g.id,g.rank).find(([stat])=>stat===j)?.[1]||0
+ };
+ const bonuses=(id,rank=1,format='plain')=>attributes(id,rank).map(([j,n])=>{
+   const label=(format==='help'?Glossary.stat(j):Stats.names[j])+' '+(n>0?'+'+n:'−'+(-n));
+   return format==='card'?'<b class="'+(n>0?'gain37':'loss37')+'">'+label+'</b>':label
+ }).join(' · ');
  function status(){
    const g=get();return g.rank?ranks[g.rank]+' · '+g.credit+' cống hiến':'Tán tu · Chưa bái sư'
  }
@@ -170,14 +190,14 @@ const Orders=(()=>{
  }
  function progress(){
    const g=get(),a=list()[g.id],n=thresholds[g.rank];
-   return `<div class="orderHead"><div><h3>${a[0]}</h3><span>${ranks[g.rank]} · ${Glossary.stat(a[2])} +${g.rank}</span></div><div><b>${g.credit}</b> cống hiến</div></div>
+   return `<div class="orderHead"><div><h3>${a[0]}</h3><span>${ranks[g.rank]} · ${bonuses(g.id,g.rank,'help')}</span></div><div><b>${g.credit}</b> cống hiến</div></div>
     <div class="rank20">${ranks.slice(1).map((t,i)=>'<span class="'+(i<g.rank?'obtained':'')+'">'+(i<g.rank?'✓ ':'')+t+'</span>').join('')}</div>
     <div class="orderLine"><b>Công trạng · ${g.total}${n?' / '+n:''}</b><span>${n?'Lên '+ranks[g.rank+1]+' · Cần '+Birth.realm(s.path,g.rank-1)+' · Nộp '+fees[g.rank]+' cống hiến':'Đã lập '+g.works+' công trình'}</span></div>`
  }
  function side(){
   const g=get(),a=list()[g.id];
   return `<section class="orderSide"><h3>${a?a[0]:'Sơn môn'}</h3><p>${a?a[6]:'Mỗi người chỉ được theo một phái. Sứ giả nhận đệ tử tại mọi vùng. Bấm vào một phái để xem quyền lợi trước khi bái sư.'}</p>
-  ${a?'<small>Đại điện · '+Road.all()[a[1]]+'</small><p>'+Glossary.stat(a[2])+' +'+g.rank+' · '+g.jobs+' việc đã xong</p>':''}
+  ${a?'<small>Đại điện · '+Road.all()[a[1]]+'</small><p>'+bonuses(g.id,g.rank,'help')+' · '+g.jobs+' việc đã xong</p>':''}
   ${g.parcel?'<p>Đưa thư đến '+Road.all()[g.parcel.to]+' trước khi bước sang tuổi '+(g.parcel.due+1)+'.</p>'+btn('tab-map','Xem đường đi','map'):''}</section>`
  }
  function card(id,name,detail,ic,label,lock=false){
@@ -189,9 +209,9 @@ const Orders=(()=>{
    if(!a){
     const choices=list().map((data,i)=>({data,i})).filter(({data})=>schoolFilter<0||data[2]===schoolFilter);
     return head+Admission.ways()+`<div class="filterSchools">${['Tất cả',...Stats.names].map((v,j)=>'<button data-do="oFilter:'+(j-1)+'" aria-pressed="'+(schoolFilter===j-1)+'">'+v+'</button>').join('')}</div>
-    <p class="orderHint">${choices.length} môn phái · Chọn một phái để xem bí kíp và điều kiện khảo hạch.</p>
+    <p class="orderHint">${choices.length} môn phái · Lọc theo chỉ số chính. Mỗi lần thăng chức, chỉ số này tăng thêm 1.</p>
     <div class="schools21">${choices.map(({data:[name,site,j,,,,motto,ic],i})=>
-     `<button data-do="oJoin:${i}"><div class="schoolPic ${['atlas','tidePic','rooms','atlas'][Math.floor(i/4)]} l${(i+Math.floor(i/4))%4}"><small>${towns[site]}</small><b>${icon(ic)}${name}</b></div><div class="schoolText"><span>${motto}</span><strong>${Stats.names[j]} +1 · ${Dao.names[Admission.book(i)]}</strong><span class="rule33">${Admission.label(i)}${Admission.lock(i)?' · Chỉ xem':''}</span></div></button>`).join('')}</div>`
+     `<button data-do="oJoin:${i}"><div class="schoolPic ${['atlas','tidePic','rooms','atlas'][Math.floor(i/4)]} l${(i+Math.floor(i/4))%4}"><small>${towns[site]}</small><b>${icon(ic)}${name}</b></div><div class="schoolText"><span>${motto}</span><strong>${bonuses(i,1,'card')}</strong><strong>${Dao.names[Admission.book(i)]}</strong><span class="rule33">${Admission.label(i)}${Admission.lock(i)?' · Chỉ xem':''}</span></div></button>`).join('')}</div>`
    }
    const q=g.parcel||route(),ready=q.to===Road.here(),n=thresholds[g.rank],eligible=promotion();
    return `<small class="sectHome21">Đại điện · ${towns[a[1]]}　·　${g.jobs} nhiệm vụ đã xong</small><div class="orderTasks">
@@ -222,26 +242,26 @@ const Orders=(()=>{
      if(id==='oFilter'&&sane(i+1,7)){schoolFilter=i;render();return true}
      if(id==='oJoin'&&list()[i]){
        const [name,place,j,,duty,,motto]=list()[i];
-       const desc=motto+' Đại điện ở '+Road.all()[place]+'. '+Stats.names[j]+' +1 mỗi bậc. Nhiệm vụ “'+duty+'”.';
+       const desc=motto+' Đại điện ở '+Road.all()[place]+'. Nhập môn hưởng '+bonuses(i)+'. Mỗi lần thăng chức chỉ tăng thêm 1 điểm '+Stats.names[j]+'. Rời phái sẽ mất cả mức tăng lẫn mức giảm. Nhiệm vụ “'+duty+'”.';
        ask(name,'',Admission.lock(i)?null:'Dự thi · 1 năm',()=>{
          if(g!==get()||g.rank||Road.compulsory()||!Desk.is('guild'))return;
          const trial=Admission.test(i);if(!trial)return;
          if(!trial.win)return done('Trượt khảo hạch · '+name,trial.text,{hp:-trial.loss});
          s.order20=blank(i);if(!s.campaign)s.sect=i<2?i+1:0;
-         done('Bái nhập '+name,trial.text+' Ngươi nhận lệnh bài ngoại môn. '+Stats.names[j]+' +1.',{})
+         done('Bái nhập '+name,trial.text+' Người coi sổ ghi tên ngươi, rồi lật mặt lệnh bài ngoại môn cho ngươi nhìn rõ tên phái trước khi trao. '+bonuses(i)+'.',{})
        },Admission.card(i,desc))
      }
      return true
    }
    if(id==='oLeave')confirm('Rời '+a[0]+'?','Mất chức vị, điểm cộng của phái, công trạng, cống hiến và thư chưa giao. Cũng mất sư đồ, công trình, giải đấu và ủy thác tại đây. Bí kíp đã đổi vẫn thuộc về ngươi.','Rời phái · 1 năm',()=>{
-     s.order20=blank(-1);if(!s.campaign)s.sect=3;done('Rời '+a[0],'Ngươi trao lại lệnh bài, trở về làm tán tu.',{})
+     s.order20=blank(-1);if(!s.campaign)s.sect=3;done('Rời '+a[0],'Ngươi đặt lệnh bài lên cuốn sổ từng ghi tên mình. Xuống đến chân núi, ngươi nghe người gác cổng chào mình như một tán tu.',{})
    });
    if(id==='oWork'){duty().run();Desk.refresh(true)}
-   if(id==='oStudy'){earn(4);done('Thỉnh giáo sư phụ','Ngươi học một bài tâm pháp của '+a[0]+'. +4 cống hiến.',{xp:28,hp:10})}
+   if(id==='oStudy'){earn(4);done('Thỉnh giáo sư phụ','Sư phụ của '+a[0]+' đọc một câu tâm pháp rồi bảo ngươi kể lại bằng việc đã gặp trên đường. Đến khi ngươi tìm được chuyện để kể, thầy mới đọc câu tiếp. +4 cống hiến.',{xp:28,hp:10})}
    if(id==='oRank'&&promotion()){
-     g.credit-=fees[g.rank];g.rank++;done('Khảo hạch · '+ranks[g.rank],'Ngươi được thăng chức. '+Stats.names[a[2]]+' +1.',{})
+     g.credit-=fees[g.rank];g.rank++;done('Khảo hạch · '+ranks[g.rank],'Người coi sổ gạch môn vị cũ và đọc môn vị mới trước mặt đồng môn. '+Stats.names[a[2]]+' +1.',{})
    }
-   if(id==='oBuild'&&g.rank===4&&s.coin>=54){g.works++;earn(10);done('Dựng trạm cứu tế','Dân làng đã có chỗ nghỉ chân. +10 cống hiến.',{coin:-54,good:3})}
+   if(id==='oBuild'&&g.rank===4&&s.coin>=54){g.works++;earn(10);done('Dựng trạm cứu tế','Người đi đường đầu tiên ghé vào trạm để hong áo. Dân làng mang đến một ấm nước, rồi bàn nhau ai sẽ nhóm bếp sáng mai. +10 cống hiến.',{coin:-54,good:3})}
    if(id==='oTake'&&!g.parcel){
      const q=route();confirm('Đưa thư đến '+Road.all()[q.to]+'?', 'Giao tại mục Tông môn chậm nhất năm '+q.due+' tuổi. Nhận 18 cống hiến và '+income(44)+' linh thạch. Nếu trễ hạn sẽ mất tối đa 4 cống hiến.','Nhận thư',()=>{g.parcel=q;quick('Nhận thư','Đến '+Road.all()[q.to]+' rồi mở Tông môn để giao thư.')})
    }

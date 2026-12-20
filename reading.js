@@ -25,6 +25,8 @@ const Reading=(()=>{
  }
  // Only complete instructions from the game. Keep ordinary dialogue and past events plain.
  const instructions=[
+   /^Còn hai năm nữa cổng trời mở\.$/,
+   /^Chỉ hạ được người canh, ngươi mới chạm tới nó\.$/,
    /^Trong \d+ năm, tới [^.!?]+ và chọn Mưu sinh → Giao hàng\.$/,
    /^(?:Đơn hàng tới|Khách đang chờ ở) [^.!?]+\.$/,
    /^Còn \d+ năm(?: tới hạn, riêng đi đường đã mất \d+ năm)?\.$/,
@@ -37,9 +39,12 @@ const Reading=(()=>{
    /^Muốn sửa giao ước, ngươi phải bước qua người canh cổng đang chờ trước mặt\.$/,
    /^Mở Công pháp sở hữu để học\.$/,
    /^Rút lui để nhận vật tư\.$/,
+   /^Ông bán giấy chờ ngươi viết dòng cuối khép lại kiếp này\.$/,
    /^Lựa chọn dưới đây sẽ khép lại kiếp này\.$/,
    /^(?:Thắng trận, kể cả Diễn võ|Du ngoạn giang hồ|Rèn sáu chỉ số, chọn bất kỳ|Chuyên tu công pháp) ×\d+$/,
    /^Hạn \d+ tuổi\.$/,
+   /^Phong thư ghi đúng năm ngươi tròn 52 tuổi\.$/,
+   /^Ngươi còn ba mươi sáu năm để tìm chúng\.$/,
    /^Chọn một (?:trong hai tâm pháp|tâm pháp đi theo ngươi đến hết kiếp)\.$/,
    /^Triều đen sẽ nhấn chìm quần đảo năm ngươi \d+ tuổi\.$/,
    /^Ngươi đã giữ \d+\/4 hải ấn\.$/,
@@ -70,7 +75,8 @@ const Reading=(()=>{
  const motion36=new Set();
  const feedback=document.createElement('style');
  feedback.textContent=[
-   '[data-vkk36-wait],[data-vkk36-wait] *{visibility:hidden!important}',
+   '[data-vkk36-wait],[data-vkk36-wait] *{visibility:hidden!important;transition:none!important}',
+   '[data-reading-frame] button{transition-property:background-color,border-color,box-shadow,transform}',
    '.readingPending{opacity:0!important;pointer-events:none}',
    '@media(prefers-reduced-motion:no-preference){.totals21 details[open]>div{animation:receiptLine .25s ease-out both}}',
    '@keyframes receiptLine{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}',
@@ -85,8 +91,9 @@ const Reading=(()=>{
    if(anchor.closest('[data-reading-log]'))return [];
    const box=anchor.closest('.receipt21,.wandering,.day25,.paper,.narrative25,.deskBody,dialog')||anchor.parentElement;
    if(!box)return [];
-   return [...box.querySelectorAll('button')].filter(el=>
+   return [...box.querySelectorAll('button,[data-reading-frame]')].filter(el=>
      !!(anchor.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)
+     && !el.parentElement.closest('[data-reading-frame]')
      && !anchor.contains(el) && !el.closest('details,.notes21,.totals21,.dock,.hud,.dayHead25')
      && el.getClientRects().length
    );
@@ -97,11 +104,19 @@ const Reading=(()=>{
    motion36.add(a);
    a.onfinish=a.oncancel=()=>motion36.delete(a)
  }
+ function enterFrame(el,delay=0){
+   motion(el,[{opacity:0,translate:'0 9px',visibility:'hidden'},
+     {opacity:1,translate:'0 0',visibility:'visible'}],delay,290)
+ }
  function animateChoices(anchor,instant=false){
    choicesFor(anchor).forEach((el,i)=>{
+     if(el.hasAttribute('data-reading-frame')){
+       if(!instant)enterFrame(el,i*75);
+       return
+     }
      el.setAttribute('data-vkk36-choice','');
      if(instant||reduced.matches)return;
-     const delay=Math.min(i,5)*75;
+     const delay=i*75;
      motion(el,[{opacity:0,translate:'0 9px'},{opacity:getComputedStyle(el).opacity,translate:'0 0'}],delay,290);
      for(const label of el.querySelectorAll(':scope > span:not(.number,.tileIcon),:scope > b,:scope > small,:scope > em')){
        motion(label,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],delay+40,300)
@@ -208,10 +223,18 @@ const Reading=(()=>{
  }
  function story(root){
    const node=root.querySelector('.storyCopy,.finale,.day25>.copy,.wandering>.copy,.d-oath .copy,.fateStory33,.narrative25>p');
-   if(!node)return;
+   const panel=root.querySelector('.day25 > [data-reading-frame]');
+   if(!node&&!panel)return;
    if(!stories.has(s))stories.set(s,new Map());
-   const cache=stories.get(s),key=Desk.currentTab()+'\n'+node.textContent;
+   const cache=stories.get(s),key=Desk.currentTab()+'\n'+(node?.textContent||'');
    if(cache.size>=64&&!cache.has(key))cache.delete(cache.keys().next().value);
+   // A new local event can arrive after this location's introduction was read.
+   if(panel){
+     const frameKey='event:'+panel.dataset.readingFrame;
+     if(!cache.has(frameKey)&&(!node||cache.get(key)?.done))enterFrame(panel);
+     cache.set(frameKey,{done:true})
+   }
+   if(!node)return;
    const sequence=[];
    for(const el of node.parentElement.children){
      if(el===node)sequence.push(...verses(node));
@@ -247,6 +270,7 @@ const Notices=(()=>{
      return notes
    }
    if(Stage27.pointsLeft())add('hero','Còn '+Stage27.pointsLeft()+' điểm tự do');
+   if(Kin37.unread())add('roam','Có thư của huynh trưởng');
    if(Life.pending())add('roam','Đã đến hẹn với Lạc Ninh · Thư dưới gốc mai');
    if(Life.upcoming())add('roam','Có chuyện năm nay');
    if(s.wander?.open)add('roam','Đại cơ duyên · Du ngoạn giang hồ');

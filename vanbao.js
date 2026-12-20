@@ -71,26 +71,73 @@ const VanBao=(()=>{
    return quote(n*(b.site===Road.here()?1+b.delta/100:1))
  }
  const samples=[
-  ['Vân triều','từng cung sóng lồng nhau','M3 22Q12 9 21 22T39 22T57 22 M3 33Q12 20 21 33T39 33T57 33'],
-  ['Vân trúc','đốt thẳng và nhánh lá xiên','M24 5V49M21 17H27M21 31H27M24 31L38 19M24 17L12 9'],
-  ['Vân hỏa','những mũi nhọn như lửa bốc','M7 39L15 17L19 28L27 6L32 32L41 17L44 40'],
-  ['Vân tinh','các đốm sáng nối thành chòm','M9 32L18 11L32 20L41 10M32 20L39 37L17 41L9 32']
+  ['Vân triều','Ba hàng sóng ngang dâng hạ đều nhau.','M13 23q6-7 12 0t12 0t12 0 M13 32q6-7 12 0t12 0t12 0 M13 41q6-7 12 0t12 0t12 0'],
+  ['Vân trúc','Một thân thẳng chia đốt, hai nhánh lá vươn xiên.','M30 12v39 M24 22h12 M24 35h12 M30 32L17 20l-3-7 7 4 4 10 M30 42l13-16 7-4-3 8-10 4'],
+  ['Vân hỏa','Ba lưỡi nhọn dựng lên từ cùng một chân cong.','M18 45Q11 35 20 25l3 10 9-22 5 19 6-8Q54 47 34 50q-10 1-16-5Z M28 47q-3-5 4-11 0 5 5 7l-2 6'],
+  ['Vân tinh','Năm đốm sáng nối thành một chòm gãy khúc.','M16 38l7-19 14 9 10-10 M37 28l7 18 M14 38a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M21 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M35 28a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M45 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M42 46a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
+  ['Vân lốc','Một nét xoắn cuộn nhiều vòng vào cùng một tâm.','M47 15C56 27 49 45 34 49 16 54 9 37 17 25 23 15 39 16 43 26 48 37 34 45 27 39 19 32 30 23 36 29q4 5-3 7'],
+  ['Vân diệp','Phiến lá kín có một gân giữa và các gân con.','M15 47Q12 18 48 15 48 47 15 47Z M15 47l33-32 M25 37l-2-10 M30 32l11 2 M35 27l-1-7'],
+  ['Vân lôi','Một tia góc cạnh gập khúc, cạnh đó có hai vệt rẽ.','M35 12L20 33h12l-4 18 17-24H34Z M18 16l4 6 M44 39l6 3'],
+  ['Vân nguyệt','Hai cung chung đầu mút tạo một vành lưỡi liềm.','M39 14a19 19 0 1 0 9 28Q28 45 32 24q2-8 7-10Z'],
+  ['Vân vũ','Những vệt mưa xiên rơi dưới một dải mây.','M15 27h33q5-7-4-9-3-8-11-3-7-6-13 2-7-1-5 10Z M21 33l-4 7 M31 33l-4 7 M41 33l-4 7 M25 43l-3 5 M35 43l-3 5 M45 43l-3 5'],
+  ['Vân tùng','Ba tầng cành xòe thành tán nhọn, có thân ngắn bên dưới.','M32 12l10 13h-6l11 10h-9l12 10H14l12-10h-9l11-10h-6Z M32 45v6'],
+  ['Vân nhật','Một đĩa tròn có các tia ngắn tỏa ra xung quanh.','M23 32a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M32 13v5 M32 46v5 M13 32h5 M46 32h5 M19 19l4 4 M41 41l4 4 M19 45l4-4 M41 23l4-4'],
+  ['Vân tuệ tinh','Một đầu tròn kéo theo ba dải đuôi dài.','M16 41a6 6 0 1 0 12 0a6 6 0 1 0-12 0 M22 35Q25 22 47 15 M27 37Q37 24 50 22 M28 41q17-4 23-12'],
+  ['Vân liên ba','Ba vòng khép kín đồng tâm loang ra như gợn nước.','M12 32a20 13 0 1 0 40 0a20 13 0 1 0-40 0 M19 32a13 8 0 1 0 26 0a13 8 0 1 0-26 0 M27 32a5 3 0 1 0 10 0a5 3 0 1 0-10 0'],
+  ['Vân rễ','Một gốc chẻ xuống, mỗi nhánh lại tách thành rễ con.','M32 13v14L19 38v10 M19 38l-6 3 M32 27v24 M32 36l7 6v7 M32 27l13 9 6 1 M45 36v12'],
+  ['Vân đăng','Một ngọn lửa nhỏ đứng trên bấc và đĩa dầu.','M18 39h28l-5 8H23Z M27 51h10 M32 39V29 M32 13q11 12 3 16-6 2-8-3-1-4 5-13Z'],
+  ['Vân thiên hoàn','Một vòng nghiêng ôm viên tròn và khuất sau mép trên.','M21 32a11 11 0 1 0 22 0a11 11 0 1 0-22 0 M40 24q10-4 12-1 3 4-17 16T12 42q-2-3 9-10']
  ];
- function sampleType(i){return Free.active()?Free.sites[i][1]:i}
+ // Distractors share a shape or motif with the specimen.
+ const sampleDistractors=[
+   [4,8,12],[5,9,13],[6,10,14],[7,11,15],
+   [0,12,15],[0,1,13],[2,8,11],[10,11,15],
+   [0,4,6],[1,5,14],[7,14,15],[3,6,7],
+   [0,8,15],[1,5,6],[2,7,10],[4,10,12]
+ ];
+ const legacySampleCount=4,legacySamplePay=32,samplePay=8,surveyBudget=128;
+ // Keep the old IDs separate so their original rewards and seal access carry forward.
+ const recorded=v=>[...(v.samples||[]),...(v.surveySeen||[])];
+ const canEngrave=(v,count)=>v.samples?.length===legacySampleCount||count===samples.length;
+ function surveyQuestion(v,ids){
+   // A character shares one deck across all regions, including after a reload.
+   const deck=samples.map((_,i)=>i);
+   let seed=s.fairSeed>>>0;
+   for(let i=deck.length-1;i>0;i--){
+     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+     const j=Math.floor(seed/4294967296*(i+1));
+     [deck[i],deck[j]]=[deck[j],deck[i]]
+   }
+   const practice=ids.length===deck.length;
+   const start=deck.indexOf(v.surveySeen?.at(-1))+1;
+   const sample=practice?deck[(start+(v.surveyPractice||0))%deck.length]:deck.find(i=>!ids.includes(i));
+   const choices=deck.filter(i=>i===sample||sampleDistractors[sample].includes(i));
+   return {sample,choices,practice}
+ }
+ function surveyPay(v){
+   const spent=(v.samples?.length||0)*legacySamplePay+(v.surveySeen?.length||0)*samplePay;
+   return Math.max(0,Math.min(samplePay,surveyBudget-spent))
+ }
  function catalogue(v){
-   const ids=v.samples||[],i=sampleType(Road.here()),done=ids.includes(i);
-   const remaining=Road.all().filter((_,j)=>!ids.includes(sampleType(j)));
-   return `<div class="vbSurvey"><h3>${Road.at()} · Đã nhận diện ${ids.length}/4</h3>
-    <p>Hội chủ trả 32 linh thạch cho mỗi loại vân mới. Mẫu học việc được cấp miễn phí, không dùng đá trong túi.</p>
-    ${ids.length===4?`<article><h3>Bốn mảnh ngọc của người giữ đò</h3>
-    <p>Hội chủ mở ngăn kéo. Bên trong là tấm thẻ qua đò gãy làm tư. Năm lũ lớn, người giữ đò đã đưa bốn đứa trẻ sang bờ, chia cho mỗi đứa một mảnh để sau này nhận ra nhau.</p>
-    <p>Đứa út mài mảnh của mình thành Bội Sương Mai. Ba người kia làm Nhẫn Lưu Vân, Trâm Tinh Hà và Ấn Nhật Nguyệt. Ngày họ gặp lại, bốn đường vân ghép vừa khít. Đó cũng là ngày Thương Hội Vạn Bảo ra đời.</p>
+   const ids=recorded(v),{sample,choices,practice}=surveyQuestion(v,ids),pay=surveyPay(v);
+   return `<div class="vbSurvey">
+    <h3>${practice?'Luyện giám thạch':'Đã nhận diện'} · ${ids.length}/${samples.length} mẫu</h3>
+    <small>${practice?'Luyện lại miễn phí, không nhận thưởng.':pay?`Hội chủ trả ${pay} linh thạch cho mẫu mới. Mẫu do hội cấp miễn phí.`:'Đã nhận đủ thưởng của hội. Các mẫu còn lại vẫn được ghi vào sổ.'}</small>
+    <div class="vbSpecimen">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#183933" stroke="#bfa46b" d="M5 21 17 6 43 5 58 21 59 43 44 57 19 59 6 47Z"/>
+        <path stroke="#b8fbdb" stroke-width="2.2" d="${samples[sample][2]}"/>
+      </svg>
+      <div><p>${samples[sample][1]}</p><b>Đây là loại vân nào?</b></div>
+    </div>
+    <div class="vbGrades vbSampleChoices">${choices.map(i=>btn('vbSample:'+i,samples[i][0])).join('')}</div>
+    ${canEngrave(v,ids.length)?`<article>
+    <details><summary>Bốn mảnh ngọc của người giữ đò</summary>
+    <p>Hội chủ kéo ngăn bàn, chỉ cho ngươi xem tấm thẻ qua đò ghép từ bốn mảnh ngọc. “Năm lũ lớn, người giữ đò đưa bốn đứa trẻ sang sông. Lúc chúng sắp theo người thân tản đi bốn ngả, ông bẻ thẻ, chia mỗi đứa một mảnh. Ông bảo cứ ghép vân ngọc là nhận được nhau.”</p>
+    <p>“Đứa út mài ngọc thành Bội Sương Mai. Ba đứa kia làm Nhẫn Lưu Vân, Trâm Tinh Hà và Ấn Nhật Nguyệt. Bao năm sau, bốn món đặt cạnh nhau, đường vân vẫn liền một nét.” Hội chủ chỉ hàng chữ nhỏ bên mép thẻ. Ngày bốn người nhận ra nhau cũng là ngày lập Thương Hội Vạn Bảo.</p>
     <p>Ngươi học được lối khắc triện của người giữ đò. Nét triện sẽ hiện trên cả bốn phụ kiện Tiên thạch khi xem trang bị.</p>
-    ${seal(v)}${btn('vbEngrave',v.engraved?'Gỡ triện':'Khắc tên lên ngọc','shard','primary')}</article>`:
-    `<div class="vbSpecimen"><svg viewBox="0 0 52 52" aria-hidden="true"><path fill="#183933" stroke="#bfa46b" d="M3 18 17 4 38 6 49 25 40 46 19 49 4 38Z"/><path stroke="#b8fbdb" fill="none" stroke-width="2" d="${samples[i][2]}"/></svg>
-    <div>${done?'Đã ghi sổ · '+samples[i][0]:'Dưới ánh đèn, mặt đá lộ ra '+samples[i][1]+'. Đây là loại vân nào?'}</div></div>
-    <div class="vbGrades">${samples.map((a,j)=>{const k=(j+1+Road.here())%4;return btn('vbSample:'+k,samples[k][0]+(ids.includes(k)?' ✓':''),'','',done||ids.includes(k))}).join('')}</div>
-    <small>Còn mẫu chưa ghi tại ${remaining.join(', ')}.</small>`}
+    </details>
+    ${seal(v)}${btn('vbEngrave',v.engraved?'Gỡ triện':'Khắc tên lên ngọc','shard','primary')}</article>`:''}
    </div>`
  }
  function seal(v=s.vanBao){
@@ -99,14 +146,20 @@ const VanBao=(()=>{
  function valid(r){
    const v=r.vanBao;
    if(v===undefined)return true;
-   return !!v&&(v.samples===undefined||Array.isArray(v.samples)&&v.samples.length<=4&&new Set(v.samples).size===v.samples.length&&v.samples.every(n=>sane(n,4)))&&
-     (v.engraved===undefined||typeof v.engraved==='boolean'&&v.samples?.length===4)&&Number.isInteger(v.year)&&v.year>=16&&v.year<=r.age&&
+   if(!v||!validSampleIds(v.samples,legacySampleCount)||!validSampleIds(v.surveySeen,samples.length))return false;
+   const ids=recorded(v);
+   return new Set(ids).size===ids.length&&
+     (v.surveyPractice===undefined||ids.length===samples.length&&sane(v.surveyPractice,samples.length))&&
+     (v.engraved===undefined||typeof v.engraved==='boolean'&&canEngrave(v,ids.length))&&Number.isInteger(v.year)&&v.year>=16&&v.year<=r.age&&
      (v.events===undefined||Array.isArray(v.events)&&v.events.length<=2&&v.events.every((e,i)=>e&&typeof e.key==='string'&&Object.hasOwn(effects,e.key)&&typeof e.miss==='boolean'&&!!effect(e)&&sane(v.year-e.year,2)&&Number.isInteger(e.year)&&(!i||v.events[i-1].year<e.year)))&&
      Array.isArray(v.history)&&v.history.length>=8&&v.history.length<=Math.min(historyLimit,v.year-8)&&
      v.history.every(row=>list(row,4,(n,i)=>Number.isInteger(n)&&(i?sane(n-1,9999):sane(n-75,51))))&&
      list(v.holdings,3,p=>p&&sane(p.qty,limit+1)&&Number.isSafeInteger(p.cost)&&p.cost>=p.qty&&p.cost<=9999*p.qty)&&
      list(v.stones,4,n=>sane(n,limit+1))&&(v.pending===-1||sane(v.pending,4))&&
      (v.pending===-1||v.stones[v.pending]<limit)
+ }
+ function validSampleIds(ids,count){
+   return ids===undefined||Array.isArray(ids)&&ids.length<=count&&[...ids].every(n=>sane(n,count))
  }
  // Keep the eight original opening quotes. Existing saves grow from their last known price.
  function init(){
@@ -156,7 +209,7 @@ const VanBao=(()=>{
    return `<section class="vbEntry"><div><h3>Thương Hội Vạn Bảo</h3><small>${power()} · ${fmt(s.coin)} linh thạch</small><small>Hội chủ mở sàn cổ phiếu ngay cạnh quầy Đổ thạch.</small></div>
     ${btn('vbStone','Đổ thạch<small>'+(v.pending>=0?'Chờ định đoạt':fee+' linh thạch / lần')+'</small>','shard')}
     ${btn('vbStock:0','Sàn cổ phiếu<small>'+companies.length+' thương đoàn · Giá theo năm</small>','coin')}
-    ${btn('vbSurvey','Sổ giám thạch<small>'+(v.samples?.length||0)+'/4 mẫu · Nhận việc</small>','book')}
+    ${btn('vbSurvey','Sổ giám thạch<small>'+recorded(v).length+'/'+samples.length+' mẫu</small>','book')}
    </section>`
  }
  function bag(){
@@ -247,7 +300,7 @@ const VanBao=(()=>{
      ${ib('close','close','Đóng')}</header>
      <div class="vbBalance">${icon('coin')} ${fmt(s.coin)} linh thạch</div>
      ${cut?stoneReveal(v.pending):''}
-     ${message?'<p class="vbResult" role="status">'+esc(message)+'</p>':''}
+     ${message?'<p class="vbResult" role="status"'+(i===-2?' tabindex="-1"':'')+'>'+esc(message)+'</p>':''}
      ${stock?stockPanel(v,i):i===-2?catalogue(v):stonePanel(v)}
    </section>`;
    if(cut&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -256,7 +309,8 @@ const VanBao=(()=>{
      setTimeout(()=>{controls.inert=false},760)
    }
    if(!dlg.open)dlg.showModal();
-   dlg.scrollTop=0;if(stock)totals()
+   dlg.scrollTop=0;if(stock)totals();
+   if(i===-2&&message)dlg.querySelector('.vbResult').focus({preventScroll:true})
  }
  function go(id,i,tab){
    if(!id.startsWith('vb'))return false;
@@ -269,12 +323,18 @@ const VanBao=(()=>{
    const v=init(),g=v.pending;
    let message;
    if(selected===-2){
-     const sample=sampleType(Road.here()),ids=v.samples??=[];
-     if(id==='vbEngrave'&&ids.length===4){
+     const ids=recorded(v),{sample,choices,practice}=surveyQuestion(v,ids);
+     if(id==='vbEngrave'&&canEngrave(v,ids.length)){
        v.engraved=!v.engraved;message=v.engraved?'Đã khắc triện lên ngọc.':'Đã gỡ triện.'
-     }else if(id==='vbSample'&&sane(i,4)&&!ids.includes(sample)){
-       if(i!==sample){open(-2,'Chưa đúng. '+samples[i][0]+' có '+samples[i][1]+'. Thử lại nhé.');return true}
-       ids.push(i);s.coin+=32;message='Nhận diện '+samples[i][0]+' · +32 linh thạch.'
+     }else if(id==='vbSample'&&choices.includes(i)){
+       if(i!==sample){open(-2,'Chưa đúng. '+samples[i][0]+': '+samples[i][1]+' Thử lại nhé.');return true}
+       if(practice){
+         v.surveyPractice=((v.surveyPractice||0)+1)%samples.length;
+         save();open(-2,'Nhận diện đúng '+samples[i][0]+'.');return true
+       }
+       const pay=surveyPay(v);
+       (v.surveySeen??=[]).push(i);s.coin+=pay;
+       message='Đã ghi '+samples[i][0]+(pay?' · +'+pay+' linh thạch.':'.')
      }else return true
    }else if(selected>=0){
      if(!['vbBuy','vbSell'].includes(id))return true;

@@ -2,98 +2,98 @@
 const WildTales24=[
   {
     "title": "Giỏ tre dưới chân cầu",
-    "body": "Ngươi vừa đặt chân lên cầu gỗ Bến Sa Vân thì nước rút phơi ra những vệt cát trắng như mây.\n\nMột chiếc giỏ tre úp bên cọc bến rung lên, kéo theo tiếng cào mỏng. Từ dưới cầu, ngư tinh đội rong trồi lên, thân phủ vảy bùn và quấn lưới quanh cột. Nó tưởng ngươi định cướp chiếc giỏ, nhe hàm răng nhọn rồi quẫy đuôi làm ván cầu bật tung, chặn đường ngươi.",
-    "peace": "Gỡ lưới khỏi mang ngư tinh",
-    "ending": "Ngươi buông vũ khí, lần theo sợi lưới đang siết vào mang ngư tinh. Nó vùng vẫy khiến nước xoáy cuộn quanh chân, nhưng ngươi kiên nhẫn cắt từng nút rối mà không làm rách lớp vảy non. Được tự do, nó lặn xuống rồi đẩy chiếc giỏ về phía bờ. Bên trong là bầy đom đóm, được ngươi thả vào những ngõ làng tối."
+    "body": "“Khách qua cầu, coi chừng giẫm tắt đèn của ta!” Dưới cầu Bến Sa Vân, một chiếc giỏ tre úp trên cát nhấp nháy trăm đốm lục. Ngươi vừa nghiêng giỏ, ngư tinh đã đội cả mảng rong lao lên.\n\nNó há miệng định quát nữa, song tấm lưới mắc vào cọc bến kéo mang nó bật máu. Đuôi cá quật gãy liền ba tấm ván dưới chân ngươi.",
+    "peace": "Cắt mắt lưới đang cứa mang cá",
+    "ending": "Ngươi luồn lưỡi dao sát cọc, cắt phăng dây chài. Ngư tinh thở phì nước, càu nhàu: “Muộn giờ thắp đèn mất rồi.” Nó hất giỏ. Trăm con đom đóm bay dọc ngõ làng, đậu đúng từng ngọn đèn đất trước hiên."
   },
   {
     "title": "Người gác cửa đá",
-    "body": "Thạch Môn khép giữa hai vách núi, tiếng đục đá vọng mãi không dứt.\n\nNgươi tìm thấy những bát cơm nguội cạnh các vết gõ mới và chiếc búa nhỏ của bà cụ chờ con bên kia. Bất chợt mặt núi nứt ra, một thạch khôi khổng lồ bước chắn lối, trên ngực còn mắc mảnh cửa đá. Nó giơ nắm đấm lên, tưởng ngươi là kẻ phá núi.",
-    "peace": "Gõ lại tiếng gọi của thợ đá",
-    "ending": "Ngươi nhặt hòn sỏi, gõ hai tiếng ngắn một tiếng dài như bà cụ vừa dạy. Từ sau cửa đá có tiếng đáp. Thạch khôi từ từ hạ tay, áp tai vào vách, rồi nâng phiến đá lên cho tốp thợ chui qua. Người ra sau cùng nhận ngay ra chiếc búa của mẹ."
+    "body": "Bà cụ ở Thạch Môn đưa ngươi chiếc búa con. “Gõ hai tiếng liền, nghỉ một hơi rồi gõ thêm tiếng nữa. Con ta nghe là biết đến bữa.” Mấy bát cơm bên vách núi đã lên men chua.\n\nBúa chưa chạm đá, cả vách núi đã đứng dậy. Thạch khôi ôm mảnh cửa vỡ trước ngực, gầm đến rơi đá vụn: “Còn đục nữa, núi sập đấy!”",
+    "peace": "Gõ nhịp gọi cơm lên cán búa",
+    "ending": "Ngươi lấy sỏi gõ cán búa. Cộc cộc… cộc. Trong lòng núi có tiếng đũa gõ bát đáp lời. Thạch khôi ghé vai nâng cửa, để thợ đá lần lượt bò ra. Anh thợ cuối cùng hít hà: “Mẹ lại nấu cơm khê à?”"
   },
   {
     "title": "Chuông vùi trong khe",
-    "body": "Am Tùng chìm trong mưa, chỉ nhành tùng quệt mái hiên thay tiếng chuông đã mất theo dòng lũ.\n\nNgươi vừa nhặt đầu dây chuông thì tùng tinh bật khỏi thân cây, rễ quấn quanh bậc am. Nó gầm lên, lá kim xoáy thành màn sắc lạnh. Sau lưng nó, khe núi dẫn xuống nơi chiếc chuông cũ đang mắc giữa đá, còn bóng sư cụ chờ tin bên bếp lửa.",
-    "peace": "Lần theo dây chuông",
-    "ending": "Ngươi buộc một đầu dây vào rễ tùng rồi lần xuống khe. Khi tay ngươi chạm vành chuông, đám rễ cùng siết chặt, kéo cả người lẫn chuông lên bậc đá. Sư cụ khoác áo ra hiên. Tùng tinh đã dùng nhành cây nhỏ nhất gõ thử tiếng đầu tiên."
+    "body": "Giờ công phu chiều ở Am Tùng, sư cụ gõ muôi vào nắp nồi. “Chuông trôi theo lũ rồi. Lão nạp đành mượn tạm của nhà bếp.” Ngoài hiên, một sợi dây chuông kéo dài xuống khe nước đục.\n\nNgươi vừa thử kéo, tùng tinh đã bật gốc, lá kim tua tủa chĩa vào mặt. Tận dưới khe, một tiếng ngân vỡ vụn giữa đá va.",
+    "peace": "Buộc dây vào rễ tùng rồi xuống khe",
+    "ending": "Ngươi mượn rễ làm neo, lặn xuống gỡ vành chuông. Vừa giật dây báo hiệu, cả búi rễ đã kéo ngươi lên cùng chuông đồng. Tùng tinh rụt rè gõ thử một cành. Trong bếp, sư cụ thở phào trả muôi."
   },
   {
     "title": "Mắt biển",
-    "body": "Tại Vọng Hải, tiếng hát từ hang biển trộn lẫn tiếng sóng vỗ bãi đá.\n\nNgươi mang ngọn đèn cạn dầu lên lầu canh thì một mãng xà biển trườn khỏi cửa hang, vảy xanh loáng ánh trăng. Nó cuộn thân quanh lối xuống, mắt nhìn chằm chằm vào gương đồng trong tay ngươi. Mỗi nhịp thở của nó làm nước dâng, dọa cuốn chiếc thuyền nhỏ dưới chân vách.",
-    "peace": "Úp mặt gương vào lòng áo",
-    "ending": "Ánh trăng vừa khuất, mãng xà lập tức rời khỏi cửa hang. Ngươi nhìn vào gương mới hiểu. Vết rạn chạy ngang mặt đồng hắt lên vách đá hình một mũi lao khổng lồ. Trước khi trời sáng, con thuyền nhỏ đã kịp vào bờ."
+    "body": "“Rọi xuống đây!” Tiếng người trên thuyền lạc giữa tiếng hát từ hang Vọng Hải. Đèn canh hết dầu, ngươi đành dùng gương đồng hứng trăng soi bãi đá.\n\nMột vệt sáng dài phóng vào hang. Mãng xà biển co giật, vết sẹo hình mũi lao bên mắt trắng bệch. Nó cuốn đuôi quanh chân lầu, nước dâng ngập cả khoang thuyền.",
+    "peace": "Che mặt gương rạn bằng tay áo",
+    "ending": "Ngươi úp gương vào ngực. Bóng mũi lao trên vách hang biến mất, mãng xà cũng từ từ nới đuôi. Tiếng hát lại cất lên. Người chèo thuyền nghe theo tiếng hát mà tránh được từng bãi đá ngầm."
   },
   {
     "title": "Rễ sen vướng vảy rồng",
-    "body": "Lâm Khê có dòng suối biến mất dưới đám rêu khô, nơi người hái thuốc tìm vạt sen cạn cứu trẻ sốt.\n\nNgươi nhận ra chiếc lá mọc ngược dòng vừa lay động thì hồ ly xanh phóng ra, móng vuốt ghim xuống đất. Một mảnh vảy rồng lấp lánh trên rễ sen khiến nó càng dữ, tưởng ngươi sắp nhổ sạch nguồn nước. Nó nhe nanh, chắn ngang lối mòn.",
-    "peace": "Hái lá sen, giữ nguyên rễ",
-    "ending": "Ngươi xòe tay cho hồ ly đếm đủ ba chiếc lá rồi lấp lại chỗ đất vừa đào. Nó cúi đầu hít hà, cắn thêm một cuống sen đặt vào giỏ. Lúc ngươi rời đi, dưới lớp rêu đã có tiếng nước róc rách."
+    "body": "“Ba lá thôi, sắc vừa một thang cho đứa nhỏ.” Người hái thuốc đứng bên con suối cạn ở Lâm Khê, hai bàn tay đầy vết cào. Giữa đám rêu khô, một khóm sen còn đọng nước.\n\nNgươi vén lá, thấy vảy rồng ghim rễ sen xuống miệng suối. Hồ ly xanh lập tức chồm lên che gốc. “Các ngươi chữa được sốt. Thế suối chết khát, ai chữa?”",
+    "peace": "Ngắt ba lá, vun rêu giữ rễ",
+    "ending": "Ngươi bấm ba cuống lá, lấp rêu quanh vảy rồng. Hồ ly đếm đi đếm lại rồi lén dúi thêm một lá vào giỏ. “Cái này đắp trán. Cấm sắc chung.” Một dòng nước nhỏ đã men theo gót nó xuống khe."
   },
   {
     "title": "Vết nứt trên khuôn hạc",
-    "body": "Dốc Xích Hà đỏ rực dưới nắng, còn lò đồng vang tiếng than nổ suốt đêm.\n\nKhi ngươi tới gần khuôn đúc đôi hạc cho nhà học, hạc lửa lao khỏi ống khói, cánh bén lửa quạt tro nóng khắp sân. Một vết nứt chạy dọc khuôn khiến nó hoảng loạn, mổ vào bễ lò và làm ngọn lửa bùng cao. Thợ cả kiệt sức nép bên vách, còn con thú sắp thiêu rụi mẻ đúc.",
-    "peace": "Vá khuôn bằng đất chịu lửa",
-    "ending": "Ngươi chặn bễ, trét đất sét dọc vết nứt. Hạc lửa thu cánh, rỉa từng mẩu than còn dính trên tay áo ngươi. Khi khuôn nguội, thợ cả chỉ cho ngươi xem một chiếc lông đồng mảnh như sợi tóc vừa in lên cổ hạc."
+    "body": "“Khóa bễ! Khóa bễ mau!” Tiếng thợ cả chìm trong tiếng đồng sôi. Lò đúc trên Dốc Xích Hà vừa rót xong đôi hạc cho nhà học thì một đường nứt đỏ rực bò dọc cổ con bên trái.\n\nHạc lửa từ ống khói sà xuống, lấy mỏ mổ lia lịa vào vết nứt. Ngươi vừa tới gần, nó đã quạt cả một màn than hồng vào mặt.",
+    "peace": "Hãm bễ, lấy đất lò trám cổ hạc",
+    "ending": "Ngươi giẫm chốt bễ, miết đất chịu lửa dọc khe nứt. Hạc lửa ép một chiếc lông lên lớp đất mềm. Ngày tháo khuôn, thợ cả gọi ngươi đến xem. Giữa hai con hạc đồng, chỉ một con có lông cổ lay theo gió."
   },
   {
     "title": "Chiếc bóng đi lạc",
-    "body": "Cồn Trăng sáng thành vành bạc giữa chợ đêm, nhưng lũ trẻ liên tiếp lạc đường bên bờ sông.\n\nNgươi cúi xuống kéo chiếc lưới mắc rong thì Ảnh nguyệt hiện lên, hình bóng sáng lấp lóa tách khỏi mặt nước. Nó xoay quanh chân ngươi như muốn kéo ngươi xuống đáy, rồi hóa thành bóng đen dài phủ kín bãi cát. Bà bán chè gọi từ xa, nhưng tiếng bà bị sóng nuốt mất.",
-    "peace": "Mượn đèn soi đường cho bóng",
-    "ending": "Ngươi xin bà bán chè treo đèn dọc bờ. Từng chiếc bóng nhỏ bò lên khỏi nước, dừng bên chân những đứa trẻ đang khóc ở bãi lau. Đứa bé cuối cùng chạy về với mẹ. Ảnh nguyệt cũng thu mình, nằm yên trong bát chè đã nguội."
+    "body": "Bà hàng chè trên Cồn Trăng đếm đi đếm lại. “Bảy đứa ăn chè, sao dưới chân chỉ có sáu cái bóng?” Một tiếng khóc ré lên từ bãi lau. Dưới sông, mấy cái bóng bé xíu đang quẫy trong lưới rong.\n\nNgươi thò tay vớt. Ảnh nguyệt trồi lên, dán sát gót chân ngươi. Cái bóng thứ tám bỗng dài ra, kéo ngươi trượt về phía nước sâu.",
+    "peace": "Mượn đèn chè dẫn bóng lên bờ",
+    "ending": "Ngươi đặt đèn thấp ngang mặt nước. Bóng lũ trẻ níu nhau trèo theo vệt sáng, đứa cuối chạy thẳng vào bãi lau tìm chủ. Bà hàng chè múc thêm bát thứ tám. Ảnh nguyệt nằm gọn trong bát, tròn vo như viên trôi nước."
   },
   {
     "title": "Một vì sao lỡ bước",
-    "body": "Đài Sao có bàn đá phủ bụi bạc và chín vòng cỏ quanh chân đồi.\n\nNgươi cùng cô bé lần theo tinh bàn thiếu góc cuối thì tinh thú hiện ra giữa những điểm sáng, thân thể kết bằng bụi sao chuyển động. Nó giật sợi chỉ gai khỏi tay cô bé, khiến đường sao trên đá rối tung. Bầu trời sầm xuống, còn con thú dựng sừng sáng chói, chặn lối xuống núi.",
-    "peace": "Nối chỉ theo bóng sừng",
-    "ending": "Ngươi nhờ cô bé giữ một đầu chỉ, đầu kia vòng theo bóng cặp sừng. Đường chỉ vừa khép lại, một chấm sáng rời trán tinh thú, rơi vào ô trống giữa bàn đá. Cô bé reo lên. Thì ra con thú đã mang ngôi sao đi lạc về nhà."
+    "body": "Cô bé giữ Đài Sao lấy chỉ gai nối từng điểm bạc trên tinh bàn. “Thiếu một vì ở góc này. Đêm nào nó cũng xuống đồi ăn cỏ.” Quanh đài quả có chín vòng cỏ bị gặm sát.\n\nMột con tinh thú nhảy phắt lên bàn, trán sáng rực. Chỉ gai mắc vào đôi sừng chạc. Nó cúi đầu lấy đà húc, bóng sừng vừa in kín góc bàn bỏ trống.",
+    "peace": "Giăng chỉ dọc theo bóng sừng",
+    "ending": "Ngươi nhờ cô bé giữ đầu chỉ, luồn phần còn lại qua từng chạc bóng. Nút cuối vừa thắt, vì sao trên trán tinh thú lăn về chỗ cũ. Cô bé tháo một vòng chỉ cho lỏng. “Mai nhớ về trước canh ba đấy.”"
   },
   {
     "title": "Lá thư chưa khô",
-    "body": "Trúc Tịnh phơi giấy trắng dọc triền núi, riêng tờ giấy trước căn nhà vắng cứ ướt dù trời quang.\n\nNgươi vừa đưa nó gần nắng thì trúc yêu trồi khỏi bụi tre, thân mảnh như nan quạt nhưng cành vươn đầy gai. Nó cuốn tờ giấy vào giữa những đốt trúc, tưởng ngươi muốn xé lời nhắn của người xa. Gió giật mạnh, lá tre sắc lẹm quất về phía ngươi.",
-    "peace": "Đọc lời nhắn qua thớ giấy",
-    "ending": "Ngươi đứng yên, đợi nắng rọi qua tờ giấy. Trên vách nhà hiện ra mấy dòng chữ nhạt. Vừa nghe ngươi đọc đến câu “Tết này con về”, trúc yêu đã buông cành. Bà lão ở nhà bên bước ra, xin ngươi đọc cho nghe lần nữa."
+    "body": "Trên triền Trúc Tịnh, trăm tờ giấy phơi đã giòn nắng. Riêng tờ trước cửa bà lão làm giấy cứ rỏ nước tong tong. “Thư thằng con ta gửi đấy. Mắt ta kém, nhờ khách đọc giùm.”\n\nNgươi vừa định bóc hai lớp giấy dính nhau, trúc yêu đã cuộn thư vào ngực. “Xé một nét, ta đòi một ngón!” Lá sắc vút qua kẽ tay.",
+    "peace": "Đọc thư bằng cách soi qua nắng",
+    "ending": "Ngươi nhờ trúc yêu giơ thư lên cao. Nắng xuyên thớ giấy, in chữ lên phên. “Tết này con về, mẹ ngâm nếp sớm…” Bà lão xin nghe lại. Đọc đến lần thứ ba, ngươi mới thấy nước trên giấy nhỏ từ mắt ai."
   },
   {
     "title": "Chỉ đỏ trên sừng",
-    "body": "Tuyết Lĩnh phủ băng đến tận mái trạm sâm, dấu chân người hái thuốc mất dần dưới tuyết mới.\n\nMột con bạch lộc tinh bước ra, sợi chỉ đỏ sờn mắc trên sừng. Nó lùi về phía khe núi rồi bất thần giậm móng, làm tuyết lở tràn xuống lối đi. Ngươi nghe tiếng người kêu cứu phía trong, nhưng con hươu trắng lại chắn ngang, sừng băng chĩa thẳng vào ngực ngươi.",
-    "peace": "Theo sợi chỉ tìm người",
-    "ending": "Ngươi cúi mình chui dưới cặp sừng. Đầu chỉ còn lại buộc vào cổ tay người hái sâm nằm dưới tuyết. Ngươi bới tuyết đến bật máu đầu ngón tay, còn bạch lộc ghì sừng đỡ cả tảng băng suốt lúc ngươi kéo người ra."
+    "body": "“Dây buộc sâm đây mà. Đầu kia thường buộc vào tay người đào.” Bác coi trạm Tuyết Lĩnh nheo mắt nhìn sợi chỉ đỏ trên sừng bạch lộc tinh. Đầu chỉ kéo căng, mất hút dưới vòm băng.\n\nMột tiếng ho khẽ vọng ra. Ngươi toan chạy tới, bạch lộc đã giậm chân chặn đường. Cặp sừng nhọn hoắt sượt qua ngực ngươi, trên cao băng rạn răng rắc.",
+    "peace": "Cúi thấp lần theo chỉ đỏ",
+    "ending": "Ngươi bò sát tuyết theo sợi chỉ, tìm được một cổ tay còn đập. Sau lưng, bạch lộc ghì sừng chống cả vòm băng. Kéo được người ra, ngươi nghe bác coi trạm mắng yêu: “Chà, củ sâm này phải đến bốn mươi tuổi!”"
   },
   {
     "title": "Tổ ưng bên vực",
-    "body": "Cầu treo Vân Quan đứt một mắt xích sau trận mưa, đoàn người gánh thuốc mắc kẹt bên vực sâu.\n\nƯng đá sà xuống trụ cầu, đôi cánh xám cứng như phiến núi đập gió khiến mặt cầu nghiêng ngả. Một móc sắt còn kẹt trong rễ cây dưới vực, nhưng con chim bảo vệ tổ gần đó, không cho ngươi trèo xuống. Nó xòe móng vuốt, ép ngươi lùi khỏi mép cầu.",
-    "peace": "Thả dây từ bờ đối diện",
-    "ending": "Ngươi vòng sang đầu cầu bên kia, nhờ người gánh thuốc giữ chặt dây thừng. Từ đây có thể kéo chiếc móc sắt lên mà chẳng chạm đến tổ chim. Lúc đoàn người qua cầu, ba cái đầu xám vừa nhú khỏi vành tổ."
+    "body": "Mắt xích thứ mười hai ở Vân Quan đã đứt. Chiếc móc sắt lủng lẳng dưới rễ thông bên kia vực, ngay cạnh tổ ưng. Người gánh thuốc mắc kẹt bên ấy cuống lên: “Ta có dây! Bên ấy có ai biết thắt thòng lọng không?”\n\nNgươi vừa trèo lên trụ cầu, ưng đá đã sà xuống. Móng xám bóp vụn đầu trụ, ba tiếng chiêm chiếp vang lên dưới bụng nó.",
+    "peace": "Chỉ người bờ bên thả thòng lọng",
+    "ending": "Ngươi làm mẫu từng nút, người gánh thuốc bắt chước rồi buông dây sát vách. Móc sắt được kéo lên cách tổ vừa một gang. Khi gánh thuốc qua cầu, ba cái mỏ xám cũng há theo tiếng cót két của đòn tre."
   },
   {
     "title": "Khách trong gương",
-    "body": "Ngọc Hư chỉ hiện đường lên khi bóng thông chạm bậc đá.\n\nNgươi dừng chân nghe lời người quét lá thì kính linh hiện ra trong mặt thềm, mang gương mặt giống hệt ngươi nhưng đôi mắt lạnh lẽo. Nó bắt chước từng bước, đẩy những bậc sáng trượt khỏi chân núi. Trang sách sau song cửa vẫn mở, còn linh thể nâng bàn tay trong suốt, khiến mặt đá rung lên đe dọa hất ngươi xuống vực.",
-    "peace": "Cúi chào người trong gương",
-    "ending": "Ngươi thu tay áo, cúi mình hành lễ. Kính linh cũng cúi đầu. Trong khoảnh khắc hai người cùng nhìn xuống, ngươi thấy một lối đi in ngược giữa những bậc thềm. Người quét lá lùi sang bên, mỉm cười nhường đường."
+    "body": "Đạo đồng quét lá dưới chân Ngọc Hư dặn ngươi: “Lên tàng thư lâu, trước hết phải qua cửa vị sư huynh khó tính nhất bổn môn.” Cậu quét sạch lá trên thềm, để lộ gương mặt ngươi dưới đá.\n\nNgươi nhấc chân, kính linh cũng nhấc chân. Hai đế giày chạm nhau, cả dãy bậc nghiêng ra phía vực. Đối phương còn nhướng đúng bên mày ngươi vừa nhướng.",
+    "peace": "Chắp tay bái kiến sư huynh",
+    "ending": "Ngươi khom mình thật sâu. Kính linh đáp lễ, để lộ sau gáy một dãy thềm in ngược trong bóng thông. Đạo đồng né chổi nhường đường. “Hôm nay huynh ấy dễ tính. Hôm qua có người đứng lườm đến tối.”"
   },
   {
     "title": "Tiếng chuông dưới rạn",
-    "body": "Hải Nguyệt có hai vầng trăng, một ở trời và một mắc giữa bãi san hô.\n\nNgươi lần theo tiếng chuông báo đường thì giao long trồi lên, thân dài quấn quanh rạn đá nơi thợ lặn mất tích. Nó tưởng ánh đèn trên thuyền là tín hiệu săn bắt, quật đuôi làm nước tối sầm. Chuông rung yếu ớt dưới khe sâu, còn giao long mở miệng phả luồng nước xoáy về phía ngươi.",
-    "peace": "Tắt đèn, lần theo tiếng chuông",
-    "ending": "Ngươi ra hiệu cho thuyền tắt đèn. Giữa làn nước tối, vảy giao long tỏa ánh xanh soi rõ chân người thợ lặn kẹt dưới san hô. Ngươi lặn xuống gỡ dây. Khi cả hai ngoi lên, chiếc chuông nhỏ vẫn rung trong tay người ấy."
+    "body": "Dưới rạn san hô Hải Nguyệt, chiếc chuông gọi thuyền rung ba tiếng hụt. Bà chủ thuyền tái mặt: “Con ta hết hơi rồi!” Bà giơ cao ngọn đèn vẫn dùng khi săn giao.\n\nVầng trăng dưới rạn vỡ tan. Giao long trồi lên, mấy ngạnh lao cũ còn găm trên lưng. Nó há miệng hút nước, cả mũi thuyền chúi xuống vòng xoáy.",
+    "peace": "Dập đèn săn, lặn theo tiếng chuông",
+    "ending": "Đèn tắt, vảy giao long hiện màu lân tinh xanh biếc. Nhờ ánh ấy, ngươi cắt được dây lưới quấn chân chàng thợ lặn. Lên tới mạn, chàng còn cố rung chuông một tiếng dài. Bà chủ thuyền vừa khóc vừa đáp: “Biết rồi, cơm chín rồi!”"
   },
   {
     "title": "Đám rước qua cầu",
-    "body": "Đào Khê ngập cánh hoa trôi ngược dòng, chiếc hài trẻ con mắc bên chân cầu.\n\nNgươi thả thuyền giấy mang đèn sáp xuống nước thì đào yêu bật khỏi gốc đào, cành hoa quấn quanh con thuyền. Nó nghe tiếng trống rước xuân mà tưởng người ta muốn chặt cây, liền quật cành làm nước bắn tung tóe. Phía hạ lưu có tiếng trẻ gọi mẹ, nhưng đào yêu đang chắn lối ven suối.",
-    "peace": "Xin đoàn rước dừng trống",
-    "ending": "Ngươi vẫy dải lụa trên cầu cho người cầm dùi trông thấy. Tiếng trống vừa ngừng, cành đào buông thuyền giấy trôi về phía tiếng khóc. Dưới tán hoa ven bờ, đứa bé ôm một chiếc hài đang ngồi đợi mẹ."
+    "body": "Đám rước xuân vừa tới cầu Đào Khê, một chiếc hài nhỏ trôi ngược về phía ngươi. Bà mẹ chen giữa đoàn người gọi con khản tiếng. Ngươi thả thuyền đèn dò bờ tối.\n\nTrống nổi ba hồi. Đào yêu rùng mình, cành già đầy sẹo rìu quấn chặt thuyền giấy. “Lại đốn cây dựng đình ư?” Cành thứ hai quất ngang mặt cầu.",
+    "peace": "Ra hiệu cho người đánh trống nghỉ tay",
+    "ending": "Ngươi phất khăn, dùi trống dừng giữa chừng. Trong khoảng lặng có tiếng trẻ mếu máo đòi hài. Đào yêu thả thuyền trôi tới tận gốc mình, vén rèm hoa cho bà mẹ trông thấy đứa nhỏ đang ngồi xỏ chiếc hài còn lại."
   },
   {
     "title": "Kiếm gãy tìm chủ",
-    "body": "Hắc Sa tụ thành bóng đạo sĩ chỉ tay về biển, nơi cát đen lẫn vảy sắt và vỏ kiếm cũ.\n\nNgươi vừa tìm thấy dấu khắc gia phả thì sa ma vươn lên khỏi bãi, áo giáp bụi cát phủ kín thân hình. Nó nhận ra thanh kiếm chôn vùi và cho rằng ngươi định chiếm vật của dòng họ đã bỏ xứ. Cát cuộn thành lốc quanh chân, lưỡi kiếm gãy trong tay nó hướng thẳng vào ngươi.",
-    "peace": "Đọc tên người khắc trên kiếm",
-    "ending": "Ngươi phủi lớp cát rồi đọc từng cái tên trên vỏ kiếm. Đến tên cuối cùng, sa ma khẽ đáp một tiếng. Bao năm nay, nó vẫn chờ một người điểm danh để được rời phiên gác. Thanh kiếm gãy rơi xuống bãi cát đã lặng gió."
+    "body": "Gió Hắc Sa thổi lộ một vỏ kiếm dài, trên khắc tên từng đời đệ tử giữ bãi. Dòng cuối còn mới, nét móc chưa khắc trọn. Ngươi phủi cát định đọc.\n\n“Đến đổi gác sao không điểm danh?” Sa ma khoác giáp cát bước khỏi bóng đạo sĩ trên cồn. Mũi kiếm gãy của nó dừng cách cổ ngươi nửa tấc. “Hay lại một phường trộm kiếm?”",
+    "peace": "Điểm danh theo thứ tự trên vỏ kiếm",
+    "ending": "Ngươi đọc từ đời khai phái xuống. Đến tên cuối, một tiếng “Có!” vang rền khắp bãi. Sa ma cầm mũi kiếm khắc nốt nét móc, đoạn chào ngươi theo lễ đồng môn. Gió thổi qua bộ giáp rỗng, cuốn đi hạt cát cuối cùng."
   },
   {
     "title": "Ba tiếng trống giao mùa",
-    "body": "Long Uyên lặng sóng, ba tiếng trống từ đáy vực vọng lên rồi tắt.\n\nNgươi áp tay lên mạn đò định đáp nhịp thì hải long trồi khỏi mặt nước, vảy xanh thẫm phủ rêu. Nó nghe tiếng gõ sai nhịp trong nhiều năm, tưởng bờ cõi đã phụ lời giao ước. Thân nó cuộn quanh con đò, làm nước dâng sát mạn. Phía sau, người chèo run rẩy ôm bó dược thảo khô.",
-    "peace": "Đáp bằng nhịp trống cũ",
-    "ending": "Ngươi nhận ra ba vết lõm trên mạn đò, chỗ người chèo năm xưa thường gõ nhịp. Hai tiếng gần, một tiếng xa. Hải long nghiêng đầu nghe, chậm rãi buông thuyền. Dòng nước đưa đò cập đúng bến thuốc trước lúc mặt trời lên."
+    "body": "Ba tiếng trống giao mùa từ đáy Long Uyên dội vào mạn đò. Gã lái trẻ ôm bó thuốc, thú thật: “Cha mất sớm, ta chỉ nhớ khúc đầu.” Trên mạn gỗ có hai hõm sát nhau, hõm thứ ba ở tận đuôi thuyền.\n\nHải long trồi lên, siết một vòng quanh đò. “Ba mươi mùa nước, chưa một lần đáp lễ cho trọn!” Nước đã liếm tới mép bó thuốc.",
+    "peace": "Gõ đáp trên ba hõm gỗ cũ",
+    "ending": "Ngươi gõ hai nhịp gần, chuyền mái chèo cho gã lái điểm tiếng cuối ở đuôi đò. Hải long ngẩn ra. “Con lão Tư lớn thế rồi ư?” Nó nhả thuyền, đẩy một con sóng dài đưa hai người tới bến thuốc lúc trời hửng."
   }
 ];

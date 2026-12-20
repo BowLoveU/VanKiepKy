@@ -266,7 +266,7 @@ button.readingSkip{min-height:44px;margin:.35rem 0;padding:4px 12px;font-size:.8
 @media(max-width:760px),(orientation:portrait){
  body.home{background:#0d0c10}
  body.home .homepage{
-  position:relative;isolation:isolate;display:grid;grid-template-rows:minmax(195px,1fr) auto auto;
+  position:relative;isolation:isolate;display:grid;grid-template-rows:minmax(132px,1fr) auto auto;
   min-height:100dvh;padding:0 0 max(12px,env(safe-area-inset-bottom));justify-items:center;
   background:#0d0c10
  }
@@ -335,3 +335,41 @@ button.readingSkip{min-height:44px;margin:.35rem 0;padding:4px 12px;font-size:.8
  body .homepage .homeFoot{left:auto;right:2vw;bottom:8px;padding-right:8px;background:#100f14cc}
  .homepage .intro .eyebrow{letter-spacing:.04em}
 }
+
+/* Nhật ký cập nhật */
+body button.releaseButton{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 9px;
+ max-width:100%;min-height:40px;padding:6px 10px;font:600 max(13px,.875rem)/1.4 var(--sans,sans-serif);
+ color:#ffdfa3;background:#121216dc;border:1px solid #98764c91;border-radius:8px;box-shadow:none
+}
+.releaseButton svg{width:17px;height:17px}
+.releaseButton span,.releaseStamp b{font:600 max(12px,.85rem)/1.4 monospace;color:#a6ebd4}
+body button.releaseButton:hover{border-color:#f6ca80;background:#2a2722}
+.homepage .releaseButton{margin-top:14px}
+.gateCard .releaseButton,.betaPanel26 .releaseButton{width:100%;margin:6px 0 10px}
+@media(max-width:700px){.homepage .releaseButton{width:100%;margin-top:8px}}
+@media(max-height:540px) and (orientation:landscape){
+ .homepage .releaseButton{position:absolute;right:2vw;top:52px;width:auto;max-width:44vw;margin:0;font-size:.85rem;padding:4px 8px}
+}
+#releaseNotes{
+ width:min(680px,94vw);max-height:88dvh;padding:0;border-radius:13px;overflow:hidden;
+ background:linear-gradient(135deg,#182625,#15161a 46%);border:1px solid #a4834c;color:#efe4ce;
+ box-shadow:0 20px 70px #000a
+}
+#releaseNotes[open]{display:flex;flex-direction:column;animation:releaseOpen .24s ease-out}
+#releaseNotes::backdrop{background:#07070bbc}
+#releaseNotes header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:16px clamp(14px,4vw,28px);border-bottom:1px solid #e0b87355}
+#releaseNotes h2{font:700 clamp(1.15rem,5.7vw,1.65rem)/1.4 var(--serif);margin:4px 0 0;color:#ffe3a8}
+#releaseNotes .releaseStamp{display:flex;align-items:center;gap:12px;color:#d6c7ab;font-size:.8125rem}
+#releaseNotes form{margin:0}
+#releaseNotes button{font:400 1.7rem/1 sans-serif;width:40px;min-height:40px;padding:0;border-radius:9px;color:#f5d8a2;border:1px solid #ba924c88;background:#f8cf8f0d}
+#releaseNotes button:hover{background:#f8cf8f24}
+.releaseScroll{padding:0 clamp(14px,4vw,28px);overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#907042 transparent}
+.releaseScroll section{padding:18px 0 20px}
+.releaseScroll section+section{border-top:1px solid #bf9c5c40}
+#releaseNotes h3{display:flex;align-items:baseline;gap:10px;color:#f7ce88;font:700 1.11rem/1.5 var(--serif);margin:0}
+#releaseNotes h3::before{content:"";flex:none;width:8px;height:8px;transform:rotate(45deg);background:#a6ebd4}
+#releaseNotes p{margin:9px 0 0;font-size:max(14px,1rem);line-height:1.65;color:#e5ded2}
+#releaseNotes strong{color:#b2edd6}
+@keyframes releaseOpen{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){#releaseNotes[open]{animation:none}}

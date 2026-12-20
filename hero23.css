@@ -51,3 +51,6 @@ dialog .inventory15 .ability small{color:#aca28c}
 dialog .inventory15 :is(.up,.up b){color:#7ac4a5}dialog .inventory15 .down{color:#d99486}
 dialog .inventory15 :is(.compareTitle,.contractLine,.recipeCost){color:#b6a88e}
 @media(max-width:760px){.desk.d-hero .paperDoll{min-height:330px}.desk.d-hero .gearDeck{--sq:58px;padding:15px 7%}.desk.d-hero .compass19{gap:10px}.desk.d-hero .values19{gap:7px}.desk.d-hero .values19>div{padding:9px}.desk.d-hero .gearControls{gap:6px}.desk.d-hero .gearControls button{font-size:0.75rem;padding:9px}}
+
+.desk.d-hero .socket:is(.s7,.s8)>span{width:max-content;max-width:calc(100% + 18px)}
+.desk.d-hero .socket:is(.s7,.s8) .termLabel{gap:2px}

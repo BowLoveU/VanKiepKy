@@ -2,8 +2,9 @@
 const Gear=(()=>{
  const stats=['Nhục thân','Thân pháp','Căn cơ','Ngộ tính','Khí vận','Thần thức'];
  const races=['Nhân','Quỷ','Yêu','Tiên'];
- const slotsList=['Vũ khí','Giáp','Phụ kiện 1','Phụ kiện 2','Cổ vật','Linh thú','Vòng hào quang','Pháp bảo','Pháp khí'];
+ const slotsList=['Vũ khí','Giáp','Phụ kiện 1','Phụ kiện 2','Cổ vật','Linh thú','Vòng hào quang','Bản mệnh pháp bảo','Bản mệnh pháp khí'];
  const category=[0,1,2,2,3,4,5,6,7];
+ const bondSlots=[7,8];
  const tier=['Linh phẩm','Huyền phẩm','Địa phẩm','Thiên phẩm','Thần phẩm'];
  const arts=[
     ['Đồng tâm','Hồi 20% sinh lực tối đa và nhận 2 khí.'],
@@ -155,7 +156,7 @@ const Gear=(()=>{
         Array.isArray(p.bag)&&!p.bag.includes(e.id)&&!p.reserve?.includes?.(e.id)&&!(r.pet&&e.id===28))||
       new Set(p.eggs.map(e=>e.id)).size!==p.eggs.length))return false;
    return !!p&&Array.isArray(p.bag)&&p.bag.length<=items.length&&p.bag.every(validId)&&new Set(p.bag).size===p.bag.length&&
-    Array.isArray(p.worn)&&(p.worn.length===7||p.worn.length===9&&!(p.worn[7]>=0&&p.worn[8]>=0))&&p.worn.every((id,i)=>id===-1||p.bag.includes(id)&&items[id][1]===category[i]&&p.worn.indexOf(id)===i);
+    Array.isArray(p.worn)&&(p.worn.length===7||p.worn.length===9)&&p.worn.every((id,i)=>id===-1||p.bag.includes(id)&&items[id][1]===category[i]&&p.worn.indexOf(id)===i);
  }
  function init(){
    if(!s)return;
@@ -251,7 +252,7 @@ const Gear=(()=>{
    const w=weapons[id],it=items[id];if(!it)return null;
    if(w)return [w[1],w[2]+'% khi tấn công · '+w[3]];
    if(it[1]===5){const a=ringId(id);return [arts[a][0],compatible(a)?'Mỗi 3 lượt của ngươi · '+arts[a][1]:'Chỉ hưởng chỉ số · '+(a===4?'Cần Người xuyên không':'Cần tộc '+races[a])]}
-   if(it[1]>=6)return [it[0],elements[it[6]]+' · Khắc '+elements[(it[6]+2)%3]+' · Lượt 1, 4, 7… '+['gây thêm '+[12,21,34,52][it[2]]+' sát thương','giảm 60% sát thương phải chịu','hồi '+[12,21,34,52][it[2]]+' máu'][it[6]]];
+   if(it[1]>=6)return [it[0],bondSkill(id)];
    if(id===28)return ['Lộc tức','Hồi thêm '+(s.bond?10:5)+' máu sau mỗi lượt địch'];
    return null
  }
@@ -259,8 +260,8 @@ const Gear=(()=>{
  function bonus(worn=init().worn,v=Stats.values()){
    const sum=[0,0,0];
    for(const i of worn)if(i>=0){const it=items[i];sum[it[5]]+=calc(it,v)}
-   if(worn[5]===28)sum[2]+=s.bond?10:5;
-   return {attack:sum[0],defense:sum[1],heal:sum[2]}
+   const petHeal=worn[5]===28?(s.bond?10:5):0;sum[2]+=petHeal;
+   return {attack:sum[0],defense:sum[1],heal:sum[2],petHeal}
  }
  const pathsSVG=[
   'M8 33l7-7m-5 2 6 6m-4-11 9 9m-5-5L30 7l7-3-2 8-16 17m-1-2L34 8M6 34l4 4-3 3-4-4z',
@@ -303,13 +304,14 @@ const Gear=(()=>{
    const square=j=>{
      const it=items[p.worn[j]],name=slotsList[j];
      const tip=name+' · '+(it?it[0]+' · '+tier[it[2]]+' · '+desc(it)+' · +'+calc(it,Stats.values())+' '+effects[it[5]]:'Ô trống')+(j===6?' · '+haloLine(aura()):'');
-     return `<div class="socket s${j}">${btn('gearSlot:'+j,gem(category[j],p.worn[j])+'<i>'+(it?'✓':'+')+'</i>','','gearCell quality'+(it?it[2]:'Empty'),false,tip)}<span>${j===6?Glossary.mark('halo',name):j>=7?Glossary.mark('bond',name):name}</span></div>`
+     return `<div class="socket s${j}">${btn('gearSlot:'+j,gem(category[j],p.worn[j])+'<i>'+(it?'✓':'+')+'</i>','','gearCell quality'+(it?it[2]:'Empty'),false,tip)}<span>${j===6?Glossary.mark('halo',name):j>=7?Glossary.mark('bond',groups[category[j]]):name}</span></div>`
    };
+   const contracts=bondSlots.map(j=>slotsList[j]+'<br><b>'+(items[p.worn[j]]?.[0]||'Chưa kết khế')+'</b>').join('<br>');
    return `<section class="gearDeck">
      <div class="gearCaption"><h3>Trang bị</h3><span>${p.bag.length}/${items.length}</span>${btn('forge:0','Xưởng chế tác','store')}</div>
      <div class="paperDoll">${Avatar24.draw(p.worn,race,items)}
        ${[0,1,2,3,4,5,7,8].map(square).join('')}</div>
-     <div class="haloRow"><small>${aura()<0?'Tìm hào quang khi du ngoạn':haloLine(aura())}</small>${square(6)}<small>${Glossary.mark('bond','Bản mệnh')}<br><b>${items[bound()]?.[0]||'Chưa kết khế'}</b></small></div>
+     <div class="haloRow"><small>${aura()<0?'Tìm hào quang khi du ngoạn':haloLine(aura())}</small>${square(6)}<small>${contracts}</small></div>
    </section>`
  }
  const roles=['Tăng công khi giao đấu','Giành lượt đầu và né đòn','Tích lũy tu vi qua năm','Tăng tu vi khi bế quan','Tìm cơ duyên khi du ngoạn','Tăng thọ khi đột phá'];
@@ -323,7 +325,7 @@ const Gear=(()=>{
    const books=[s.dao.main,s.dao.second].filter(i=>i>=0);
    return `<section class="bio17">
     <div class="bioHead17"><div><small>${Road.at()}　·　${s.age} / ${Stats.life()} tuổi</small>
-    <h3>${origins[s.origin][0]} · ${Glossary.mark('realm',Stage27.title())}</h3>
+    <h3>${Birth.originName(s)} · ${Glossary.mark('realm',Stage27.title())}</h3>
     <div>${s.gender?esc(s.gender)+' · ':''}Tộc ${races[s.race??0]} · ${paths[s.path][0]} · ${roots[s.root][0]} linh căn</div><div>${Admission.status()}</div></div>
     <div class="bioBooks17">${books.map(i=>Stock.bookArt(i)).join('')}<div><small>Công pháp</small><b>${books.map(i=>Dao.names[i]).join(' · ')||'Chưa học'}</b></div></div></div>
     ${attributeChart(Stats.values(),mods())}<div class="gearSection"><h3>Hành trang</h3><small>${esc(home)}</small></div>
@@ -345,10 +347,10 @@ const Gear=(()=>{
     ${stats.map((_,i)=>'<path d="M150,110L'+xy(i,78).join(',')+'"/>').join('')}</g>
     <polygon points="${poly(v)}" fill="#21846b40" stroke="#14664f" stroke-width="2.3" stroke-linejoin="round"/>
     <polygon points="${poly(v.map((x,i)=>x-m[i]))}" fill="#edb85b29" stroke="#af692e" stroke-width="1.7" stroke-dasharray="4 3"/>
-    ${v.map((x,i)=>{const [a,b]=xy(i,78*x/limit),[c,d]=xy(i,96);return `<circle cx="${a}" cy="${b}" r="4" stroke="#fff8df" stroke-width="1.5" fill="#12634e"/><text ${Glossary.attrs('stat'+i)} x="${c}" y="${d}" dy=".34em" text-anchor="${i%3===0?'middle':i>3?'end':'start'}">${stats[i]}</text>`}).join('')}
+    ${v.map((x,i)=>{const [a,b]=xy(i,78*x/limit),[c,d]=xy(i,96),anchor=i%3===0?'middle':i>3?'end':'start';return `<circle cx="${a}" cy="${b}" r="4" stroke="#fff8df" stroke-width="1.5" fill="#12634e"/>${Glossary.svgMark('stat'+i,c,d,stats[i],anchor)}`}).join('')}
     </svg>
     <div><span>Cơ bản</span><span>Đã trang bị</span></div></div>`:""}
-    <div class="values19">${stats.map((name,i)=>`<div ${Glossary.attrs('stat'+i)}><div><b>${name}</b><strong>${v[i]}</strong></div><small>${roles[i]}</small><span>${v[i]-m[i]-Orders.boost(i)} cơ bản${Orders.boost(i)?' +'+Orders.boost(i)+' môn phái':''}${m[i]?' <em>+'+m[i]+' trang bị</em>':''}</span></div>`).join('')}</div></div>`
+    <div class="values19">${stats.map((name,i)=>`<div><div class="valueHead"><b>${name}</b>${Glossary.help('stat'+i,name)}<strong>${v[i]}</strong></div><small>${roles[i]}</small><span>${v[i]-m[i]-Orders.boost(i)} cơ bản${Orders.boost(i)?(Orders.boost(i)>0?' +':' −')+Math.abs(Orders.boost(i))+' môn phái':''}${m[i]?' <em>+'+m[i]+' trang bị</em>':''}</span></div>`).join('')}</div></div>`
  }
  function panel(){
    const v=Stats.values(),m=mods(),b=bonus(),n=Stage27.last()&&s.xp===Stage27.need()?0:Stage27.need(),cost=breakCost();
@@ -382,43 +384,64 @@ const Gear=(()=>{
    return {coin,ore,herb,lock,text};
  }
  const elements=['Hỏa','Thủy','Mộc'];
- const enemyItems=[55,59,57];
- const bound=()=>Math.max(...init().worn.slice(7));
+ const legacyEnemies=[55,59,57];
+ const bondEnemies={7:[55,56,57],8:[58,59,60]};
+ const bondPower=[12,21,34,52];
  const fee=id=>id<0?0:Math.ceil([25,75,180,400][items[id][2]]*(has(68)?.5:1));
+ function duels(b){
+   const worn=init().worn,base=(s.land+s.level+(b.tag==='exercise'?(s.chron.drills||0):0))%3;
+   const legacy=legacyEnemies[base],legacySlot=category.indexOf(items[legacy][1]);
+   const empty=worn[7]<0&&worn[8]<0;
+   return bondSlots.map(slot=>{
+     const id=worn[slot],it=items[id],element=it?.[6]??-1;
+     // The other contract must never change this slot’s matchup.
+     const enemy=id>=0?(base+Number(slot===8))%3:empty&&slot===legacySlot?base:-1;
+     const foeId=enemy<0?-1:empty?legacy:bondEnemies[slot][enemy],foe=items[foeId]?.[0];
+     const edge=element<0||enemy<0||element===enemy?0:(element+2)%3===enemy?1:-1;
+     return {slot,id,foeId,element,power:it?bondPower[it[2]]:0,enemy,edge,title:it?.[0],foe}
+   })
+ }
  function duel(b){
-   const id=bound(),it=items[id],enemy=(s.land+s.level+(b.tag==='exercise'?(s.chron.drills||0):0))%3;
-   const element=it?.[6]??-1,power=it?[12,21,34,52][it[2]]:0;
-   const edge=element<0||element===enemy?0:(element+2)%3===enemy?1:-1;
-   return {id,element,power,enemy,edge,title:it?.[0],foe:items[enemyItems[enemy]][0]}
+   const {slot,...match}=duels(b).find(v=>v.enemy>=0);
+   return match
  }
  function forecast(b){
-   const v=duel(b);
-   const heal=b.name?(6+3*(b.flow22?.level??Clash.foeStats(b).level))+' máu':'6 máu + 3 máu mỗi đại cảnh giới trên Phàm nhân';
-   return 'Địch · '+groups[items[enemyItems[v.enemy]][1]]+' '+v.foe+' ('+elements[v.enemy]+') · '+(v.edge===1?'Khắc chế thành công · +20% sát thương, khóa kỹ năng địch':v.edge===-1?'Bị khắc chế · Mất kỹ năng bản mệnh. ':'')+(v.edge===1?'':['Địch đánh mạnh hơn 25%','Địch giảm 20% sát thương nhận','Địch hồi '+heal][v.enemy]+' ở lần '+(v.enemy===1?'đỡ':'ra tay')+' 1, 4, 7… · Dùng hệ '+elements[(v.enemy+1)%3]+' để khắc chế.')
+   const pairs=duels(b).filter(w=>w.enemy>=0);
+   const heal=b.name?(6+3*(b.flow22?.level??Clash.foeStats(b).level))+' máu':'6 máu, thêm 3 mỗi bậc';
+   const lines=pairs.map(w=>{
+     const name=groups[category[w.slot]]+' '+w.foe+' ('+elements[w.enemy]+')';
+     const action=['tăng 25% công','giảm 20% sát thương nhận','hồi '+heal][w.enemy];
+     if(w.edge===1)return name+' bị ngươi phong ấn';
+     return name+' '+action+(w.edge===-1?', khóa '+w.title:'')
+   });
+   return 'Địch · '+lines.join('. ')+'. Kích hoạt lần 1, 4, 7…'+(pairs.some(w=>w.edge===1)?' Ngươi được +20% sát thương.':'')
+
  }
  function charge(id){
    const cost=fee(id),xp=Math.min(Stage27.need()||0,cost),coin=service(cost-xp);
    return {xp,coin,label:[xp&&xp+' tu vi',coin&&coin+' linh thạch'].filter(Boolean).join(' và ')||'0 tu vi'}
  }
- function effect(id){
-   const it=items[id],e=it[6],n=[12,21,34,52][it[2]];
-   return `<div class="skillNote"><b>${elements[e]} · Khắc ${elements[(e+2)%3]}</b> · Lượt 1, 4, 7… ${['gây thêm '+n+' sát thương','giảm 60% sát thương phải chịu','hồi '+n+' máu'][e]}.<br>Phí gỡ riêng ${it[0]} · ${charge(id).label}. Hai ô chỉ dùng chung một khế ước.</div>`
+ function bondSkill(id){
+   const it=items[id],e=it[6],n=bondPower[it[2]];
+   return elements[e]+' · Khắc '+elements[(e+2)%3]+' · Lần ra tay 1, 4, 7… '+['gây thêm '+n+' sát thương','giảm 60% sát thương của đòn tới','hồi '+n+' máu'][e]
  }
+ function effect(id){return '<div class="skillNote">'+bondSkill(id)+'</div>'}
  let pendingBond=null;
  function bind(id,accept){
-   const old=bound(),{xp:cost,coin,label}=charge(old),short=s.xp<cost||s.coin<coin,release=id===old,p=init();
-   if(!p.bag.includes(id)||id!==chosen||items[id]?.[1]!==category[currentSlot]||currentSlot<7)return;
+   const p=init(),slot=currentSlot;
+   if(!bondSlots.includes(slot)||!p.bag.includes(id)||id!==chosen||items[id]?.[1]!==category[slot])return;
+   const old=p.worn[slot],{xp:cost,coin,label}=charge(old),short=s.xp<cost||s.coin<coin,release=id===old;
    if(!accept){
-     pendingBond={old,id};modal='bond';
-     draw('Ràng buộc bản mệnh',`<div class="daoBox"><h3>${release?'Gỡ khế ước với ': 'Kết khế với '}${items[id][0]}</h3>
-     <p>${old<0?'Lần kết khế này miễn phí.':(release?'Món này':items[old][0])+' sẽ trở về túi. Mất '+label+' để gỡ khế ước cũ.'}</p>
+     pendingBond={owner:s,slot,old,id,cost,coin};modal='bond';
+     draw(slotsList[slot],`<div class="daoBox"><h3>${release?'Gỡ khế ước với ': 'Kết khế với '}${items[id][0]}</h3>
+     <p>${old<0?'Ô này đang trống. Kết khế miễn phí.':(release?'Món này':items[old][0])+' sẽ trở về túi. Mất '+label+' để gỡ khế ước cũ.'}</p>
      ${effect(id)}<b class="${s.xp<cost?'loss':''}">Tu vi · ${s.xp} ${s.xp<cost?'· Còn thiếu '+(cost-s.xp):'→ '+(s.xp-cost)}</b>
      ${coin?`<p>Phần vượt trần tu vi đổi sang linh thạch theo tỷ lệ 5/3, làm tròn lên.</p><b class="${s.coin<coin?'loss':''}">Linh thạch · ${s.coin} ${s.coin<coin?'· Còn thiếu '+(coin-s.coin):'→ '+(s.coin-coin)}</b>`:''}
-     <div class="spread">${btn('gearSlot:'+currentSlot,'Hủy','back')}${btn('bondOK:'+id,release?'Xác nhận gỡ':'Xác nhận kết khế',short?'lock':'shard','primary',short)}</div></div>`);return
+     <div class="spread">${btn('gearSlot:'+slot,'Hủy','back')}${btn('bondOK:'+id,release?'Xác nhận gỡ':'Xác nhận kết khế',short?'lock':'shard','primary',short)}</div></div>`);return
    }
-   if(modal!=='bond'||pendingBond?.old!==old||pendingBond.id!==id||short)return;
-   pendingBond=null;s.xp-=cost;s.coin-=coin;p.worn[7]=p.worn[8]=-1;
-   if(!release)p.worn[currentSlot]=id;
+   if(modal!=='bond'||short||pendingBond?.owner!==s||pendingBond.slot!==slot||pendingBond.old!==old||
+     pendingBond.id!==id||pendingBond.cost!==cost||pendingBond.coin!==coin)return;
+   pendingBond=null;s.xp-=cost;s.coin-=coin;p.worn[slot]=release?-1:id;
    const msg=(release?'Gỡ khế · ':'Kết khế · ')+items[id][0];
    log(msg,'Phí gỡ · '+label);dlg.close();save();render();notify(msg+' · Phí gỡ '+label)
  }
@@ -450,7 +473,6 @@ const Gear=(()=>{
  function projection(j,id,remove=false){
    const p=init(),next=p.worn.slice(),prev=next.indexOf(id);
    if(prev>=0)next[prev]=-1;
-   if(j>=7)next[7]=next[8]=-1;
    next[j]=remove?-1:id;
    const v=Stats.values(),m=mods(next),old=mods(),after=v.map((x,k)=>x+m[k]-old[k]);
    const now=bonus(),future=bonus(next,after);
@@ -470,7 +492,9 @@ const Gear=(()=>{
    }).join('');
    const skill=gain?`<div class="ability ${on||prev>=0?'':'up'}"><b>${on?'Đang dùng':prev>=0?'Giữ lại':'＋'} · ${gain[0]}</b><small>${gain[1]}</small></div>`:'';
    const loss=lost&&!on?`<div class="ability down"><b>− Mất · <s>${lost[0]}</s></b><small>${lost[1]}</small></div>`:'';
-   const dir=on?'Nếu tháo xuống':prev>=0?'Chuyển từ '+slotsList[prev]:make?'Nếu chế tác và trang bị':'Nếu trang bị';
+   const dir=j>=7?(on?'Nếu gỡ khế ước':make?'Nếu chế tác và kết khế':'Nếu kết khế'):on?'Nếu tháo xuống':prev>=0?'Chuyển từ '+slotsList[prev]:make?'Nếu chế tác và trang bị':'Nếu trang bị';
+   const contract=j<7?'':on?'Phí gỡ '+it[0]+' · '+charge(id).label+'.':
+     (old===undefined?'Ô này đang trống. Kết khế miễn phí.':'Phí gỡ '+items[old][0]+' khi đổi món · '+charge(old).label+'.')+' Phí gỡ '+it[0]+' sau khi kết khế · '+charge(id).label+'.';
    return `<article class="details15">
      <div class="gearName"><span class="gearIcon quality${it[2]}">${gem(it[1],id)}</span><div><small>${Glossary.gear(it[2])} · ${slotsList[j]}</small><h3>${it[0]}</h3>${jewels.includes(id)?VanBao.seal():''}</div></div>
      <div class="itemPower"><b>+${atk} ${effects[it[5]]}${arrow}</b><span>Theo ${Glossary.stat(it[4])}${weapons[id]?' và '+Glossary.stat(weapons[id][0]):''}</span></div>
@@ -478,7 +502,7 @@ const Gear=(()=>{
      <div class="compareTitle">${dir}${!on&&old!==undefined?' · Thay '+items[old][0]:''}</div>
      <div class="changeList">${statRows||'<small>Chỉ số giữ nguyên</small>'}</div>
      ${skill}${loss}
-     ${j>=7?`<small class="contractLine">Chỉ được kết khế một món. Phí gỡ ${it[0]} · ${charge(id).label}.</small>`:''}
+     ${contract?'<small class="contractLine">'+contract+'</small>':''}
    </article>`
  }
  function eggArt(ready=false){
@@ -660,9 +684,9 @@ const Gear=(()=>{
      save();showHalo()
    }
    box.oncancel=e=>{e.preventDefault();dismiss()};
-   box.querySelector('button').onclick=dismiss;
+   box.querySelector('button[autofocus]').onclick=dismiss;
    document.body.append(box);box.showModal();chime(1)
  }
  document.addEventListener('close',showHalo,true);
- const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,jewels,gem,tier,desc,open,category,slotsList,weaponRound,compatible,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid,showHalo,groups,ability,preview,plans,plan,learn,findPlan,emptyPlans,validPlan,craftable,isPet,petIds,hasPet,giveEgg,eggName,eggState,eggArt};
+ const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,jewels,gem,tier,desc,open,category,slotsList,weaponRound,compatible,duels,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid,showHalo,groups,ability,preview,plans,plan,learn,findPlan,emptyPlans,validPlan,craftable,isPet,petIds,hasPet,giveEgg,eggName,eggState,eggArt};
 })();

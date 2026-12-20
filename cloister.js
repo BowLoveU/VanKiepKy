@@ -5,40 +5,40 @@ const Cloister=(()=>{
  const halls=['Dược viên','Tàng thư lâu','Diễn võ đường'];
  const benefits=['Hồi 3 sinh lực mỗi năm mỗi cấp','Thêm 4 điểm phần trăm khi nhận việc mỗi cấp','Giảm 5% công lực đối thủ luận kiếm mỗi cấp'];
  const duties=[
-   ['Dược sư','Úc Thanh','Dùng thuốc cứu người',2,'leaf','Một phương thuốc đúng bệnh đáng giá hơn trăm bình linh đan.'],
-   ['Trận sư','Tần Thư','Phá trận, dò đường',3,'book','Đừng chỉ nhìn mắt trận. Hãy tìm nơi cỏ chưa bị giẫm.'],
-   ['Kiếm sư','Lục Nhai','Hộ tống, trừ yêu',0,'atk','Tra kiếm vào vỏ mà người sau lưng vẫn bình an, thế mới là thắng.']
+   ['Dược sư','Úc Thanh','Dùng thuốc cứu người',2,'leaf','Đặt bình đan xuống. Hỏi họ đau từ lúc nào, rồi hãy mở hòm thuốc.'],
+   ['Trận sư','Tần Thư','Phá trận, dò đường',3,'book','Đếm dấu chân đi vào. Chỗ cỏ còn nguyên thường đáng xem hơn chỗ ai cũng đã giẫm.'],
+   ['Kiếm sư','Lục Nhai','Hộ tống, trừ yêu',0,'atk','Tra kiếm đi. Ta muốn nghe người cuối đoàn nói đã đến nơi.']
  ];
  const students=[
-   ['Thạch An','Từng phụ việc trong y quán. An muốn tự tay trồng đủ trăm vị thuốc.'],
-   ['Linh San','Thuộc từng lối tắt trong núi, thích tìm kẽ hở trong trận đồ.'],
-   ['Diệp Tranh','Từng hộ tống người chạy lũ bằng một thanh kiếm gỗ.']
+   ['Thạch An','Hồi phụ việc ở y quán, Thạch An giữ lại hạt trong từng gói thuốc. Nay An mang đến sơn môn một túi hạt, bên ngoài ghi tên từng vị.'],
+   ['Linh San','Linh San vẽ đường tắt trên mặt sau những trận đồ đã chép xong. Góc nào chưa tự đi qua, San để trắng.'],
+   ['Diệp Tranh','Diệp Tranh từng dùng kiếm gỗ dò bậc đá để đưa dân chạy lũ qua ngầm. Vết nước trên vỏ kiếm vẫn còn.']
  ];
  // Two resolutions per commission, each associated with a discipline.
  const jobs=[
-  ['Sương độc dưới thung','Một đoàn hái thuốc đã bỏ lại giỏ bên bờ suối. Đến tối, tiếng ho vọng ra từ trong sương.',0,
-    ['Lần theo dòng nước',0,'Ngươi lần ra giếng bị nhiễm độc, dẫn đoàn người về trạm thuốc.'],
-    ['Dựng trận đổi chiều gió',1,'Sương tan. Những thửa dược điền thất lạc lại hiện ra.']],
-  ['Trận đồ không cửa','Bảy đệ tử bị giữ trong tháp. Người vẽ trận cố ý gạch bỏ lối ra.',1,
-    ['Giải từng nét bút ngược',1,'Cánh cửa thứ tám hiện lên trong bóng nước.'],
-    ['Chém đứt khóa trận',2,'Ngươi chặn một nhát phản kích, kéo được cả bảy người ra ngoài.']],
-  ['Chuyến xe qua khe sói','Yêu lang bám theo cỗ xe suốt hai ngày. Trong hòm hàng có tiếng con non kêu.',2,
-    ['Đứng chắn trước đàn sói',2,'Ngươi cầm chân đầu đàn vừa đủ lâu để mọi người mở hòm.'],
-    ['Chữa thương cho sói con',0,'Sói mẹ nhận lại con, dẫn đoàn xe qua một con đường kín gió.']],
-  ['Kho sách ngập nước','Lũ cuốn phăng cửa kho. Nhiều trang sách dính chặt vào nhau.',0,
-    ['Tách giấy bằng nước lá',0,'Dưới lớp giấy là bút ký của vị chưởng môn đầu tiên.'],
-    ['Dẫn nước ra sau núi',1,'Nước cạn dần, để lộ một tầng hầm chứa những tấm bia đá.']],
-  ['Bóng người trên vách','Trên vách núi xuất hiện bóng của những người còn đang ngủ trong phòng.',1,
-    ['Xoay gương đồng trấn yểm',1,'Ảo ảnh co lại thành một giọt sương trên gương đồng.'],
-    ['Chặn yêu vật lúc rạng đông',2,'Con chồn bạc nhả viên ngọc đánh cắp và chạy về rừng.']],
-  ['Thuyền buôn mất tích','Thuyền dược liệu mắc cạn ở doi cát. Người chèo thuyền bị thương, triều đang lên.',2,
-    ['Mở đường qua bãi đá',2,'Một khe hẹp mở ra cho con thuyền lách qua.'],
-    ['Cứu người lái thuyền',0,'Tỉnh lại, người lái thuyền chỉ cho ngươi lối về theo dòng xoáy.']]
+  ['Sương độc dưới thung','Bên suối còn mấy giỏ thuốc úp vội. Trong sương có tiếng người ho, rồi có tiếng khác đáp lại từ phía giếng.',0,
+    ['Lần theo dòng nước',0,'Ngươi tìm ra giếng nhiễm độc, buộc vải lên gàu để người đến sau khỏi múc rồi dẫn đoàn hái thuốc về trạm.'],
+    ['Dựng trận đổi chiều gió',1,'Gió đổi hướng. Từng bờ dược điền hiện ra, cùng những người hái thuốc đang dìu nhau men theo luống.']],
+  ['Trận đồ không cửa','Bảy đệ tử mắc kẹt trong tháp. Trên bản vẽ tìm được dưới chân tháp, lối ra đã bị cạo đến thủng giấy.',1,
+    ['Giải từng nét bút ngược',1,'Ngươi nhìn bản vẽ qua mặt nước. Nét bị cạo hiện lên thành cánh cửa thứ tám, đúng chỗ bảy người đang gõ từ bên kia.'],
+    ['Chém đứt khóa trận',2,'Khóa trận bật ngược vào lưỡi kiếm. Ngươi ghì tay giữ khe cửa cho đến khi người thứ bảy bước qua.']],
+  ['Chuyến xe qua khe sói','Đàn yêu lang bám cỗ xe đã hai ngày. Mỗi lần bánh sa ổ đá, trong hòm hàng lại có tiếng con non kêu.',2,
+    ['Đứng chắn trước đàn sói',2,'Ngươi giữ đầu đàn ở mép đường cho đến khi người đánh xe bật được nắp hòm. Nghe tiếng con non, nó lùi một bước.'],
+    ['Chữa thương cho sói con',0,'Ngươi gỡ mảnh dằm khỏi chân sói non rồi đặt nó xuống. Sói mẹ đợi đoàn đánh xe theo kịp mới khuất vào lối tránh gió.']],
+  ['Kho sách ngập nước','Lũ cuốn cửa kho xuống tận chân núi. Sách còn trên giá đã ngấm nước, mép giấy dính vào nhau như một tấm ván.',0,
+    ['Tách giấy bằng nước lá',0,'Ngươi tách được từng trang bằng nước lá. Trong bút ký đầu tiên có một bản kê những cuốn dân làng từng góp vào kho.'],
+    ['Dẫn nước ra sau núi',1,'Nước rút qua rãnh sau núi, để lộ bậc xuống hầm. Tên người góp sách vẫn đọc được trên mấy tấm bia dưới đó.']],
+  ['Bóng người trên vách','Bóng những người đang ngủ trong phòng lần lượt hiện lên vách núi. Có một cái bóng vẫn bước đi sau khi các bóng khác đã đứng yên.',1,
+    ['Xoay gương đồng trấn yểm',1,'Ngươi xoay gương hứng bóng cuối. Trên mặt đồng chỉ còn một giọt sương, trong đó thoáng thấy đuôi chồn.'],
+    ['Chặn yêu vật lúc rạng đông',2,'Chồn bạc nhả viên ngọc ra trước mũi kiếm rồi lẩn về rừng. Trên vách núi, bóng đầu tiên tan cùng ánh đèn trong phòng.']],
+  ['Thuyền buôn mất tích','Thuyền chở thuốc mắc cạn ở doi cát. Người cầm lái bị thương vẫn dùng mái chèo gõ mạn để gọi người trên bờ.',2,
+    ['Mở đường qua bãi đá',2,'Ngươi mở được một khe qua đá rồi đứng dưới nước giữ dây, chờ chiếc thuyền lọt qua trước khi triều dâng kín doi.'],
+    ['Cứu người lái thuyền',0,'Vừa tỉnh lại, người cầm lái vẽ dòng xoáy lên tấm ván ướt. Ngươi theo ngón tay ông chỉ mà đưa cả thuyền về bến.']]
  ];
  const petitions=[
-   ['Mất mùa dưới núi','Kho đan chỉ đủ nuôi một bên qua mùa rét.','Mở kho cứu dân','Học trò nhường phần ăn cho dân làng.',{good:2},'Nhận việc vận lương','Đệ tử phải thay nhau gánh gạo lên núi.',{coin:22}],
-   ['Bí kíp ngoài chợ','Có người sao chép bí kíp của phái bán lấy tiền chữa bệnh.','Cho phép truyền dạy','Người sao sách tình nguyện dạy chữ ở chân núi.',{xp:46},'Thu hồi bản chép','Trưởng lão niêm phong sách, dân chép thuê mất việc.',{pill:1}],
-   ['Chuông báo lũ','Dân làng xin mượn linh thuyền đúng ngày đại hội.','Hoãn hội cứu người','Năm sau dân làng lên núi dựng lại võ đài.',{good:3},'Giữ thuyền, cử người','Các đội cứu hộ phải đi đường vòng, trở về trong mỏi mệt.',{xp:26,coin:18}]
+   ['Mất mùa dưới núi','Người coi kho mang lên hai tờ kê, một của đệ tử, một của các xóm. Lương trong kho chỉ đủ cho một bên qua rét.','Mở kho cứu dân','Đệ tử gạch phần mình trên sổ rồi xuống núi cùng những gánh gạo đầu tiên.',{good:2},'Nhận việc vận lương','Đệ tử thay nhau gánh thuê trên đường núi. Có người đi qua cửa nhà mình mà vẫn phải kịp chuyến lên kho.',{coin:22}],
+   ['Bí kíp ngoài chợ','Một bản chép tâm pháp được bày cạnh con dấu của tiệm thuốc. Người chép đang bán sách để trả tiền chữa bệnh.','Cho phép truyền dạy','Người chép đem bàn giấy xuống chân núi, để một chỗ trống cho bất cứ ai muốn học chữ.',{xp:46},'Thu hồi bản chép','Trưởng lão dán niêm lên từng bản. Hôm sau, những người sống bằng nghề chép thuê đến chợ với tay nải trống.',{pill:1}],
+   ['Chuông báo lũ','Chuông báo lũ vang ngay lúc khách luận kiếm lên núi. Dân làng chạy đến xin mượn linh thuyền.','Hoãn hội cứu người','Võ đài bỏ trống hôm ấy. Năm sau, người được cứu đem gỗ lên, tự chọn những tấm chắc nhất để dựng lại sàn đấu.',{good:3},'Giữ thuyền, cử người','Đội cứu hộ đi vòng theo sống núi. Khi họ về, chiếu đã cuốn khỏi võ đài, còn bùn trên ống quần vẫn ướt.',{xp:26,coin:18}]
  ];
  const member=()=>wMode()?s.w.guild:s.order20;
  const school=()=>wMode()?Guild.summary().split(' • ')[0]:Orders.ownerName();
@@ -132,7 +132,7 @@ const Cloister=(()=>{
      if(champion){x.round=0;x.cups++;x.rest=s.age+4}else x.round++
    }
    Life.year(win?champion?'Đoạt khôi thủ':'Thắng '+foe:'Bại dưới tay '+foe,
-    champion?'Cờ của phái tung lên giữa sân. +30 '+unit()+' · Kho +22.':win?'Đối thủ ôm kiếm đáp lễ. +10 '+unit()+' · Kho +6.':'Đối thủ đỡ ngươi dậy. Có thể đấu lại vòng này sau khi hồi phục.',
+    champion?'Tiếng xướng tên ngươi vừa dứt, các đệ tử ở cuối sân mới cùng kéo cờ phái lên. +30 '+unit()+' · Kho +22.':win?'Đối thủ thu kiếm, cúi chào rồi đợi ngươi đáp lễ mới bước xuống đài. +10 '+unit()+' · Kho +6.':'Đối thủ đưa tay đỡ ngươi, chờ ngươi đứng vững mới quay về chỗ cũ. Có thể đấu lại vòng này sau khi hồi phục.',
     win?champion?{xp:84,coin:80,pill:2,hp:30}:{xp:42,hp:20}:{hp:35,xp:12})
  }
  // Build the same set of currently available actions for rendering and for dispatch.
@@ -165,11 +165,14 @@ const Cloister=(()=>{
        const item=Stock.reward(id);
        goods.push([item.name,cost,coin,item.add,item.lock,false,item.detail])
      }
-     const offer=(key,[label,cost,coin,receive,locked,owned,detail])=>{
+     const longevity=Stock.reward(Stock.longevityId);
+     goods.push([longevity.name,240,0,longevity.add,longevity.lock,false,longevity.detail,
+       ()=>alive()&&!s.battle&&!s.victory18&&!s.outcome16&&!Road.compulsory()&&(!wMode()||g.view==='hall')&&!Stock.reward(Stock.longevityId).lock]);
+     const offer=(key,[label,cost,coin,receive,locked,owned,detail,canReceive])=>{
        const price=[cost&&cost+' '+unit(),coin&&coin+' linh thạch'].filter(Boolean).join(' và ');
        const text=owned?'Đã có trong tàng thư':locked||price+(detail?' · '+detail:'');
        return action(key,label,text,ask=>ask('Đổi '+label+'?','Dùng '+price+'. Sau khi đổi còn '+(points()-cost)+' '+unit()+'.','Xác nhận đổi',()=>{
-         if(member()!==g||g.hall29!==x||!Desk.is('guild')||x.page!==5||points()<cost||s.coin<coin||
+         if(member()!==g||g.hall29!==x||!Desk.is('guild')||x.page!==5||points()<cost||s.coin<coin||canReceive&&!canReceive()||
            (key>=100?(Gear.isPet(key-100)?Gear.hasPet(key-100):s.pack.plans.includes(key-100)):key>=10&&Dao.owned().includes(key-10)))return;
          if(cost)credit(-cost);s.coin-=coin;
          quick('Đổi thưởng · '+label,receive()+' · Đã dùng '+price+'.')
@@ -231,7 +234,7 @@ const Cloister=(()=>{
       cards(action(7,'Trực tiếp truyền nghề','1 năm · Học lực +'+training+' · +5 '+unit(),()=>{
         x.skill=Math.min(100,x.skill+training);credit(5);year('Dạy '+name,'Học lực đạt '+x.skill+'/100.',{xp:26})
       },x.skill===100)+action(8,x.passed?'Đã truyền y bát':'Truyền y bát','Cần 80 học lực · 1 năm · +24 '+unit()+' · Thêm 6 điểm % khi đệ tử ở nhà',()=>{
-        x.passed=true;credit(24);adjust(x,12);year('Truyền y bát',name+' nay có thể thay ngươi dẫn dắt lớp sau. Lòng người +12.',{good:3})
+        x.passed=true;credit(24);adjust(x,12);year('Truyền y bát',name+' nhận y bát rồi quay xuống hỏi đám đệ tử mới muốn học gì trước. Ngươi nhường ghế giảng cho trò. Lòng người +12.',{good:3})
       },x.passed||x.skill<80))+
       heading('Phái đi làm việc','Đệ tử tự trở về sau hai năm. Thành công nhận thêm 7 '+unit()+', 8 vật tư và 10 học lực. Thất bại tăng 4 học lực, lòng người giảm 4.')+
       cards(['Hái thuốc','Tìm sách','Hộ tống'].map((title,j)=>action(9+j,title+' · '+tripChance(x,j)+'% hiện tại',['+1 linh đan','+22 tu vi','+'+income(40)+' linh thạch'][j]+' · Xét kết quả khi về',()=>{
@@ -328,7 +331,7 @@ const Cloister=(()=>{
  function ending(){
    const x=member()?.hall29;
    if(!x||!x.passed&&!x.cups&&!x.jobs)return '';
-   return '<div class="chapterSeal">'+icon('hall')+'<div><b>'+school()+'</b><p>'+x.jobs+' ủy thác trọn vẹn · '+x.cups+' lần đoạt khôi.'+(x.passed?' '+students[x.apprentice][0]+' thay ngươi truyền nghề, giữ lại chiếc ghế cũ nơi giảng đường.':'')+'</p></div></div>'
+   return '<div class="chapterSeal">'+icon('hall')+'<div><b>'+school()+'</b><p>'+x.jobs+' ủy thác trọn vẹn · '+x.cups+' lần đoạt khôi.'+(x.passed?' '+students[x.apprentice][0]+' ngồi vào chỗ ngươi từng nhường, gọi người mới vào học. Sau mỗi buổi, trò lại kê thêm một ghế cho người đến muộn.':'')+'</p></div></div>'
  }
  function supply(){
    const x=init();

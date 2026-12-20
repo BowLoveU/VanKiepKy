@@ -34,7 +34,7 @@ function wWork(area){
   p.title='Đường tu';p.body='Đủ tu vi thì đột phá trước khi tu tiếp. Từ bậc 4 phải vượt lôi kiếp. Tháp Cửu Vấn có chín tầng, mỗi ba tầng tăng mạnh công lực.';
   c('Bế quan',gains({xp:2*retreatGain(),pill:Number(s.path===1)}),()=>wYear('Bế quan','Ngươi dần nghe rõ mạch đập dưới tầng đá.',{xp:x,pill:Number(s.path===1)}));
   c('Dưỡng thương',care().label,treat,care().lock);
-  go('Luận đạo cùng môn sinh','Sư đệ viết bài giảng lên tường. Sáng hôm sau cả con phố dừng chân đọc.',{xp:36+24*(s.path===4),mind:1,coin:-38},()=>Guild.credit(2));
+  go('Luận đạo cùng môn sinh','Sư đệ chép bài giảng lên bức tường bên phố. Sáng ra, người đứng đọc đã kín lối. Có ai còn lấy than ghi thêm một câu hỏi ở cuối bài.',{xp:36+24*(s.path===4),mind:1,coin:-38},()=>Guild.credit(2));
   c('Tháp Cửu Vấn · '+Math.min(9,tower+1)+'/9','Đấu sinh tử · '+wOpponent(95+tower*66,13+tower*5).hp+' máu',()=>wDuel(['Thạch hầu','Dư ảnh','Sư tổ mù','Hỏa hồ','Kẻ gác kinh','Ngọc hổ','Vân xà','Mộng ma','Người mở trời'][tower],95+tower*66,13+tower*5,'climb'),tower===9?'Đã vượt tháp':'');
   c('Tuần sơn','Giao đấu · Nhận quặng và linh thạch',()=>wDuel(['Yêu đèn','Trúc tinh','Hỏa thử','Thủy quỷ'][a],75+s.level*43,10+s.level*3,'patrol'));
   go('Tìm trứng Bạch Lộc','Ngươi tìm thấy một quả trứng ấm dưới tán cây. Mở Túi đồ → Linh thú để ấp.',{herb:-6,coin:-40,xp:40},()=>Gear.giveEgg(28),Gear.hasPet(28)?'Đã có Bạch Lộc hoặc trứng trong ổ':'');
@@ -43,10 +43,10 @@ function wWork(area){
   const pay=34+Math.floor(n/5)+18*(s.job===0)+22*(a===0)+25*(h===3)+22*has(22);
   go('Hộ tống','Thuyền đến chợ khi trời vừa sáng.',{coin:pay,xp:17,atk:1},()=>w.region[a]+=2);
   const more=Number(n>=65);
-  go('Thu hái và khai khoáng','Ngươi ghi lại vị trí những mạch đá mới.',{herb:2+more+4*(a===1)+3*(h===2)+2*(s.job===1),ore:2+more+4*(a===2)+3*(h===4)+2*(s.job===2),xp:16});
+  go('Thu hái và khai khoáng','Trước khi xuống núi, ngươi vẽ lại thế núi và đánh dấu từng mạch đá mới tìm được.',{herb:2+more+4*(a===1)+3*(h===2)+2*(s.job===1),ore:2+more+4*(a===2)+3*(h===4)+2*(s.job===2),xp:16});
   if(w.cargo){
     const {to,pay}=w.cargo;
-    go('Giao hàng tại '+wTitles[to],'Khách mở cổng kho, trả đủ tiền và nhờ ngươi mang thư về.',{coin:pay,good:1,xp:22},()=>w.area='deliver',a!==to?'Hãy tới '+wTitles[to]:'');
+    go('Giao hàng tại '+wTitles[to],'Chủ kho ra tận cổng đón hàng. Trả đủ tiền xong, ông còn nấn ná, hai tay cầm một phong thư. “Lượt về, phiền ngươi ghé nhà ta một chút.”',{coin:pay,good:1,xp:22},()=>w.area='deliver',a!==to?'Hãy tới '+wTitles[to]:'');
   }else for(let to=0;to<4;to++)if(a!==to){
     const pay=114+Math.floor(w.region[to]*.58)+29*(s.job===0)+13*has(22),good=to%2?'ore':'herb';
     c('Nhận đơn tới '+wTitles[to],'Cọc 59 · Góp 2 '+labels[good].toLowerCase()+' · Nhận '+income(pay)+' · Đi đường '+Math.abs(to-a)+' năm',()=>{

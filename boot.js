@@ -10,13 +10,14 @@ const Accounts=(()=>{
  function screen(){
   mode='auth';document.body.className='home auth';
   app.innerHTML=`<div class="gate"><section class="gateCard">
-   <div class="row">${seal}<div><small class="eyebrow">Vạn lối nhân sinh · Bản web</small><h1>Vạn Kiếp Ký</h1></div></div>
+   <div class="row">${seal}<div><small class="eyebrow">Vạn lối nhân sinh</small><h1>Vạn Kiếp Ký</h1></div></div>
    <form id="profileForm">
     <label>Hồ sơ trên máy này<input id="profileName" maxlength="32" autocomplete="off" placeholder="Tên hồ sơ đã có hoặc tên mới"></label>
     <div role="alert" id="authError"></div>
     <button type="submit" class="primary">Mở hồ sơ ${icon('next')}</button>
    </form>
    <button class="plain" data-do="guest">Chơi khách ${icon('next')}</button>
+     ${releaseButton()}
    <small>Tiến trình lưu riêng trong trình duyệt này. Người dùng chung máy có thể mở hồ sơ theo tên. Để chuyển từ bản ngoại tuyến, chọn Bản lưu → Nhập bản lưu sau khi vào game.</small>
   </section></div>`;
   el('profileForm').onsubmit=e=>{

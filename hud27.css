@@ -160,3 +160,49 @@ body .desk .hud27 .who {
   .hud27 .hud27-vital b { font-size: max(10px, .75rem) }
   body .desk .hud.hud27 { padding-block: 1px }
 }
+
+/* Keep the six attributes together under the vitality bars and away from their values. */
+.desk .hud27 .spirit23 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  justify-content: stretch;
+  gap: 2px 6px;
+}
+
+.desk .hud27 .spirit23 .hudStat {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #e1d4bd;
+  font-size: max(11px, .8125rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.desk .hud27 .spirit23 .hudStat > b {
+  margin: 0;
+  color: #f1d08e;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.desk .hud27 .spirit23 .hudStat .termHelp {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  font-size: 11px;
+}
+
+@media (max-width: 1100px) {
+  .desk .hud27 .spirit23 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 8px }
+}
+
+@media (max-width: 760px) {
+  .desk .hud27 .spirit23 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 5px }
+  .desk .hud27 .spirit23 .hudStat { justify-content: flex-start; font-size: max(12px, .875rem) }
+  .desk .hud27 .spirit23 .hudStat .termHelp { width: 24px; height: 24px; min-width: 24px; min-height: 24px; font-size: 13px }
+}

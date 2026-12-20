@@ -10,7 +10,7 @@ const Haven=(()=>{
  const period=n=>['Sơ kỳ','Trung kỳ','Hậu kỳ'][Math.floor((n-1)/3)];
  const scale=()=>Math.ceil(grade()/3);
  const title=n=>'Cấp '+n+' · '+period(n);
- const life=()=>100+20*grade()+(s.phase27===2?Math.min(6,Math.floor(Stats.values()[5]/5)):0);
+ const life=()=>s.phase27===2?Stats.growth():100+20*grade();
  const extraHP=()=>3*(4+2*s.level);
  function init(){
    if(!active())return;
@@ -129,7 +129,7 @@ const Haven=(()=>{
    if(tab!=='haven'||!active()||!alive()||s.battle||dlg.open||s.outcome16||s.victory18||Road.compulsory())return true;
    const h=init();
    if(id==='hvYear'){
-     Life.year('Chăm sóc '+InnerWorld.name().toLowerCase(),'Ngươi khơi dòng nước, sửa hàng rào và dẫn linh thú lên đồi.',{xp:36,hp:10});
+     Life.year('Chăm sóc '+InnerWorld.name().toLowerCase(),'Ngươi nắn lại dòng nước để luống cuối cũng được tưới, rồi dùng cọc còn dư vá hàng rào. Trời tối, đàn linh thú tự lần theo bờ nước mới mà về.',{xp:36,hp:10});
      Desk.refresh(true);return true
    }
    if(id==='hvRead')h.unread=false;
