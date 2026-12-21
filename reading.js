@@ -50,6 +50,13 @@ const Reading=(()=>{
    /^Ngươi đã giữ \d+\/4 hải ấn\.$/,
    /^Ngươi có thể tìm bốn hải ấn trước lúc ấy(?= hoặc đợi xem bến cảng đổi thay\.$)/
  ];
+ const accents=/(?<![\p{L}\p{N}])(?:(Hứa Lẫm|Hứa Cầm|Bà Miên|Tào Giản|Tào Mễ|A Chước|Lục Tằm|Hà Nếp|Sầm Cửu|Đào Chỉ|Bùi Sổ|Bùi Nhi|Kỷ Dư|Tạ Móc|Lực|Tịnh Hòe|Hạnh|Phan Sỏi|Phùng Nhạn)|(én cụt đuôi|kho hàng ven sông|vệt chữ hằn ngược|đèn dẫn hồn|doi tuyết|chín ngọn đèn tang trắng|lôi trì|thư không đủ lệ phí|đôi thoi vàng|trống ngọ|khúc Quy Nhạn|vết men nứt|tờ giấy gói đũa|vuông lụa còn dở|dải viền|hai chiếc hài|vỏ sò đỏ|viên gạch nền rỗng|xoay vạch ngang theo dòng|vạch ngang|Gian tây|chiếc bóng cầm quạt|ba tờ khế|mảnh giấy cha viết hộ|giỏ đá lát đường|viên đá cuối giỏ|dải khói hương|chuyến tàu chìm|mẩu đường cháy|Mộng Xuân|chỉ đỏ|chiếc lá))(?![\p{L}\p{N}])/gu;
+ function passage(text){
+   return esc(text).replace(accents,(word,name)=>name?'<strong class="actor42">'+word+'</strong>':'<em class="clue42">'+word+'</em>')
+ }
+ function encounter(body){
+   return body.split(/\n\n/).map(part=>'<span class="verse212">'+passage(part)+'</span>').join(' ')
+ }
  function inline(text){
    // Journal entries can have rewards after a sentence, separated by a bullet.
    return String(text??'').split(/(\s*[•·]\s*|(?<=[.!?])\s+)/).map(part=>{
@@ -238,7 +245,7 @@ const Reading=(()=>{
    const sequence=[];
    for(const el of node.parentElement.children){
      if(el===node)sequence.push(...verses(node));
-     else if(el.matches('.folioMeta23,.sectionHead,.foe24,.prompt23,.perk25,.tip'))sequence.push(el);
+     else if(el.matches('.d-oath .dedication,.folioMeta23,.sectionHead,.foe24,.prompt23,.perk25,.tip'))sequence.push(el);
      else if(el.matches('.dayHead25'))sequence.push(el.firstElementChild);
      else if(el.matches('h2,h3')&&el.nextElementSibling===node)sequence.push(el)
    }
@@ -255,7 +262,7 @@ const Reading=(()=>{
      reveal(paragraphs,state(results,entry),last.closest('.notes21,.totals21')||last)
    }
  }
- return {lines,html,inline,story,journal,result,reveal,deferResult:entry=>results.delete(entry)}
+ return {lines,html,inline,encounter,passage,story,journal,result,reveal,deferResult:entry=>results.delete(entry)}
 })();
 
 // No read flags or timers. A marker goes away as soon as the action is unavailable.

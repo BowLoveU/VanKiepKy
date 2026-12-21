@@ -19,16 +19,58 @@ const Dawn=(()=>{
   'Tiếng trống mở cổng Vân Kinh dội qua phố dài. Dòng người ùa về bốn ngả, để trống trước mặt ngươi cả một con đường.',
   'Ở Bến Sa Vân, người bán bản đồ hỏi ngươi muốn đi đâu. Ngươi mua một tờ giấy trắng. “Ta sẽ tự vẽ lấy.”'
  ];
+ function belongings(){
+   const items=(s.pack?.bag||[]).map(id=>Gear.items[id]?.[0]).filter(Boolean);
+   if(s.pill>0)items.push(s.pill+' linh đan');
+   const books=(s.dao?.owned||[]).map(id=>Dao.names[id]).filter(Boolean);
+   return [['Hành trang',items],['Bí kíp',books]].filter(([,list])=>list.length)
+     .map(([label,list])=>`<p class="inkKit"><b>${label}</b> ${list.map(esc).join(' · ')}</p>`).join('')
+ }
+ function paintOpening(chosen,progress){
+   const gifts=s.talents.map(id=>`<strong>${esc(talents[id][0])}</strong>`);
+   app.innerHTML=`<section class="inkDawn" aria-labelledby="inkTitle">
+    <article>
+     <header>${seal}<small>Vạn Kiếp Ký</small><button class="plain" data-do="dawnSkip">Bỏ qua ${icon('next')}</button></header>
+     <h1 id="inkTitle" tabindex="-1">Cánh hạc đầu xuân</h1>
+     <div class="inkLines">
+      <p>Năm ngươi vừa tròn <b>${s.age} tuổi</b>, một con hạc giấy bay vào hiên tránh mưa. Nó rỉa mãi một giọt nước dưới cánh. Ngươi lấy tay áo thấm hộ, giọt nước loang ra thành tên mình, <strong>${esc(s.name)}</strong>.</p>
+      <p>Ngươi lần theo nếp gấp. Dưới hai chữ <b>xuất thân</b> là dòng mực nâu ghi <strong>${esc(Birth.originName(s))}</strong>. Dọc sống cánh, ba nét son lần lượt hé lộ ba <b>thiên phú</b> của ngươi.</p>
+      <p class="inkGifts">${gifts.join(' · ')}</p>
+      ${belongings()}
+      <p>Hạc nhảy xuống thềm, ngoái cổ chờ. Ngoài ngõ, mưa vừa tạnh.</p>
+     </div>
+     ${chosen?`<div class="inkAnswer" tabindex="-1"><b>Ngươi đã chọn · Bước lên đường</b>
+       <p>Ngươi đặt chân vào vũng nước trước thềm. Bóng hạc dưới chân bỗng dang cánh rộng bằng cả mái nhà. Trên lưng nó, một đứa trẻ <strong>bảy tuổi</strong> đang vẫy tay. Ngươi nhận ra nụ cười khuyết một chiếc răng cửa của mình.</p>
+     </div>`:''}
+     <footer><button class="primary" data-do="${chosen?'inkContinue':'inkWalk'}">${chosen?'Đi tiếp':'Bước lên đường'} ${icon('next')}</button></footer>
+    </article>
+   </section>`;
+   const box=app.querySelector(chosen?'.inkAnswer':'.inkLines');
+   const target=chosen?box:app.querySelector('#inkTitle');
+   target.focus({preventScroll:true});
+   Reading.reveal([...box.querySelectorAll('p')],progress,box);
+   if(chosen)app.querySelector('.inkDawn footer').scrollIntoView({block:'nearest'})
+ }
  let page=0,progress;
- function enter(){mode='dawn';page=0;progress=null;render()}
+ // The opening and its answer precede the three numbered memories.
+ const prologue=-2,answer=-1;
+ function enter(){mode='dawn';page=prologue;progress=null;window.scrollTo(0,0);render()}
  function go(action){
    if(action==='dawnSkip'||action==='dawnNext'&&page===2){
      mode='play';progress=null;render();return
+   }
+   if(page<0){
+     if(action!=='dawnNext'&&action!==(page===prologue?'inkWalk':'inkContinue'))return;
+     page++;progress=null;render();return
    }
    if(action!=='dawnNext'&&!(page&&action==='dawnBack'))return;
    page+=action==='dawnNext'?1:-1;progress=null;render()
  }
  function paint(){
+   if(page<0){
+     progress??={start:performance.now(),done:false};
+     return paintOpening(page===answer,progress)
+   }
    const [a,b,c]=s.talents,token=origins[s.origin][1],age=[7,10,s.age][page];
    const heading=[token,talents[a][0],paths[s.path][0]][page];
    const text=[childhoodOrigins[s.origin],childhoodTalents[a],firstSteps[s.path]][page];

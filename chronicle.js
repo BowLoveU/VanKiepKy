@@ -10,6 +10,11 @@ const Chronicle=(()=>{
     'Ngươi đặt bốn tờ địa đồ lên cùng một bàn. Nét mạch ở Vân Kinh chạy qua mép giấy rách, nối đến rừng trúc, chân lò và bãi đèn trong đầm.'],
    ['Tu tiên tự do','','miền đã ghi địa chí',16,'Lữ Khách Mười Sáu Miền']
  ];
+ const honours=[
+   ...tales.map(([place,,unit,goal,title])=>({title,how:place+' · '+goal+' '+unit})),
+   {title:'Con nghiện cờ bạc',how:'Tách đủ 100 viên liên tiếp trong một lần mở quầy Đổ thạch.'},
+   {title:'Vua xui xẻo',how:'Mở một lô ×50 hoặc ×100 chỉ toàn đá thường.'}
+ ];
  function progress(r){
    if(!r)return 0;
    if(r.campaign===3)return r.free?.marks?.length||0;
@@ -21,20 +26,31 @@ const Chronicle=(()=>{
  const rank=r=>r&&chapter(r)<3?progress(r):0;
  function valid(m){
    const r=m.run,ids=m.titles===undefined?[]:m.titles;
-   if(!Array.isArray(ids)||ids.length>4||new Set(ids).size!==ids.length||!ids.every(i=>sane(i,4)))return false;
+   if(!Array.isArray(ids)||ids.length>honours.length||new Set(ids).size!==ids.length||!ids.every(i=>sane(i,honours.length)))return false;
    if(m.title!==undefined&&m.title!==-1&&!ids.includes(m.title))return false;
    return r?.storyRank===undefined||sane(r.storyRank,5)&&r.storyRank<=rank(r)
  }
  function claim(){
    if(!s)return;
    const i=chapter(s),t=tales[i];
-   if(!t||progress(s)<t[3]||meta.titles?.includes(i))return;
+   if(t&&progress(s)>=t[3])unlock(i)
+ }
+ function unlock(i){
+   if(meta.titles?.includes(i))return '';
+   const {title,how}=honours[i];
    (meta.titles??=[]).push(i);
    if(meta.title===undefined)meta.title=i;
    // Preserve the latest event at log[0] for the action receipt.
-   const entry={age:s.age,title:'Danh hiệu · '+t[4],body:t[0]+' · '+t[3]+' '+t[2]+'. Chọn danh hiệu trong Nhân vật.'};
+   const entry={age:s.age,title:'Danh hiệu · '+title,body:how+' · Chọn danh hiệu trong Nhân vật.'};
    s.log.splice(1,0,entry);
-   if(s.log.length>180)s.log.pop()
+   if(s.log.length>180)s.log.pop();
+   return title
+ }
+ function stoneTitles(streak,batch,found){
+   const earned=[];
+   if(streak>=100)earned.push(unlock(4));
+   if((batch===50||batch===100)&&!found)earned.push(unlock(5));
+   return earned.filter(Boolean)
  }
  // Old saves have no campaign on each book entry. Only campaign-specific ending IDs count.
  function reward(n){
@@ -53,17 +69,17 @@ const Chronicle=(()=>{
  }
  function identity(){
    const i=chapter(s),t=tales[i],ids=meta.titles||[];
-   const equipped=tales[meta.title]?.[4];
+   const equipped=honours[meta.title]?.title;
    return `<details class="honours"><summary>${icon('crown')}
     <span><b>Danh hiệu</b>${equipped?`<small>${equipped}</small>`:''}</span>
-    <span class="honourCount">${ids.length}/${tales.length} đã mở</span></summary>
+    <span class="honourCount">${ids.length}/${honours.length} đã mở</span></summary>
     <p class="honourProgress">${t[0]} · ${progress(s)}/${t[3]} ${t[2]}</p>
-    <div class="honourList">${tales.map(([place,,unit,goal,title],j)=>{
+    <div class="honourList">${honours.map(({title,how},j)=>{
       const unlocked=ids.includes(j),active=meta.title===j;
       return `<button class="honourRow" data-do="wearTitle:${j}" aria-pressed="${active}" ${unlocked?'':'disabled'}>
         <b class="honourName">${title}</b>
         <span class="honourState">${unlocked?(active?'Đang dùng':'Chọn'):icon('lock')+' Chưa mở'}</span>
-        ${unlocked?'':`<small>${place} · ${goal} ${unit}</small>`}
+        ${unlocked?'':`<small>${how}</small>`}
       </button>`
     }).join('')}</div>
     ${equipped?btn('wearTitle:-1','Ẩn danh hiệu','','honourHide'):''}</details>`
@@ -102,5 +118,5 @@ const Chronicle=(()=>{
    return extra
  }
  const heal=turn=>seaMode()&&(turn+1)%3===0?4*(s.storyRank||0):2*local(1);
- return {claim,valid,manual,identity,earned,collection,go,attack,heal,guard:()=>1-.03*local(3)}
+ return {claim,stoneTitles,valid,manual,identity,earned,collection,go,attack,heal,guard:()=>1-.03*local(3)}
 })();

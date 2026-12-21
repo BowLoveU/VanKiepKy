@@ -59,7 +59,24 @@ const Arts26=(()=>{
    const a=detail(l,0);
    return a.name+' · '+a.text+(l===5?' · 3 lần dùng chung mỗi trận':'')
  }
+ const modes=['Tắt','Dùng sớm','Tùy cơ'];
+ function automatic(b,mode){
+   if(!mode||!left(b,s.level)||waiting(b))return 0;
+   const ready=n=>unlocked(n,s.level)&&!b.art26?.spent.includes(n);
+   if(mode===1)return [6,3,5,4,2,1].find(ready)||0;
+   const danger=intent();
+   if(!remaining(b)&&(danger>=s.hp||danger>=b.power*1.5||s.hp*2<=s.max)){
+     const guard=[6,4,2].find(ready);
+     if(guard)return guard
+   }
+   if(ready(5)&&b.hp*2<=b.max)return 5;
+   return [6,3,1].find(ready)||0
+ }
  function modify(b,i,atk){
+   if(i!==3){
+     const pick=automatic(b,s.auto?.arts);
+     if(pick)select(b,pick)
+   }
    const n=waiting(b);
    if(!n||i===3||!unlocked(n,s.level)||left(b,s.level)<=0||b.art26.spent.includes(n))
      return {hit:0,shield:1,note:''};
@@ -70,5 +87,5 @@ const Arts26=(()=>{
    const effect=n===4?'giảm 45% sức đánh trong 2 lượt địch':block===100?'chặn đòn kế':block?'giảm '+block+'% sức đánh đòn kế':'';
    return {hit,shield:(100-block)/100,note:[name,hit?'+'+hit+' sát thương gốc':'',effect].filter(Boolean).join(' · ')}
  }
- return {valid,modify,ward,summary,detail,select,limit,left,waiting,remaining}
+ return {modes,valid,modify,ward,summary,detail,select,limit,left,waiting,remaining}
 })();

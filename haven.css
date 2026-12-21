@@ -12,19 +12,26 @@ body .desk.d-haven:not(.report21) .paper{
 .haven30 p{margin:5px 0 9px;font:400 .94rem/1.5 system-ui;color:#e7dec8}
 .haven30 small{display:block;color:#cfccba;font:400 .85rem/1.45 system-ui}
 .haven30 svg{vertical-align:middle;width:1.3em;height:1.3em;margin-right:6px;color:#92dbba}
-.haven30 .hvSteps{display:flex;max-width:370px;gap:3px;margin:10px 0}
-.hvSteps span{flex:1;text-align:center;padding:2px;background:#102221;border:1px solid #8e987955;color:#b9bbab;border-radius:4px}
+.haven30 .hvClock{max-width:46rem;margin:8px 0;color:#d8ede5}
+.hvClock summary{color:#f8d990;cursor:pointer;padding:6px 0;font-weight:bold}
+.hvClock[open] p{font-size:.92em;line-height:1.55;margin:.45rem 0}
+.haven30 .hvSteps{display:flex;flex-wrap:wrap;max-width:520px;gap:3px;margin:10px 0}
+.hvSteps span{flex:1 0 1.25em;text-align:center;padding:2px;background:#102221;border:1px solid #8e987955;color:#b9bbab;border-radius:4px}
 .hvSteps span:nth-child(3n):not(:last-child){margin-right:6px}
 .hvSteps span.lit{background:#285849;border-color:#8ecfa6;color:#ffdc88}
-.hvStore,.hvGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.hvStore{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
 .hvStore div{text-align:center;background:#1f2d28;padding:8px 3px;border-radius:6px;color:#ffd38c;font-size:1.16rem}
-.hvGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.hvGrid article,.hvDanger{border:1px solid #7196824d;background:#101b19;padding:12px;border-radius:8px}
+.hvDanger{border:1px solid #7196824d;background:#101b19;padding:12px;border-radius:8px}
 .hvDanger{border-color:#af855361;background:#262117;color:#ffd689}
-.hvDanger summary{cursor:pointer}
+.hvWorld summary{cursor:pointer}
+.hvTime{height:5px;margin:9px 0;border-radius:5px;background:#090e10;overflow:hidden}
+.hvTime i{display:block;height:100%;background:linear-gradient(90deg,#71ceb2,#f6c067,#f07c48)}
+@media(prefers-reduced-motion:no-preference){
+ .hvClock[open] p{animation:hvReveal .24s ease-out}
+ @keyframes hvReveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
 .hvDanger p:last-child{margin-bottom:0}
 body .desk.d-haven .haven30 button{box-shadow:none;border:1px solid #97825985;background:#242923;color:#efdbad;border-radius:6px;min-height:37px;padding:7px 11px;margin:3px 5px 4px 0;font-size:.94rem;line-height:1.4;white-space:normal}
-body .desk.d-haven .hvGrid button{display:block;width:100%;margin:7px 0;text-align:left}
 body .desk.d-haven .haven30 button:is(.primary,[aria-pressed=true],:hover:enabled){background:#20483d;border-color:#8cc7a5;color:#fff1ca}
 body .desk.d-haven .haven30 button[aria-pressed=true] b:before{content:"✓ ";color:#a6e3b6}
 body .desk.d-haven .haven30 button:disabled{opacity:.65}
@@ -43,13 +50,12 @@ body .desk.d-haven .haven30 button:disabled{opacity:.65}
 .haven30.form5{--vista:url(world.png);--cell:right top}
 .haven30.form6 .hvPaint:before{height:100%;background:url(dong-thien.png) 72% 50%/cover no-repeat}
 .hvWorld{background:linear-gradient(120deg,#182c27,#111a1d);border:1px solid #66847785;border-radius:9px;margin-top:12px;padding:clamp(10px,1.5vw,18px);color:#efcf90}
-.hvWorld .hvTabs,.hvJobs{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.hvJobs{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .hvJobs>b{margin-right:8px}
 .hvOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:8px}
 body .desk.d-haven .hvOptions button{margin:0;text-align:left;display:block;width:100%}
 body .desk.d-haven .hvWorld button{min-height:42px}
 body .desk.d-haven .hvWorld button[aria-pressed=true]{opacity:1}
-body .desk.d-haven .hvTabs button{flex:1 1 92px;margin:0}
 .hvWorld .hvReport{border-top:1px solid #9c835452;padding-top:8px;margin-top:10px;color:#acdac8}
 .form7 .hvWorld{background:linear-gradient(120deg,#141d2f,#0d1c23);border-color:#59647f}
 .hvWorld .hvSky{display:block;width:100%;height:120px;margin:10px 0;border-radius:6px;color:#c69752}
@@ -74,8 +80,7 @@ body .desk.d-haven .hvTabs button{flex:1 1 92px;margin:0}
 }
 @media(max-width:610px){.form7 .hvVista:after{left:81%;width:28%;top:19%;opacity:.7}}
 @media(max-width:820px){
- .hvGrid,.hvOptions{grid-template-columns:1fr}
- .hvTabs:has(button:nth-child(4)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hvOptions{grid-template-columns:1fr}
  body .desk.d-haven .hvJobs button{flex:1 0 40%;margin:0}
  .hvJobs>b{flex-basis:100%}
  .hvStore{gap:4px}
@@ -115,3 +120,30 @@ body .desk.d-haven .hvTabs button{flex:1 1 92px;margin:0}
  .haven30 .hvVista .hvCosmos{top:20%;width:40%;height:44%;right:0}
 }
 @media(prefers-reduced-motion:reduce){.hvCosmos .hvSpiral{animation:none}}
+
+.haven30 .hvTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+body .desk.d-haven .hvTabs button{
+ margin:0;position:relative;display:block;text-align:left;padding:12px 16px;
+ background:linear-gradient(115deg,#1b352f,#122221);border-color:#58796c;
+ color:#ffe1a6;font:700 1.07rem/1.5 var(--serif)
+}
+.hvTabs button:after{content:'›';position:absolute;right:12px;top:10px;color:#90cbb0;font-size:1.3rem}
+.hvTabs button small{margin-top:3px;color:#bed6ca}
+.hvWorld header,.hvProject{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.hvWorld header{margin-bottom:10px;border-bottom:1px solid #acbd9252;padding-bottom:8px}
+.hvProject{margin-top:14px;padding:12px;border-left:3px solid #cfad70;background:#e5bf6b0d;justify-content:space-between}
+.hvProject>small{flex-basis:100%;color:#abe4c8}
+.hvProject>div{flex:1 1 210px}
+.haven30 .hvWorld,.hvVista{scroll-margin-top:10px}
+body .desk.d-haven .haven30 button:focus-visible{outline:2px solid #ffde94;outline-offset:2px}
+@media(max-width:820px){
+ .haven30 .hvTabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ body .desk.d-haven .hvTabs button{padding:9px;font-size:1rem}
+ .hvTabs button:after{display:none}
+ .haven30 .hvTabs svg{width:1em;margin-right:4px}
+ .hvProject{padding:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hvTabs button{transition:transform .18s,border-color .18s}
+ .hvTabs button:hover{transform:translateY(-2px)}
+}

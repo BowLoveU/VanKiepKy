@@ -16,6 +16,8 @@ const Admission=(()=>{
  const rule=i=>rules[s.campaign||0][i];
  const path=n=>n>0?'Chính đạo':n<0?'Ma đạo':'Trung lập';
  const label=i=>rule(i)?'Chỉ tuyển '+path(rule(i)):'Không xét chính ma';
+ const faction=i=>rule(i)?path(rule(i)):'Mọi phe';
+ const badge=i=>'<span class="seal33 '+(rule(i)>0?'jade':rule(i)<0?'red':'gold')+'">'+faction(i)+'</span>';
  const status=()=>'Thanh danh '+(s.reputation>0?'+':'')+s.reputation+' · '+path(s.reputation);
  const lock=i=>rule(i)&&Math.sign(s.reputation)!==rule(i)?'Cần thanh danh '+(rule(i)>0?'dương':'âm')+' để dự thi.':'';
  const stat=i=>wMode()?[1,2,0,5][i]:Orders.schoolStat(i);
@@ -23,26 +25,29 @@ const Admission=(()=>{
  const baseChance=i=>Math.min(95,35+Stats.values()[stat(i)]*4);
  const bonus=i=>Math.min(95-baseChance(i),Math.floor(Math.max(0,rule(i)*s.reputation)/10));
  const chance=i=>baseChance(i)+bonus(i);
+ const readiness=i=>lock(i)||('Có thể dự thi · '+chance(i)+'% đỗ');
+ const score=i=>Stats.names[stat(i)]+' '+Stats.values()[stat(i)];
  const boostText=i=>bonus(i)?' (đã cộng '+bonus(i)+' điểm % nhờ thanh danh)':'';
  const exam=i=>trials[stat(i)]+' · '+Stats.names[stat(i)]+' '+Stats.values()[stat(i)]+' · '+chance(i)+'% đỗ'+boostText(i)+'. Trượt mất 50 máu, giữ lại ít nhất 1. Mỗi lần thi tốn 1 năm.';
- const info=i=>label(i)+' · '+status()+'. Bí kíp '+Dao.names[book(i)]+' ('+Dao.preview(book(i))+'). Đổi tại Thông tin với '+Orders.bookFee+' '+(wMode()?'công trạng':'cống hiến')+'. '+(lock(i)||exam(i));
+ const info=i=>label(i)+' · '+status()+'. Bí kíp '+Dao.names[book(i)]+' ('+Dao.preview(book(i))+'). Đổi tại Thông tin với '+Orders.bookFee+' '+(wMode()?'công trạng':'cống hiến')+'. '+(lock(i)?trials[stat(i)]+' · '+score(i)+'. '+lock(i):exam(i));
  function test(i){
    if(lock(i))return null;
    const roll=Ritual.test(chance(i)),loss=roll.win?0:Math.min(50,Math.max(0,s.hp-1));
    return {win:roll.win,loss,text:trials[stat(i)]+'. '+roll.text+(roll.win?' Đỗ khảo hạch.':' Chưa đạt. Rèn thêm '+Stats.names[stat(i)]+' rồi trở lại.')}
  }
- function card(i,description=''){
+ function card(i,description='',story=''){
    const blocked=lock(i),j=stat(i),id=book(i);
    return `<div class="admission33">
-    <p>${esc(label(i))} · ${esc(status())}</p>
+    <p>${badge(i)} ${esc(status())}</p>
+    ${story?'<p class="legend33">'+esc(story)+'</p>':''}
     ${description?'<p>'+esc(description)+'</p>':''}
     <section><b>${icon('book')} ${esc(Dao.names[id])}</b>
      <span>${esc(Dao.preview(id))}</span><small>Đổi tại Thông tin · ${Orders.bookFee} ${wMode()?'công trạng':'cống hiến'}</small></section>
     <section><b>${icon('hall')} Khảo hạch nhập môn</b>
-     <span>${trials[j]}</span><small>${Stats.names[j]} ${Stats.values()[j]} · ${chance(i)}% đỗ${boostText(i)} · 1 năm</small>
+     <span>${trials[j]}</span><small>${score(i)} · ${blocked?'Chưa đủ điều kiện':chance(i)+'% đỗ'+boostText(i)} · 1 năm</small>
      ${rule(i)?'<small>Mỗi 10 điểm thanh danh cùng đạo tăng 1 điểm % cơ hội đỗ, tối đa 95%.</small>':''}
-     <small>Trượt mất 50 máu, còn ít nhất 1 máu.</small></section>
-    ${blocked?'<p class="gate33">'+esc(blocked)+'</p>':''}
+     <small>Đỗ sẽ vào ngoại môn. Trượt mất tối đa 50 máu, còn ít nhất 1 máu.</small></section>
+    ${blocked?'<p class="gate33">'+blocked+' '+(rule(i)>0?'Hộ tống dân làng (+5)':'Đòi nợ thuê (−5)')+' để đổi thanh danh.</p>':''}
    </div>`
  }
  function bar(){
@@ -50,9 +55,11 @@ const Admission=(()=>{
    return '<section class="repute33"><b>'+status()+'</b><div class="scale33" aria-hidden="true"><i style="left:'+((100+n)/2)+'%"></i></div><small>−100 Ma đạo　·　0 Trung lập　·　+100 Chính đạo</small></section>'
  }
  function ways(){
-   return Valley.invite()+bar()+'<div class="ways33">'+btn('oPath:1','Hộ tống dân làng · +5 thanh danh','hall','',s.reputation>=100)+btn('oPath:0','Đòi nợ thuê · −5 thanh danh','coin','',s.reputation<=-100)+'</div>'
+   const freedom=wMode()?'Ngươi có thể xem thế lực từng vùng trước khi quyết định đứng về một phái.':'Ngươi giữ nguyên các chỉ số, không chịu mức giảm của phái.';
+   const solo='<section class="solo33"><h3>Tán Tu</h3><p>'+freedom+' Cứ tự tu luyện, khi nào thuận ý hãy dự thi.'+(!s.campaign&&s.sect===3?' Du ngoạn được cộng 15 tu vi cơ bản khi nhận thưởng.':'')+'</p></section>';
+   return Valley.invite()+solo+bar()+'<div class="ways33">'+btn('oPath:1','Hộ tống dân làng · +5 thanh danh','hall','',s.reputation>=100)+btn('oPath:0','Đòi nợ thuê · −5 thanh danh','coin','',s.reputation<=-100)+'</div>'
  }
- return {label,status,lock,book,info,test,card,ways}
+ return {label,status,lock,book,info,test,card,ways,badge,faction,readiness,score}
 })();
 // The four political factions in Tứ Châu keep their existing diplomacy and succession rules.
 const Orders=(()=>{
@@ -111,6 +118,46 @@ const Orders=(()=>{
   ['Xích Nguyệt Tông',6,4,5,'Tìm châu dưới trăng','Đến khi trăng lên, con trai già mới hé vỏ. Ngươi chờ bóng trăng rời khỏi mép vỏ rồi mới đưa tay nhặt viên châu.','Xích Nguyệt Tông đợi hồng nguyệt để nhận ra những dịp chỉ đến một lần.','moon'],
   ['Thanh Mặc Lâu',8,5,1,'Vẽ phù hộ thân','Lửa bén tới ngạch cửa thì lá phù giữ lại được ngọn cuối. Sáng hôm sau, ngươi mài mực trên chiếc bàn ám khói để vẽ tờ khác.','Thanh Mặc Lâu đặt thần thức vào ngòi bút như người giữ kho đặt tay lên cửa.','book']
  );
+ const legends={
+   'Thính Vân':'Sau trận cháy tàng thư, một bà lão bán trà đọc lại được cả quyển kinh nhờ bốn mươi năm nghe đám trẻ ê a. Bà đọc sai một chữ. Các trưởng lão giữ chữ ấy bên lề, cạnh tên bà.',
+   'Hội Đèn Sông':'Người lập hội từng bỏ chuyến đò cuối để kịp về ăn Tết. Sáng ra, trên bờ còn hai dấu chân trẻ con đi vòng quanh đống tro lạnh. Từ ấy nhà đò mang cả nồi bánh xuống bến đêm giao thừa.',
+   'Linh Đăng Tự':'Thuở chùa còn nghèo, chú tiểu trộm dầu đèn Phật để soi bến, bị phạt quỳ suốt đêm. Sáng sau thầy xuống quỳ bên cạnh. Hai người đã nhìn thấy bao nhiêu thuyền lặng lẽ theo ánh dầu ấy vào bờ.',
+   'Vô Ảnh Cốc':'Năm bị vây, cốc chủ bán đường vào núi cho quân địch. Chúng đi trọn ba ngày mới về đúng chân đèo, vừa kịp thấy tro bếp nguội. Tấm bia kết tội ông phản phái đến nay vẫn chỉ lối vào cốc.',
+   'Nguyệt Dược Cung':'Cung chủ từng ép nguyệt thảo nở sớm để cứu con. Đứa bé sống, cả vườn tuyệt giống. Ba mươi năm sau, chính người con ấy tìm được một hạt trong đường chỉ áo mẹ.',
+   'Kim Thạch Viện':'Khi xây đập, người khỏe nhất viện đã tự tay dỡ ba hàng đá mình vừa xếp. Dưới hạ lưu, chiếc cối nước của mẹ ông ngừng quay. Khoảng trống ấy về sau thành cửa chia dòng.',
+   'Thiên Cơ Quán':'Một quẻ đại cát đưa cả đoàn vào ngõ cụt. Người gieo quẻ đi tìm từng gia đình trả tiền, mòn hết ba đôi giày. Trên đường ông vẽ được tấm địa đồ đầu tiên của quán.',
+   'Bạch Lộc Đường':'Một thầy săn lần theo con hươu mình bắn, thấy nó nhai lá đắp lên vết thương. Ông bẻ cung, giữ lại dây để đóng quyển y án. Trang đầu vẽ đúng chỗ mũi tên đã xuyên qua.',
+   'Huyết Mai Trang':'Trang chủ đoạt ngôi bằng một quyền đánh chết anh ruột. Mỗi mùa tuyết bà lại dạy con anh ra quyền dưới cành mai. Bài cuối cùng, cũng là bài bà chưa từng được học, là dừng tay.',
+   'Phù Sinh Các':'Các chủ vớt được một túi thư của đoàn quân thua trận. Ông bán từng lá cho người muốn biết ai còn sống. Lá cuối đề tên mình, bên trong là lời mẹ dặn đừng kiếm ăn trên nỗi khổ người ta.',
+   'Triều Âm Các':'Một hoa tiêu mất thính giác xin đi chuyến cuối. Bà buộc chỉ bạc vào mạn, nhìn sợi chỉ rung mà tránh được luồng đá ngầm. Về bến, cả đoàn xin học cách nghe biển của bà.',
+   'Bạch Liên Phái':'Hai đảo từng giành nhau một giống sen giải độc. Sau bão, đảo thắng mất sạch ao. Khi thuyền cứu viện tới, người mang hạt giống sang chính là kẻ bị đuổi khỏi ao năm trước.',
+   'Xích Diệm Môn':'Thợ cả từng bán kiếm cho cả hai bên giữ eo biển. Một hôm hai mảnh thép gãy được gửi về, mỗi mảnh khắc tên một con trai ông. Từ đó ông bắt người rèn ký tên cạnh người cầm kiếm.',
+   'Kính Hải Đường':'Trong sương, người giữ tháp nghe tiếng vợ đã khuất gọi mình về. Ông gõ chuông để át tiếng gọi. Đến sáng, dưới chân tháp có mười hai người cũng vừa thoát khỏi giọng nói thân thương nhất đời họ.',
+   'Huyền Kình Bang':'Một con tàu mắc cạn giữa bão. Đám phu bị xích chung kéo được neo lên trong khi chủ tàu bỏ chạy. Lúc lập bang họ nung chảy ổ khóa, đúc thành chiếc móc neo đầu tiên.',
+   'Tử San Hô':'Người lặn ngọc phải nộp viên châu đẹp nhất cho chủ bãi. Một cô gái giấu châu dưới rạn, sau mười năm mua lại cả bãi bằng kho ngọc ấy. Năm sau nàng cũng đòi phần đẹp nhất.',
+   'Hỏa Vân Động':'Dung nham sắp tràn làng, một đứa bé chỉ vào vết nứt trên bát men mà đoán đúng đường lửa. Những trận đồ cổ nhất trong động vẫn còn in vòng tròn nhỏ của chân bát.',
+   'Dạ Phàm Hội':'Đêm vượt vòng vây, thuyền đầu thắp đèn rẽ về phía quân truy đuổi. Các thuyền còn lại đi trong tối. Không ai biết tên người cầm lái đêm ấy, nên ghế đầu hội vẫn bỏ trống.',
+   'Thương Hải Lâu':'Một góa phụ mang sổ nợ của chồng tới đòi tiền từng chủ tàu. Ghép các ngày khất nợ lại, bà tìm ra nơi đoàn thuyền mất tích đã ghé tránh gió. Chồng bà còn sống, đang chờ người đến chuộc.',
+   'Hạc Trắng Am':'Am chủ nuôi đàn hạc để đưa thư ra đảo xa. Năm đói, người trên đảo thả chúng về với mảnh giấy trắng. Bà hiểu họ đã hết cả mực, lập tức chất gạo xuống thuyền.',
+   'Đoạn Lãng Tông':'Tổ sư nổi danh nhờ một kiếm chẻ đôi ngọn sóng. Con gái bà đứng sau lưng, nhận trọn sức nước dội về. Về sau chính cô dạy môn sinh quay đầu nhìn người phía sau trước khi rút kiếm.',
+   'Trầm Châu Điện':'Tiếng chuông dưới đáy biển từng khiến cả làng bỏ xứ. Khi kéo chuông lên, dân chài thấy mặt trong chi chít tên người bị hiến tế. Điện chủ nhận ra nét chữ của cha mình.',
+   'Vân Hải Các':'Một người kéo thuyền bị chủ buôn quỵt công bèn khắc từng bước chân lên vách núi làm bằng. Nước dâng ngập bãi, đoàn sau men theo những vết khắc ấy mà qua. Đó là bộ pháp đầu tiên của các.',
+   'Thanh Trúc Am':'Bà hái thuốc không biết chữ, mỗi lần mất bệnh nhân lại thắt một nút trên quai gùi. Khi học được chữ, bà chép lại từng ca. Các đệ tử mở dược phổ luôn gặp những phương thuốc đã thất bại trước.',
+   'Huyền Thiết Môn':'Mỗi thanh kiếm giữ ải từng được đổi bằng một mùa thuế sắt. Dân làng hết cả lưỡi cày, thợ rèn bèn đào mộ các chưởng môn lấy kiếm chôn theo. Chính ông xin được chôn cùng một nắm đất.',
+   'Tinh La Điện':'Tinh đồ của điện có một dải trời để trắng. Nơi ấy từng vẽ chòm sao dẫn đường qua đèo, nhìn rất rõ từ đài cao. Người xuống tận chân đèo mới hay vách núi che khuất cả chòm.',
+   'Băng Hà Kiếm Tông':'Kiếm khách đi đầu đoàn nghe băng rạn liền ném bảo kiếm sang một bên. Mọi người tưởng ông tiếc mạng. Đến khi lưỡi kiếm chìm, họ mới thấy dòng nước xiết ngay dưới lớp tuyết mỏng.',
+   'Thiết Quan Trại':'Có năm hai đạo quân thay nhau chiếm đèo bảy lượt. Người giữ cửa thay cờ đủ bảy lần, giấu thương binh cả hai bên dưới sàn. Bảy lá cờ khâu thành tấm chăn còn treo trong trại.',
+   'Ngọc Hư Đạo Viện':'Bao đời học giả tranh nhau giải một bia cổ. Người thợ dập bia ghép hai mảnh vỡ, đọc ra lời đòi công của thợ đá. Viện trưởng cho khắc thêm tên từng người đã góp tay dựng viện.',
+   'Quảng Hàn Cung':'Người dựng cung từng hẹn em gái cùng nhìn trăng mỗi khi xa nhà. Đến miền quanh năm mây phủ, nàng mài một mặt gương hứng ánh trăng hiếm hoi. Lúc mang về, em nàng đã già hơn cả mẹ ngày xưa.',
+   'Đào Hoa Ổ':'Giữa nạn đói, một nhà giữ lại hạt đào cuối cùng trong quan tài rỗng. Đến mùa hoa đầu, họ mở cổng cho cả làng hái quả. Dưới gốc cây vẫn còn tấm ván ghi tên những người chẳng chờ được tới mùa.',
+   'Hắc Sa Giáo':'Giáo chủ trói sa linh vào cọc để giữ giếng khỏi bị cát vùi. Mỗi đêm nó lại gọi tên một người trong đoàn lữ hành mất tích. Đến đêm nó gọi tên ông, ông tự tay nhổ cọc.',
+   'Long Uyên Phủ':'Mỗi đời phủ chủ đều để lại một dấu tay trên trụ đá trấn thủy nhãn. Dấu thấp nhất là bàn tay đứa trẻ đã lặn xuống mở van khi người lớn còn tranh cãi xem nên cứu bờ nào.',
+   'Phá Sơn Môn':'Hai toán thợ đục núi từ hai phía, lệch nhau hơn một trượng. Một đêm, tiếng ru con vọng qua đá giúp họ tìm lại nhau. Đường hầm còn một khúc ngoặt vừa đủ đặt chiếc nôi.',
+   'Phong Lôi Các':'Các chủ bán bùa tránh sét cho dân dưới núi, còn trên đỉnh lén dựng cột đồng dẫn điện. Một đệ tử tháo cột để thử bùa. Sau trận cháy, chính người ấy truyền nghề đúc cột cho từng xóm.',
+   'Vạn Thảo Cốc':'Khi dịch lan vào cốc, người giữ vườn chia cây thuốc cho những nhà từng bị cấm hái. Mấy năm sau vườn cũ chỉ còn cỏ dại. Đi dọc đường về, ông thấy cả thung lũng đã thành vườn.',
+   'Xích Nguyệt Tông':'Mỗi kỳ trăng đỏ, hai chị em xuống vực tìm châu. Một lần chỉ người chị trở về, trong tay có hai viên. Nàng đem một viên chuộc đất lập tông, viên kia treo trên miệng vực chờ em.',
+   'Thanh Mặc Lâu':'Họa sư của lầu từng vẽ phù hộ thân lên áo quân sĩ bằng thứ mực tan trong mưa. Sau trận ấy ông đi khắp các nhà vẽ chân dung người chết. Mực lần này bền đến mức chính ông cũng không tẩy nổi.'
+ };
  let schoolFilter=-1,ownerRun=null;
  const list=()=>Free.active()?frontier:seaMode()?islands:village;
  const blank=id=>({id,rank:id<0?0:1,total:0,credit:0,jobs:0,parcel:null,works:0});
@@ -210,8 +257,17 @@ const Orders=(()=>{
     const choices=list().map((data,i)=>({data,i})).filter(({data})=>schoolFilter<0||data[2]===schoolFilter);
     return head+Admission.ways()+`<div class="filterSchools">${['Tất cả',...Stats.names].map((v,j)=>'<button data-do="oFilter:'+(j-1)+'" aria-pressed="'+(schoolFilter===j-1)+'">'+v+'</button>').join('')}</div>
     <p class="orderHint">${choices.length} môn phái · Lọc theo chỉ số chính. Mỗi lần thăng chức, chỉ số này tăng thêm 1.</p>
-    <div class="schools21">${choices.map(({data:[name,site,j,,,,motto,ic],i})=>
-     `<button data-do="oJoin:${i}"><div class="schoolPic ${['atlas','tidePic','rooms','atlas'][Math.floor(i/4)]} l${(i+Math.floor(i/4))%4}"><small>${towns[site]}</small><b>${icon(ic)}${name}</b></div><div class="schoolText"><span>${motto}</span><strong>${bonuses(i,1,'card')}</strong><strong>${Dao.names[Admission.book(i)]}</strong><span class="rule33">${Admission.label(i)}${Admission.lock(i)?' · Chỉ xem':''}</span></div></button>`).join('')}</div>`
+    <div class="schools21">${choices.map(({data:[name,site,,,,,,ic],i})=>
+     `<button data-do="oJoin:${i}" aria-haspopup="dialog">
+       <div class="schoolPic ${['atlas','tidePic','rooms','atlas'][Math.floor(i/4)]} l${(i+Math.floor(i/4))%4}">
+        <small>${towns[site]}</small><b>${icon(ic)}${name}</b>
+       </div>
+       <div class="schoolText">
+        <div>${Admission.badge(i)} ${Dao.names[Admission.book(i)]}</div>
+        <strong>${bonuses(i,1,'card')}</strong>
+        <span class="rule33 ${Admission.lock(i)?'missing33':''}">${Admission.readiness(i)}</span>
+        <span class="open33">Xem phái và khảo hạch ›</span>
+       </div></button>`).join('')}</div>`
    }
    const q=g.parcel||route(),ready=q.to===Road.here(),n=thresholds[g.rank],eligible=promotion();
    return `<small class="sectHome21">Đại điện · ${towns[a[1]]}　·　${g.jobs} nhiệm vụ đã xong</small><div class="orderTasks">
@@ -249,7 +305,7 @@ const Orders=(()=>{
          if(!trial.win)return done('Trượt khảo hạch · '+name,trial.text,{hp:-trial.loss});
          s.order20=blank(i);if(!s.campaign)s.sect=i<2?i+1:0;
          done('Bái nhập '+name,trial.text+' Người coi sổ ghi tên ngươi, rồi lật mặt lệnh bài ngoại môn cho ngươi nhìn rõ tên phái trước khi trao. '+bonuses(i)+'.',{})
-       },Admission.card(i,desc))
+       },Admission.card(i,desc,legends[name]))
      }
      return true
    }

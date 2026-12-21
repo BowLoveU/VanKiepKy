@@ -6,47 +6,62 @@ const Haven=(()=>{
  const labels=['Vật tư','Linh mễ','Dược liệu','Linh tủy'];
  const icons=['bag','leaf','pill','shard'];
  const active=()=>s?.level>=2;
- const grade=()=>!active()?0:Math.min(9,1+2*(s.level-2)+Number(s.phase27===2));
- const period=n=>['Sơ kỳ','Trung kỳ','Hậu kỳ'][Math.floor((n-1)/3)];
- const scale=()=>Math.ceil(grade()/3);
+ const grade=()=>!active()?0:s.level===6?13:1+3*(s.level-2)+s.phase27;
+ const period=n=>n===13?'Viên mãn':['Sơ kỳ','Trung kỳ','Hậu kỳ'][(n-1)%3];
+ const scale=()=>Math.min(3,Math.ceil(grade()/4));
  const title=n=>'Cấp '+n+' · '+period(n);
- const life=()=>s.phase27===2?Stats.growth():100+20*grade();
+ const life=()=>s.phase27===2?Stats.growth():10+5*(s.level-2);
  const extraHP=()=>3*(4+2*s.level);
  function init(){
    if(!active())return;
    const h=s.haven??={born:s.age,store:[0,4,0,0],crop:0,animal:0,ticks:[0,0],ward:0,hurt:0,history:[],unread:false};
-   InnerWorld.init(h);return h
+   HavenClock.init(h);InnerWorld.init(h);return h
  }
  function valid(r){
    const h=r.haven;if(h===undefined)return true;
-   return !!h&&r.level>=2&&InnerWorld.valid(r,h.world)&&sane(h.born,r.age+1)&&h.born>=16&&sane(h.crop,3)&&sane(h.animal,3)&&
+   return !!h&&r.level>=2&&HavenClock.valid(r)&&validProjects(h,r.level)&&InnerWorld.valid(r,h.world)&&sane(h.born,r.age+1)&&h.born>=16&&sane(h.crop,3)&&sane(h.animal,3)&&
     Array.isArray(h.store)&&h.store.length===4&&h.store.every(v=>sane(v,1000000))&&
     Array.isArray(h.ticks)&&h.ticks.length===2&&sane(h.ticks[0],crops[h.crop][1])&&sane(h.ticks[1],beasts[h.animal][1])&&
-    sane(h.ward,4)&&sane(h.hurt,4)&&typeof h.unread==='boolean'&&Array.isArray(h.history)&&h.history.length<=6&&h.history.every(t=>typeof t==='string'&&t.length<360)
+    sane(h.ward,4)&&sane(h.hurt,11)&&typeof h.unread==='boolean'&&Array.isArray(h.history)&&h.history.length<=6&&h.history.every(t=>typeof t==='string'&&t.length<360)
  }
  const cost=()=>[12+grade()*6,0,0,2+grade()*2];
  const describe=items=>items.map((n,i)=>n?labels[i]+' '+n:'').filter(Boolean).join(' · ');
  const enough=items=>items.every((n,i)=>init().store[i]>=n);
  const consume=items=>items.forEach((n,i)=>{init().store[i]-=n});
- const lock=()=>active()&&grade()<9&&!enough(cost())?'Cần '+describe(cost())+' trong kho Phúc địa':'';
- const next=()=>{const h=init(),years=s.age-h.born;return [10-years%10,50-years%50]};
- const imminent=()=>active()&&next()[0]===1;
+ function forecast(){
+   const h=init(),name=HavenClock.event();
+   return (h.clock.passed?'Đã vượt '+name+' · Lần kế tiếp':name)+' sau '+HavenClock.fmt(HavenClock.left())+' năm trong giới (còn '+HavenClock.remaining()+' năm bên ngoài)'
+ }
+ function lock(){
+   if(!active()||s.level===6)return '';
+   if(!init().clock.passed)return 'Cần vượt '+forecast();
+   return enough(cost())?'':'Cần '+describe(cost())+' trong kho Phúc địa'
+ }
+ function imminent(age=s.age){
+   if(!active())return false;
+   init();return HavenClock.remaining()===age-s.age+1
+ }
  function notice(){
    if(!active())return '';
    const h=init();
-   if(next()[0]<=2)return 'Sắp tới '+(next()[1]<=2?'thiên kiếp':'tai kiếp');
+   if(HavenClock.remaining()<=2)return 'Sắp tới '+HavenClock.event().toLowerCase();
    if(h.unread)return 'Có tin độ kiếp';
-   return grade()<9&&s.xp>=Stage27.need()?'Kiểm tra điều kiện thăng Phúc địa':''
+   return s.level<6&&h.clock.passed&&s.xp>=Stage27.need()?'Kiểm tra điều kiện thăng Phúc địa':''
  }
- const odds=(sky,years=1)=>Math.min(98,(sky?27:55)+Math.min(16,Math.floor(Stats.values()[2]/3))+init().ward*17+(init().animal===1?6:0)+(InnerWorld.star(2,years)?12:0));
+ const defenseCap=()=>98-4*(s.level-2);
+ function odds(sky,years=1){
+   const h=init(),rank=s.level-2;
+   const defense=Math.min(16,Math.floor(Stats.values()[2]/3))+h.ward*17+(h.ward&&built(h,7)?4:0)+(h.animal===1?6:0)+(InnerWorld.star(2,years)?12:0);
+   return Math.min(defenseCap(),Math.max(5,(sky?25:42)-rank*6+defense+h.clock.miss*7))
+ }
  const risk=(sky,years=1)=>{
-   const guard=InnerWorld.law(2,years);
-   return {loss:(sky?40:20)/(guard?2:1),hurt:(sky?3:2)-Number(guard),wound:(sky?22:10)/(guard?2:1)}
+   const guard=InnerWorld.law(2,years),rank=s.level-2;
+   return {loss:((sky?44:24)+6*rank)/(guard?2:1),hurt:(sky?6:3)+rank-Number(guard),wound:((sky?38:18)+6*rank)/(guard?2:1)}
  };
  function calamity(h,sky){
    const die=Ritual.test(odds(sky)),won=die.win;
    h.ward=0;
-   let line=s.age+' tuổi · '+(sky?'Thiên kiếp':'Tai kiếp')+' · '+die.text+' ';
+   let line=s.age+' tuổi · '+HavenClock.event()+' · '+die.text+' ';
    if(won){
      const n=(sky?10:3)*scale();h.store[3]+=n;
      line+='Giữ vững '+InnerWorld.name().toLowerCase()+'. Linh tủy +'+n+'.'+InnerWorld.reward(h,sky)
@@ -55,21 +70,18 @@ const Haven=(()=>{
      consume(loss);h.hurt=r.hurt;
      const wound=Math.min(s.hp-1,Math.ceil(s.max*r.wound/100));
      s.hp-=wound;
-     line+='Vỡ trận. Mất '+(describe(loss)||'0 vật tư')+' · Sinh lực −'+wound+'. Giảm một nửa sản lượng trong '+h.hurt+' năm.'
+     line+='Vỡ trận. Mất '+(describe(loss)||'0 vật tư')+' · Sinh lực −'+wound+'. Giảm một nửa sản lượng trong '+h.hurt+' năm trong giới.'
    }
    h.unread=true;h.history.unshift(line);h.history.length=Math.min(6,h.history.length);
-   s.log[0].body+=' • '+line
+   s.log[0].body+=' • '+line;return won
  }
- const output=(row,half)=>row[2].map(n=>Math.floor(n*scale()/(half?2:1)));
- function annual(){
-   if(!active())return;
-   const h=init(),years=s.age-h.born;
-   if(years<=0)return;
+ const output=(row,half)=>row[2].map((n,i)=>Math.floor(n*scale()/(half?2:1))+Number(!half&&row===crops[1]&&i===2&&built(s.haven,4)));
+ function produce(h,years){
    function tick(row,j){
      if(++h.ticks[j]<row[1])return;
      h.ticks[j]=0;
-     const hungry=j===1&&h.store[1]<2;
-     if(j&&!hungry)h.store[1]-=2;
+     const hungry=j===1&&h.store[1]<feed(h);
+     if(j&&!hungry)h.store[1]-=feed(h);
      const items=output(row,h.hurt||hungry);
      // Foraging always gives at least one unit of marrow, even with a ruined field.
      if(j)items[3]=Math.max(1,items[3]);
@@ -78,23 +90,29 @@ const Haven=(()=>{
    tick(crops[h.crop],0);
    if(InnerWorld.law(0))tick(crops[h.crop],0);
    tick(beasts[h.animal],1);
+   InnerWorld.tendVillage(h,years);
+   if(h.hurt)h.hurt--
+ }
+ function annual(){
+   if(!active())return;
+   const h=init();
+   if(s.age<=h.born)return;
+   HavenClock.advance(h,produce,calamity);
    InnerWorld.annual(h);
-   if(h.hurt)h.hurt--;
-   if(years%10===0)calamity(h,years%50===0);
-   else if(years%10===9)s.log[0].body+=' • Phúc địa sắp gặp '+(years%50===49?'thiên kiếp':'tai kiếp')+'. Còn một năm để dựng trận.'
+   if(imminent())s.log[0].body+=' • Phúc địa sắp gặp '+HavenClock.event().toLowerCase()+'. Còn một năm để dựng trận.';
    InnerWorld.endYear(h.world)
  }
  function cycle(h,j){
    const list=j?beasts:crops,id=j?h.animal:h.crop,row=list[id];
-   return `<article><h3>${icon(j?'pair':'leaf')} ${j?'Linh thú':'Linh điền'} · ${row[0]}</h3>
-    <p>Thu sau ${Math.ceil((row[1]-h.ticks[j])/(!j&&InnerWorld.law(0)?2:1))} năm · Đổi giống sẽ bắt đầu lại vụ này.</p>
-    ${list.map((r,i)=>`<button data-do="${j?'hvPet':'hvCrop'}:${i}" aria-pressed="${i===id}"><b>${r[0]} · ${r[1]} năm</b><small>${describe(output(r,false))}${j&&i===1?' · Hộ kiếp +6 điểm %':''}</small></button>`).join('')}
-    <small>${j?'Mỗi lứa dùng 2 linh mễ. Thiếu thức ăn, linh thú tự kiếm ăn và giảm nửa sản lượng, vẫn có ít nhất 1 linh tủy.':'Tự thu hoạch và gieo lại mỗi vụ, kể cả khi bế quan nhiều năm.'}</small></article>`
+   return `<article><b>${row[0]}</b>
+    <p>Thu sau ${Math.ceil((row[1]-h.ticks[j])/(!j&&InnerWorld.law(0)?2:1))} năm trong giới · Đổi giống sẽ bắt đầu lại vụ này.</p>
+    <div class="hvOptions">${list.map((r,i)=>`<button data-do="${j?'hvPet':'hvCrop'}:${i}" aria-pressed="${i===id}"><b>${r[0]} · ${r[1]} năm</b><small>${describe(output(r,false))}${j&&i===1?' · Hộ kiếp +6 điểm %':''}</small></button>`).join('')}</div>
+    <small>${j?'Mỗi lứa dùng '+feed(h)+' linh mễ. Thiếu thức ăn, linh thú tự kiếm ăn và giảm nửa sản lượng, vẫn có ít nhất 1 linh tủy.':'Tự thu hoạch và gieo lại mỗi vụ, kể cả khi bế quan nhiều năm.'}</small></article>`
  }
  const recipes=[
    ['Dựng một tầng hộ trận',[8,0,0,1],'Thêm 17 điểm % bảo vệ',h=>h.ward<3,h=>{h.ward++}],
    ['Tu sửa sau kiếp',[6,0,0,0],'Khôi phục ngay sản lượng',h=>h.hurt>0,h=>{h.hurt=0}],
-   ['Luyện linh đan',[0,0,3,0],'+1 linh đan',()=>true,()=>{s.pill++}],
+   ['Luyện linh đan',[0,0,3,0],'+1 linh đan',()=>true,h=>{s.pill++;HavenClock.brew(h)}],
    ['Bán lương thực',[0,8,0,0],'+12 linh thạch',()=>true,()=>{s.coin+=12}],
    ['Bán vật tư',[12,0,0,0],'+18 linh thạch',()=>true,()=>{s.coin+=18}]
  ];
@@ -134,47 +152,150 @@ const Haven=(()=>{
    </svg>`;
    return skies[stage]
  }
+ // Chỉ lưu các công trình đã xây. Thứ tự cũng là ID nhóm, 0–3 giữ nguyên.
+ const groups=[
+   ['Dân cư','person',4,'Từ đường',[24,16,0,5],'Khi ít nhất hai thôn làm việc, nhận thêm 1 nguyện lực mỗi năm.'],
+   ['Thương lộ','map',5,'Trạm dịch',[36,12,0,8],'Mở thuật Rút đất cho tuyến đường ba năm.'],
+   ['Pháp tắc','book',6,'Đạo đài',[42,0,12,10],'Mở thuật Tục pháp cho pháp tắc đầu tiên.'],
+   ['Tinh tú','shard',7,'Đài quan tinh',[54,0,16,16],'Mở thuật Dẫn tinh để giữ trận Tam tài.'],
+   ['Linh điền','leaf',3,'Suối ngọc',[16,8,0,3],'Mỗi vụ Tử sâm thêm 1 dược liệu khi linh điền không bị tổn hại.'],
+   ['Linh thú','pair',3,'Bãi chăn',[18,8,0,4],'Mỗi lứa chỉ cần 1 linh mễ thay vì 2.'],
+   ['Công phòng','hall',3,'Lò hồi nguyên',[14,0,4,2],'Tu sửa sau kiếp chỉ tốn 3 vật tư thay vì 6.'],
+   ['Hộ trận','mountain',3,'Trận nhãn',[24,0,3,5],'Có hộ trận thì thêm 4 điểm % vượt kiếp, chịu giới hạn theo cảnh giới.']
+ ];
+ const arts=[
+   ['Chung sức',[4,6,0,0],'Hai thôn trở lên dùng 6 nguyện lực dựng 1 tầng hộ trận, tối đa 3.',(w,h)=>w.homes.length>=2&&w.faith>=6&&h.ward<3,(w,h)=>{w.faith-=6;h.ward++}],
+   ['Rút đất',[0,0,4,2],'Đưa đoàn từ 3 năm về còn 2 năm.',w=>w.trip?.left===3,w=>w.trip.left--],
+   ['Tục pháp',[0,0,3,3],'Kéo dài pháp tắc đầu thêm 1 năm, tối đa 5 năm.',w=>w.law?.left<5,w=>w.law.left++],
+   ['Dẫn tinh',[0,0,4,4],'Kéo dài Tam tài thêm 1 năm, tối đa 10 năm.',w=>w.aligned>0&&w.aligned<10,w=>w.aligned++],
+   ['Dẫn tuyền',[5,2,0,1],'Thúc vụ thêm 1 năm, dừng trước lúc thu hoạch.',(_,h)=>h.ticks[0]+1<crops[h.crop][1],(_,h)=>h.ticks[0]++]
+ ];
+ const unlocked=(i,l=s.level)=>sane(i,groups.length)&&l+1>=groups[i][2];
+ const built=(h,i)=>h.projects?.includes(i)??false;
+ function validProjects(h,l){
+   const ids=h.projects;
+   return ids===undefined||Array.isArray(ids)&&ids.length<=groups.length&&new Set(ids).size===ids.length&&ids.every(i=>unlocked(i,l))
+ }
+ function project(h,i,cast){
+   if(!unlocked(i)||built(h,i)!==cast)return;
+   if(cast)return arts[i];
+   const [,,,name,fee,benefit]=groups[i];
+   return ['Xây '+name,fee,benefit,()=>true,()=>{(h.projects??=[]).push(i)}]
+ }
+ function improve(h,i,cast){
+   const plan=project(h,i,cast);
+   if(!plan)return false;
+   const [name,fee,benefit,allowed,use]=plan;
+   if(!allowed(h.world,h)||!enough(fee))return false;
+   consume(fee);use(h.world,h);
+   log(name,describe(fee)+' · '+benefit);notify(name+' · '+benefit);return true
+ }
+ function improvements(h,i){
+   const done=built(h,i),plan=project(h,i,done);
+   const art=arts[i];
+   const preview=art?'<small>'+art[0]+' · '+art[2]+' Mỗi lần dùng '+describe(art[1])+'.</small>':'';
+   const info=done?'<small>✓ '+groups[i][3]+' · '+groups[i][5]+'</small>':preview;
+   if(!plan)return '<div class="hvProject">'+info+'</div>';
+   const [name,fee,benefit,allowed]=plan;
+   return `<div class="hvProject">${info}<div><b>${benefit}</b><small>${describe(fee)}</small></div>
+    ${btn((done?'hvArt:':'hvBuild:')+i,name,'shard','',!allowed(h.world,h)||!enough(fee))}</div>`
+ }
+ const feed=h=>built(h,5)?1:2;
+ const recipeCost=(h,i)=>i===1&&built(h,6)?[3,0,0,0]:recipes[i][1];
+ let owner,page=-1;
+ function workshop(h){
+   return HavenClock.manual()+'<p>Dùng vật tư trong kho · Không tốn năm</p><div class="hvOptions">'+recipes.map(([title,,desc,allowed],i)=>{
+     const fee=recipeCost(h,i);
+     return btn('hvMake:'+i,'<b>'+title+'</b><small>'+describe(fee)+' · '+desc+'</small>','','',!allowed(h)||!enough(fee))
+   }).join('')+'</div>'
+ }
+ function sections(h,danger){
+   if(owner!==h){owner=h;page=-1}
+   const hints=InnerWorld.summary(h.world);
+   hints[4]=crops[h.crop][0];hints[5]=beasts[h.animal][0];
+   hints[6]=h.hurt?'Cần tu sửa':'Chế đan · Trao đổi';hints[7]=h.ward+'/3 tầng';
+   const menu=[4,5,6,7,0,1,2,3].filter(i=>unlocked(i)).map(i=>{
+     const [label,symbol]=groups[i];
+     return `<button data-do="hvPage:${i}" aria-pressed="${page===i}">${icon(symbol)}<b>${label}</b><small>${hints[i]}</small></button>`
+   }).join('');
+   const nav='<nav class="hvTabs" aria-label="Quản lý Phúc địa">'+menu+'</nav>';
+   if(!unlocked(page))return nav;
+   const body=page<4?InnerWorld.panel(h,page):page<6?cycle(h,page-4):page===6?workshop(h):danger;
+   return nav+`<section class="hvWorld"><header>${btn('hvBack','‹ Tổng quan')}<h3>${groups[page][0]}</h3></header>
+     ${body}${improvements(h,page)}</section>`
+ }
+ const careYears=()=>Math.min(20,HavenClock.remaining()-1,Stats.life()-s.age-1);
+ function tend(){
+   const owner=s,start=s.age,n=careYears();
+   if(n<2)return;
+   askGame('Chăm sóc tới '+(start+n)+' tuổi?','Dành tối đa '+n+' năm bên ngoài. Lịch hẹn và nhiệm vụ vẫn trôi qua. Tự dừng khi có biến cố bắt buộc hoặc còn một năm trước kiếp.','Bắt đầu',()=>{
+     if(owner!==s||s.age!==start||!alive()||s.outcome16||s.battle||Road.compulsory())return;
+     for(let j=0;j<n&&alive()&&!imminent()&&s.age<Stats.life()-1;j++){
+       const age=s.age;
+       Life.year('Chăm sóc '+InnerWorld.name().toLowerCase(),'Ngươi tuần tra bờ ruộng, thay nước cho đàn thú rồi kiểm tra từng mắt trận.',{xp:36,hp:10});
+       if(s.age===age||Road.compulsory()||Life.crossing()||Dao.justResolved()||s.outcome16||s.battle)break
+     }
+     Desk.refresh(s.age>start)
+   })
+ }
  function panel(){
    const d=grade();
    if(!d)return `<div class="haven30"><div class="hvVista"><span class="hvPaint" aria-hidden="true"></span><small>${icon('lock')} Chưa khai mở</small><h2>Phúc địa động thiên</h2><p>Đạt đại cảnh giới 3/7 để khai mở linh điền, nuôi linh thú và dựng hộ trận. Hiện tại ${s.level+1}/7.</p>${btn('tab-train','Đến Tu hành','leaf','primary')}</div></div>`;
-   const h=init(),[near,storm]=next(),sky=near===storm,ready=s.xp>=Stage27.need();
-   const name=sky?'Thiên kiếp':'Tai kiếp',r=risk(sky,near);
+   const h=init(),near=HavenClock.remaining(),sky=HavenClock.major(),ready=s.xp>=Stage27.need();
+   const wardButton=btn('hvMake:0','Dựng hộ trận · 8 vật tư và 1 linh tủy','','primary',h.ward>=3||!enough(recipes[0][1]));
+   const r=risk(sky,near);
    const expires=InnerWorld.law(2)&&!InnerWorld.law(2,near)?'Hộ giới':InnerWorld.star(2)&&!InnerWorld.star(2,near)?'Trận Tam tài':'';
    const future=s.level<6?'Bậc '+(s.level+2)+'/7 mở '+InnerWorld.unlock(s.level+1):InnerWorld.outlook(h.world);
-   return `<div class="haven30 form${s.level+1}${h.world?.cosmos?' cosmos'+h.world.cosmos:''}"><div class="hvVista">${s.level===6?firmament(h.world?.cosmos):'<span class="hvPaint" aria-hidden="true"></span>'}<small>Khai mở ${s.age-h.born} năm · Cảnh giới ${s.level+1}/7</small>
+   return `<div class="haven30 form${s.level+1}${h.world?.cosmos?' cosmos'+h.world.cosmos:''}"><div class="hvVista">${s.level===6?firmament(h.world?.cosmos):'<span class="hvPaint" aria-hidden="true"></span>'}<small>Khai mở ${s.age-h.born} năm bên ngoài · Cảnh giới ${s.level+1}/7</small>
      <h2>${InnerWorld.name()}</h2><b>${title(d)} · Sản lượng ×${scale()}</b>
-     <div class="hvSteps">${Array.from({length:9},(_,i)=>'<span class="'+(i<d?'lit':'')+'">'+(i+1)+'</span>').join('')}</div>
+     <div class="hvSteps">${Array.from({length:13},(_,i)=>'<span class="'+(i<d?'lit':'')+'">'+(i+1)+'</span>').join('')}</div>
      <small>${future}</small>
-     ${d<9?'<p>Lên cấp '+(d+1)+' cần '+describe(cost())+' · Tu vi '+s.xp+'/'+Stage27.need()+' · Thọ nguyên +'+Life.extension(life())+' năm</p>':''}
-     ${d<9?btn('level','Thăng Phúc địa','mountain','primary'):''}${btn('tab-train','Tu hành','leaf')}
-     ${btn('hvYear','Chăm sóc · 1 năm','compass')}${!ready&&d<9?'<small>Bế quan hoặc chăm sóc để tích tu vi.</small>':''}
+     ${HavenClock.panel(h)}
+     ${d<13?'<p>Lên cấp '+(d+1)+' · '+Stage27.trial().chance+'% thành công · Cần '+describe(cost())+' · Tu vi '+s.xp+'/'+Stage27.need()+' · Thọ nguyên +'+Life.extension(life())+' năm</p>':''}
+     ${d<13?btn('level','Thăng Phúc địa','mountain','primary'):''}${btn('tab-train','Tu hành','leaf')}
+     ${btn('hvYear','Chăm sóc · 1 năm','compass')}${careYears()>=2?btn('hvTend','Chăm sóc · '+careYears()+' năm','leaf'):''}${!ready&&d<13?'<small>Bế quan hoặc chăm sóc để tích tu vi.</small>':''}
     </div>
     <div class="hvStore">${h.store.map((n,i)=>'<div>'+icon(icons[i])+'<b>'+n+'</b><small>'+labels[i]+'</small></div>').join('')}</div>
     ${h.unread?'<div class="threadNote">'+Ritual.report(h.history[0])+btn('hvRead','Đã đọc')+'</div>':''}
-    <div class="hvDanger"><b>${name} sau ${near} năm · ${odds(sky,near)}% vượt kiếp</b> · ${Ritual.hint(odds(sky,near))} · Hộ trận ${h.ward}/3
+    <div class="hvDanger"><b>${forecast()}</b><div class="hvTime" aria-hidden="true"><i style="width:${100*(1-HavenClock.left()/HavenClock.span())}%"></i></div><b>${odds(sky,near)}% vượt kiếp</b> · ${Ritual.hint(odds(sky,near))} · Hộ trận ${h.ward}/3 · Trần ${defenseCap()}%
     ${expires?'<small>'+expires+' sẽ hết hạn trước ngày độ kiếp.</small>':''}
-    ${near<=2?'<div>'+btn('hvMake:0','Dựng hộ trận · 8 vật tư và 1 linh tủy','','primary',h.ward>=3||!enough(recipes[0][1]))+'</div>':''}
-    <p>Tai kiếp mỗi 10 năm kể từ khi khai mở. Cứ 50 năm, thiên kiếp thay tai kiếp. ${sky?'':'Còn '+storm+' năm đến thiên kiếp.'} Mỗi lần độ kiếp tiêu hết hộ trận. Thất bại mất ${r.loss}% kho (làm tròn lên), chịu thương tổn và giảm nửa sản lượng trong ${r.hurt} năm. ${h.hurt?'Còn '+h.hurt+' năm bị giảm sản lượng.':''}</p>
-    ${h.history.length?'<details><summary>Nhật ký độ kiếp</summary>'+h.history.map(t=>'<div>'+Ritual.report(t)+'</div>').join('')+'</details>':''}</div>
-    ${InnerWorld.panel(h)}
-    <div class="hvGrid">${cycle(h,0)}${cycle(h,1)}<article><h3>${icon('hall')} Công phòng</h3><p>Dùng vật tư trong kho · Không tốn năm</p>
-     ${recipes.map(([title,fee,desc,allowed],i)=>btn('hvMake:'+i,'<b>'+title+'</b><small>'+describe(fee)+' · '+desc+'</small>','','',!allowed(h)||!enough(fee))).join('')}</article></div></div>`
+    ${near<=2?'<div>'+wardButton+'</div>':''}
+    ${h.hurt?'<small>Giảm nửa sản lượng · Còn '+h.hurt+' năm trong giới</small>':''}</div>
+    ${sections(h,`<div><p>Mỗi bậc cần hai tiểu kiếp, mỗi kỳ 50 năm trong giới, rồi một đại kiếp sau 100 năm. Qua kiếp mới được thử thăng cấp. Trượt thăng cấp vẫn được thử lại. Nếu chưa lên cấp, kiếp vẫn lặp theo kỳ hiện tại. Bậc 7 gặp đại kiếp mỗi 100 năm. Mỗi kiếp tiêu hết hộ trận. Trượt kiếp cộng 7 điểm % cho lần phòng thủ sau, tối đa 6 lần. Thất bại mất ${r.loss}% kho (làm tròn lên), mất ${r.wound}% máu tối đa (còn ít nhất 1 máu) và giảm nửa sản lượng trong ${r.hurt} năm trong giới. ${h.hurt?'Còn '+h.hurt+' năm bị giảm sản lượng.':''}</p>
+    ${near>2?wardButton:''}
+    ${h.history.length?'<details><summary>Nhật ký độ kiếp</summary>'+h.history.map(t=>'<div>'+Ritual.report(t)+'</div>').join('')+'</details>':''}</div>`)}</div>`
  }
  function go(id,i,tab){
    if(!id.startsWith('hv'))return false;
    if(tab!=='haven'||!active()||!alive()||s.battle||dlg.open||s.outcome16||s.victory18||Road.compulsory())return true;
    const h=init();
+   if(id==='hvPage'||id==='hvBack'){
+     if(id==='hvPage'&&!unlocked(i))return true;
+     const previous=page;
+     page=id==='hvBack'?-1:i;
+     render();
+     const target=app.querySelector(page<0?'[data-do="hvPage:'+previous+'"]':'[data-do="hvBack"]');
+     target?.focus({preventScroll:true});
+     const destination=app.querySelector(page<0?'.hvTabs':'.hvWorld');
+     destination?.scrollIntoView({block:page<0?'nearest':'start'});
+     if(page>=0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+       destination?.animate([{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+     return true
+   }
+   if(id==='hvTend'){tend();return true}
    if(id==='hvYear'){
      Life.year('Chăm sóc '+InnerWorld.name().toLowerCase(),'Ngươi nắn lại dòng nước để luống cuối cũng được tưới, rồi dùng cọc còn dư vá hàng rào. Trời tối, đàn linh thú tự lần theo bờ nước mới mà về.',{xp:36,hp:10});
      Desk.refresh(true);return true
    }
-   if(id==='hvRead')h.unread=false;
+   if(id==='hvBuild'||id==='hvArt'){
+     if(!improve(h,i,id==='hvArt'))return true
+   }else if(id==='hvRead')h.unread=false;
    else if((id==='hvCrop'||id==='hvPet')&&sane(i,3)){
      const j=+(id==='hvPet'),key=j?'animal':'crop';
      if(h[key]===i)return true;
      h[key]=i;h.ticks[j]=0
-   }else if(id==='hvMake'&&recipes[i]){
-     const [title,fee,desc,allowed,use]=recipes[i];
+   }else if(id==='hvMake'&&sane(i,recipes.length)){
+     const [title,,desc,allowed,use]=recipes[i],fee=recipeCost(h,i);
      if(!allowed(h)||!enough(fee))return true;
      consume(fee);use(h);log(title,describe(fee)+' · '+desc);notify(title+' · '+desc)
    }else if(!InnerWorld.go(id,i,h.world))return true;
@@ -190,5 +311,5 @@ const Haven=(()=>{
    ['.deskBody','.paper'].forEach((sel,j)=>{const el=app.querySelector(sel);if(el)el.scrollTop=at[j]});
    return true
  }
- return {active,init,valid,annual,imminent,notice,grade,title,period,life,extraHP,cost,describe,consume,lock,panel,go}
+ return {built,active,init,valid,annual,imminent,notice,grade,title,period,life,extraHP,cost,describe,consume,forecast,lock,panel,go}
 })();

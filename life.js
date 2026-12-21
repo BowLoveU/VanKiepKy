@@ -14,7 +14,7 @@ const Stats=(()=>{
    return base(s).map((x,i)=>x+mods[i]+Orders.boost(i)+(i===2?s.root27||0:0)+s.level+(s.chron?.study[i]||0)+(s.points27?.[i]||0))
  };
  const practice=()=>Math.floor(values()[3]*1.4)+7*s.level;
- const growth=()=>s.level>=6?0:[100,125,150,190,230,270][s.level]+(s.level?Math.min(6,Math.floor(values()[5]/5)):0);
+ const growth=()=>s.level>=6?0:[100,200,260,320,380,440][s.level]+(s.level?Math.min(6,Math.floor(values()[5]/5)):0);
  return {names,life,values,base,practice,growth}
 })();
 // One letter per milestone. Delivery and rewards never depend on rendering or opening the inbox.
@@ -192,7 +192,7 @@ const Life=(()=>{
    'Lúc ngươi tới, người ta đang tháo ván đài. Ông lão quét sân lấy từ trong tay áo ra nửa chiếc khánh bọc bằng tờ lịch tàu. Một chuyến vượt biển đã được khoanh tròn.\n\nMặt sau là nét bút quen thuộc. “Ta đã đợi đủ phần mình rồi. Từ nay nếu có gặp nhau ở một bến đò, cứ gọi ta. Ta vẫn muốn biết ngươi học được chiêu gì.”',
    'Lạc Ninh đếm lại tiền sính lễ, đổi cả túi bạc lấy giấy bút và sách vỡ lòng. Đến chiều chỉ còn hai đồng, vừa đủ mua một xiên kẹo.\n\nMột đứa bé ngồi ngay dưới gốc mai tập viết tên. Nó nghiêm trang nhấc bút hỏi hai người chữ cuối nên viết thế nào. Lạc Ninh cúi xuống cầm tay nó. “Chậm thôi. Tên của mình, tự tay viết mới đẹp.”'
   ][n];
-  return `<div class="sectionHead"><h2>Thư dưới gốc mai</h2><small>${oaths[n]}</small></div><div class="copy">${Reading.html(story)}</div>
+  return `<div class="sectionHead"><h2>Thư dưới gốc mai</h2><small>${oaths[n]}</small></div><div class="copy storyCopy">${Reading.html(story)}</div>
    ${n===0?'<p class="dedication">Nếu nhận lời, <strong class="instruction28">có thể tái đấu từ '+(s.age+30)+' đến hết năm '+(s.age+32)+' tuổi.</strong> Không đến cũng có đoạn kết riêng.</p>':n===1?'<p class="dedication"><strong class="instruction28">Đài mở từ '+c.due+' đến hết năm '+(c.due+2)+' tuổi</strong> · '+(pending()?'Lạc Ninh có '+foe.hp+' sinh lực, công lực '+foe.power+'.':'Còn '+(c.due-s.age)+' năm.')+'</p>':'<p class="dedication">Câu chuyện đã khép lại. Ngươi có thể tiếp tục tu hành.</p>'}
    <div class="row wrap">${!n?btns(0,'Nhận lời · 1 năm','primary')+btns(1,'Gác lại hôn ước · 1 năm'):pending()?btns(2,'Tái đấu · 1 năm','primary'):''}${n?btn('leaveBranch','Về Du ngoạn','back'):''}</div>`
  }
@@ -248,7 +248,7 @@ const Life=(()=>{
      if(age>=Stats.life()-1)stop='sắp hết thọ nguyên';
      else if(upcoming(age))stop='có biến cố cốt truyện';
      else if(c.oath===1&&age===c.due)stop='đến hẹn với Lạc Ninh';
-     else if(Haven.active()&&(age-s.haven.born)%10===9)stop='còn một năm trước kiếp nạn';
+     else if(Haven.imminent(age))stop='còn một năm trước kiếp nạn';
      else if(q.busy&&age>=q.due)stop='đến hạn nhiệm vụ Hệ thống';
      else if(manual&&years>=manual.ready)stop='công pháp đủ kinh nghiệm';
      else if(limit>0&&gain===limit)stop='đầy tu vi';

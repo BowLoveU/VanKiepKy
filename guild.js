@@ -4,6 +4,7 @@ const Guild = (() => {
   const sects = [
     {
       name: 'Thủy Kính Đường',
+      origin: 'Một mùa lũ, hai bờ cùng giữ đúng giao ước mà kho lương vẫn chìm. Người lái đò chỉ ra rằng hai bên tính giờ mở cống theo hai chiếc chuông khác nhau. Từ ấy, ông được mời đọc điều khoản đầu tiên.',
       creed: 'Giao ước của Thủy Kính Đường được đọc thành tiếng trước người hai bờ. Người chèo đò cũng có quyền hỏi lại một điều khoản.',
       study: 'Đọc thủy văn', studyText: 'Sư huynh lấy vạch rêu trên cột đá làm mốc rồi bảo ngươi tính lại giờ mở cống. “Sai một khắc, người chèo thuyền phải gánh thay.”',
       duty: 'Hộ tống thuyền lương', dutyText: 'Nước vừa rút dưới vạch rêu, ngươi ra hiệu cho đoàn thuyền lương lần lượt qua cống. Người giữ bến phía bên kia đếm đủ từng bao mới đóng sổ.',
@@ -13,6 +14,7 @@ const Guild = (() => {
     },
     {
       name: 'Trúc Tâm Các',
+      origin: 'Một đứa trẻ khỏi bệnh nhờ người mẹ lỡ sắc thuốc loãng hơn đơn. Thầy thuốc đi bộ ba ngày về tận xóm xin bà chỉ lại mực nước. Nét than bà vạch trên thành nồi trở thành dòng đầu tiên trong dược phổ.',
       creed: 'Dược phổ của Trúc Tâm Các đi từ làng này sang làng khác. Người dùng thuốc để lại một dòng cho người đến sau.',
       study: 'Tĩnh tâm dưới rừng trúc', studyText: 'Thầy bảo ngươi ngồi yên cho đến khi nghe được tiếng lá trúc chạm đất. Đến lúc ấy, ngươi mới nhận ra mình đã thôi nín thở.',
       duty: 'Đi hái thuốc cho các xóm', dutyText: 'Ở căn nhà cuối xóm, người mẹ còn thức chờ thang thuốc. Ngươi ngồi bên bếp chỉ nàng cách nhận ra lúc nước sắc vừa đủ.',
@@ -22,6 +24,7 @@ const Guild = (() => {
     },
     {
       name: 'Lô Vân Kiếm Môn',
+      origin: 'Ngày nhận đơn rèn ngự kiếm, thợ cả dành hết thép tốt cho lưỡi kiếm, lấy sắt thừa làm đinh neo. Trận bão ấy cuốn cả người đưa kiếm xuống vực. Trong lò còn một chiếc đinh cong đặt trên giá kiếm.',
       creed: 'Ở Lô Vân, đinh neo giữ người qua đèo được tôi kỹ như lưỡi kiếm. Gặp bão cứ gõ cửa lò, dù ngươi đeo thẻ phái nào.',
       study: 'Luyện thế kiếm bên lò', studyText: 'Thợ cả kê một mẩu than lên sống kiếm của ngươi. “Giữ cổ tay cho yên. Khi nó rơi, tự nghe xem mình đã vội ở đâu.”',
       duty: 'Tu sửa chốt giữ đèo', dutyText: 'Ngươi thay chiếc đinh neo đã cong rồi tự kéo thử cả sợi dây. Lúc xuống đèo, ngươi đem theo giỏ quặng đủ cho mẻ đinh kế tiếp.',
@@ -31,6 +34,7 @@ const Guild = (() => {
     },
     {
       name: 'Mộng Đăng Phái',
+      origin: 'Người lập phái thắp đèn chờ con suốt mười năm. Một đêm bà tắt đèn để chịu tang, ngoài đầm liền vang tiếng người gọi lạc. Sáng ra bà mới biết bao nhiêu người đã mượn đường về của con mình.',
       creed: 'Ở Đầm Mộng có bến chỉ hiện khi sương xuống. Người giữ đèn chờ đến khi nghe tiếng mái chèo cuối cùng mới khép cửa.',
       study: 'Giữ đèn qua canh ba', studyText: 'Bóng đèn trên mặt nước vỡ ra theo từng gợn sóng. Qua canh ba, ngươi đã có thể nghe tiếng người gọi ngoài sương mà tay vẫn giữ đèn yên.',
       duty: 'Đưa người lạc qua bãi sình', dutyText: 'Ngươi cắm đèn cách nhau vừa một tiếng gọi. Tới bờ khô, cả đoàn đứng chờ cho đến khi người cuối cùng gọi vọng lên.',
@@ -246,7 +250,7 @@ const Guild = (() => {
         body: 'Bốn tông môn tuyển người ở đây. Mỗi phái giữ một nghề, một địa bàn gốc và một đường tu.',
         options: [
           ...sects.map((sect, i) => ({
-            t: sect.name, sub: lands[i] + ' • ' + Admission.label(i)+' • '+Dao.names[Admission.book(i)],
+            t: sect.name, sub: Admission.faction(i)+'\n'+lands[i]+' · '+benefit(i)+'\n'+Dao.names[Admission.book(i)]+' · '+Admission.score(i)+'\n'+Admission.readiness(i),
             cmd: () => { g().target = i; go('charter'); },
           })),
           link('Xem thế lực trong vùng', lands[s.land], 'council'),
@@ -268,14 +272,18 @@ const Guild = (() => {
     };
   }
 
+  function benefit(i) {
+    const [stat, amount] = Object.entries(sects[i].passive)[0];
+    const display = {xp: 'tu vi mỗi năm', coin: 'linh thạch mỗi năm', hp: 'sinh lực mỗi năm', atk: 'công kích khi giao đấu'};
+    return '+' + (stat==='xp'?xpGain(amount):stat==='coin'?income(amount):amount) + ' ' + display[stat];
+  }
+
   function charter() {
     const i = g().target;
     const sect = sects[i];
-    const [stat, amount] = Object.entries(sect.passive)[0];
-    const display = {xp: 'tu vi mỗi năm', coin: 'linh thạch mỗi năm', hp: 'sinh lực mỗi năm', atk: 'công kích khi giao đấu'};
     return {
       title: sect.name + ' • ' + lands[i],
-      body: sect.creed + '\nLợi ích ngoại môn +' + (stat==='xp'?xpGain(amount):stat==='coin'?income(amount):amount) + ' ' + display[stat] + '.\nCông việc thường niên • ' + sect.duty + '.\n'+Admission.info(i),
+      body: sect.origin + '\n' + sect.creed + '\nNgoại môn · ' + benefit(i) + '.\nCông việc thường niên · ' + sect.duty + '.\n'+Admission.info(i),
       options: [{t: 'Khảo hạch nhập môn', sub: 'Đỗ để nhận thẻ ngoại môn • 1 năm', lock:Admission.lock(i), cmd: () => join(i)}, back()],
     };
   }

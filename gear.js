@@ -359,7 +359,7 @@ const Gear=(()=>{
    const next=block?(main<0?(hasBook?'Chọn một bí kíp để bắt đầu tu luyện.':'Vào tông môn, tích điểm đổi bí kíp hoặc tìm Đại cơ duyên.'):'Công pháp đã chạm giới hạn cảnh giới.'):
     !n?'Đã đạt cảnh giới cao nhất.':s.xp<n?'Cần thêm '+(n-s.xp)+' tu vi để đột phá.':s.hp<=cost?'Hồi sinh lực trước khi đột phá.':'Đã đủ tu vi để đột phá.';
    const action=block?btn(main<0&&!hasBook?'tab-guild':'dao',main<0?(hasBook?'Học công pháp':'Xem tông môn'):'Nâng phẩm','book','primary',lock):
-    n&&s.xp<n?btn('tab-train','Tu hành','mountain','primary',lock):n&&!Stage27.last()?btn('level',(Haven.active()?'Thăng Phúc địa':Stage27.thunder()?'Độ kiếp':'Đột phá')+' · −'+cost+' máu','mountain','primary',lock||s.hp<=cost||!!s.w?.marks||!!s.sea?.marks):'';
+    n&&s.xp<n?btn('tab-train','Tu hành','mountain','primary',lock):n&&!Stage27.last()?btn('level',(Haven.active()?'Thăng Phúc địa':Stage27.thunder()?'Độ kiếp':'Đột phá')+(Stage27.major()?' · Hồi đầy máu':' · −'+cost+' máu'),'mountain','primary',lock||s.hp<=cost||!!s.w?.marks||!!s.sea?.marks):'';
    return `<div class="sectionHead"><h2>Nhân vật</h2><small>${icon('pin')} ${Road.at()} · ${Glossary.mark('age',s.age+' / '+Stats.life()+' tuổi')}</small></div>
     <div class="identity"><div><b>${Glossary.mark('realm',Stage27.title())} · ${paths[s.path][0]}</b><small>${s.gender?esc(s.gender)+' · ':''}${races[s.race??0]} tộc · ${roots[s.root][0]} linh căn${s.campaign?' · '+professions[s.job][0]:''} · ${main<0?'Chưa học công pháp':Dao.names[main]}</small></div>${btn('profile','Mô tả','person','bioBtn17')}</div>
     ${Chronicle.identity()}

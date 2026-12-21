@@ -171,8 +171,10 @@ const Stock=(()=>{
        [name,icon,base]=wares[id];cat=wareCat(id);
        desc=wareDetail(id)+' · Cất vào túi';lock=x.count[id]>=99999?'Đã đủ số lượng':!x.count[id]&&full()?'Túi đầy':'';run=n=>x.count[id]+=n
      }
-     const price=VanBao.local(service(Math.ceil(base*row.p/100*(has(20)?.7:1))));
-     return {name,icon,desc,price,cat,art:pic,gear,stock:row,limit:id<100?Math.min(row.n,99999-x.count[id]):1,
+     const basePrice=VanBao.local(service(Math.ceil(base*row.p/100*(has(20)?.7:1))));
+     const {coin:price,jade}=Ferry.price(id,gear,basePrice);
+     if(!lock&&jade>Ferry.balance())lock='Thiếu '+(jade-Ferry.balance())+' Thiên ngọc · Đến Bến Vô Nhật';
+     return {name,icon,desc,price,jade,cat,art:pic,gear,stock:row,limit:id<100?Math.min(row.n,99999-x.count[id]):1,
        tag:'Còn '+row.n,e:{coin:-price},lock:!row.n?'Đã hết':lock|| (s.coin<price?'Thiếu '+(price-s.coin):''),run:(n=1)=>{run(n);row.n-=n}}
    })
  }

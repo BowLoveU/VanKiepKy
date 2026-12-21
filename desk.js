@@ -126,7 +126,7 @@ const Desk=(()=>{
    const kind=x.gear!=null?Gear.groups[Gear.items[x.gear][1]]:'';
    const badge=x.cat===7?'<small class="shopKind">Trứng linh thú · 1 năm</small>':x.cat===9&&kind?'<small class="shopKind">'+esc(kind)+'</small>':'';
    const body=`${badge}<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${skill?'<small class="productSkill">'+esc(skill.join(' · '))+'</small>':''}
-    <span><strong>${x.price} linh thạch</strong><small>${esc(x.lock||x.tag)}</small></span>`;
+    <span><strong>${Ferry.costText(x.price,x.jade)}</strong><small>${esc(x.lock||x.tag)}</small></span>`;
    return '<article class="marketProduct" '+attr+'>'+btn('counter:'+i,body,'','productInfo')+(x.limit>1?btn('bulk:'+i,'Mua sỉ','','productBulk'):'')+'</article>'
  }
  function purchase(i,bulk){
@@ -137,21 +137,22 @@ const Desk=(()=>{
    const plan=x.cat===7?'<p>Trứng được giữ tại ổ ấp. Bắt đầu ấp trong Túi đồ → Linh thú. Sau một năm, nhận vào túi rồi trang bị.</p>':x.cat===9?'<p>Học một lần, dùng suốt kiếp.'+(x.gear!=null?' Tại xưởng cần thêm '+Gear.plan(x.gear).cost+'.':'')+'</p>':'';
    dlg.innerHTML=`<div class="spread modalHead"><h2>${esc(x.name)}</h2>${ib('close','close','Đóng')}</div>
     <section class="inventory15 purchase"><div class="productDetails">${plan}${details}</div>
-    <div class="orderLine"><span>Đơn giá ${x.price} linh thạch · ${x.tag}</span>${quantity}</div>
+    <div class="orderLine"><span>Đơn giá ${Ferry.costText(x.price,x.jade)} · ${x.tag}</span>${quantity}</div>
     <div class="orderBill" role="status"></div><footer>${btn('close','Quay lại')}${x.limit>1?btn((bulk?'counter:':'bulk:')+i,bulk?'Mua lẻ':'Mua sỉ'):''}${btn('confirmBuy','Đồng ý mua','','primary')}</footer></section>`;
    const select=dlg.querySelector('#orderCount');
    function update(){
      const n=select?Number(select.value):1,bill=Bazaar.quote(x,n),confirm=dlg.querySelector('[data-do="confirmBuy"]');
      confirm.disabled=true;order.n=0;
      if(!bill)return;
-     order.n=n;order.total=bill.total;
+     order.n=n;order.total=bill.total;order.jade=bill.jade;
      const {retail,total,rate,e}=bill;
-     const reason=x.lock||(s.coin<total?'Thiếu '+(total-s.coin)+' linh thạch':'');
+     const remaining=(s.coin-total)+' linh thạch'+(bill.jade?' và '+(Ferry.balance()-bill.jade)+' Thiên ngọc':'');
+     const reason=x.lock||(bill.jade>Ferry.balance()?'Thiếu '+(bill.jade-Ferry.balance())+' Thiên ngọc':s.coin<total?'Thiếu '+(total-s.coin)+' linh thạch':'');
      const short=e.hp>s.max+(e.max||0)-s.hp||e.xp&&xpGain(e.xp)>Stage27.need()-s.xp;
      const {coin,...gain}=e;
      const note=Object.keys(gain).length?gains(gain)+(short?' · Phần hồi máu hoặc tu vi vượt mức tối đa sẽ mất.':''):x.cat===7?'Nhận trứng · Chưa ấp':x.cat===9?'Học bản vẽ':x.cat===8?'Thay túi hiện tại':'Vào túi · '+esc(x.name)+' ×'+n;
      dlg.querySelector('.orderBill').innerHTML=`<span>${note}</span>${rate?'<span>Giảm '+rate+'% · Tiết kiệm '+(retail-total)+' linh thạch tại '+esc(Road.at())+'</span>':''}
-       <strong>Tổng ${total} linh thạch · ${reason?esc(reason):'Còn '+(s.coin-total)+' sau khi mua'}</strong>`;
+       <strong>Tổng ${Ferry.costText(total,bill.jade)} · ${reason?esc(reason):'Còn '+remaining+' sau khi mua'}</strong>`;
      confirm.disabled=!!reason
    }
    if(select)select.onchange=update;
@@ -216,7 +217,7 @@ const Desk=(()=>{
    const attr='data-shop-name="'+esc(name)+'"'+(visible?'':' hidden');
    return buy?product(x,i,attr):`<div class="itemLine" ${attr}><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${Glossary.equipment(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,sell?'Bán · +'+x.price:sub==='house'?'Xây':sub==='relic'?'Rèn':'Thực hiện',sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`
   }).join('');
-  return title('Phường thị',Road.at())+`<div class="tradeTabs">${tabs.map(k=>btn('mart-'+k,goodsTabs[k],'','mt-'+k+(sub===k?' active':''))).join('')}</div>
+  return title('Phường thị',Road.at())+Ferry.entry()+`<div class="tradeTabs">${tabs.map(k=>btn('mart-'+k,goodsTabs[k],'','mt-'+k+(sub===k?' active':''))).join('')}</div>
    <div class="money">${[...['coin','pill'],...(s.campaign?['herb','ore']:[])].map(k=>'<span><b>'+s[k]+'</b> '+Glossary.resource(labels[k])+'</span>').join('')}</div>
    <div role="status" class="cycle ${result?'dealDone':''}">${icon(buy?'store':'bag')} ${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới'+(result?'':' · Mỗi đợt kéo dài 1–3 năm'):sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Chế tác ngay · Trứng linh thú cần 1 năm để nở'}</div>
    ${sub==='forge'?'<div class="shopWorkshop">'+btn('forge:0','Xưởng chế tác','store')+btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf')+'</div>':buy&&(Stock.filter()===7||s.pack.eggs.length)?btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf','openNest'):''}
@@ -296,7 +297,7 @@ const Desk=(()=>{
   switch(tab){
    case 'hero':return Gear.panel();case 'oath':return Life.oath();case 'study':return Life.school();case 'wander':return Wander.panel();
    case 'journal':return feed();
-   case 'work':return VanBao.entry()+(wMode()?options(p):routine()||options(p));
+   case 'work':return Ferry.entry()+VanBao.entry()+(wMode()?options(p):routine()||options(p));
    case 'market':return market();
    case 'map':return Road.chart();case 'manual':return SonMon.shortcut()+Dao.panel();case 'bag':return Stock.panel();
    case 'roam':return daybook()+(s.age>=35?btn('restLife','Quy ẩn · Chọn đoạn kết','book','plain'):'' );
@@ -378,7 +379,7 @@ function confirmPage(t,msg,yes,op,details){
  function goDesk(id,i){
   if(mode!=='play'||!s)return false;
   sync();
-  if(SonMon.onAction(id,i,tab,confirmPage)||Haven.go(id,i,tab)||Fate.go(id,i,tab,confirmPage)||Cloister.go(id,i,tab,confirmPage)||Chronicle.go(id,i,tab)||VanBao.go(id,i,tab))return true;
+  if(SonMon.onAction(id,i,tab,confirmPage)||Haven.go(id,i,tab)||Fate.go(id,i,tab,confirmPage)||Cloister.go(id,i,tab,confirmPage)||Chronicle.go(id,i,tab)||VanBao.go(id,i,tab)||Ferry.go(id,i,tab))return true;
   if((tab==='map'||tab==='roam'&&['atlasPreview','atlasTake','atlasDark'].includes(id)&&i===Road.here())&&Atlas.go(id,i))return true;
   if(Orders.go(id,i,confirmPage))return true;
   if(['localGuild','localRoam','localRecord','localNode'].includes(id)&&tab==='map'&&dlg.open&&modal==='province'){

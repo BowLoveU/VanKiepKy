@@ -328,15 +328,18 @@ const Bazaar=(()=>{
   const rate=n===1?0:Math.min(18,2+n+(home?2:0)+(market<95?2:0)+(x.price<65?2:0));
   const retail=x.price*n,total=Math.round(retail*(100-rate)/100);
   const e=Object.fromEntries(Object.entries(x.e).map(([k,v])=>[k,k==='coin'?-total:n*v]));
-  return {total,rate,retail,e}
+  return {total,rate,retail,e,jade:(x.jade||0)*n}
  }
  function transact(tab,i,n=1,expected){
   if(!alive()||s.battle)return;
   const x=goods(tab)[i];if(!x||x.lock)return;
   const bill=tab==='buy'?quote(x,n):null;
-  if(tab==='buy'?!bill||expected&&(expected.stock!==x.stock||expected.total!==bill.total):n!==1)return;
+  if(tab==='buy'?!bill||expected&&(expected.stock!==x.stock||expected.total!==bill.total||(expected.jade||0)!==bill.jade):n!==1)return;
   const effects=bill?.e||x.e;if(allowed(effects))return;
-  const delta=apply(effects);if(x.run)x.run(n);
+  const jade=bill?.jade||0;
+  if(jade>Ferry.balance())return;
+  if(jade)s.ferry.jade-=jade;
+  const delta=[apply(effects),jade?'Thiên ngọc −'+jade:''].filter(Boolean).join(' · ');if(x.run)x.run(n);
   const label=({buy:n>1?'Mua sỉ':'Mua',sell:'Bán',forge:'Xưởng',house:'Xây dựng',relic:'Rèn'})[tab]+' · '+x.name+(n>1?' ×'+n+' · Giảm '+bill.rate+'%':'');
   log(label,delta);return {t:label,body:delta}
  }

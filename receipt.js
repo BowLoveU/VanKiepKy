@@ -75,7 +75,7 @@ const Receipt=(()=>{
        if(p==='Đốn ngộ'){effect=p;continue}
        let m=p.match(/^(.+?)\s*([+−-]\d+)\s*kinh nghiệm[.]?$/i);
        if(m){add('Kinh nghiệm',Number(m[2].replace('−','-')),source+m[1].replace(/\s*\(Công pháp\)/,'')+' · '+effect);continue}
-       m=p.match(/^(Tu vi|Kinh nghiệm|Sinh lực|Linh thạch|Linh đan|Công đức|Công lực|Ngộ tính|Sen|Quặng|Máu tối đa|Nhục thân|Khí vận|Thân pháp|Thần thức|Căn cơ)\s*([+−-]\d+)[.]?$/i);
+       m=p.match(/^(Tu vi|Kinh nghiệm|Sinh lực|Linh thạch|Thiên ngọc|Linh tủy|Linh đan|Công đức|Công lực|Ngộ tính|Sen|Quặng|Máu tối đa|Nhục thân|Khí vận|Thân pháp|Thần thức|Căn cơ)\s*([+−-]\d+)[.]?$/i);
        if(m){add(m[1],Number(m[2].replace('−','-')),source+effect);continue}
        if(/^Hiệu suất tu vi/.test(p)&&lines.length>1)continue;
        if(/^Nhận |^Hệ (Kim|Mộc|Thủy|Hỏa|Thổ)\b/.test(p)){items.push(p);continue}
@@ -86,13 +86,16 @@ const Receipt=(()=>{
        }else misc.push(p)
      }
    }
-   const story=prose.flatMap(Reading.lines).map(p=>'<p class="telling17">'+Reading.inline(p)+'</p>').join('');
+   const decision=!compact&&Wander.decision(x.t);
+   const story=prose.flatMap(Reading.lines).map(p=>'<p class="telling17">'+(decision?Reading.passage(p):Reading.inline(p))+'</p>').join('');
    const block=(k,list)=>list.length?'<div class="notes21"><b>'+k+'</b><span>'+[...new Set(list)].map(p=>Reading.inline(p)).join(' · ')+'</span></div>':'';
    const order=['Tu vi','Kinh nghiệm','Sinh lực','Linh thạch'];
    const rows=Array.from(groups).sort(([a],[b])=>(order.indexOf(a)+5)%5-(order.indexOf(b)+5)%5).map(([name,g])=>'<details><summary>'+esc(name)+' <strong class="'+(g.n<0?'minus21':'')+'">'+signed(g.n)+'</strong></summary>'+g.rows.map(row=>'<div>'+esc(row)+'</div>').join('')+'</details>').join('');
    if(compact)return '<div class="receipt21 combat21">'+dice+story+(rows?'<div class="totals21">'+rows+'</div>':'')+block('Vật phẩm',items)+block('Ghi chú',misc)+'</div>';
    const canBreak=retreatReady(x);
-   return `<section class="receipt21" ><small>${icon('book')} ${esc(Road.at())}　·　${s.age} tuổi</small><h2>${esc(x.t)}</h2>${x.break32?Stage27.effect(x.break32):''}${dice}${story}
+   const choice=decision?'<p class="choice42">Ngươi đã chọn <b>'+esc(decision.option)+'</b></p>':'';
+   const heading=decision?decision.title:x.t;
+   return `<section class="receipt21" ><small>${icon('book')} ${esc(Road.at())}　·　${s.age} tuổi</small><h2>${esc(heading)}</h2>${choice}${x.break32?Stage27.effect(x.break32):''}${dice}${story}
      ${rows?'<div class="totals21">'+rows+'</div>':''}${block('Vật phẩm',items)}${block('Ghi chú',misc)}
      ${canBreak?'<p>Tu vi đã đầy. Bế quan dừng tại đây, hãy đến Đột phá.</p>'+btn('breakAfterRetreat','Đột phá','mountain','primary'):''}
      ${btn('finishOutcome',x.guard32?'Đối mặt hộ vệ':canBreak?'Để sau':'Xác nhận','next',canBreak?'':'primary')}</section>`

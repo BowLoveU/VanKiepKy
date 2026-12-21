@@ -113,6 +113,7 @@ const Atlas=(()=>{
     <h2 id="eventName33">${x.title}</h2>
     <b>${x.action} · 1 năm</b><p>${tasks[x.glyph]}</p>
     ${x.done?'':'<div><small>Phần thưởng</small><strong>'+esc(prize(x))+'</strong></div>'}
+    ${!x.done&&Ferry.active()?'<p>'+Ferry.survey()+'</p>':''}
     ${travel&&!x.done?'<p>'+travel+'</p>':''}
     ${local&&!x.done&&dark[x.glyph]?'<div class="dark34"><small>Ma đạo · '+esc(gains(darkReward(x)))+' · Thanh danh −'+loss()+'</small>'+btn('atlasDark:'+i,dark[x.glyph][0]+' · 1 năm','moon','',Road.compulsory())+'</div>':''}
     <footer>${Desk.is('roam')?btn('close','Quay lại','back'):btn('trip:'+i,local?'Xem địa điểm':'Xem đường đi',local?'pin':'map')}
@@ -144,13 +145,14 @@ const Atlas=(()=>{
    if(id==='atlasDark'&&!alt)return true;
    dlg.close();if(s.atlas21?.cycle!==cycle())s.atlas21={cycle:cycle(),taken:[]};
    s.atlas21.taken.push(i);s.excursion=null;
+   const jade=Ferry.surveyReward();
    const market={boat:'festival',leaf:'flower',shard:'meteor'};
    if(alt){
      const delta=changeReputation(-loss());
-     Life.year(alt[0],alt[1]+' · Thanh danh '+delta,darkReward(x));Desk.refresh(true);return true
+     Life.year(alt[0],alt[1]+' · Thanh danh '+delta+jade,darkReward(x));Desk.refresh(true);return true
    }
    const delta=changeReputation(fame(x));
-   VanBao.adventure(market[x.glyph],true,x.action,x.story+(delta?' · Thanh danh +'+delta:''),x.e);Desk.refresh(true);return true
+   VanBao.adventure(market[x.glyph],true,x.action,x.story+(delta?' · Thanh danh +'+delta:'')+jade,x.e);Desk.refresh(true);return true
  }
  const order=()=>Free.active()?Free.layout:[0,1,2,3];
  // Fixed landmarks keep routes recognisable across visits. Only the coastline is procedural.

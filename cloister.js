@@ -280,7 +280,7 @@ const Cloister=(()=>{
      if(age>=Stats.life()-1)stop='sắp hết thọ nguyên';
      else if(Life.upcoming(age)&&(years||!s.chron.read))stop='có biến cố cốt truyện';
      else if(s.chron.oath===1&&age===s.chron.due)stop='đến hẹn với Lạc Ninh';
-     else if(Haven.active()&&(age-s.haven.born)%10===9)stop='sắp gặp kiếp nạn';
+     else if(Haven.imminent(age))stop='sắp gặp kiếp nạn';
      else if(q.busy&&age>=q.due)stop='đến hạn nhiệm vụ Hệ thống';
      else if(age>=g.parcel?.due||age>=x.task?.due)stop='đến hạn giao việc';
      else if(target&&points()+years*duty().rate>=Orders.bookFee)stop='đủ điểm đổi '+Dao.names[book];

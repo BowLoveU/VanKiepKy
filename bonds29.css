@@ -88,3 +88,36 @@ body .desk.d-heart:not(.report21) .paper .fateHomePaths>button[aria-pressed=true
  .threadChoices{gap:6px}
  body .desk .paper .threadChoices button.threadChoice{padding:9px 10px}
 }
+
+/* Tông môn trước khi nhập phái */
+.desk.d-guild .paper .solo33{
+ margin:10px 0;padding:12px 16px;border-left:3px solid #cba569;
+ background:linear-gradient(105deg,#193737,#17222c);color:#efdfc1
+}
+.desk.d-guild .solo33 h3{color:#ffdc99;margin:0;font:700 1.2rem/1.4 var(--serif)}
+.desk.d-guild .paper .solo33 p{margin:4px 0 0;color:inherit;line-height:1.5}
+.desk.d-guild .schools21 button{display:flex;flex-direction:column;align-items:stretch;white-space:normal}
+.desk.d-guild .paper .schoolPic{height:auto;min-height:90px;text-shadow:0 2px 4px #080903}
+.desk.d-guild .paper .schoolPic b{color:#fff1c4;font-size:calc(1.25rem * var(--text-scale));line-height:1.25}
+.desk.d-guild .paper .schoolText{flex:1;gap:8px;grid-template-rows:auto auto 1fr auto;color:#f3dec1}
+.desk.d-guild .paper .schoolText .open33{border-top:1px solid #bf9d634d;padding-top:7px;color:#ffe0a1;font-weight:700}
+.desk.d-guild .paper .schoolText .rule33.missing33{color:#ffb59e}
+.seal33,.schools .decision:has(.schoolArt) small::first-line{
+ background:#523d22;color:#ffe0a1;font-weight:700
+}
+.desk.d-guild .paper .schoolText .seal33,.admission33 .seal33{
+ display:inline-block;color:#ffe0a1;border:1px solid currentColor;padding:1px 7px;border-radius:4px;font:700 .8rem/1.5 system-ui
+}
+.desk.d-guild .paper .schoolText .seal33.jade,.admission33 .seal33.jade,
+.schools [data-do="choose:1"] .schoolArt+span small::first-line{background:#16483f;color:#a1f1d1}
+.desk.d-guild .paper .schoolText .seal33.red,.admission33 .seal33.red,
+.schools [data-do="choose:3"] .schoolArt+span small::first-line{background:#602834;color:#ffc2b4}
+.desk.d-guild .paper .schools .schoolArt+span small{white-space:pre-line;line-height:1.5}
+.desk.d-guild .paper .schools .schoolArt+span b{font:700 1.22rem/1.4 var(--serif);color:#ffe3a7}
+.desk.d-guild .paper .schools .decision:has(.schoolArt){height:auto;text-align:left}
+#dlg .admission33 .legend33{border-left:2px solid #a2703d;padding-left:12px;line-height:1.6}
+@media(max-width:640px){
+ .desk.d-guild .paper .schools .decision:has(.schoolArt){display:grid;grid-template-columns:60px minmax(0,1fr);gap:6px 10px}
+ .desk.d-guild .paper .schools .schoolArt{display:block;width:60px;align-self:start}
+ .desk.d-guild .paper .schools .schoolArt~em{display:block;grid-column:2;text-align:left}
+}

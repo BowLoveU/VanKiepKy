@@ -76,3 +76,45 @@
 .raceChoice small{display:block;text-align:center;line-height:1.6;padding:0 4px 8px;color:#e1d7bf}
 .raceChoice small [data-term]{position:relative;display:inline-block;z-index:1}
 @media(max-width:460px){.raceChoice small{font-size:0}.raceChoice small span{font-size:0.8125rem;display:block}}
+
+.inkDawn{
+ min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:clamp(10px,3vw,38px);
+ background:linear-gradient(#132c2e77,#11292bec),url(art.png) center/cover;
+ color:#382e24;font:clamp(1.0625rem,1.55vw,1.25rem)/1.55 var(--serif)
+}
+.inkDawn article{
+ width:min(100%,39em);min-width:0;padding:clamp(18px,3vw,36px) clamp(20px,5vw,64px);
+ background:radial-gradient(ellipse at center,#fffaf0 30%,transparent 82%),linear-gradient(115deg,#ead5ac,var(--paper) 24%,#f6e5c5);
+ box-shadow:0 12px 42px #0b181a80,inset 0 0 0 6px #f6e7cb,inset 0 0 0 7px #bc985d91;
+ overflow-wrap:anywhere
+}
+.inkDawn header,.inkDawn h1,.inkDawn footer{display:flex;align-items:center;gap:10px}
+.inkDawn header small{color:#70502d;font-weight:600;letter-spacing:.08em}
+.inkDawn header button{margin-left:auto;padding:6px;color:var(--green)}
+.inkDawn button{min-height:44px;font:600 1rem var(--serif)}
+.inkDawn h1{margin:.46em 0 .6em;text-align:center;color:var(--red);font-size:clamp(1.55rem,4vw,2.6rem);line-height:1.2;text-wrap:balance}
+.inkDawn h1:before,.inkDawn h1:after{content:"";flex:1;min-width:10px;border-block:1px solid var(--gold);height:3px}
+.inkDawn p+p{margin-top:.65em}
+.inkLines b{color:#805015}
+.inkLines strong{color:var(--red)}
+.inkGifts{text-align:center;padding:.5em 0;border-block:1px solid #bc985d91}
+.inkGifts strong:first-child,.inkKit b{color:var(--green)}
+.inkGifts strong:nth-child(2){color:#644381}
+.inkGifts strong:last-child{color:#884119}
+.inkKit{font-size:.92em;color:#594737}
+.inkKit b{margin-right:.45em}
+.inkAnswer{margin-top:1em;border-left:3px solid var(--green);padding:.6em .85em;color:#174c45;background:#3e847414}
+.inkAnswer b{display:block;margin-bottom:.3em;color:#12604e}
+.inkDawn footer{justify-content:center;margin-top:1em}
+.inkDawn footer button{min-width:min(100%,13em);min-height:48px;font-size:1.125rem}
+@media(max-width:460px){
+ .inkDawn{line-height:1.45}
+ .inkDawn header{gap:6px}
+ .inkDawn header small{letter-spacing:0}
+ .inkDawn .seal{width:32px;height:38px}
+ .inkDawn footer button{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .inkDawn .seal{animation:inkDrift 4s ease-in-out 2}
+}
+@keyframes inkDrift{50%{transform:translate(3px,-5px) rotate(3deg)}}

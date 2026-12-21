@@ -17,7 +17,7 @@ const Auto=(()=>{
   if(!Clash.valid(b)||!Clash.valid(v?.b))return false;
   if(!Arts26.valid(b,r.level)||!Arts26.valid(v?.b,r.level))return false;
   if(v!=null&&(b||!v.b||v.b.hp!==0||!sane(v.b.turn,100000)||!sane(v.b.max,100000)||!v.b.max||!sane(v.b.qi,6)||typeof v.b.name!=='string'||!Array.isArray(v.b.rounds)||v.b.rounds.length>300||!v.b.rounds.every(x=>typeof x==='string'&&x.length<=800)||typeof v.reward!=='string'||typeof v.details!=='string'||typeof v.trait!=='string'))return false;
-  return (!a||speeds.includes(a.speed)&&limits.includes(a.pill)&&(a.remedy===undefined||Stock.remedies.includes(a.remedy))&&[0,1,2].includes(a.style))
+  return (!a||speeds.includes(a.speed)&&(a.arts===undefined||sane(a.arts,Arts26.modes.length))&&limits.includes(a.pill)&&(a.remedy===undefined||Stock.remedies.includes(a.remedy))&&[0,1,2].includes(a.style))
     && (!b||(b.paused===undefined||typeof b.paused==='boolean')&&(!b.rounds||Array.isArray(b.rounds)&&b.rounds.length<=300&&b.rounds.every(x=>typeof x==='string'&&x.length<=800)));
  }
  function config(){
@@ -87,7 +87,7 @@ const Auto=(()=>{
  }
  function artBar(b){
   const n=Arts26.waiting(b),turns=Arts26.remaining(b),left=Arts26.left(b,s.level);
-  const label=n?'Đòn kế · '+Arts26.detail(n,s.path).name:'Thần thông · '+left+'/'+Arts26.limit(s.level);
+  const label=n?'Đòn kế · '+Arts26.detail(n,s.path).name:'Thần thông'+(config().arts?' tự động':'')+' · '+left+'/'+Arts26.limit(s.level);
   return '<div class="artBar26">'+(turns?'<span>Linh giới · '+turns+' lượt địch</span>':'')+
    btn('arts26',label,'','artOpen26'+(n?' armed26':''),!left)+'</div>'
  }
@@ -131,12 +131,13 @@ const Auto=(()=>{
    return true
   }
   if(id==='pauseFight'&&s.battle?.paused&&finishSequence())return true;
-  if(!['speed','pauseFight','pillLimit','remedy','battleStyle'].includes(id)||!s||mode!=='play')return false;
+  if(!['speed','pauseFight','pillLimit','remedy','battleStyle','autoArts'].includes(id)||!s||mode!=='play')return false;
   const a=config();
   if(id==='speed'&&speeds.includes(i))a.speed=i;
   if(id==='pauseFight'&&s.battle)s.battle.paused=!s.battle.paused;
   if(id==='pillLimit'&&limits.includes(i))a.pill=i;
   if(id==='remedy'&&Stock.remedies.includes(i)&&dlg.open&&modal==='battleSettings')a.remedy=i;
+  if(id==='autoArts'&&sane(i,Arts26.modes.length)&&dlg.open&&modal==='battleSettings')a.arts=i;
   if(id==='battleStyle'&&[0,1,2].includes(i))a.style=i;
   save();render();
   if(dlg.open&&modal==='battleSettings')Life.settings();
@@ -267,6 +268,9 @@ const Auto=(()=>{
   <div class="autoField"><b>Tự uống khi máu dưới</b></div>
    <div class="autoSet autoLimits">${limits.map(n=>option('pillLimit:'+n,n?n+'%':'Tắt',n===a.pill)).join('')}</div>
    <p>${a.pill&&!dose.count?'Đã hết '+dose.name+'. Chọn loại khác để tự uống trong trận.':a.pill?'Khi sinh lực dưới <b>'+a.pill+'%</b>, nhân vật dùng một lượt để uống '+dose.name+' và hồi tối đa '+dose.amount+' máu. Hết loại này sẽ ngừng uống.':'Nhân vật sẽ giữ toàn bộ đan trong túi suốt trận đấu.'} Sau khi uống, phải chờ ${pillCooldown} lượt của nhân vật mới được uống tiếp.</p>
+   <div class="autoField"><b>Tự dùng thần thông</b><span>${s.level?Arts26.limit(s.level)+' lần mỗi trận':'Mở từ bậc 2'}</span></div>
+   <div class="autoSet">${Arts26.modes.map((n,i)=>option('autoArts:'+i,n,i===(a.arts??0))).join('')}</div>
+   <p>${a.arts===2?'Ưu tiên phòng thủ khi địch sắp đánh mạnh hoặc ngươi còn nửa máu. Giữ Truy mệnh đến khi địch còn tối đa nửa máu.':a.arts===1?'Tung ngay ở các đòn đầu. Ưu tiên Cửu thiên, '+Arts26.detail(3,s.path).name+', Truy mệnh, Linh giới, Hộ thân rồi Tụ khí.':'Tự chọn thần thông cho đòn kế tiếp trong trận.'} Chiêu chọn tay luôn được ưu tiên. Uống đan không tốn lượt thần thông.</p>
    <div class="autoField"><b>Chiến thuật</b></div>
    <div class="autoSet">${styles.map((n,i)=>option('battleStyle:'+i,n,i===a.style)).join('')}</div>
    <p>${tactics[a.style]}</p>

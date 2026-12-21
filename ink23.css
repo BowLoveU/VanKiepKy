@@ -373,3 +373,14 @@ body button.releaseButton:hover{border-color:#f6ca80;background:#2a2722}
 #releaseNotes strong{color:#b2edd6}
 @keyframes releaseOpen{from{opacity:0;transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){#releaseNotes[open]{animation:none}}
+
+/* Kỳ ngộ trên giấy */
+.desk .paper.folio23 .wandering .verse212{display:block;max-width:70ch;line-height:1.68;text-wrap:pretty}
+.desk .paper.folio23 .wandering .verse212+.verse212{margin-top:1em}
+.desk .paper.folio23 .actor42{color:#244464;font-weight:750}
+.desk .paper.folio23 .clue42{color:#832b12;font-weight:700}
+.desk .paper.folio23 .choice42{padding:.65em 1em;border-left:3px solid #984a20;background:#74360010;color:#5c3213;font:italic 1em/1.55 var(--serif);margin:.75em 0 1em}
+.desk .paper.folio23 .choice42~.telling17{color:#134933}
+@media(max-width:600px){
+ .desk .paper.folio23 :is(.wandering>.copy,.choice42,.choice42~.telling17){font-size:max(15px,1.02rem);line-height:1.63}
+}

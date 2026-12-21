@@ -77,3 +77,32 @@ const Voices=(()=>{
  }
  return {line}
 })();
+
+const FerryTale={
+ intro:'Chợ đã tan từ lâu. Riêng hàng thuốc bên kia sông vẫn còn một ngọn đèn. Một đứa bé đứng trên bậc đá, ôm cái siêu sắc thuốc to gần bằng người nó.\n\n“Có ai biết chèo đò không?” Bà Mận giơ hai bàn tay quấn vải. “Ta thuê tròn một năm, trả một Thiên ngọc. Nếu ngươi nhận việc thì đón thằng Tín trước. Em nó đang đợi.”',
+ first:'Tín bước lên đò, tay giữ chặt nắp siêu. Nước chòng chành, ngươi hỏi sao nó không đổ bớt cho nhẹ. “Còn phần cha nữa ạ. Cha đi tìm thuốc cho em Nhi, lúc về chắc cũng lạnh.” Suốt một năm, tối nào ngươi cũng chở thằng bé với hai phần thuốc. Đêm giao mái chèo, bà Mận đặt viên ngọc vào tay ngươi. Dưới sàn đò bỗng có tiếng gõ. Tín quỳ sụp xuống, gõ đáp lại ba tiếng.',
+ work:[
+  'Chị bán cháo xin đi chuyến sớm để kịp buổi chợ. Một năm sau, ngươi trả đò cho bà Mận, dưới mũi thuyền đã có chiếc hộc gỗ vừa khít một nồi đất. Trên nắp, chị viết bằng than hai chữ “Phần lái”.',
+  'Mưa dầm mấy tháng, đôi vợ chồng già đi bán dù cứ khăng khăng trả đò bằng giấy dầu. Ngày ngươi bàn giao thuyền, bà Mận ra ngắm mái che mới. Bà đứng dưới mưa khá lâu, chờ cho chắc một giọt cũng chẳng lọt qua.',
+  'Có người khách mù đi đò suốt một năm. Lần nào đến giữa dòng, ông cũng bảo ngươi nghỉ tay. Mãi tới chuyến cuối, ngươi mới nghe được tiếng sáo bên bờ. “Thằng út nhà ta đấy. Nó tưởng ta vẫn còn giận nên chỉ dám thổi lúc đò đi xa.”'
+ ],
+ chapters:[
+  {title:'Tiếng gõ dưới ván đò',text:'Tín lấy dao cạy tấm ván. Dưới đó có một con phố nhỏ bằng bàn tay. Một người đàn ông đang chống vai vào cánh cổng ngập nước. Mỗi lần ông gõ khuỷu tay vào gỗ, cả con đò lại rung lên.\n\n“Cha cháu đấy. Ông gõ cửa thì bao giờ cũng hai tiếng ngắn, một tiếng dài.”\n\nBà Mận thắp đèn. “Chỗ ấy gọi là Đáy Ngày. Mỗi lần mở cửa xuống đó phải đốt một viên ngọc.” Tín nhìn viên ngọc trong lòng tay ngươi. Vừa lúc ấy, bên kia bờ, Nhi lại lên cơn ho. Từng ấy tiền cũng vừa đủ mua trọn một thang thuốc quý.',options:[
+   {label:'Đốt ngọc, xuống Đáy Ngày',result:'Ngươi lách vai vào khe cổng. Áp lực nước ép lồng ngực đến tưởng chừng vỡ vụn. Người đàn ông ghé tai ngươi, đếm chậm từng nhịp thở. Đến nhịp thứ chín, ngươi đã có thể phụ ông giữ cửa. Trước lúc ngọn đèn tắt, ông dúi vào tay ngươi một vật. Trở lên, ngươi mở tay ra. Một chiếc chuông đồng nhỏ, thiếu mất cái lưỡi.'},
+   {label:'Mua trọn thang thuốc cho Nhi',result:'Gần sáng, Nhi ngủ được một giấc dài. Khi tỉnh dậy, con bé mò dưới gối lấy ra chiếc chuông đồng cha để lại. Nó bảo đêm qua mơ thấy cha dặn trao chuông cho người chèo đò. Ngươi lắc thử. Chuông thiếu mất cái lưỡi. Trong siêu, nước thuốc đã cạn, dưới đáy còn đọng mấy giọt linh tủy màu hổ phách.'}
+  ]},
+  {title:'Hai cái tên trên một mái chèo',text:'Lòng chuông khắc hai chữ “đổi canh”. Ngươi đặt nó lên cán chèo. Hai vệt khuyết ăn khớp với nhau, để lộ tên người đã nhận phiên gác sau cha Tín.\n\n“Là ta.” Bà Mận tháo lớp vải quấn tay. Mười ngón tay trong suốt như nước. “Hôm ấy ta cũng xuống. Hắn đẩy ta lên, bảo về chỉ cho dân chợ cách đắp kè. Ta sợ bọn trẻ hỏi cha chúng đâu. Thành thử cứ đứng ở bến này mà chờ.”\n\nNgoài bãi, Tín đã đóng xong cây cọc thứ nhất. Cứ mỗi lần búa bổ xuống, dòng nước sau cánh cổng dưới kia lại lùi một tấc.',options:[
+   {label:'Xuống giữ cổng thay cha Tín',result:'Lần đầu tiên sau bao năm, ông được ngồi xuống. Ông lôi trong áo ra mẩu giấy nhàu, nhờ ngươi đọc hộ đơn thuốc. Nghe tới vị cuối, ông bật cười. “Con Nhi nhà ta ghét đắng. Nhớ dặn anh nó cho thêm tí mật.” Ngươi gánh dòng nước đến khi vai thôi run. Trên bờ, tiếng búa đã rền thành một nhịp.'},
+   {label:'Mua gỗ, gọi người đắp kè',result:'Ngươi lấy ngọc đổi gỗ lim. Tín vạch một đường than ngang cọc để dân chợ đo mực nước. Đến chiều, đường than nằm cao quá đầu nó. Bà Mận đưa tay sờ thử lớp gỗ khô, bỗng gọi to tên từng nhà còn thiếu người. Đêm ấy bà qua bờ bên kia. Trong những mắt gỗ vừa đóng, linh tủy rịn ra óng ánh.'}
+  ]},
+  {title:'Chuyến về',text:'Đêm khép kè, con đò tự trôi khỏi bến. Cái chuông rỗng lăn dọc lòng thuyền. Nhi chạy theo, ném vào đó một hòn sỏi. Tiếng chuông bật ra, trong đến nỗi những ngọn đèn dầu trên phố cùng chao về một phía.\n\nCổng Đáy Ngày mở toang. Cha Tín đứng bên kia, chân vẫn ngập tới gối. Giữa hai bờ còn thiếu đúng một nhịp cầu.\n\nNgươi có thể xuống đón ông. Cũng có thể mua nốt dây mây để ghép thuyền thành cầu. Bà Mận đã tháo dây neo. Lần này, bà bước hẳn xuống nước trước ngươi.',options:[
+   {label:'Lội qua cổng, cõng ông về',result:'Ông nhẹ bẫng. Thứ nặng trên lưng ngươi là nước của từng ấy mùa lũ, cứ qua một bước lại trút đi một năm. Tới bậc đá cuối cùng, ngươi nghe lồng ngực mình nở rộng, hít một hơi mà ngửi được mùi mật quế bên kia chợ. Người trên lưng khẽ hỏi, “Nhà nào đang sắc thuốc thế?”'},
+   {label:'Mua dây, ghép thuyền thành cầu',result:'Bà Mận thắt nút đầu, Tín buộc nút cuối. Hàng chục chiếc thuyền nối mũi nhau, người trên bờ cứ thế chuyền tay đưa cha Tín về. Lúc bước lên bậc đá, ông còn ngoái lại dặn nhà bán cháo nhớ lấy nồi xuống kẻo đổ. Mớ dây mây ngâm nước Đáy Ngày kết đầy linh tủy.'}
+  ]}
+ ],
+ ending(choices){
+   const last=choices[2]?'Nhi đặt chiếc chuông ở đầu cầu.':'Nhi treo chiếc chuông lên mũi đò.';
+   const table=choices[0]?'Tín đặt thêm một cái bát lên bàn. Lần này nó múc cháo nóng.':'Nhi chia cho cha miếng mứt cuối cùng trong gói thuốc năm xưa.';
+   return last+' '+(choices[1]?'Bà Mận dẫn ông dọc con kè. Trên mỗi cây cọc, Tín đã khắc tên một người đợi ông về.':'Bà Mận đỡ lấy bàn tay ông. Ngón tay bà đã ấm trở lại.')+' '+table+' Từ dưới mái hiên, một vệt nắng mỏng bò lên bậc đá đầu tiên.'
+ }
+};

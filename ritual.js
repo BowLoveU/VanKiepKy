@@ -185,7 +185,7 @@ const Ritual=(()=>{
  function unpack(text,label=''){
    let cards='';
    const rest=text.replace(/Gieo (\d{1,3})\/100(?: · |, )(Mốc |cần ≤ |cần từ 1 đến )(\d{1,3})\.\s*/gi,(raw,face,rule,n,at)=>{
-     const event=text.slice(0,at).match(/(Thiên kiếp|Tai kiếp) · $/);
+     const event=text.slice(0,at).match(/(Thiên kiếp|Tai kiếp|Tiểu kiếp|Đại kiếp) · $/);
      const legacy=rule!=='Mốc ';
      cards+=percentile(legacy?101-face:+face,legacy?100-n:+n,(event?.[1]||label)+(legacy?' (quy đổi)':''));
      return ''
