@@ -488,10 +488,10 @@ function confirmPage(t,msg,yes,op,details){
 
   if(click&&Receipt.blocked(click.dataset.do.split(':')[0])){e.stopImmediatePropagation();e.preventDefault();Receipt.refuse();return}
 
-  const b=e.target.closest?.('button[data-do]');if(!b||b.disabled||['confirmOutcome','revealRoll','finishOutcome','confirmFight'].includes(b.dataset.do)||mode!=='play'||!e.detail||/^(speed:|pauseFight|stepFight|pillLimit:)/.test(b.dataset.do))return;
+  const b=e.target.closest?.('button[data-do]');if(!b||b.disabled||['confirmOutcome','revealRoll','finishOutcome','confirmFight'].includes(b.dataset.do)||mode!=='play'||!e.detail||/^(speed:|pauseFight|stepFight|remedy:|pillLimit:)/.test(b.dataset.do))return;
   const now=performance.now(),xy=[e.clientX,e.clientY];
   const dup=lastTap&&now-lastTap.t<475&&Math.hypot(lastTap.x-xy[0],lastTap.y-xy[1])<60;
-  if(/^(spirit26|view26|art26:)/.test(b.dataset.do))return;
+  if(/^(spirit26|view26|art26:|gearShow:)/.test(b.dataset.do))return;
   if(dup||e.detail>1){e.stopImmediatePropagation();e.preventDefault();return}
   lastTap={t:now,x:xy[0],y:xy[1]};
  }

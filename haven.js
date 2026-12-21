@@ -98,14 +98,50 @@ const Haven=(()=>{
    ['Bán lương thực',[0,8,0,0],'+12 linh thạch',()=>true,()=>{s.coin+=12}],
    ['Bán vật tư',[12,0,0,0],'+18 linh thạch',()=>true,()=>{s.coin+=18}]
  ];
+ // Vẽ riêng hai bầu trời. Không dùng bộ gieo ngẫu nhiên của lượt chơi.
+ const skies=[];
+ function firmament(stage){
+   if(!stage)return '';
+   if(skies[stage])return skies[stage];
+   const deep=stage===2;
+   const paints=deep?['#fcda96','#ee9578','#b787f6']:['#fff0ab','#80e2ff','#7699ff'];
+   const dots=[];
+   for(let i=0;i<420;i++){
+     const t=i/420,arm=i%3;
+     const a=arm*Math.PI*2/3+Math.pow(t,.68)*5.6;
+     const r=10+162*t+Math.sin(i*19)*11;
+     const x=r*Math.cos(a)+Math.sin(8*i)*9,y=r*Math.sin(a)+Math.cos(i*2)*11;
+     dots.push('M'+x.toFixed(1)+' '+y.toFixed(1)+'h.1')
+   }
+   const spiral=paints.map((color,i)=>`<path d="${dots.slice(i*140,(i+1)*140).join('')}" stroke="${color}" stroke-width="${3-i*.45}" stroke-linecap="round"/>`).join('');
+   const satellites=deep?`<g fill="none" stroke="#ffdb9f" stroke-width=".65">
+      <circle r="72" stroke-opacity=".45"/><circle r="85" stroke-dasharray="1 5"/>
+      <ellipse rx="135" ry="40" transform="rotate(26)" opacity=".7"/>
+      <ellipse rx="155" ry="38" transform="rotate(-21)" opacity=".75"/>
+      <g fill="#fff1c2"><circle cx="-135" r="4" transform="rotate(26)"/><circle cx="155" r="5" transform="rotate(-21)"/><circle cy="72" r="3"/></g>
+     </g><circle r="37" fill="#100f26" stroke="#ffe7af" stroke-width="2"/>
+     <path d="M-34 15Q-12 2 34-13" stroke="#ffd68d" stroke-width="2" fill="none"/>`:'';
+   skies[stage]=`<svg class="hvCosmos" viewBox="-200 -110 400 220" aria-hidden="true">
+    <defs>
+     <radialGradient id="hvSun"><stop stop-color="#fff"/><stop offset=".13" stop-color="${paints[0]}"/><stop offset=".38" stop-color="${paints[1]}" stop-opacity=".6"/><stop offset="1" stop-color="${paints[2]}" stop-opacity="0"/></radialGradient>
+     <g id="hvArm">${spiral}</g>
+    </defs>
+    <circle r="105" fill="url(#hvSun)" opacity=".35"/>
+    <g transform="rotate(-17) scale(1 .47)"><ellipse rx="190" ry="150" fill="url(#hvSun)" opacity=".72"/>
+     <g class="hvSpiral"><use href="#hvArm"/><use href="#hvArm" transform="rotate(7)" opacity=".45"/></g>
+    </g>
+    <circle r="${deep?82:41}" fill="url(#hvSun)"/>${satellites}
+   </svg>`;
+   return skies[stage]
+ }
  function panel(){
    const d=grade();
-   if(!d)return `<div class="haven30"><div class="hvVista"><small>${icon('lock')} Chưa khai mở</small><h2>Phúc địa động thiên</h2><p>Đạt đại cảnh giới 3/7 để khai mở linh điền, nuôi linh thú và dựng hộ trận. Hiện tại ${s.level+1}/7.</p>${btn('tab-train','Đến Tu hành','leaf','primary')}</div></div>`;
+   if(!d)return `<div class="haven30"><div class="hvVista"><span class="hvPaint" aria-hidden="true"></span><small>${icon('lock')} Chưa khai mở</small><h2>Phúc địa động thiên</h2><p>Đạt đại cảnh giới 3/7 để khai mở linh điền, nuôi linh thú và dựng hộ trận. Hiện tại ${s.level+1}/7.</p>${btn('tab-train','Đến Tu hành','leaf','primary')}</div></div>`;
    const h=init(),[near,storm]=next(),sky=near===storm,ready=s.xp>=Stage27.need();
    const name=sky?'Thiên kiếp':'Tai kiếp',r=risk(sky,near);
    const expires=InnerWorld.law(2)&&!InnerWorld.law(2,near)?'Hộ giới':InnerWorld.star(2)&&!InnerWorld.star(2,near)?'Trận Tam tài':'';
-   const future=s.level<6?'Bậc '+(s.level+2)+'/7 mở '+InnerWorld.unlock(s.level+1):'Tinh vân viên mãn';
-   return `<div class="haven30 form${s.level+1}"><div class="hvVista"><small>Khai mở ${s.age-h.born} năm · Cảnh giới ${s.level+1}/7</small>
+   const future=s.level<6?'Bậc '+(s.level+2)+'/7 mở '+InnerWorld.unlock(s.level+1):InnerWorld.outlook(h.world);
+   return `<div class="haven30 form${s.level+1}${h.world?.cosmos?' cosmos'+h.world.cosmos:''}"><div class="hvVista">${s.level===6?firmament(h.world?.cosmos):'<span class="hvPaint" aria-hidden="true"></span>'}<small>Khai mở ${s.age-h.born} năm · Cảnh giới ${s.level+1}/7</small>
      <h2>${InnerWorld.name()}</h2><b>${title(d)} · Sản lượng ×${scale()}</b>
      <div class="hvSteps">${Array.from({length:9},(_,i)=>'<span class="'+(i<d?'lit':'')+'">'+(i+1)+'</span>').join('')}</div>
      <small>${future}</small>
@@ -144,6 +180,13 @@ const Haven=(()=>{
    }else if(!InnerWorld.go(id,i,h.world))return true;
    const at=['.deskBody','.paper'].map(sel=>app.querySelector(sel)?.scrollTop||0);
    save();render();
+   if(id==='hvEvolve'){
+     const vista=app.querySelector('.hvVista');
+     vista?.scrollIntoView({block:'start'});
+     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+       vista?.querySelector('.hvCosmos')?.animate([{opacity:0,scale:'.75'},{opacity:1,scale:'1'}],{duration:750,easing:'ease-out'});
+     return true
+   }
    ['.deskBody','.paper'].forEach((sel,j)=>{const el=app.querySelector(sel);if(el)el.scrollTop=at[j]});
    return true
  }

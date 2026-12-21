@@ -96,6 +96,52 @@
  58%{opacity:.82;transform:scale(1.05)}
  84%,100%{opacity:0;transform:scale(1.12)}
 }
+.a28-lineage {pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:no-preference) {
+ .a28-lineage {animation:a28-art var(--strike28) linear both;filter:drop-shadow(0 1px 3px #14213e)}
+ .a28-lineage .a28-blade {animation:a28-blade var(--strike28) both}
+ .a28-lineage .a28-edge {animation:a28-edge var(--strike28) both}
+ .a28-lineage .a28-lotus {animation:a28-lotus var(--strike28) both}
+ .a28-lineage .a28-sprig {animation:a28-sprig var(--strike28) both}
+ .a28-lineage .a28-array {animation:a28-array var(--strike28) both}
+ .a28-lineage .a28-lock {animation:a28-lock var(--strike28) both}
+}
+@keyframes a28-art {
+ 0%,12%,90%,100% {opacity:0}
+ 29%,62% {opacity:1}
+}
+@keyframes a28-blade {
+ 0%,17% {transform:translateX(-151px);opacity:0}
+ 34% {opacity:1}
+ 42%,47% {transform:none;opacity:1}
+ 61%,100% {transform:translateX(28px);opacity:0}
+}
+@keyframes a28-edge {
+ 0%,36% {transform:rotate(-48deg) scale(.45);opacity:0}
+ 44% {transform:none;opacity:1}
+ 73%,100% {transform:rotate(28deg) scale(1.2);opacity:0}
+}
+@keyframes a28-lotus {
+ 12% {transform:scale(.32,.16)}
+ 44% {transform:scale(1.08)}
+ 87% {transform:translateY(-22px) scale(.94)}
+}
+@keyframes a28-sprig {
+ 12% {transform:translate(-56px,40px);opacity:0}
+ 42% {transform:none;opacity:1}
+ 88% {transform:translate(12px,-32px)}
+}
+@keyframes a28-array {
+ 12% {transform:rotate(-42deg) scale(.38)}
+ 42% {transform:rotate(0) scale(1.05)}
+ 56% {transform:scale(.98)}
+ 90% {transform:rotate(14deg) scale(1.12)}
+}
+@keyframes a28-lock {
+ 18% {transform:scale(.3)}
+ 42%,50% {transform:translate(217px,9px) rotate(90deg);opacity:1}
+ 70%,100% {transform:translate(217px,9px) rotate(135deg) scale(.1);opacity:0}
+}
 @media(prefers-reduced-motion:reduce) {
  .arena28 .a28-fight * {animation:none!important}
 }

@@ -75,9 +75,8 @@ body.play #dlg .event33 button:is(:hover,:focus-visible){border-color:#ffda92}
 .sm37 .smBranch.smSelected:after{content:'✓';position:absolute;right:10px;top:6px;color:#ffdf93;font-weight:700}
 .smMark{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--smGold);background:#16180e66;border:1px solid #c79f59;box-shadow:inset 0 0 0 3px #17170f,inset 0 0 0 4px #97794299;grid-row:span 2}
 .smMark svg{width:24px!important;height:24px!important;margin:0!important}
-.sm37 .smPath,.sm37 .smStarter,.sm37 button.smAppointment,.sm37 .smPath span,.sm37 .smLedger div{display:flex;align-items:center;gap:8px}
-.sm37 .smPath{flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:12px 0;color:#ffe6b7;border-bottom:1px solid var(--smLine)}
-.sm37 .smPath svg,.sm37 .smLedger svg,.sm37 .smStarter svg{color:#d2b070;width:18px;height:18px;flex:none}
+.sm37 .smStarter,.sm37 button.smAppointment,.sm37 .smLedger div{display:flex;align-items:center;gap:8px}
+.sm37 .smLedger svg,.sm37 .smStarter svg{color:#d2b070;width:18px;height:18px;flex:none}
 .sm37 .smGrid{gap:14px;margin:12px 0}
 .sm37 .smRoutes{margin-bottom:6px}
 .sm37 .smRoutes article{padding-block:14px}
@@ -111,15 +110,22 @@ body.play #dlg .event33 button:is(:hover,:focus-visible){border-color:#ffda92}
 #dlg .sm37 :focus-visible{outline-color:#743610}
 #dlg .smArts .smMeter{margin:0 0 6px}
 #dlg .smArts p{font-size:14px;margin:8px 0 12px}
+.sm37 .smBookList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:8px;list-style:none;padding:0;margin:12px 0}
+.sm37 .smPath{padding-bottom:12px;border-bottom:1px solid var(--smLine)}
+.sm37 .smBookCard,.sm37 button.smArt{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:4px 10px;min-width:0;text-align:left}
+.sm37 .smBookCard{padding:9px;border:1px solid var(--smLine);border-radius:8px;background:#b0996814;color:#fff0d0}
+.sm37 .smNextBook{margin:8px 0}
+.sm37 svg.smBookIcon{display:block;width:44px;height:44px;flex:none;margin:0;box-sizing:border-box;padding:3px;border:1px solid #bd9c6798;border-radius:9px;background:radial-gradient(ellipse at 50% 30%,#314653,#162529);color:#c4edff}
+.sm37 .smBookIcon[data-school="medicine"]{background:radial-gradient(ellipse at 50% 30%,#345449,#152d2a);color:#c7f4bd}
+.sm37 .smBookIcon[data-school="wards"]{background:radial-gradient(ellipse at 50% 30%,#4e405c,#2b2537);color:#f2d3ff}
+.sm37 .smBookText{display:block;min-width:0;line-height:1.35}
+.sm37 .smBookText b{display:block;font-size:max(15px,1rem)}
+.sm37 .smBookText small{margin:3px 0 0;color:inherit;font-size:max(13px,.84rem);line-height:1.45}
 #dlg .smArtList{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
-#dlg .sm37 button.smArt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:12px;margin:0;width:100%;text-align:left;line-height:1.4;white-space:normal}
-#dlg .smArt .smMark{grid-row:1/3;width:34px;height:34px;background:#265143;box-shadow:none;color:#fff1bf}
-#dlg .smMark svg{width:19px!important;height:19px!important}
-#dlg .smArtName{display:contents}
-#dlg .smArtName b{font-size:16px;grid-column:2}
-#dlg .smArtName small{grid-column:2/-1;grid-row:2;font-size:13px;margin:0;line-height:1.45}
-#dlg .smArt .smCost{grid-column:3;grid-row:1;font-size:13px;font-weight:700}
-#dlg .smArt .smState{grid-column:2/-1;font-size:13px;font-weight:700}
+#dlg .sm37 button.smArt{padding:9px 10px;margin:0;width:100%;line-height:1.4;white-space:normal}
+#dlg .smArt .smBookIcon{grid-row:1/3}
+#dlg .smArtMeta{grid-column:2;display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;font-size:max(13px,.84rem);font-weight:700}
+#dlg .smArt .smState{border-inline-start:2px solid;padding-inline-start:6px}
 #dlg .sm37 button.smArt:disabled{opacity:1!important;background:#79613c19!important;border-style:dashed;color:#60472e!important}
 #dlg .sm37 button.smArt.smQueued{box-shadow:inset 4px 0 #296052}
 @media(max-width:680px){
@@ -142,9 +148,7 @@ body.play #dlg .event33 button:is(:hover,:focus-visible){border-color:#ffda92}
  .sm37 .smBranch small{font-size:13px}
  .sm37 .smMark{height:34px;width:34px}
  .sm37 .smMark svg{height:19px!important;width:19px!important}
- .sm37 .smPath{font-size:13px;gap:4px 10px;padding:10px 0}
- .sm37 .smPath span{gap:4px}
- .sm37 .smPath svg{width:14px;height:14px}
+ .sm37 svg.smBookIcon{width:40px;height:40px;padding:2px}
  .sm37 .smGrid{gap:10px;margin:10px 0;grid-template-columns:1fr}
  .sm37 .smLedger div{gap:2px 5px;font-size:13px}
  .sm37 .smLedger svg{display:none}
@@ -158,9 +162,42 @@ body.play #dlg .event33 button:is(:hover,:focus-visible){border-color:#ffda92}
  .sm37 .smGrid>article,.sm37 .smBranch,.sm37 .smArt,.sm37 .smPath,.sm37 .smAppointment,.sm37>article{animation:smEnter .24s ease-out backwards}
  .sm37 :is(.smGrid>article,.smBranch,.smArt):nth-child(2){animation-delay:45ms}
  .sm37 :is(.smGrid>article,.smBranch,.smArt):nth-child(3){animation-delay:90ms}
- .sm37 .smBanner h2,.sm37 .smChoice b,.sm37 .smArtName b{animation:smInk .35s ease-out}
+ .sm37 .smBanner h2,.sm37 .smChoice b,.sm37 .smArt .smBookText b{animation:smInk .35s ease-out}
  @keyframes smEnter{from{opacity:0;translate:0 5px}}
  @keyframes smInk{from{opacity:.1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
 }
+
+.arena28 .a28-bookFx{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .arena28 .a28-bookFx{animation:smFxFade var(--strike28,680ms) linear both;filter:drop-shadow(0 1px 3px #1b2149)}
+ .arena28 .a28-bookFx [data-motif]{
+  transform-box:fill-box;transform-origin:center;animation:var(--sm-fx) var(--strike28,680ms) ease-out both
+ }
+ .a28-bookFx [data-motif="fracture"]{--sm-fx:smFxFracture}
+ .a28-bookFx [data-motif="hidden-edge"]{--sm-fx:smFxHiddenEdge}
+ .a28-bookFx [data-motif="returning-wave"]{--sm-fx:smFxWave}
+ .a28-bookFx [data-motif="sword-rain"]{--sm-fx:smFxRain}
+ .a28-bookFx [data-motif="sprout"]{--sm-fx:smFxSprout;transform-origin:bottom}
+ .a28-bookFx [data-motif="canopy"]{--sm-fx:smFxCanopy;transform-origin:bottom}
+ .a28-bookFx [data-motif="pulse"]{--sm-fx:smFxPulse}
+ .a28-bookFx [data-motif="ninefold"]{--sm-fx:smFxNinefold}
+ .a28-bookFx [data-motif="mountain"]{--sm-fx:smFxMountain;transform-origin:bottom}
+ .a28-bookFx [data-motif="paired-seals"]{--sm-fx:smFxSeals}
+ .a28-bookFx [data-motif="mirror"]{--sm-fx:smFxMirror;transform-origin:left}
+ .a28-bookFx [data-motif="star-dome"]{--sm-fx:smFxDome;transform-origin:bottom}
+}
+@keyframes smFxFade{0%,22%,100%{opacity:0}40%,69%{opacity:1}}
+@keyframes smFxFracture{0%,22%{transform:translateX(-46px) scaleX(.68)}46%{transform:translateX(3px)}100%{transform:translateX(14px) scale(1.08)}}
+@keyframes smFxHiddenEdge{22%{transform:translateX(-21px) scaleX(.64)}54%{transform:translateX(0) scaleX(1)}100%{transform:translateX(8px)}}
+@keyframes smFxWave{22%{transform:rotate(-35deg) scale(.7)}55%{transform:rotate(8deg)}100%{transform:rotate(40deg) scale(1.15)}}
+@keyframes smFxRain{22%{transform:translateY(-46px) scaleX(1.16)}52%{transform:translateY(4px)}65%,100%{transform:translateY(0)}}
+@keyframes smFxSprout{22%{transform:scale(.5,.18)}60%{transform:scale(1,1.05)}100%{transform:scale(1.07,1)}}
+@keyframes smFxCanopy{22%{transform:scale(.24,.65)}49%{transform:scale(1.08,1)}100%{transform:scale(1,1.04)}}
+@keyframes smFxPulse{22%,60%{transform:scale(.92)}43%,73%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes smFxNinefold{22%{transform:rotate(-22deg) scale(.62)}55%{transform:rotate(4deg) scale(1)}100%{transform:rotate(32deg) scale(1.08)}}
+@keyframes smFxMountain{22%{transform:translateY(22px) scaleY(.5)}46%{transform:translateY(-4px)}58%,100%{transform:translateY(0)}}
+@keyframes smFxSeals{22%{transform:translateY(13px) scaleX(.8)}49%{transform:translateY(-6px) scaleX(1.03)}100%{transform:translateY(2px) scaleX(1)}}
+@keyframes smFxMirror{22%{transform:scaleX(.18)}44%{transform:scaleX(1)}100%{transform:scaleX(1.04)}}
+@keyframes smFxDome{22%{transform:scale(.67,.42)}52%{transform:scale(1)}100%{transform:scale(1.1,1.04)}}
 
 .schoolText .gain37,.schoolText .loss37{display:inline-block;white-space:nowrap;font:inherit}.schoolText .gain37{color:#a2dec5}.schoolText .loss37{color:#ffb39e}

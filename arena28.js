@@ -151,10 +151,58 @@ const Arena28=(()=>{
      <g transform="translate(${width/2-3} -53) scale(1.16)">${rays}</g>
     </g></g>`);
  }
- function play(actor,ms,hit,critical,kind='attack'){
+ // The three schools share the attack clock. Their drawings live only on the casting row.
+ const blade=`<path fill="#66dfff" d="M-207 0L-62 -5 -41 0 -62 5Z" opacity=".65"/>
+   <path d="M-98 0H-66M-71 -12L-65 0 -71 12" stroke="#ffdd8b" stroke-width="4"/>
+   <path fill="#eaffff" stroke="#8af4ff" stroke-width="2" d="M-65 -5H-19L0 0 -19 5H-65Z"/>
+   <path fill="#40bce1" d="M-64 0H-6L-20 4H-64Z"/>`;
+ const leaf='<path fill="#7befac" stroke="#e0ffc0" stroke-width="1.7" d="M0 0Q-2 -15 24 -17Q22 3 0 0Z"/><path stroke="#206d55" stroke-width="2" d="M0 0L16 -11"/>';
+ const arts={
+   sword:`<g transform="translate(345 158)">
+     ${[-24,0,24].map(a=>`<g transform="rotate(${a})"><g class="a28-blade">${blade}</g></g>`).join('')}
+     <g class="a28-edge" fill="#bcfaff">
+       <path d="M-47 71Q70 6 13 -84Q95 14 -47 71Z"/>
+       <path d="M-10 61Q69 7 37 -56Q83 11 -10 61Z"/>
+     </g></g>`,
+   medicine:`<g transform="translate(114 207)"><g class="a28-lotus" stroke="#e5ffd0" stroke-width="2.5">
+     ${[-70,70,-36,36,0].map(a=>`<path transform="rotate(${a})" fill="${a?'#249c80':'#93ec94'}" d="M0 0Q-30 -24 0 -61Q30 -24 0 0Z"/>`).join('')}
+     <circle r="7" fill="#ffdf83"/></g></g>
+     <g class="a28-sprig">
+      <path fill="#93ffbc" d="M92 198C185 230 219 84 349 154C232 103 187 241 92 198Z"/>
+      ${[[143,194,-48],[169,180,51],[198,159,-37],[224,147,55],[256,137,-10],[305,142,26]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${leaf}</g>`).join('')}
+      <path fill="#fff3a3" d="M133 117l4 11 9 4-9 3-4 11-4-11-9-3 9-4ZM207 100l3 9 8 3-8 3-3 9-3-9-8-3 8-3Z"/>
+     </g>`,
+   wards:`<g transform="translate(128 149)" stroke="#ffda84" stroke-width="3">
+     <g class="a28-array">
+      <circle r="73" fill="#372b78" fill-opacity=".44"/>
+      <circle r="65" stroke="#e2caff" stroke-dasharray="26 8"/>
+      <path d="M0 -54L54 0 0 54 -54 0ZM-38 -38H38V38H-38Z" stroke="#e1c6ff"/>
+      ${Array.from({length:8},(_,i)=>`<path transform="rotate(${45*i})" fill="#794a99" d="M0 -84L8 -73 0 -62 -8 -73Z"/>`).join('')}
+     </g>
+     <path class="a28-lock" fill="#ffdf91" d="M0 -26L6 -6 26 0 6 6 0 26 -6 6 -26 0 -6 -6Z"/>
+   </g>`
+ };
+ function lineage(stage,branch,book){
+   if(!Object.hasOwn(arts,branch))return;
+   const layer=stage.querySelector('.a28-fight');
+   const group=document.createElementNS(layer.namespaceURI,'g');
+   group.setAttribute('class','a28-lineage');
+   group.dataset.lineage=branch;
+   group.innerHTML=arts[branch];
+   layer.insertBefore(group,layer.querySelector('.a28-critical')?.parentNode||null);
+   const accent=SonMon.flourish(book);
+   if(accent)group.insertAdjacentHTML('afterend','<g class="a28-bookFx">'+accent+'</g>');
+   group.addEventListener('animationend',e=>{
+     if(e.target!==group)return;
+     if(group.nextElementSibling?.matches('.a28-bookFx'))group.nextElementSibling.remove();
+     group.remove()
+   })
+ }
+ function play(actor,ms,hit,critical,kind='attack',visual={}){
    const stage=document.querySelector('.arena28');
    if(!stage||!['player','enemy','pet','bao','khi','enemyBao','enemyKhi'].includes(actor))return;
    const moving=stage.querySelector('.a28-'+actor);
+   stage.querySelectorAll('.a28-lineage,.a28-bookFx,.cast39').forEach(n=>n.remove());
 
    stage.classList.remove('a28-hit','a28-miss');
    stage.querySelectorAll('.a28-acts').forEach(el=>el.classList.remove('a28-acts'));
@@ -174,6 +222,13 @@ const Arena28=(()=>{
    stage.dataset.actor=actor;
    stage.dataset.kind=aid?kind:'attack';
    moving.classList.add('a28-acts');
+   if(actor==='player'){
+     if(hit&&visual.weapon!==undefined)Signature.cast(stage,moving,visual.weapon,345,153);
+     if(visual.aura!==undefined)Signature.cast(stage,moving,visual.aura,106,134);
+   }else if(actor!=='enemy'&&(aid||hit)){
+     const item=actor==='pet'?s.pack.worn[5]:Number(moving.querySelector('[data-item]')?.dataset.item);
+     Signature.cast(stage,moving,item,aid?102:350,aid?142:155,kind==='heal')
+   }
    if(aid)return;
    stage.classList.add(hit?'a28-hit':'a28-miss');
    if(hit&&!actor.startsWith('enemy')&&critical)criticalHit(stage,String(critical),ms);
@@ -187,7 +242,8 @@ const Arena28=(()=>{
      const x=ids.length===1?240:192+96*j;
      return `<g transform="translate(${x} 133) scale(${ids.length===1?1.05:.78})" data-seal="${id}" style="color:${Dao.color(id)}">
       <g class="seal37">
-       <g class="seal37-rays" fill="currentColor">${fan}</g>
+       <g class="seal37-rays" fill="currentColor" opacity=".45">${fan}</g>
+       ${Dao.flourish(id)}
        <g class="seal37-ink" transform="translate(-60 -60)">
          <g stroke="#170f23" stroke-width="11" opacity=".72">${Dao.seal(id)}</g>
          <g stroke="currentColor" stroke-width="8">${Dao.seal(id)}</g>
@@ -199,5 +255,5 @@ const Arena28=(()=>{
    const crit=layer.querySelector('.a28-critical');
    if(crit)layer.append(crit.parentNode)
  }
- return {draw,play,burst,runes};
+ return {draw,play,burst,runes,lineage};
 })();

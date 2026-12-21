@@ -197,7 +197,6 @@ const Dao=(()=>{
  }
  let returnRaise=false,inspected=-1;
  const studyXP=()=>18+(InnerWorld.law(1)?8:0)+Math.floor(Stats.values()[3]*.45);
- const bookArt=i=>Stock.bookArt(i);
  const bag=()=>btn('bookShelf','Công pháp sở hữu · '+owned().length,'book','owned17');
  const searchText=()=>'Qua khảo hạch rồi tích '+Orders.bookFee+' '+(wMode()?'công trạng':'cống hiến')+' để đổi bí kíp ở Thông tin. Mỗi lượt du ngoạn có '+Wander.rateText()+' cơ hội gặp Đại cơ duyên. Vượt thử thách mới được truyền công.';
  const findMore=()=>btn('tab-guild','Xem tông môn','hall','primary');
@@ -251,7 +250,10 @@ const Dao=(()=>{
    const lock=!canUse(b);
    show('bookInfo',title(names[i]+' (Công pháp)',label+' · '+Glossary.grade(b.g)+' · Hệ '+element(i))+`
      <div class="daoBox inspect17">
-     <div class="spread"><div><b>${Glossary.rank(b.r)} · ${detail(i,b)}</b><small>Giới hạn · ${Birth.realm(s.path,caps[b.g])} ${lock?' · Cần nâng phẩm để học':''}</small></div>${btn('bookRanks:'+i,'Xem 5 cấp','book')}</div>
+     <div class="daoPage element28-${elements[i]}">
+       <div class="daoPlate" aria-hidden="true">${illustration(i)}</div>
+       <div class="daoPageText"><div><b>${Glossary.rank(b.r)} · ${detail(i,b)}</b><small>Giới hạn · ${Birth.realm(s.path,caps[b.g])} ${lock?' · Cần nâng phẩm để học':''}</small></div>${btn('bookRanks:'+i,'Xem 5 cấp','book')}</div>
+     </div>
      ${elementsTable(i)}
      <small>Chỉ hệ tu chính tác động đến giao đấu. Tu phụ giữ kỹ năng riêng. Đổi bộ cùng hệ mất 10% tu vi, khác hệ mất 20%. Cấp và kinh nghiệm từng bộ được giữ lại.</small>
      ${!main&&!lock?`<div class="backlash17 ${cost.amount?'warn17':''}">${cost.pct?'Phản phệ khi đổi tu chính · −'+cost.amount+' tu vi ('+cost.pct+'%) · Còn '+(s.xp-cost.amount)+' / '+(Stage27.need()||0):'Học bộ đầu tiên · Không phản phệ'}</div>`:''}
@@ -331,17 +333,190 @@ const Dao=(()=>{
  ];
  const seal=i=>`<path d="${strokes[i]}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
  const color=i=>['#ffbf32','#29ec84','#26bfff','#ff291c','#e4914a'][elements[i]];
+ // Each title has an illustrated plate and its own outer brushwork for the seal.
+ // Both sets of paths are drawn around (0,0), within the 82-unit seal radius.
+ const plates={
+   'Nhất kích':['cut',
+     'M-36 41L-20 25 23-45 39-53 37-35-10 31-30 47ZM-25 17L-4 34M-37 47L-43 51',
+     'M-62 48Q-25 26 39-57L53-55M-49 50L-12 24M26-49L50-61M46-35L62-51'],
+   'Kim chung':['chime',
+     'M-32 23Q-23 13-22-14Q-21-37 0-38Q21-37 22-14Q23 13 32 23ZM-32 23Q0 36 32 23M-7 30Q0 46 7 30M-8-38Q-12-55 0-55T8-38',
+     'M-44-21Q-61 1-54 27M44-21Q61 1 54 27M-65-12Q-76 10-66 32M65-12Q76 10 66 32M-28 50Q0 68 28 50'],
+   'Trường sinh':['bloom',
+     'M-6 48Q-19 16-8-12T12-49M-11 14Q-48 18-50-19Q-18-21-11 14ZM-8-8Q-2-44 40-36Q32-5-8-8ZM-7 43Q11 31 27 35',
+     'M-3 63Q-33 51-57 29T-49-46M5 62Q48 51 60 18Q69-2 52-26M-63-18Q-71-31-57-39Q-51-28-63-18ZM49 47Q59 34 68 39Q63 50 49 47Z'],
+   'Lôi âm':['flash',
+     'M8-55L-34 2H-8L-15 52 37-10H9L22-48ZM-28-46L-46-29-39-25-54-9M38 17L50 22 39 30 47 42',
+     'M-71-12L-53-23-47-41-30-42-22-59M46-58L55-45 51-33 73-19M70 14L61 28 62 40 40 50 32 66M-64 25L-48 43-33 47-34 62'],
+   'Nghịch lưu':['tide',
+     'M-48 33Q-9 48 27 23Q60 0 36-30Q17-53-4-24Q-21-1 7 10Q27 11 25-7M-47 16Q-31 26-15 21M-43-1Q-30 8-21 5',
+     'M64 23C42 53-4 69-47 53M57 20C78-26 42-66 0-62C-35-59-55-37-44-15M-61 30L-69 38-57 42M-49-27L-46-13-34-19'],
+   'Huyết nguyệt':['orbit',
+     'M18-51C-43-54-56 30-7 45Q13 52 35 34C-5 39-28-16 18-51ZM26-28Q8-6 23-4Q39-6 26-28ZM16 5Q7 18 14 21Q24 19 16 5Z',
+     'M12-70A71 71 0 0 0-65 29M-60 43A70 70 0 0 0 39 60M47-51L51-42 59-39 51-36 47-27 43-36 35-39 43-42ZM62-8L68 2 62 11 57 2Z'],
+   'Vân Đài Tâm Kinh':['mist',
+     'M-32 14H32L39 22H-39ZM-22 14V-15M22 14V-15M-35-15Q-12-20 0-37Q12-20 35-15ZM-11 23V37H12M-52 34H-30Q-19 43-35 47H-46M35 4H48Q61 12 44 16',
+     'M-72 20H-50Q-39 7-21 17M-69 39H-54M-56 53H-35Q-23 42-9 54H16M22-48H49Q64-48 62-34H46Q34-34 36-24H70M7-65H25'],
+   'Đăng Hà Bộ':['tide',
+     'M-43 32Q-23 47-4 32T33 23L49 24M-46 15L-25 15M-11 9L3-4M7-19L22-30M25-43L38-50M-36 5Q-41-5-30-14Q-14-18-16-7Q-24 4-36 5Z',
+     'M-66 43Q-41 63-13 51T39 38L64 37M-70 22Q-53 28-40 23M-5 42L8 33M18 18L29 8M39-8L49-17M54-33L63-44'],
+   'Minh Đăng Phạn Âm':['chime',
+     'M-24-15L-17-28H17L24-15 19 18H-19ZM-23-15H24M-20 17H20M0 20V42M-9 47L0 41 9 47M0-29V-44M1-8C-20 18 14 17 1-8Z',
+     'M-32-49Q-47-41-49-24M32-49Q47-41 49-24M-49-53Q-67-39-68-17M49-53Q67-39 68-17M-60 26Q-53 40-39 46M60 26Q53 40 39 46M-24 58Q0 72 24 58'],
+   'Vô Ảnh Thứ':['cut',
+     'M-40 30L-21 19 31-38 45-41 40-25-13 27-22 44M-26 16L-10 31M-48 39L-34 37M-21-10L-3-25M13-8L-4 11',
+     'M-62 18L-35-2M-55 41L-37 29M-41 55L-21 38M19-34L37-50M33-30L59-54M42-22L61-40'],
+   'Quế Nguyệt Quy Nguyên':['bloom',
+     'M6-52C-59-49-60 36-7 42Q13 46 29 30C-14 36-32-26 6-52ZM-5 46Q29 21 34-22M20 20Q35-1 51 5Q46 20 20 20ZM29 6Q9-6 18-23Q32-17 29 6Z',
+     'M-20-58A66 66 0 0 0-56 30M-48 44Q-33 63-4 64M26-52Q45-45 47-31Q31-32 26-52ZM40 42Q51 22 69 27Q63 45 40 42Z'],
+   'Kim Cương Trấn Nhạc':['ward',
+     'M-52 34L-28-9-15 7 8-43 51 34ZM-11 1L8-13 25 1M-37 34L-26 17-14 34M53 34V42H-54V34M0 16L8 8 16 16 8 25Z',
+     'M-74 26L-58 40H58L74 26M-55 54H55M-36 65H36M-42-22L-34-32-28-22M25-44L34-55 45-40'],
+   'Tam Tài Quẻ':['orbit',
+     'M0-49L-47 36H47ZM-14-21H14M-17-10H-4M4-10H17M-32 15H-7M7 15H32M-34 27H-25M-18 27H-7M7 27H32M0 0L7 8 0 16-7 8Z',
+     'M-12-67H12M0-73V-62M-58-11L-71 13M-69 39H-56M-63 33V45M58-11L71 13M56 39H69M63 33V45M-36 56H36'],
+   'Bạch Lộc Dưỡng Sinh':['bloom',
+     'M-29 32Q-18 12 5 16L19-7 34-9 46 2 35 13 24 12 16 33H-17L-29 44M7 32L15 46M23-8L14-23 17-40M16-29L5-35M31-10L32-30 42-45M33-28L44-29',
+     'M-65 39Q-45 28-40 8Q-29 30-51 40M-51 57Q-13 67 22 58M38 51Q52 38 61 44Q55 56 38 51ZM-49-27L-43-35-37-27-43-19ZM56-23L63-30 65-20 58-13Z'],
+   'Huyết Mai Quyền':['flash',
+     'M-19 32L-26 10Q-31 1-25-5Q-20-9-15-2V-22Q-10-31-4-22V-27Q3-33 8-25Q15-31 20-22Q27-25 30-15L25 9 15 33ZM-11 32V43H13V32M-13 8L1-4 15-2',
+     'M-54 4Q-71-8-60-16Q-57-20-53-15Q-48-24-43-17Q-36-12-43-2ZM44-28Q38-47 49-45Q55-49 58-40Q67-39 62-32ZM33 43Q47 28 57 36Q65 42 54 47Q52 59 43 53ZM-44 33L-38 47-49 43Z'],
+   'Phù Sinh Mộng':['mist',
+     'M-7 35C-16 6-53 4-49-22Q-45-45-22-30L0-7Q22-45 46-30Q59-16 39 0Q25 9 7 36M-8 20Q-29 34-41 13M11 19Q34 31 43 11M-7 3L-12-9M7 3L12-9',
+     'M-70-6Q-57-46-27-54M31-53Q58-47 69-14M-60 27Q-48 55-20 51M60 27Q48 55 20 51M-55-16L-48-7-55 1-62-7ZM52 21L58 29 52 38 46 29Z'],
+   'Triều Âm Quyết':['chime',
+     'M-42 23Q-40-27-2-40Q33-48 38-20Q43 7 17 11Q4 13 2 3Q0-10 15-9M-42 23Q-20 2-2 23T40 21M-36 36Q-21 23-4 36T33 36',
+     'M-69-4Q-50-44-19-54M-62 13Q-52-16-36-27M38-51Q59-43 66-22M45-22Q55-16 58-5M-57 40Q-36 65-9 55T43 50M-28 65Q-8 73 13 64'],
+   'Liên Tâm Kinh':['bloom',
+     'M0 29Q-28 11 0-39Q28 11 0 29ZM0 29Q-25 27-35-14Q-11-10 0 29Q11-10 35-14Q25 27 0 29ZM0 29Q-37 36-50 6Q-31 3-21 13M0 29Q37 36 50 6Q31 3 21 13M-22 44Q0 51 22 44',
+     'M-70 8Q-55-2-48 7M70 8Q55-2 48 7M-57 33Q-36 58-8 56M57 33Q36 58 8 56M0-66L5-53 0-46-5-53ZM-36-39L-32-29M36-39L32-29'],
+   'Xích Diệm Trảm':['cut',
+     'M-38 43Q12 28 39-44Q47-35 45-19Q23 30-32 46ZM-19 33Q-38 28-29 12Q-26 26-17 16Q-6 2-15-12Q10-5 4 15M22-4Q35-29 20-50Q37-44 37-31',
+     'M-64 44Q5 55 52-40Q56-47 51-58M-57 25Q-49 12-54-3Q-41 0-42 15M20 28Q54 3 68-25M3-25L8-40 17-49M-24-27L-18-34-15-23Z'],
+   'Kính Hải Phản Chiếu':['ward',
+     'M0-48L35-25 35 25 0 48-35 25V-25ZM0-32L22-17 22 17 0 32-22 17V-17ZM-17 6L17-8M-9 16L12 7',
+     'M-53-40L-64-18-53-6M53-40L64-18 53-6M-53 40L-64 18-53 6M53 40L64 18 53 6M-22-58L0-72 22-58M-22 58L0 72 22 58'],
+   'Kình Thôn Công':['tide',
+     'M-48 5Q-26-31 11-19Q27-16 36-3L50-22 52-3 44 10Q21 39-13 25Q-43 20-48 5ZM-45 8Q-27 17-6 11M12 3L-1 23 19 16M-31 2H-29M-39-6Q-42-29-25-37M-42-16Q-52-30-56-25',
+     'M-70 4Q-62-31-31-50Q-10-60 14-52M-60 33Q-47 55-8 58Q35 61 62 20M-30 63L-22 68M-68-22L-71-32M60-29Q67-24 73-15'],
+   'Tử Châu Nhiếp Phách':['orbit',
+     'M28 0A28 28 0 1 1-28 0A28 28 0 1 1 28 0ZM-12-3Q-5-20 9-14M-6 8Q5-8 15 6Q20 15 9 18M-42 6Q-29-25 9-40Q46-52 43-34M43-14Q43 16 1 37Q-38 54-47 40',
+     'M-65 22C-38 56 49 53 65 8C74-17 47-32 28-25M65-21C38-55-49-51-65-8C-74 17-47 32-28 25M-32-52L-26-61-20-52-26-43ZM36 54L42 45 47 54 42 62Z'],
+   'Hỏa Vân Trận':['ward',
+     'M-46 27H46L0-44ZM-31 27L0-17 31 27ZM-9 19Q-19 3-5-1Q-4 6 1 6Q9-4 6-15Q22 7 8 20M-46 32H46M-8-45L0-53 8-45',
+     'M-66 35L-45 48H45L66 35M-49 18Q-69 13-60-4Q-50-1-51-18Q-35-6-38 7M49 18Q69 13 60-4Q50-1 51-18Q35-6 38 7M-10-62L0-74 10-62'],
+   'Dạ Phàm Đoạt Mệnh':['mist',
+     'M-42 22Q0 30 44 20L29 40H-24ZM0-48V22M2-43L30 15H3M-6-37L-34 11H-6M20-47Q29-33 43-37Q36-23 26-30',
+     'M-65 36Q-41 52-20 47M5 51Q35 59 63 38M-65 11H-46M50 5H69M-37-43L-31-52-26-43-31-36ZM-55-16L-49-25-43-16-49-9ZM42-54L48-62 53-54 48-47Z'],
+   'Thương Hải Điệp Lãng':['tide',
+     'M-52-13Q-30-48-6-26Q8-10 24-14Q36-18 35-32Q51-24 51-12Q49 7 22 5Q3 5-11-8Q-29-22-52-13ZM-52 11Q-29-4-8 16T33 22M-47 33Q-28 22-10 36T23 41',
+     'M-68-23Q-44-61-10-57Q12-54 22-43M-70 5Q-50-12-38-7M-67 28Q-47 13-34 19M-54 48Q-37 42-24 47T10 59T54 38M45 16Q63 10 71-10'],
+   'Hạc Vũ Thần Công':['mist',
+     'M-46-21Q-11-16 5 19Q26 13 21-1Q11-17 29-33L43-25 30-21Q37 10 17 27L-7 34-29 41M5 19Q-27 16-46-21ZM-39-9L-13 6M-31 31L-46 44',
+     'M-61-39Q-41-51-24-39M-66-20Q-53-29-42-26M-48 57Q-29 45-15 51M27 47Q53 31 61 9M31 58Q53 47 65 30M49-45L55-51 59-44 54-38Z'],
+   'Đoạn Lãng Tam Thức':['cut',
+     'M-48-27Q-17-48 19-25L31-18M-49-3Q-25-20 2-10M-47 21Q-26 8-12 17M-33 46L-25 50 49-34 43-48ZM4 22Q27 29 54 11M-11 42Q17 56 42 38',
+     'M-68 3Q-58-19-36-24M-69 32Q-58 14-43 12M-56 56Q-46 42-35 41M14 48Q43 52 64 28M34 19Q52 11 62-3M35-48L47-61 57-54'],
+   'Trầm Châu Hộ Thể':['ward',
+     'M-38-29L0-41 38-29V-1Q34 26 0 47Q-34 26-38-1ZM-28-21L0-29 28-21V-3Q26 17 0 34Q-26 17-28-3ZM15 0A15 15 0 1 1-15 0A15 15 0 1 1 15 0Z',
+     'M-50-44Q-69-15-57 17L-41 42M50-44Q69-15 57 17L41 42M-34 57L0 73 34 57M-9-58L0-67 9-58M-70-4L-67 12M70-4L67 12'],
+   'Vân Hải Du Long':['orbit',
+     'M-47 35Q-54 10-23 7Q0 15 19 3Q36-8 22-27L16-31 25-45 27-33 40-34 48-25 37-17 28-18Q37 28 3 34Q-24 38-30 23M-28 16Q-14 26 5 22M35-27H38M-51 16L-55 25-47 35',
+     'M-65 15Q-74-7-49-17Q-24-23-26-34Q-30-48-12-55H9M-55 44Q-33 65-2 56H29Q51 55 58 34M44-48Q61-44 60-31H72M14 67H35'],
+   'Thanh Trúc Hồi Xuân':['bloom',
+     'M-17 51L10-52M-4 50L22-48M-13 31L1 33M-7 10L7 12M-1-11L12-8M5-33L17-29M6 12Q32-7 48-1Q37 17 6 12ZM-3-5Q-42-10-44-30Q-19-26-3-5Z',
+     'M-55 43Q-47 25-28 19Q-30 34-55 43ZM38 44Q52 25 66 25Q64 42 38 44ZM-57-11Q-68-24-65-37Q-52-33-57-11ZM35-44Q46-55 57-54Q55-43 35-44ZM-31 61L-27 48M21 55L27 45'],
+   'Huyền Thiết Phá Giáp':['flash',
+     'M-49-17L-18-32-8-10 10-23 43-33 48-8 37 26 7 46-4 22-17 29-43 14ZM-8-10L-19 3 2 8-4 22M10-23L7-10 25-16 18-2M-45-15L-30-9',
+     'M-65-34L-54-28-48-48ZM-65 3L-53 10-65 19ZM-49 49L-30 45-35 64ZM19 56L31 48 32 66ZM61 18L69 8 75 19ZM50-48L58-54 60-42Z'],
+   'Tinh La Cửu Chuyển':['orbit',
+     'M-42-4L-22-28 2-15 27-37 39-7 20 17 35 38 5 42-19 19ZM-42-8V0M-46-4H-38M-22-32V-24M2-20V-10M27-43V-31M21-37H33M39-11V-3M20 13V21M35 34V42M5 38V46M-19 15V23',
+     'M-64-18C-20-70 63-64 69-8C77 40 9 67-43 52Q-63 45-68 29M-51-45L-51-55M-56-50H-46M52 37V51M45 44H59M-11 63V73M-16 68H-6'],
+   'Băng Hà Nhất Kiếm':['cut',
+     'M0-55L-10-30-8 26H8L10-30ZM0-42V20M-23 26H23M0 27V51M-8 48L0 55 8 48M-28-15L-36-22-45-15-36-7ZM25-5L32-11 39-5 32 2Z',
+     'M-53 40L-44 12-34 28-27 1M53 40L44 12 34 28 27 1M-34-31L-54-49M-50-32L-46-42-56-43M34-31L54-49M50-32L46-42 56-43M-13-69H13'],
+   'Thiết Quan Bất Động':['ward',
+     'M-42 43V-25H42V43M-49-26L0-48 49-26ZM-28-18H28V43H-28ZM0-17V42M-28-12L0 9 28-12M-17 16V27M17 16V27M-53 44H53',
+     'M-64 47V-22L-53-17V40M64 47V-22L53-17V40M-42 56H42M-26 66H26M-18-56L0-66 18-56M-39-35H39'],
+   'Ngọc Hư Thần Ấn':['ward',
+     'M-35-34H35V36H-35ZM-27-26H27V28H-27ZM-19 17V-17H-6V3H7V-17H18V18H4V11H-11V17ZM-35-34L-24-48H24L35-34',
+     'M-55-31V-52H-30M55-31V-52H30M-55 31V52H-30M55 31V52H30M0-71L7-62 0-53-7-62ZM0 55L7 64 0 73-7 64Z'],
+   'Quảng Hàn Nguyệt Nhận':['cut',
+     'M24-50C17-17 0-2-39 10Q-10 24 19 7Q47-10 24-50ZM-28 13L-31 32-17 42M-39 26L-21 21M15 28L20 20 25 28 20 36Z',
+     'M-63 4A65 65 0 0 0 60-23M-57 33A68 68 0 0 0 68 0M-13-51L-9-59-5-51-9-43ZM44 37L48 29 52 37 48 45Z'],
+   'Đào Hoa Mê Tung':['orbit',
+     'M0-8Q-30-35-10-43Q2-46 8-19Q31-39 42-24Q50-10 19 1Q46 15 34 31Q22 43 6 16Q4 48-15 40Q-31 32-9 13Q-41 20-45 3Q-47-15-14-6ZM6 2A6 6 0 1 1-6 2A6 6 0 1 1 6 2Z',
+     'M-57 18Q-73 2-62-20Q-54-36-35-39M-7-61Q34-65 50-43M63-26Q75-4 61 12M50 32Q32 63-2 60M-20 59Q-47 53-50 34M-36-52Q-49-64-53-50Q-51-43-36-52Z'],
+   'Hắc Sa Phệ Hồn':['mist',
+     'M-43-12Q-27-32 1-24Q27-18 40-33Q38-8 16-3Q-7 5-12 14Q-1 12 4 22Q-3 33-20 27Q-38 21-30 7M-36-3L-20 0M31 4L43 11 35 17ZM17 22L24 27 17 36 11 28Z',
+     'M-71-10Q-53-48-11-47M-66 2Q-49-22-31-21M-61 35L-54 30-48 37-55 44ZM-40 53L-33 47-27 54-34 61ZM37-51L43-57 49-49 43-43ZM56-16L62-23 68-16 62-9ZM60 29L66 22 72 28 66 36Z'],
+   'Long Uyên Nộ Đào':['tide',
+     'M-52 31Q-29 11-8 31T34 27M-38 17Q-21-18 1-12Q15-9 19-24L12-30 27-34 34-45 38-32 47-23 36-17 31-19Q27 15 2 10Q-10 9-17 16M-4 42Q14 50 27 38M37-26H40',
+     'M-66 25Q-69-7-46-19Q-29-24-23-36Q-23-19-34-10M-64 43Q-48 37-38 44Q-16 63 2 52Q22 41 36 47Q53 49 66 22M44 15Q65 2 67-18M-4-29L5-39'],
+   'Phá Sơn Kình':['flash',
+     'M-55 31L-31-4-22 4 0-46 14-25 2-6 12 3-6 31ZM17 31L29-14 56 31ZM-41 38H-12M27 38H46M9-31L5-18M-15 4L-22 19',
+     'M-71 32L-59 46-23 48-13 59M70 31L58 46 27 50 14 63M25-44L37-51 39-38ZM-16-42L-29-43-23-55ZM49-5L67-12 60 3ZM-58 9L-65-9-51-4Z'],
+   'Phong Lôi Thiểm':['flash',
+     'M-47-26Q-11-49 35-29L5-7H29L-27 48-9 9H-37L-5-17M-50-8L-28-13M-43 17L-25 15M37 4L51-6',
+     'M-72-20Q-43-50-6-58M-71-4Q-48-32-22-33M-69 18Q-51 3-40 3M47-49L62-41 50-31 68-29 53-13M57 14Q37 42 5 59M45 34L33 52 14 59'],
+   'Vạn Thảo Chân Kinh':['bloom',
+     'M-41 45Q-39 11-19-15M-24 43Q-21-2-31-29M-3 44V-38M13 44Q14 2 32-18M29 45Q31 16 47 9M-5-19Q-26-20-24-39Q-7-39-5-19ZM-3-29Q5-51 21-47Q21-30-3-29ZM18 13Q23-11 44-8Q37 12 18 13Z',
+     'M-57 49Q-66 31-58 14Q-46 29-57 49ZM-31 62Q-10 60-1 69Q-18 74-31 62ZM43 41Q54 23 68 24Q64 42 43 41ZM39-37Q48-51 60-47Q58-35 39-37ZM-44-36Q-61-37-58-50Q-47-53-44-36Z'],
+   'Xích Nguyệt Tế Huyết':['orbit',
+     'M26-23A26 26 0 1 1-26-23A26 26 0 1 1 26-23ZM-17-29Q-4-39 10-32M-45 10H45L29 40H-29ZM0 42V50M-17 50H17M0 12Q-12 27 0 31Q12 27 0 12Z',
+     'M-63 1V18L-48 44H-34M63 1V18L48 44H34M-38 55Q0 72 38 55M-55-31Q-66-18-55-15Q-44-18-55-31ZM55-31Q44-18 55-15Q66-18 55-31ZM0-68V-59'],
+   'Thanh Mặc Hộ Phù':['ward',
+     'M-24-44H24V30L14 42H-24ZM-16-32H16M-14-17L0-31 14-17M0-27V12M-11-11H11M-11 4H11M-13 22H13M-24 31L-36 40M25-32L35-39',
+     'M-44-48L-55-43-49-28-58-12-51 5M43-45L55-37 49-22 56-9M-51 29L-61 39-46 44M41 38L55 48 63 34M-20 56L-5 61 0 68 5 61 20 56M-62 14L-54 18M54 11L64 13'],
+   'Thủy Kính Liên Hoàn':['orbit',
+     'M12-13A25 25 0 1 1-38-13A25 25 0 1 1 12-13ZM38 13A25 25 0 1 1-12 13A25 25 0 1 1 38 13ZM-28-20L-17-28M19 26L29 18',
+     'M-47-45A49 49 0 0 0-59 18Q-55 25-48 26M47 45A49 49 0 0 0 59-18Q55-25 48-26M-22-58L-14-66-6-58-14-50ZM22 58L14 66 6 58 14 50Z'],
+   'Trúc Tâm Tịnh Khí':['mist',
+     'M-32 38Q-14 46 0 29Q15 12 14-46M2 8L16 11M8-13L20-10M10-33L21-31M15-12Q-16-12-25-31Q-1-36 15-12ZM-34 10Q-14 2-5 14Q-4 24-22 24',
+     'M-70 3Q-57-6-44 1T-18 2M-66 21Q-55 12-43 17M-38 55Q-13 69 10 50M19 35Q40 47 60 35M32 9Q47 19 64 8M35-15Q56-24 63-40'],
+   'Lô Vân Kiếm Ý':['cut',
+     'M-25 41L-19 24 27-43 40-48 38-34-10 30-20 47ZM-28 20L-7 33M-49 17Q-32 1-16 4M-47 31Q-38 24-32 25M10-4Q32-6 39-20M15 26Q37 29 51 18',
+     'M-66 38Q-56 17-37 3Q-23-5-26-19M-62 50Q-47 40-37 41M-6 46Q33 51 55 26M27-44L40-61 52-59M42-10Q58-20 65-36M51 11Q63 4 71-5'],
+   'Mộng Đăng Dẫn Hồn':['mist',
+     'M-23-17L-14-28H14L23-17 19 16 8 30H-8L-19 16ZM-23-17H23M-18 16H18M-10-27Q-13-45 0-45T10-27M-8 29L0 45 8 29M0-10Q-13 7 0 10Q13 7 0-10Z',
+     'M-58 41C-65 13-43-4-44-25Q-45-40-56-42M57 34C65 6 37 2 44-26Q47-40 61-42M-32 45Q-17 54-25 67M29 42Q28 61 42 58M-12-63L-7-71-2-63-7-56ZM38-17L43-24 48-17 43-10Z']
+ };
+ // Mount this fragment beside the original seal, without the old seal's -60 offset.
+ function flourish(i){
+   const plate=plates[names[i]];
+   if(!plate)return '';
+   const [motion,,brush]=plate;
+   return `<g class="daoFlourish daoFlourish-${motion}" aria-hidden="true"><path d="${brush}" pathLength="1" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>`
+ }
+ function platePaths(i){
+   const [,figure,brush]=plates[names[i]];
+   return `<path class="daoBrush" d="${brush}"/><path class="daoFigure" d="${figure}"/>`
+ }
+ function stamp(i,x,y){
+   return `<g class="daoStamp" transform="translate(${x} ${y})"><rect width="24" height="24" rx="2"/><g transform="scale(.2)">${seal(i)}</g></g>`
+ }
+ function bookArt(i){
+   if(!plates[names[i]])return '';
+   return `<span class="gearIcon daoBook element28-${elements[i]}" aria-hidden="true"><svg viewBox="0 0 112 134" focusable="false">
+     <path class="daoBookEdge" d="M14 13L94 10 103 16V118L94 128H18Q7 127 7 117V24Q7 15 14 13Z"/>
+     <path class="daoPaperEdge" d="M12 109L94 106 100 111V118L92 124H18Q10 124 10 117Z"/>
+     <path class="daoBookFront" d="M18 6L95 4 100 9V109L94 115 18 118Q8 118 8 108V17Q8 7 18 6Z"/>
+     <path class="daoBinding" d="M21 6V117M13 29H24M13 51H24M13 74H24M13 96H24M29 14L92 12V106L29 109Z"/>
+     <g transform="translate(60 55) scale(.405)">${platePaths(i)}</g>
+     ${stamp(i,64,78)}
+   </svg></span>`
+ }
+ function illustration(i){
+   return `<svg viewBox="-82 -82 164 164" focusable="false">
+     <path class="daoPageFrame" d="M-62-74H-74V-62M62-74H74V-62M-74 62V74H-62M74 62V74H62"/>
+     ${platePaths(i)}
+     ${stamp(i,47,47)}
+   </svg>`
+ }
  function sealArt(i,b){
-   return `<div class="seal28">
+   return `<div class="seal28 daoCover">
      <h3>${names[i]}</h3>
-     <div class="sigil28" aria-hidden="true">
-       <svg viewBox="0 0 120 120" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="currentColor" fill-opacity=".2">
-         <circle cx="60" cy="60" r="58" stroke-width=".8" fill="none" opacity=".38"/>
-         <circle cx="60" cy="60" r="54" stroke-width="2" stroke-dasharray=".1 6" opacity=".6" fill="none"/>
-         ${seal(i)}
-       </svg>
-       <i></i><i></i><i></i><i></i><i></i>
-     </div>
+     ${bookArt(i)}
      <div class="rank28"><b>${Glossary.rank(b.r)}</b>${btn('bookRanks:'+i,'Xem 5 cấp')}</div>
    </div>`
  }
@@ -497,6 +672,6 @@ const Dao=(()=>{
    if(id==='bookPay'&&returnRaise)inspect(i);
    return true
  }
- return {reactive:k=>active().filter(i=>kind(i)===k),seal,color,grades,caps,ranks,haloGoal,defense,regen,regenName,go,init,year,valid,artIndex:i=>kind(i)%6,preview:i=>element(i)+' · '+detail(i,{g:0,r:0}),owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
+ return {reactive:k=>active().filter(i=>kind(i)===k),seal,flourish,bookArt,color,grades,caps,ranks,haloGoal,defense,regen,regenName,go,init,year,valid,artIndex:i=>kind(i)%6,preview:i=>element(i)+' · '+detail(i,{g:0,r:0}),owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
 })();
 

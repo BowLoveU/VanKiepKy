@@ -82,7 +82,6 @@ dialog:has(.daoBox){width:min(820px,94vw);padding:20px 25px}
 .bookTile17:hover small,.bookTile17.on17 small{color:#fff0ce}
 .bookTile17 .gearIcon,.manual .detailName>.gearIcon{flex:none;width:50px;height:50px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #c8ab6c}
 .bookDuo17,.shelf17{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.inspect17>.spread small{display:block;margin-top:5px}
 .elem17,.levels17{display:grid;gap:5px}
 .elem17>div,.levels17>div{display:grid;align-items:center;grid-template-columns:68px 1fr 1fr 26px;gap:8px;padding:10px 14px;border-radius:9px;border:1px solid #d5c49e;background:#fff8e7a3;font-size:0.9375rem;line-height:1.35}
 .elem17 b,.levels17 b{font:700 1.125rem var(--serif)}
@@ -116,4 +115,42 @@ dialog:has(.daoBox){width:min(820px,94vw);padding:20px 25px}
  .elem17 span+span{grid-column:2}
  .elem17 strong{grid-row:2;grid-column:1;text-align:left}
  .levels17 strong{grid-column:2}
+}
+
+.daoBook.gearIcon{color:var(--glow28);width:54px;height:64px;flex:none;background:none;box-shadow:none}
+.daoBook svg,.daoPlate svg{display:block;width:100%;height:100%;overflow:visible}
+.daoBookEdge{fill:#151712;stroke:#0b1613;stroke-width:2}
+.daoPaperEdge{fill:#cfb487;stroke:#402e24;stroke-width:1.5}
+.daoBookFront{fill:color-mix(in srgb,var(--glow28) 17%,#142928);stroke:currentColor;stroke-opacity:.72;stroke-width:1.6}
+.daoBinding,.daoBrush,.daoFigure,.daoPageFrame{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.daoBinding{stroke-width:1.4;opacity:.65}
+.daoFigure{stroke-width:4}
+.daoBrush{stroke-width:2.2;opacity:.53}
+.daoStamp rect{fill:#872f23;stroke:#edb38c;stroke-width:1}
+.daoStamp path{stroke:#ffdfb1;stroke-width:7}
+.daoBox .bookTile17:has(>.daoBook){
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;
+}
+.bookTile17 .daoBook{width:50px;height:60px;overflow:visible;box-shadow:none}
+.bookTile17:has(>.daoBook) b{overflow-wrap:break-word;line-height:1.25}
+.bookTile17:has(>.daoBook) strong{color:inherit}
+.bookTile17:has(>.daoBook):focus-visible{outline:2px solid #9d6d2a;outline-offset:2px}
+.daoPage{
+ display:grid;grid-template-columns:minmax(92px,160px) minmax(0,1fr);gap:15px;align-items:center;
+ padding:9px 13px 9px 9px;border:1px solid #c7a775;border-radius:9px;
+ background:linear-gradient(90deg,#dfc6a133,transparent 30%),#fff5df;color:#33271b;
+}
+.daoPlate{
+ display:grid;place-items:center;aspect-ratio:1;width:100%;max-width:150px;border:1px solid #b59766;border-radius:4px;
+ background:radial-gradient(ellipse at 45% 42%,#fff5d6,#ead2a7);
+ color:color-mix(in srgb,var(--glow28) 38%,#26342c);
+}
+.daoPageFrame{stroke-width:1;opacity:.55}
+.daoPageText{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.inspect17 .daoPage .daoPageText small{display:block;margin-top:4px;color:#705436}
+@media(max-width:600px){
+ .daoBox .bookTile17:has(>.daoBook){grid-template-columns:auto minmax(0,1fr);gap:3px 10px}
+ .bookTile17>.daoBook{grid-row:span 2}
+ .bookTile17:has(>.daoBook) strong{grid-column:2;justify-self:start;margin:0;white-space:normal}
+ .daoPage{grid-template-columns:clamp(66px,26vw,108px) minmax(0,1fr);gap:9px}
 }

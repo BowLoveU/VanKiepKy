@@ -255,7 +255,7 @@ const Reading=(()=>{
      reveal(paragraphs,state(results,entry),last.closest('.notes21,.totals21')||last)
    }
  }
- return {lines,html,inline,story,journal,result,deferResult:entry=>results.delete(entry)}
+ return {lines,html,inline,story,journal,result,reveal,deferResult:entry=>results.delete(entry)}
 })();
 
 // No read flags or timers. A marker goes away as soon as the action is unavailable.

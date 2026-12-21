@@ -11,6 +11,14 @@
 .d-duel .artTools button:disabled{background:transparent!important;color:#c4c6b7!important;border-color:transparent!important}
 .duelTools,.autoSet,.autoField,.duelNext>div:not(.duelProgress){display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .autoSet{gap:5px;justify-content:flex-start}
+.autoConfig .doseChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.autoConfig .doseChoices .autoOption{display:block;min-width:0;white-space:normal;padding:8px 4px;font-size:max(12px,.95rem);line-height:1.4}
+.doseChoices small{display:block;margin-top:3px;font-size:max(11px,.83em);color:inherit}
+@media(max-width:540px){
+ .autoConfig .doseChoices{grid-template-columns:1fr}
+ .autoConfig .doseChoices .autoOption{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:6px 10px;gap:8px}
+ .doseChoices small{margin:0;text-align:right;max-width:49%}
+}
 .autoSet .autoOption,.duelTools button{min-height:41px;padding:8px 14px;font-size:0.9375rem;color:#163f3b;background:#fffbef}
 .autoSet .autoOption{min-width:47px;flex:1 0 auto;white-space:nowrap}
 .autoSet .autoSelected,.autoSet .autoSelected:hover:not(:disabled),.duelBox .autoPause{color:#ffefc8;background:#174d46;border-color:#164a45}

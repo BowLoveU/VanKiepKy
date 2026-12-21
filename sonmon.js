@@ -56,7 +56,7 @@ function cast(s,book,f) {
     || !hp || hp>maxHp || !enemyHp || !attack) throw Error('Trận đấu không hợp lệ.');
  if(f.lastCast===turn||qi<cost||turn<(ready[book]??0))throw Error('Thiếu Linh tức hoặc chưa hồi chiêu.');
  const hit=Math.round(attack*power);
- return {...f,hp:Math.min(maxHp,hp+Math.round(maxHp*heal/100)),
+ return {...f,lineage:group,hp:Math.min(maxHp,hp+Math.round(maxHp*heal/100)),
    enemyHp:Math.max(0,enemyHp-hit),shield:Math.max(shield,Math.round(maxHp*guard/100)),
    qi:qi-cost,lastCast:turn,ready:{...ready,[book]:turn+delay+1}};
 }
@@ -155,6 +155,121 @@ function act(src,evt) {
 const keys=Object.keys(branches),people=Object.keys(encounters),tasks=Object.keys(work);
 const library=keys.flatMap(k=>branches[k].slice(1));
 const skills=keys.flatMap(k=>moves[k]);
+// Each engraving shares a motif with its overlay in the arena's 480 × 280 viewBox.
+const bookArt={
+ 'Phá Trận':{
+  motif:'fracture',
+  icon:`<path d="M29 7L39 12 42 24 36 35 25 40 16 34M29 13L33 20 28 24 34 29 29 34"/>
+   <path fill="currentColor" d="M6 32L31 19 26 30Z"/><path d="M9 23L19 19M16 39L22 35M37 20l6-4m-4 14 5 3"/>`,
+  fx:`<path fill="#9ceaff" fill-opacity=".3" d="M213 181Q291 147 355 141L310 163Z"/>
+   <path fill="#f1ffff" d="M230 177L367 139 348 151 260 179Z"/>
+   <path fill="#6bd0f2" fill-opacity=".25" stroke="#b8f8ff" d="M362 112L378 104 404 126 406 163 394 175 381 153 386 143 369 133 372 126Z M368 150L377 161 386 181 359 185 339 168Z"/>
+   <path fill="#d2fbff" d="M411 116l13-11-4 16zm5 29 20 3-16 8zm-15 39 10 10-17-3zM343 110l-13-13 19 6z"/>`
+ },
+ 'Tàng Phong':{
+  motif:'hidden-edge',
+  icon:`<path d="M24 6Q33 12 40 13V23Q39 34 24 42 9 34 8 23V13Q15 12 24 6Z" fill="currentColor" fill-opacity=".12"/>
+   <path d="M15 33L32 15m-12 8 6 6M14 17q8-3 13 0m-13 4 8-1m5 13 6-7 1-8-6 4"/>`,
+  fx:`<path fill="#438ba9" fill-opacity=".26" stroke="#aeedff" d="M105 87Q123 106 149 108Q148 155 105 185Q62 155 61 108Q86 106 105 87Z"/>
+   <path fill="none" stroke="#e7fcff" d="M73 120Q107 114 136 102M80 141Q175 121 250 153Q303 174 344 155M137 148Q181 143 214 150"/>
+   <path fill="#e7fcff" d="M83 156L127 113 140 107 134 121 95 162Z"/>
+   <path fill="none" stroke="#fbe39c" d="M79 161l10-10m-3-1 13 13"/>`
+ },
+ 'Hồi Lan':{
+  motif:'returning-wave',
+  icon:`<path d="M8 30C11 40 31 42 39 28C45 17 35 10 27 14C20 17 22 27 30 26C26 23 28 19 32 20C40 25 28 36 17 33Z" fill="currentColor" fill-opacity=".24"/>
+   <path d="M8 23C10 14 19 8 28 9M6 33l3-3 4 1m26 2 3 3m-13 4 4 2"/>`,
+  fx:`<path fill="#6ee1fb" fill-opacity=".35" stroke="#b8f7ff" d="M313 188C331 212 391 209 416 174C437 144 423 110 391 109C366 108 363 133 379 141C375 126 393 123 400 133C420 162 360 196 313 188Z"/>
+   <path fill="#d2faff" d="M316 180C286 155 318 112 351 111C333 120 316 142 320 157Q323 170 344 164Q334 184 316 180Z"/>
+   <path fill="none" stroke="#f3ffff" d="M330 189Q385 191 406 153M300 169Q299 156 304 147M421 122l6 6m-15 63 8-7"/>`
+ },
+ 'Vạn Kiếm Quy Khư':{
+  motif:'sword-rain',
+  icon:`<path d="M8 13L16 18 24 35 11 22ZM40 13L37 22 24 35 32 18ZM24 6L28 13 24 32 20 13Z" fill="currentColor" fill-opacity=".45"/>
+   <path d="M6 33L14 39 24 37 34 39 42 33M19 42h10"/>`,
+  fx:`<path fill="#081626" stroke="#8ce8ff" d="M297 203L334 197 356 200 378 193 396 200 438 198 405 212 380 210 360 217 334 208Z"/>
+   <g fill="#d3faff" stroke="#8ae6ff">
+    <path d="M293 82L307 94 348 172 337 166 296 103Z M333 61L345 79 367 178 358 167 333 86Z M380 52L389 74 378 185 370 175 373 74Z M423 72L425 96 392 177 389 166 414 86Z M450 103L447 123 403 175 403 163 441 110Z"/>
+   </g><path fill="none" stroke="#ffe6a4" d="M291 111l18-9m18-7 24-7m16-4 25 2m15 12 21 8m3 23 17 13"/>`
+ },
+ 'Dẫn Xuân':{
+  motif:'sprout',
+  icon:`<path d="M24 37V23M24 29Q10 30 9 16Q22 16 24 29ZM24 24Q25 11 39 10Q39 23 24 24Z" fill="currentColor" fill-opacity=".2"/>
+   <path d="M12 38Q24 32 36 38M17 41h14M8 9v6m-3-3h6"/>`,
+  fx:`<path fill="none" stroke="#b0ffc5" d="M65 212Q105 196 146 212M99 208Q68 154 121 118M117 207Q152 169 128 148"/>
+   <path fill="#73dc96" stroke="#ddffd2" d="M97 179Q66 176 59 145Q86 148 97 179ZM101 149Q105 119 144 116Q130 148 101 149ZM127 185Q139 163 167 168Q151 192 127 185Z"/>
+   <path fill="#fff3a9" d="M75 121l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM153 100l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>`
+ },
+ 'Thanh Chướng':{
+  motif:'canopy',
+  icon:`<path d="M5 24Q24 5 43 24L35 33 24 40 13 33Z" fill="currentColor" fill-opacity=".17"/>
+   <path d="M5 24Q14 17 24 27Q34 17 43 24M24 27v13m0-29Q26 7 32 6q-1 7-8 8"/>
+   <path d="M15 29v6m-3-3h6m15-5v6m-3-3h6"/>`,
+  fx:`<path fill="#4ca88e" fill-opacity=".25" stroke="#bcffe4" d="M42 202Q43 106 110 103Q174 107 178 202L158 215H64Z"/>
+   <path fill="none" stroke="#dcffd3" d="M47 175Q76 150 110 172Q144 150 175 175M110 172V110M52 204Q110 216 167 204"/>
+   <path fill="#78efac" stroke="#d9ffbf" d="M110 105Q103 87 84 87Q88 107 110 105Q113 83 137 79Q134 101 110 105Z"/>
+   <path fill="#ffed9b" d="M62 157h5v8h8v5h-8v8h-5v-8h-8v-5h8zM150 133h4v6h6v4h-6v6h-4v-6h-6v-4h6z"/>`
+ },
+ 'Tục Mạch':{
+  motif:'pulse',
+  icon:`<path d="M24 42C18 37 7 31 7 19C7 10 17 7 24 15C31 7 41 10 41 19C41 31 30 37 24 42Z" fill="currentColor" fill-opacity=".13"/>
+   <path d="M5 25h10l4-7 6 13 4-8 4 2h10"/>`,
+  fx:`<path fill="none" stroke="#88ebae" stroke-opacity=".62" d="M43 164C44 132 75 129 103 149C128 127 159 133 163 157C170 180 141 199 103 219C67 200 44 185 43 164Z"/>
+   <path fill="none" stroke="#76dfae" stroke-width="8" stroke-opacity=".42" d="M39 177H71L86 154 105 192 123 143 138 175H175"/>
+   <path fill="none" stroke="#efffe2" d="M39 177H71L86 154 105 192 123 143 138 175H175"/>
+   <circle cx="39" cy="177" r="4" fill="#dbffcc"/><circle cx="175" cy="175" r="4" fill="#dbffcc"/>`
+ },
+ 'Cửu Chuyển Hoàn Sinh':{
+  motif:'ninefold',
+  icon:`<circle cx="24" cy="24" r="16" stroke-dasharray="6 3"/>
+   ${Array.from({length:9},(_,i)=>`<path transform="rotate(${i*40} 24 24)" d="M24 5l2 3-2 3-2-3Z" fill="currentColor"/>`).join('')}
+   <path fill="currentColor" fill-opacity=".23" d="M24 13Q36 25 24 34Q12 25 24 13Z"/><path d="M24 20v8m-4-4h8"/>`,
+  fx:`<ellipse cx="104" cy="159" rx="67" ry="72" fill="#4eb48e" fill-opacity=".18" stroke="#9ef3be" stroke-dasharray="23 11"/>
+   <g transform="translate(104 159)">
+    ${Array.from({length:9},(_,i)=>`<path transform="rotate(${i*40})" d="M0 -45Q-16 -56 0 -67Q13 -56 0 -45Z" fill="#9cf8b7" stroke="#fff1af"/>`).join('')}
+    <path fill="#e2ffc5" d="M-4 -22h8v13h13v8H4v13h-8V-1h-13v-8h13z"/>
+   </g><path fill="none" stroke="#e0ffe1" d="M48 194Q103 224 160 194M39 146Q103 113 168 146"/>`
+ },
+ 'Trấn Sơn':{
+  motif:'mountain',
+  icon:`<path fill="currentColor" fill-opacity=".21" d="M5 36L15 19 20 24 27 11 43 36Z"/>
+   <path d="M20 24L26 21 30 25 33 22M9 40h30M25 7h4m-2-2v4M6 29v-7m36 7v-7"/>`,
+  fx:`<path fill="#544678" fill-opacity=".58" stroke="#eed0ff" d="M34 205L64 152 80 165 105 115 134 159 147 148 177 204 151 223 62 222Z"/>
+   <path fill="none" stroke="#ffdf9e" d="M71 182L105 142 127 172M43 211Q105 227 165 211M28 218Q106 247 183 218"/>
+   <path fill="#ffe2ab" d="M48 177L43 165l-8 11 3 10zM158 169l8-15 7 15-7 6zM182 199l12-5-3 9zM27 202l-9-3 1 8z"/>`
+ },
+ 'Dịch Vị':{
+  motif:'paired-seals',
+  icon:`<path fill="currentColor" fill-opacity=".18" d="M15 7L23 15 15 23 7 15ZM33 25L41 33 33 41 25 33Z"/>
+   <path d="M27 11Q37 11 39 20l-5-2m5 2 3-5M21 37Q11 37 9 28l5 2m-5-2-3 5"/>`,
+  fx:`<path fill="#67519c" fill-opacity=".22" stroke="#ead1ff" d="M98 135l48 56-48 36-48-36zM359 107l40 42-40 42-40-42z"/>
+   <path fill="none" stroke="#ffde94" d="M98 160l27 31-27 19-27-19zM359 126l22 23-22 23-22-23zM143 174Q226 110 317 133l-10-13m10 13-16 3M322 172Q238 217 152 205l11 11m-11-11 15-5"/>`
+ },
+ 'Chiếu Ảnh':{
+  motif:'mirror',
+  icon:`<path d="M28 6L42 24 28 42 15 24Z" fill="currentColor" fill-opacity=".2"/>
+   <path d="M28 13L36 24 28 35 21 24ZM6 14L15 17M5 24h7m-6 10 9-3"/><path d="M28 17v14"/>`,
+  fx:`<path fill="#9b80da" fill-opacity=".35" stroke="#efdaff" d="M136 90L176 145 136 203 96 145ZM136 104L165 145 136 188 107 145Z" fill-rule="evenodd"/>
+   <path fill="#dec4ff" fill-opacity=".28" d="M137 144L324 118 379 139 176 153Z"/>
+   <path fill="none" stroke="#fff0c5" d="M108 169l52-47M119 176l18-16m23-16 186-18m-170 25 148-6"/>
+   <path fill="#f1d4ff" d="M357 104l4 14 15 5-15 4-4 15-5-15-14-4 14-5zM383 146l2 8 8 3-8 3-2 8-3-8-8-3 8-3z"/>`
+ },
+ 'Tinh La Hộ Giới':{
+  motif:'star-dome',
+  icon:`<path fill="currentColor" fill-opacity=".17" d="M6 33L11 18 24 9 37 18 42 33 24 40Z"/>
+   <path d="M6 33l18-9 18 9M11 18l13 6 13-6M24 9v31"/>
+   <g fill="currentColor"><circle cx="24" cy="9" r="2"/><circle cx="11" cy="18" r="1.7"/><circle cx="37" cy="18" r="1.7"/><circle cx="24" cy="24" r="2.4"/><circle cx="6" cy="33" r="1.6"/><circle cx="42" cy="33" r="1.6"/></g>`,
+  fx:`<path fill="#9074c5" fill-opacity=".22" stroke="#f1d8ff" d="M26 192L47 127 104 85 163 123 189 192 145 215 70 215Z"/>
+   <path fill="none" stroke="#e4c2ff" d="M26 192L82 167 47 127 133 147 104 85 82 167 163 123 133 147 189 192 82 167 145 215 133 147 70 215Z"/>
+   <g fill="#ffedba"><circle cx="26" cy="192" r="4"/><circle cx="47" cy="127" r="5"/><circle cx="104" cy="85" r="6"/><circle cx="163" cy="123" r="5"/><circle cx="189" cy="192" r="4"/><circle cx="82" cy="167" r="5"/><circle cx="133" cy="147" r="5"/></g>`
+ }
+};
+// Inner SVG markup for the arena's .a28-bookFx group.
+function flourish(book){
+ if(typeof book!=='string'||!Object.hasOwn(bookArt,book))return '';
+ const {motif,fx}=bookArt[book];
+ return `<g data-motif="${motif}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${fx}</g>`
+}
 const titles=['Thanh Vân Kiếm Phái','Xuân Linh Cốc','Tinh La Các'];
 const own=(o,k)=>Object.hasOwn(o,k);
 const plain=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -206,16 +321,24 @@ function detail(t,compact=false){
  const [power,heal,guard,cost,delay]=skills[library.indexOf(t)];
  return 'Công ×'+power+(heal?' · Hồi '+heal+'% máu':'')+(guard?' · Khiên '+guard+'% máu':'')+(compact?'':' · '+cost+' linh tức')+' · Hồi chiêu '+delay+' lượt'
 }
+function bookLabel(t,compact=false){
+ const {motif,icon}=bookArt[t];
+ const school=keys[Math.floor(library.indexOf(t)/4)];
+ return `<svg class="smBookIcon" data-school="${school}" data-motif="${motif}" viewBox="0 0 48 48" aria-hidden="true" focusable="false"
+   fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>
+   <span class="smBookText"><b>${t}</b><small>${detail(t,compact)}</small></span>`
+}
 function available(b,t){
  if(!s.sonMon?.books.includes(t))return false;
  return (b.sonArt?.ready[t]||0)<=Clash.state(b).hero&&Spirit26.energy()>=skills[library.indexOf(t)][3]
 }
-function technique(b,atk,m,normal){
+function technique(b,atk,m,normal,visual){
  const a=b.sonArt,t=a?.next;if(!t)return normal;
  a.next=null;if(!available(b,t))return normal;
  const result=cast(s.sonMon,t,{hp:s.hp,maxHp:s.max,attack:Math.max(1,Math.floor(atk)),qi:Spirit26.energy(),turn:Clash.state(b).hero,enemyHp:b.hp,shield:a.shield,ready:a.ready});
  if(!Spirit26.spend(skills[library.indexOf(t)][3]))return normal;
  s.hp=result.hp;a.ready=result.ready;a.shield=result.shield;
+ if(visual){visual.lineage=result.lineage;visual.book=t}
  m.sonMove=t+(a.shield?' · Khiên '+a.shield:'');
  return Math.round(Math.max(1,Math.floor(atk))*skills[library.indexOf(t)][0])
 }
@@ -224,8 +347,8 @@ function artSheet(x,b){
  const rows=x.books.map((t,j)=>{
    const idx=library.indexOf(t),cost=skills[idx][3],turns=(b.sonArt?.ready[t]||0)-Clash.state(b).hero;
    const state=turns>0?'Còn '+turns+' lượt':cost>cap?'Cần nâng giới hạn linh tức lên '+cost:cost>qi?'Thiếu '+(cost-qi)+' linh tức':b.sonArt?.next===t?'Đã chọn':'';
-   const label=sealMark(Math.floor(idx/4))+'<span class="smArtName"><b>'+t+'</b><small>'+detail(t,true)+'</small></span>'+
-     '<span class="smCost">'+cost+' linh tức</span>'+(state?'<span class="smState">'+state+'</span>':'');
+   const label=bookLabel(t,true)+'<span class="smArtMeta"><span class="smCost">'+cost+' linh tức</span>'+
+     (state?'<span class="smState">'+state+'</span>':'')+'</span>';
    return btn('smCast:'+j,label,'','smArt'+(b.sonArt?.next===t?' smQueued':''),!available(b,t))
  }).join('');
  return '<div class="modalHead spread"><h2>Truyền thừa</h2>'+ib('close','close','Đóng')+'</div><section class="sm37 smArts">'+
@@ -307,7 +430,7 @@ function enlist(){
  const v=view(),hall=keys[v.focus],school=titles[v.focus];
  const options=keys.map((k,j)=>control(sealMark(j)+'<b>'+branches[k][0]+'</b><small>'+traits[j]+'</small>',()=>selectBranch(j),false,'smBranch'+(v.focus===j?' smSelected':''))).join('');
  return banner('Chọn truyền thừa','Sơn môn')+'<div class="smBranches" role="group" aria-label="Truyền thừa">'+options+'</div>'+
-  '<div class="smPath" aria-live="polite">'+branches[hall].slice(1).map((t,j)=>'<span>'+(j?icon('next'):icon('book'))+t+'</span>').join('')+'</div>'+
+  '<ul class="smBookList smPath" role="list" aria-live="polite">'+branches[hall].slice(1).map(t=>'<li class="smBookCard">'+bookLabel(t)+'</li>').join('')+'</ul>'+
   '<div class="smGrid smRoutes"><article><h3>Nhập môn</h3><p>Từ Ngoại môn tu đến Trưởng lão. Tích đủ 6 vật tư để lập phái riêng.</p><p class="smStarter">'+icon('book')+' Học '+branches[hall][1]+' ngay khi bái sư</p>'+
   control('Gia nhập '+school,ask=>ask('Gia nhập '+school+'?', 'Học '+branches[hall][1]+'. Đến Trưởng lão, cần 6 vật tư để lập phái riêng.','Bái sư',()=>commit({type:'join',hall,name:school},'Bái sư · '+branches[hall][1])),false,'primary')+
   '</article><article><h3>Khai tông lập phái</h3>'+field('Tên môn phái','Thanh Vân Môn')+control('Tự lập phái',ask=>{
@@ -335,7 +458,8 @@ function manage(x){
       },!can,'primary');
    const progress=n<3?'<div class="smProgress">'+meter('Cống hiến',x.standing,[4,10,18][n])+meter('Lòng tin',x.trust,n+1)+'</div>'+'<p>Mỗi năm làm nhiệm vụ được 1 cống hiến.</p>':
      meter('Vật tư',x.stock,6)+'<p>'+(x.orders.length?'Hoàn thành nhiệm vụ trước khi tách phái.':x.stock<6?'Mỗi lần mở vườn nhận 3 vật tư.':'Đã đủ điều kiện tách phái.')+'</p>';
-   return '<div class="smGrid smMember"><article><h3>'+(n<3?'Tiến tới '+ranks[n+1]:'Tách phái')+'</h3>'+progress+rise+'</article><article><h3>Nhiệm vụ bản môn</h3>'+jobs(x)+'</article></div>'
+   const lesson=n<3?'<div class="smBookCard smNextBook">'+bookLabel(branches[x.lineage][n+2])+'</div>':'';
+   return '<div class="smGrid smMember"><article><h3>'+(n<3?'Tiến tới '+ranks[n+1]:'Tách phái')+'</h3>'+progress+lesson+rise+'</article><article><h3>Nhiệm vụ bản môn</h3>'+jobs(x)+'</article></div>'
  }
  const cap=2+Math.floor(x.rep/5);
  return '<div class="smGrid"><article><h3>Đệ tử · '+x.pupils.length+'/'+cap+'</h3><p>Mỗi 5 uy danh thêm một chỗ. Cử đệ tử đi làm việc để mở phân đường.</p>'+field('Tên đệ tử','Thanh Tùng')+control('Thu nhận',()=>{
@@ -345,8 +469,10 @@ function manage(x){
 function books(x){
  return (x.path==='founder'?'<div class="smGrid">'+keys.map(hall=>{
   const n=x.halls[hall]||0,l=n+1;
-  return '<article><h3>'+branches[hall][0]+' · '+n+'/4</h3>'+(n===4?'<p>Đã viên mãn</p>':'<p>Cần '+(l*2)+' uy danh · '+(l-1)+' lòng tin</p>'+control((n?'Nâng cấp':'Xây')+' · '+(l*2)+' vật tư',()=>commit({type:'build',hall},branches[hall][0]+' cấp '+l),x.rep<l*2||x.trust<l-1||x.stock<l*2,'primary'))+'</article>'
- }).join('')+'</div>':'')+'<h3>Công pháp đã học · '+x.books.length+'/12</h3><p>Khi giao đấu, mở Truyền thừa và chọn chiêu cho lượt kế tiếp. Chiêu dùng linh tức của nhân vật.</p><div class="smGrid">'+x.books.map(t=>'<article><b>'+t+'</b><small>'+detail(t)+'</small></article>').join('')+'</div>'
+  return '<article><h3>'+branches[hall][0]+' · '+n+'/4</h3>'+(n===4?'<p>Đã viên mãn</p>':'<p>Cần '+(l*2)+' uy danh · '+(l-1)+' lòng tin</p>'+
+    '<div class="smBookCard smNextBook">'+bookLabel(branches[hall][l])+'</div>'+
+    control((n?'Nâng cấp':'Xây')+' · '+(l*2)+' vật tư',()=>commit({type:'build',hall},branches[hall][0]+' cấp '+l),x.rep<l*2||x.trust<l-1||x.stock<l*2,'primary'))+'</article>'
+ }).join('')+'</div>':'')+'<h3>Công pháp đã học · '+x.books.length+'/12</h3><p>Khi giao đấu, mở Truyền thừa và chọn chiêu cho lượt kế tiếp. Chiêu dùng linh tức của nhân vật.</p><ul class="smBookList" role="list">'+x.books.map(t=>'<li class="smBookCard">'+bookLabel(t)+'</li>').join('')+'</ul>'
 }
 function bonds(x){
  const v=view(),id=people[v.focus],a=x.bonds[id],e=encounters[id],locked=!!x.partner||s.fate?.active?.step===4;
@@ -390,5 +516,5 @@ function shortcut(heart=false){
  const label=heart?(x.partner?'Hẹn ước · '+encounters[x.partner][0]:'Gặp gỡ tại Sơn môn'):'Truyền thừa · '+x.books.length+' công pháp';
  return '<div class="smEntry">'+btn('smVisit','<b>'+esc(x.name)+'</b><span>'+label+' ›</span>','','smGate')+'</div>'
 }
-return {valid,annual,panel,onAction,fight,technique,shortcut}
+return {valid,annual,panel,onAction,fight,technique,shortcut,flourish}
 })();

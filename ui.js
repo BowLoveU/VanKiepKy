@@ -175,6 +175,7 @@ function play(){if(wMode())return wScreen();if(seaMode())return oceanPlay();
  return `<div class="shell">${header('Kiếp thứ '+(meta.lives+Number(alive()))+'　·　Căn cứ '+lands[s.land][0],true)}<div class="grid">${side()}${scene()}<aside class="sheet diary"><div class="spread"><h3>Nhật ký tu hành</h3>${ib('log','book','Đọc toàn bộ nhật ký')}</div>${logs()}<div class="goal"><b>${!alive()?'Kiếp này đã khép':s.battle?'Thiên cơ':'Lời nhắc'}</b>${!alive()?'Vào Luân hồi các để dùng ký ức.':s.battle?'Thủ thế trước đòn mạnh, dùng tuyệt kỹ khi đủ khí.':s.hp<=breakCost()&&s.xp>=Stage27.need()?'Hồi máu trước khi đột phá.':s.xp>=Stage27.need()?'Đã đủ tu vi. Hãy đột phá khi còn đủ máu.':'Cổng mở năm 39 tuổi. Tìm mảnh chuông, kết giao và tăng cảnh giới.'}</div></aside></div></div>`
 }
 function render(){
+ if(mode==='dawn'){document.body.className='dawn';Dawn.paint();return}
  const old=app.querySelector('.duelNotes'),top=old?.scrollTop||0;
  const follow=!old||old.scrollHeight-old.clientHeight-top<18;
  if(s)Life.init();document.body.className=mode;app.innerHTML=mode==='home'?home():mode==='setup'?Birth.setup():Desk.html();
@@ -245,6 +246,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <p>Trong Nhân vật, bấm ô vuông và cuộn danh sách bên trái để chọn đồ. Màu xanh chỉ phần tăng, màu đỏ chỉ phần giảm, tên gạch ngang là kỹ năng sẽ mất. Vào Xưởng chế tác để làm đồ. Linh thú nở từ trứng. Túi đồ có 30 ô. Mua nhẫn ở Phường thị để mở rộng. Phi chu đi một năm mỗi chặng, bộ hành gấp đôi, truyền tống mất nửa thời gian làm tròn xuống. Phường thị nhập hàng theo lịch riêng từng nơi sau 1–3 năm. Mỗi năm có thể bán hai lô.</p>
  <h3>Giao đấu tự động</h3><p>Đặt chiến thuật, tốc độ và ngưỡng dùng đan ở Nhân vật → Tự động chiến đấu hoặc trong trận. Khi máu thấp hơn ngưỡng, nhân vật uống một viên thay cho ra chiêu nếu còn đan. Mở Cài đặt sẽ tạm dừng trận. Vào Tu hành → Diễn võ để thử chiến thuật. Diễn võ và trận tái đấu trong Thư dưới gốc mai là tỷ thí, thua vẫn tiếp tục sống. Các trận khác có thể mất mạng.</p>
  <h3>Tin báo</h3><p>Chấm đỏ chỉ việc có thể làm ở từng mục. Rê chuột lên tab để xem lý do. Gieo xong, kết quả sẽ chờ ngươi bấm Xác nhận hoặc bấm bất kỳ đâu.</p><h3>Kết quả hành động</h3><p>Bấm vào tổng tu vi hoặc kinh nghiệm để xem từng khoản. Chọn Xác nhận để tiếp tục tại mục vừa thao tác. Một biến cố bắt buộc có thể đưa ngươi vào trang truyện.</p>
+ <p><b>Đan hồi máu</b> · Ngọc Tủy Đan hồi 30% sinh lực tối đa, Huyết Phách Đan hồi 50%. Vào Phường thị → Đan dược để mua, rồi dùng trong Túi đồ. Trong trận, mở Cài đặt để chọn loại đan và ngưỡng tự uống. Mỗi lần uống tốn một lượt. Đổi loại đan vẫn phải chờ đủ hai lượt của ngươi. Đột phá đại cảnh giới thành công sẽ hồi đầy sinh lực theo mức tối đa mới.</p>
  <p>Nguyên Thọ Đan kéo dài thọ nguyên thêm 10 năm. Có thể mua ở Phường thị hoặc đổi tại Tông môn với 240 cống hiến hay công trạng. Mở Túi đồ ngoài trận để dùng. Nếu còn chưa đầy 10 năm trước khi chạm trần 1.999 tuổi, ngươi vẫn giữ được viên đan.</p>
  <p>Khi công pháp phát huy tác dụng, ấn của bộ đó sáng lên giữa hai đấu thủ. Xích Diệm Trảm có 50% cơ hội gây Cháy khi đánh trúng. Hai đòn trúng kế tiếp mỗi đòn gây thêm 8 sát thương. Cháy được làm mới khi kích hoạt lại.</p>
  <h3>Thiên hạ đồ và tông môn</h3><p>Mở Du ngoạn → Địa đồ. Chấm son đánh dấu nơi đang đứng, phong thư chỉ nơi giao nhiệm vụ. Rê chuột để xem đường, bấm vào địa danh để chọn cách đi. Mở Thế lực để xem các phái đóng ở mỗi miền. Mở Chuyện để xem loại sự kiện, phần thưởng và lịch sáu năm tới. Tại Du ngoạn, khung dưới các lối đi cho biết sự kiện đang diễn ra và kỳ tiếp theo ở nơi ngươi đứng. Bấm Tham gia để xem lựa chọn trước khi dành một năm cho sự kiện. Thưởng tăng theo cảnh giới. Tu vi vượt mức có thể nhận từ sự kiện được quy đổi thành linh thạch. Biến thiên ghi lại những việc vừa xảy ra.</p>
@@ -257,6 +259,8 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <p>Đột phá đại cảnh giới sẽ mở thêm chức năng, giữ nguyên kho, dân cư và lịch độ kiếp. Các mốc tiến hóa tính theo đại cảnh giới.</p>
  <ul>${[3,4,5,6].map(l=>'<li><b>Bậc '+(l+1)+'/7</b> · '+InnerWorld.unlock(l)+'.</li>').join('')}</ul>
  <p>Linh thú ăn trước dân làng. Nếu thiếu linh mễ, chuyển sang trồng lúa hoặc cho thôn nghỉ. Đạo lữ có từ 40 tin cậy giúp tiết kiệm 1 linh mễ mỗi năm. Thương đoàn có thể tiếp tế thẳng vào kho tông môn. Nguyện lực dùng để giữ trận, vận chuyển pháp tắc và kết trận Tam tài.</p>
+ <p><b>Sau Tinh vân</b> · Mở Phúc địa → Tinh tú ở bậc 7/7. Thắp ba sao rồi kết trận Tam tài. Khi trận còn hiệu lực, dùng 6 tinh sa, 36 vật tư và 12 linh tủy để mở Tinh hà. Từ đây, mỗi chuyến thương đoàn về đem theo 2 tinh sa.</p>
+ <p>Để mở <b>Vũ trụ</b>, hãy lập đủ ba thôn và đón thương đoàn từ hai tuyến khác nhau kể từ khi có Tinh hà. Cần thêm 12 tinh sa, 24 nguyện lực, 72 vật tư và 24 linh tủy. Có thể dùng hai pháp tắc khác nhau cùng lúc, mỗi pháp tắc có thời hạn riêng. Phúc địa vẫn ở cấp 9.</p>
  <p>Từ khi khai mở, cứ 10 năm có tai kiếp, mỗi 50 năm thay bằng thiên kiếp. Dựng tối đa ba tầng hộ trận để bảo vệ kho. Thất bại có thể tu sửa ngay hoặc chờ động thiên tự hồi phục.</p>
  <h3>Tình duyên trong Tu tiên tự do</h3><p>Từ 18 tuổi, mỗi năm có cơ hội gặp người hữu duyên. Khí vận, lòng tin và quà tặng giúp tăng cơ hội thành công. Một lựa chọn mạo hiểm thất bại hoặc ba lần thất bại liên tiếp sẽ khép hẳn mối duyên đó. Sau hai năm, có thể gặp một người khác. Đạo lữ có thể giúp ngươi giải quyết ủy thác.</p>
  <h3>Giữ tiến trình</h3><p>Trò chơi tự lưu. Bấm biểu tượng đĩa để lưu ba mốc hoặc xuất tệp JSON. Có thể nhập bản lưu JSON từ 2.0. Dùng các phím 1–9 trong danh sách phương án, Esc để đóng cửa sổ phụ.</p>
@@ -286,6 +290,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
 }
 function begin(){randomDraft();draft.origin=0;draft.talents=[];draft.path=0;draft.campaign=1;draft.race=0;draft.carry=-1;draft.job=0;draft.diff=1;step=-1;mode='setup'}
 function go(a){
+ if(mode==='dawn'){Dawn.go(a);return}
  if(gamePrompt.open||el('haloAward')?.open||el('termCard').open)return;
  if(a==='settings'){pop(a);return}
  if(dlg.open&&modal==='settings'&&a==='close'){dlg.close();return}
@@ -337,7 +342,7 @@ function go(a){
  if(!step)draft.name=draft.name.trim()||pick(names);
  if(step<2||(step===2&&draft.campaign)){step++;tab=step===1?-1:0}
  else{
-   const enter=()=>{start(draft);mode='play';chime(1);save();render()};
+   const enter=()=>{start(draft);mode='play';chime(1);save();Dawn.enter()};
    if(alive())askGame('Bắt đầu kiếp mới?','Nhập thế sẽ thay lượt đang chơi của '+s.name+' ('+s.age+' tuổi) trong bản tự lưu. Ký ức và các ô lưu thủ công vẫn được giữ.','Nhập thế',enter);
    else enter();
    return

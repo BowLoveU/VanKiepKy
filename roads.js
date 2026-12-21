@@ -38,7 +38,7 @@ const Free=(()=>{
    return !r.w&&!r.sea&&z&&sane(r.job,6)&&sane(r.diff,3)&&sane(r.ore,1e5)&&sane(r.herb,1e5)&&r.event===null&&sane(z.site,sites.length)&&sites[z.site][1]===r.land&&
     (z.half===null||sane(z.half,sites.length)&&distance(z.site,z.half)===1)&&Array.isArray(z.marks)&&z.marks.every(i=>sane(i,sites.length))&&new Set(z.marks).size===z.marks.length;
  }
- const jobs=()=>['Hộ tống thêm 14 linh thạch, bán nguyên liệu được giá hơn.','Mỗi lần thu hái thêm 2 sen và 1 linh đan.','Mỗi lần thu hái thêm 3 quặng.','Thêm 5 công lực ban đầu. Thắng thú giữ vùng nhận 2 sen và 2 quặng.','Hồi thêm 4 sinh lực mỗi năm, ghi địa chí nhận thêm 14 linh thạch.','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm), đột phá hồi 12 máu sau hao tổn.'].map((text,i)=>[professions[i][0],text]);
+ const jobs=()=>['Hộ tống thêm 14 linh thạch, bán nguyên liệu được giá hơn.','Mỗi lần thu hái thêm 2 sen và 1 linh đan.','Mỗi lần thu hái thêm 3 quặng.','Thêm 5 công lực ban đầu. Thắng thú giữ vùng nhận 2 sen và 2 quặng.','Hồi thêm 4 sinh lực mỗi năm, ghi địa chí nhận thêm 14 linh thạch.','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm).'].map((text,i)=>[professions[i][0],text]);
  const bonus=a=>['Hộ tống thêm 8 linh thạch','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm)','Thắng thú thêm '+xpGain(12)+' tu vi','Thắng thú thêm '+xpGain(24)+' tu vi'][a];
  const count=()=>s.free.marks.length;
  const stamped=i=>s.free.marks.includes(i);

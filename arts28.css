@@ -34,22 +34,10 @@
   background:radial-gradient(ellipse at 50% 49%,currentColor,transparent 69%);
 }
 .desk.d-manual .paper .seal28 h3 {color:#ffedc8;font-size:calc(clamp(18px,3cqw,23px) * var(--text-scale)); margin:0; text-align:center}
-.sigil28 {margin:auto;width:min(74%,145px);position:relative}
-.sigil28 svg {display:block;width:100%;height:auto;filter:drop-shadow(0 0 10px currentColor)}
-.sigil28 i {
-  position:absolute; top:70%; left:-10%; width:4px; height:4px; border-radius:50%;
-  background:currentColor; box-shadow:0 0 7px 1px; animation:drift28 4.5s ease-in-out infinite;
+.daoCover>.daoBook{
+  margin:auto;width:min(66%,124px);height:auto;aspect-ratio:112/134;
+  filter:drop-shadow(3px 6px 6px #080b0b);
 }
-.sigil28 i:nth-of-type(2) {top:31%;left:1%;animation-delay:-1.3s}
-.sigil28 i:nth-of-type(3) {top:84%;left:94%;animation-delay:-2.2s}
-.sigil28 i:nth-of-type(4) {top:34%;left:112%;animation-delay:-3.7s}
-.sigil28 i:nth-of-type(5) {top:99%;left:21%;animation-delay:-.6s}
-@keyframes drift28 {
-  0%,100% {opacity:0;transform:translateY(12px)}
-  45% {opacity:.85}
-  99% {opacity:0;transform:translate(5px,-28px)}
-}
-@media(prefers-reduced-motion:reduce){.sigil28 i{animation:none;opacity:.55}}
 .rank28 {display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap}
 .rank28 b {font:700 0.9375rem/1.4 var(--serif)}
 .facts28,.study28 {display:grid; align-content:center; gap:8px; padding:13px 16px; background:#1b1d1b; min-width:0}
@@ -72,10 +60,75 @@
   .folio28 {grid-template-columns:minmax(0,1fr);gap:7px}
   .seal28 {grid-template-columns:32% minmax(0,1fr);grid-template-rows:auto auto;padding:12px;gap:4px 12px}
   .desk.d-manual .paper .seal28 h3 {text-align:left;align-self:end}
-  .sigil28 {grid-area:1/1/3/2;width:min(95%,95px)}
+  .daoCover>.daoBook {grid-area:1/1/3/2;width:min(90%,82px)}
   .rank28 {align-self:start;justify-content:start;gap:4px 12px}
   .facts28,.study28 {padding:10px;gap:6px}
   .durations28 b {width:100%}
   .desk.d-manual .paper .durations28 button {padding-inline:4px; min-height:48px}
   .desk.d-manual .paper .upgradeLine button {white-space:normal}
+}
+
+/* Dao.flourish() inherits the seal's ink and lifetime from its arena group. */
+.daoFlourish{
+  pointer-events:none;transform-origin:0 0;
+  animation:var(--dao-flourish) var(--seal-time,700ms) ease-out both;
+}
+.daoFlourish-cut{--dao-flourish:dao-cut}
+.daoFlourish-chime{--dao-flourish:dao-chime}
+.daoFlourish-bloom{--dao-flourish:dao-bloom}
+.daoFlourish-flash{--dao-flourish:dao-flash}
+.daoFlourish-tide{--dao-flourish:dao-tide}
+.daoFlourish-orbit{--dao-flourish:dao-orbit}
+.daoFlourish-mist{--dao-flourish:dao-mist}
+.daoFlourish-ward{--dao-flourish:dao-ward}
+@keyframes dao-cut{
+  0%{opacity:0;stroke-dasharray:1;stroke-dashoffset:1}
+  21%{opacity:1;stroke-dasharray:1;stroke-dashoffset:0}
+  72%{opacity:.68;stroke-dasharray:1;stroke-dashoffset:0}
+  100%{opacity:0;stroke-dasharray:1;stroke-dashoffset:-.65}
+}
+@keyframes dao-chime{
+  0%{opacity:0;transform:scale(.67)}
+  24%{opacity:.9;transform:scale(1)}
+  42%{opacity:.3;transform:scale(.87)}
+  63%{opacity:.76;transform:scale(.98)}
+  100%{opacity:0;transform:scale(1)}
+}
+@keyframes dao-bloom{
+  0%{opacity:0;transform:scale(.4) rotate(-16deg)}
+  50%{opacity:1;transform:scale(.95) rotate(0)}
+  78%{opacity:.78}
+  100%{opacity:0;transform:scale(1)}
+}
+@keyframes dao-flash{
+  0%,13%,37%{opacity:0}
+  14%,48%{opacity:1}
+  27%{opacity:.89}
+  100%{opacity:0}
+}
+@keyframes dao-tide{
+  0%{opacity:0;transform:scale(.78,.52)}
+  36%{opacity:.95;transform:scale(1,.88)}
+  66%{opacity:.74;transform:scale(.88,1)}
+  100%{opacity:0;transform:scale(1,.82)}
+}
+@keyframes dao-orbit{
+  0%{opacity:0;transform:rotate(-45deg) scale(.86)}
+  32%{opacity:.94}
+  73%{opacity:.74}
+  100%{opacity:0;transform:rotate(28deg) scale(1)}
+}
+@keyframes dao-mist{
+  0%{opacity:0;transform:translateY(6px) scale(.9)}
+  46%{opacity:.82;transform:translateY(0) scale(.98)}
+  100%{opacity:0;transform:translateY(-6px) scale(.92)}
+}
+@keyframes dao-ward{
+  0%{opacity:0;transform:scale(.9)}
+  17%{opacity:1;transform:scale(1)}
+  66%{opacity:.9;transform:scale(1)}
+  100%{opacity:0;transform:scale(.94)}
+}
+@media(prefers-reduced-motion:reduce){
+  .daoFlourish{animation:none;opacity:.72}
 }

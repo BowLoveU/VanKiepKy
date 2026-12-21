@@ -96,12 +96,12 @@ const Stage27=(()=>{
    const l=s.level;
    return {max:Math.round(s.max*[30,40,60,80,100,150][l]/100)+(land?Haven.extraHP():0),atk:Math.round(s.atk*[20,30,45,60,80,100][l]/100)+3*has(34),mind:1}
  }
- const recovery=()=>major()&&s.job===5&&(seaMode()||wMode()||Free.active())?12:0;
+ const fullHeal='Hồi đầy sinh lực theo mức tối đa mới';
  const lifeGain=(land=Haven.active())=>Life.extension(last()?0:land?Haven.life():major()?Stats.growth():2+s.phase27);
  const lifeNote=years=>years?'Thọ nguyên +'+years+' năm':'Thọ nguyên đã đạt giới hạn';
  function ascend(perfect,land,forced){
    const big=major(),g=growth(land),life=lifeGain(land);
-   const paid=cost(),restore=recovery(),before=Stats.values();
+   const paid=cost(),before=Stats.values();
    if(land)Haven.consume(Haven.cost());
    if(big){
      s.level++;s.phase27=land&&s.level===6?2:0;
@@ -112,14 +112,15 @@ const Stage27=(()=>{
    s.xp=0;s.fail27=0;s.refined27=false;
    if(perfect){s.perfect27++;g.max+=big?8:4;g.atk++}
    if(forced)s.debt27=3;
-   let delta=apply({...g,hp:-paid+restore+(perfect?big?8:4:0)});
+   const hp=big?s.max+g.max-s.hp:-paid+(perfect?4:0);
+   let delta=apply({...g,hp});
    if(big){Spirit26.rise();if(has(37))s.insight27=9}
    else s.spirit26.q=Spirit26.cap();
    
    // The mind gain is already reflected in the six derived attributes.
    delta=delta.split(' · ').filter(x=>!x.startsWith('Ngộ tính ')).join(' · ');
    Stats.values().forEach((v,i)=>{if(v!==before[i])delta+=' · '+Stats.names[i]+' +'+(v-before[i])});
-   const note=big?'+'+perRealm+' điểm tự do tại Nhân vật → Cộng điểm. '+Spirit26.unlock(s.level):s.phase27===1?'Kinh mạch vững hơn. Bế quan nhận thêm 2 tu vi mỗi năm.':'Đã mở rộng khí hải. Trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông.';
+   const note=big?fullHeal+'. +'+perRealm+' điểm tự do tại Nhân vật → Cộng điểm. '+Spirit26.unlock(s.level):s.phase27===1?'Kinh mạch vững hơn. Bế quan nhận thêm 2 tu vi mỗi năm.':'Đã mở rộng khí hải. Trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông.';
    Haven.init();
    const extra=!big||s.level<2?'':s.level===2?' Phúc địa động thiên đã mở. Từ đây, tích tu vi, vật tư và linh tủy để thăng cấp.':
     ' Phúc địa tiến hóa thành '+InnerWorld.unlock(s.level)+'.';
@@ -155,8 +156,8 @@ const Stage27=(()=>{
      '<p>'+title()+' → '+next()+'</p><p>Tu vi <strong>'+s.xp+' / '+required()+'</strong> · Sinh lực '+s.hp+' / '+s.max+'</p>'+
      (Haven.active()?'<p>Kho hiện có · '+(Haven.describe(Haven.init().store)||'Trống')+'<br>Chỉ tiêu hao khi thành công · '+Haven.describe(Haven.cost())+(a.big?'<br>Tiến hóa thành '+InnerWorld.unlock(s.level+1):'')+'</p>':'')+
      '<p>Trợ lực từ '+Glossary.stat(2)+' và '+Glossary.stat(5)+' +'+a.foundation+' điểm %'+(a.fail?' · Thử lại +'+8*a.fail:'')+(a.support?' · Ấn hộ kiếp +12':'')+(s.refined27?' · Trọng tu +10':'')+(s.debt27?' · Bất ổn −10':'')+'.</p>'+
-     '<div class="risk27"><p><b>Thành công</b>　−'+cost()+' sinh lực'+(recovery()?' · hồi 12':'')+' · +'+g.max+' máu tối đa · +'+g.atk+' công lực · '+lifeNote(lifeGain())+'. Tu vi kỳ mới bắt đầu từ 0.</p>'+
-     '<p>'+(a.big?'Sáu chỉ số cùng tăng 1, Ngộ tính thêm 1. Nhận '+perRealm+' điểm tự do tại Nhân vật → Cộng điểm. ':Haven.active()?'Khí hải mở rộng, trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông. ':s.phase27===0?'Bế quan thêm 2 tu vi mỗi năm. ':'Trữ thêm 1 linh tức. Thần thông tăng 15% phần công lực. ')+'Hoàn mỹ cộng thêm '+(a.big?8:4)+' máu tối đa, hồi '+(a.big?8:4)+' sinh lực và thêm 1 công lực.</p>'+
+     '<div class="risk27"><p><b>Thành công</b>　'+(a.big?fullHeal:'−'+cost()+' sinh lực')+' · +'+g.max+' máu tối đa · +'+g.atk+' công lực · '+lifeNote(lifeGain())+'. Tu vi kỳ mới bắt đầu từ 0.</p>'+
+     '<p>'+(a.big?'Sáu chỉ số cùng tăng 1, Ngộ tính thêm 1. Nhận '+perRealm+' điểm tự do tại Nhân vật → Cộng điểm. ':Haven.active()?'Khí hải mở rộng, trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông. ':s.phase27===0?'Bế quan thêm 2 tu vi mỗi năm. ':'Trữ thêm 1 linh tức. Thần thông tăng 15% phần công lực. ')+'Hoàn mỹ cộng thêm '+(a.big?'8 máu tối đa':'4 máu tối đa, hồi 4 sinh lực')+' và thêm 1 công lực.</p>'+
      '<p><b>Thất bại</b>　Mất '+a.loss+' tu vi ('+a.lossPct+'% kỳ này) và '+a.wound+' sinh lực ('+a.pct+'% máu tối đa'+(!a.danger||a.support?', giữ ít nhất 1 máu':'')+'). Giữ nguyên kỳ, lần sau +8 điểm %.</p>'+
      (a.loss?'<p>Cần khoảng <strong>'+recoveryYears(a.loss)+' năm bế quan</strong> để lấy lại số tu vi đã mất, theo hiệu suất hiện tại.</p>':'')+'</div>'+
      (a.danger&&!a.support?'<p class="lock27'+(a.wound>=s.hp?' fatal27':'')+'">'+(a.wound>=s.hp?'<strong>Nguy cơ tử vong.</strong> '+(a.rescue?'Nếu trượt, ngươi sẽ phải dùng '+a.rescue+' để sống sót.':'Nếu trượt, kiếp này sẽ kết thúc. Hãy dưỡng thương hoặc kết Ấn hộ kiếp.'):'Nếu trượt, ngươi còn '+(s.hp-a.wound)+' sinh lực.')+'</p>':'')+

@@ -50,7 +50,7 @@ const Admission=(()=>{
    return '<section class="repute33"><b>'+status()+'</b><div class="scale33" aria-hidden="true"><i style="left:'+((100+n)/2)+'%"></i></div><small>−100 Ma đạo　·　0 Trung lập　·　+100 Chính đạo</small></section>'
  }
  function ways(){
-   return bar()+'<div class="ways33">'+btn('oPath:1','Hộ tống dân làng · +5 thanh danh','hall','',s.reputation>=100)+btn('oPath:0','Đòi nợ thuê · −5 thanh danh','coin','',s.reputation<=-100)+'</div>'
+   return Valley.invite()+bar()+'<div class="ways33">'+btn('oPath:1','Hộ tống dân làng · +5 thanh danh','hall','',s.reputation>=100)+btn('oPath:0','Đòi nợ thuê · −5 thanh danh','coin','',s.reputation<=-100)+'</div>'
  }
  return {label,status,lock,book,info,test,card,ways}
 })();

@@ -225,9 +225,10 @@ const Gear=(()=>{
   72:[3,'Tân sinh',42,'Hồi 14 sinh lực','heal'],
   73:[0,'Trấn hải',34,'Làm choáng, chặn đòn kế tiếp của địch','stun']
  };
- function weaponRound(b,action,m,hit,factor){
+ function weaponRound(b,action,m,hit,factor,visual){
    const skill=weapons[init().worn[0]];
    if(skill&&action!==3&&hit>0&&Math.random()*100<skill[2]){
+     if(visual)visual.weapon=s.pack.worn[0];
      const type=skill[4];m.notes.push(skill[1]);
      if(type==='stun'){factor=0;m.blocker=skill[1]}
      if(type==='poison')b.poison=3;
@@ -449,6 +450,7 @@ const Gear=(()=>{
  let currentSlot=-1,chosen=-1;
  function draw(title,body){
    const y=dlg.open?dlg.querySelector('.lootGrid')?.scrollTop||0:0;
+   const x=dlg.open?dlg.querySelector('.lootGrid')?.scrollLeft||0:0;
    const same=dlg.querySelector('.modalHead h2')?.textContent===title;
    dlg.innerHTML=`<div class="spread modalHead"><h2 id="gearHeading">${title}</h2>${ib('close','close','Đóng')}</div>`+body;
    if(dlg.getAttribute('aria-labelledby')!=='gearHeading'){
@@ -458,17 +460,26 @@ const Gear=(()=>{
    if(!dlg.open)dlg.showModal();
    dlg.scrollTop=0;
    const list=dlg.querySelector('.lootGrid');
-   if(list&&same)list.scrollTop=y;
+   if(list&&same){list.scrollTop=y;list.scrollLeft=x}
+   revealSelected(list)
+ }
+ // Keep the active item in view when the inventory switches between a strip and a column.
+ function revealSelected(list){
    const tile=list?.querySelector('[aria-pressed=true]');
    if(tile&&tile.offsetParent){
      const a=tile.getBoundingClientRect(),box=list.getBoundingClientRect();
+     if(a.left<box.left)list.scrollLeft+=a.left-box.left-3;
+     if(a.right>box.right)list.scrollLeft+=a.right-box.right+3;
      if(a.top<box.top)list.scrollTop+=a.top-box.top-4;
      if(a.bottom>box.bottom)list.scrollTop+=a.bottom-box.bottom+4
    }
  }
+ if(typeof window!=='undefined')window.addEventListener('resize',()=>{
+   if(dlg.open)revealSelected(dlg.querySelector('.inventory15 .lootGrid'))
+ });
  function tile(id,status){
    const [name,t,r]=items[id];
-   return `<button class="lootTile quality${r}" data-do="inspect:${id}" aria-pressed="${id===chosen}"><span class="gearIcon">${gem(t,id)}</span><b>${name}</b><small>${status}</small></button>`
+   return `<button class="lootTile quality${r}" data-do="inspect:${id}" ${status.startsWith("✓")?"data-equipped":""} aria-pressed="${id===chosen}"><span class="gearIcon">${gem(t,id)}</span><b>${name}</b><small>${status}</small></button>`
  }
  function projection(j,id,remove=false){
    const p=init(),next=p.worn.slice(),prev=next.indexOf(id);
@@ -496,7 +507,7 @@ const Gear=(()=>{
    const contract=j<7?'':on?'Phí gỡ '+it[0]+' · '+charge(id).label+'.':
      (old===undefined?'Ô này đang trống. Kết khế miễn phí.':'Phí gỡ '+items[old][0]+' khi đổi món · '+charge(old).label+'.')+' Phí gỡ '+it[0]+' sau khi kết khế · '+charge(id).label+'.';
    return `<article class="details15">
-     <div class="gearName"><span class="gearIcon quality${it[2]}">${gem(it[1],id)}</span><div><small>${Glossary.gear(it[2])} · ${slotsList[j]}</small><h3>${it[0]}</h3>${jewels.includes(id)?VanBao.seal():''}</div></div>
+     <div class="gearName identity39"><span class="gearIcon quality${it[2]}">${gem(it[1],id)}</span><div><small>${Glossary.gear(it[2])} · ${slotsList[j]}</small><h3>${it[0]}</h3>${jewels.includes(id)?VanBao.seal():''}</div>${Signature.card(id)}</div>
      <div class="itemPower"><b>+${atk} ${effects[it[5]]}${arrow}</b><span>Theo ${Glossary.stat(it[4])}${weapons[id]?' và '+Glossary.stat(weapons[id][0]):''}</span></div>
      <p>${Glossary.equipment(desc(it))}</p>
      <div class="compareTitle">${dir}${!on&&old!==undefined?' · Thay '+items[old][0]:''}</div>
@@ -622,6 +633,10 @@ const Gear=(()=>{
  }
 
  function go(id,i){
+   if(id==='gearShow'){
+     if(dlg.open&&chosen===i)Signature.replay(dlg.querySelector('.show39'));
+     return true
+   }
    if(!['bind','bondOK','gearSlot','gearOff','gearOn','gearMake','inspect','forge','eggStart','eggClaim','openEgg'].includes(id))return false;
    if(mode!=='play'||!alive()||s.battle)return true;
    if(id==='eggStart'||id==='eggClaim'){eggTurn(id,i);return true}

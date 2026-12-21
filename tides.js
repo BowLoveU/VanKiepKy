@@ -12,7 +12,7 @@ const professions=[
  ['Khí sư','Thu hái thêm 2 quặng. Rèn và xây tốn ít hơn 1 quặng.'],
  ['Đấu giả','Công lực ban đầu tăng 5. Thắng trận nhận 2 sen, 2 quặng.'],
  ['Du sĩ','Kết giao thêm một tình nghĩa. Mỗi năm hồi thêm 4 máu.'],
- ['Ẩn tu','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm). Mỗi lần đột phá hồi 12 máu sau khi trừ hao tổn.']
+ ['Ẩn tu','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm).']
 ];
 const seasons=[
  ['Gió xuôi','Tàu buôn nhận thêm 20 linh thạch.'],

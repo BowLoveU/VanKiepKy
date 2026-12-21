@@ -29,7 +29,8 @@ body .desk.d-haven .haven30 button:is(.primary,[aria-pressed=true],:hover:enable
 body .desk.d-haven .haven30 button[aria-pressed=true] b:before{content:"✓ ";color:#a6e3b6}
 body .desk.d-haven .haven30 button:disabled{opacity:.65}
 /* Landscape sheets contain four paintings. Keep the selected cell intact before cropping. */
-.haven30:not(.form7) .hvVista:before{
+.haven30 .hvPaint{position:absolute;inset:0;overflow:hidden;z-index:-2;pointer-events:none}
+.haven30 .hvPaint:before{
  content:"";position:absolute;z-index:-1;top:50%;left:50%;transform:translate(-50%,-50%);
  width:100%;aspect-ratio:16/9;min-height:100%;
  background:var(--vista,url(atlas.png)) var(--cell,right top)/202% 202% no-repeat
@@ -40,7 +41,7 @@ body .desk.d-haven .haven30 button:disabled{opacity:.65}
 }
 .haven30.form4{--vista:url(world.png);--cell:left top}
 .haven30.form5{--vista:url(world.png);--cell:right top}
-.haven30.form6 .hvVista:before{height:100%;background:url(dong-thien.png) 72% 50%/cover no-repeat}
+.haven30.form6 .hvPaint:before{height:100%;background:url(dong-thien.png) 72% 50%/cover no-repeat}
 .hvWorld{background:linear-gradient(120deg,#182c27,#111a1d);border:1px solid #66847785;border-radius:9px;margin-top:12px;padding:clamp(10px,1.5vw,18px);color:#efcf90}
 .hvWorld .hvTabs,.hvJobs{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .hvJobs>b{margin-right:8px}
@@ -78,8 +79,39 @@ body .desk.d-haven .hvTabs button{flex:1 1 92px;margin:0}
  body .desk.d-haven .hvJobs button{flex:1 0 40%;margin:0}
  .hvJobs>b{flex-basis:100%}
  .hvStore{gap:4px}
- .haven30:not(.form7,.form6) .hvVista:before{height:100%;width:auto;min-width:100%}
+ .haven30:not(.form6) .hvPaint:before{height:100%;width:auto;min-width:100%}
  .haven30:not(.form7) .hvVista:after{background:linear-gradient(110deg,#061715ec,#06171585)}
  .haven30 .hvVista p,.haven30 .hvVista small{text-shadow:0 1px 4px #000}
  .hvStore small{font-size:.8rem}
 }
+
+/* Phúc địa cấp 9 · Tinh hà và Vũ trụ */
+.hvAscend{
+ display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 14px;
+ background:linear-gradient(100deg,#12233a,#161e30);border:1px solid #516583;border-radius:8px;
+ padding:clamp(10px,1.5vw,18px);margin-top:12px
+}
+.hvAscend ul,.hvAscend small{grid-column:1/-1}
+.hvAscend ul{list-style:none;display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px;padding:0}
+.hvAscend li{padding:4px 8px;border:1px solid #a48b603d;border-radius:5px;background:#302926;color:#ffd59e}
+.hvAscend li.met{color:#a2e7cf;border-color:#79c9b542;background:#173135}
+.hvAscend strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.haven30 .hvAscend p{margin:0}
+.haven30 .hvAscend small{color:#d0d7e5}
+.haven30 .hvAscend small:last-child{color:#f4d39a}
+.form7:is(.cosmos1,.cosmos2) .hvVista:after{content:none}
+.haven30 .hvVista .hvCosmos{
+ position:absolute;top:50%;right:3%;transform:translateY(-50%);z-index:-1;
+ width:min(45%,560px);height:112%;margin:0;pointer-events:none
+}
+.hvCosmos .hvSpiral{animation:hvOrbit 150s linear infinite}
+@keyframes hvOrbit{to{transform:rotate(360deg)}}
+.haven30.cosmos2 .hvVista{background-color:#21132c;background-blend-mode:screen,screen,screen,soft-light,screen}
+.cosmos2 .hvAscend{grid-template-columns:1fr;border-color:#826477;background:linear-gradient(105deg,#302234,#181932)}
+@media(max-width:700px){
+ .hvAscend{grid-template-columns:1fr}
+ body .desk.d-haven .hvAscend button{grid-row:5;grid-column:1;margin:6px 0 0}
+ .hvAscend li{flex:auto}
+ .haven30 .hvVista .hvCosmos{top:20%;width:40%;height:44%;right:0}
+}
+@media(prefers-reduced-motion:reduce){.hvCosmos .hvSpiral{animation:none}}

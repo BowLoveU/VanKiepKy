@@ -77,7 +77,7 @@ function wShow(type){
  if(!dlg.open)dlg.showModal();dlg.scrollTop=pos;return true;
 }
 function wJobs(){
- return [['Hải thương','Hộ tống thêm 14 linh thạch, nhận 23 linh thạch thêm khi giao hàng. Bán vật tư được giá hơn.'],['Dược sư','Thu hái thêm 2 sen. Luyện đan được thêm một viên.'],['Khí sư','Thu hái thêm 2 quặng. Tiết kiệm 1 quặng khi rèn và xây.'],['Đấu giả','Khởi đầu thêm 5 công lực. Thắng trận nhận 2 sen và 2 quặng.'],['Du sĩ','Tăng thêm hảo cảm khi giao lưu, hồi thêm 4 máu mỗi năm.'],['Ẩn tu','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm). Mỗi lần đột phá hồi 12 máu sau khi trừ hao tổn.']]
+ return [['Hải thương','Hộ tống thêm 14 linh thạch, nhận 23 linh thạch thêm khi giao hàng. Bán vật tư được giá hơn.'],['Dược sư','Thu hái thêm 2 sen. Luyện đan được thêm một viên.'],['Khí sư','Thu hái thêm 2 quặng. Tiết kiệm 1 quặng khi rèn và xây.'],['Đấu giả','Khởi đầu thêm 5 công lực. Thắng trận nhận 2 sen và 2 quặng.'],['Du sĩ','Tăng thêm hảo cảm khi giao lưu, hồi thêm 4 máu mỗi năm.'],['Ẩn tu','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm).']]
 }
 function wUI(id,i){
  if(id==='ledger'||id==='destiny'){pop(id);return true}

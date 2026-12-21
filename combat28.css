@@ -92,6 +92,7 @@ body .desk.d-duel.wide21 .paper.sheet {
 .score28 .duelNotes>div .art28 {color:#d8caff}
 .score28 .duelNotes>div.pet28 {color:#b6f5e9}
 .score28 .reward18 {padding:10px}
+.d-duel .finishing28 :is(.won18,.duelThreat) {visibility:hidden}
 .d-duel .field28 .detail28 {
   position:absolute;top:9px;left:9px;padding:5px 9px;min-height:32px;
   font:600 0.8125rem "Segoe UI",sans-serif;background:#101a24dc;color:#ffe2a2;border:1px solid #f9dc9655;

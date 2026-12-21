@@ -14,11 +14,40 @@ const Stock=(()=>{
   ['Mứt thanh mai','leaf',22,{hp:20,xp:24}],['Nước giếng ngọc','leaf',29,{hp:65}],['Cao linh chi','leaf',46,{max:6,hp:48}],['Kiếm phổ cũ','book',68,{atk:2,xp:30}],
   ['Ngũ vị đan','pill',46,{hp:46,xp:54}],['Tráng cốt đan','pill',78,{atk:2,max:7,hp:7}],['Minh tâm đan','pill',92,{mind:2,xp:60}],['Huyết liên đan','pill',105,{max:16,hp:95}],
   ['Rượu hạt dẻ','good',32,{hp:18,xp:52}],['Mật ong tuyết','leaf',52,{hp:122}],['Thẻ tre khắc trận','book',49,{mind:1,xp:38}],['Canh giao cốt','good',84,{atk:2,hp:82}],
-  ['Nguyên Thọ Đan','pill',2400]
+  ['Nguyên Thọ Đan','pill',2400],
+   ['Ngọc Tủy Đan','pill',600],['Huyết Phách Đan','pill',1500]
  ];
+ // Stable inventory IDs. Earlier saves end just after Nguyên Thọ Đan.
+ const restorative=new Map([[25,30],[26,50]]);
+ const rareIds=[longevityId,...restorative.keys()];
+ const remedies=[0,...restorative.keys()]; // 0 selects ordinary pills in the separate combat supply.
+ function medicine(id=0){
+   if(!id)return {name:'linh đan',amount:healing(),count:s.pill};
+   const percent=restorative.get(id);
+   return {name:wares[id][0],amount:Math.ceil(s.max*percent/100),count:s.storage?.count[id]||0,percent}
+ }
+ function drink(id){
+   const dose=medicine(id);
+   if(!dose.count||s.hp>=s.max)return '';
+   s.storage.count[id]--;
+   const delta=apply({hp:dose.amount});
+   log('Dùng '+dose.name,delta);
+   return delta
+ }
+ function pillArt(id){
+   const jade=id===25,ink=jade?'#63daba':'#ff7b69',core=jade?'#115048':'#76233a';
+   const mark=jade?'M24 35Q8 26 24 12Q40 26 24 35M24 33V21M17 19Q12 12 9 14Q9 28 18 32M31 19Q36 12 39 14Q39 28 30 32':
+    'M24 36C10 31 22 21 19 17L23 20Q29 15 25 10Q41 24 30 33Q25 36 24 36ZM24 33Q20 29 26 24Q30 30 24 33';
+   return '<span class="gearIcon" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%"><circle cx="24" cy="24" r="21" fill="'+core+'" stroke="'+ink+'"/><circle cx="24" cy="24" r="18" fill="none" stroke="#edc884" stroke-dasharray="22 6.27"/><path d="'+mark+'" stroke="'+ink+'" stroke-width="2" stroke-linejoin="round" fill="none"/></svg></span>'
+ }
  const wareCat=i=>wares[i][1]==='pill'?2:1;
- const wareArt=i=>painted(12+i%12);
- const wareDetail=i=>i===longevityId?longevityDetail:gains(wares[i][3]);
+ const wareArt=i=>restorative.has(i)?pillArt(i):painted(12+i%12);
+ function wareDetail(i){
+   if(i===longevityId)return longevityDetail;
+   if(!restorative.has(i))return gains(wares[i][3]);
+   const {percent,amount}=medicine(i);
+   return 'Hồi '+percent+'% sinh lực tối đa ('+amount+' máu) · Dùng trong túi hoặc chọn ở Cài đặt giao đấu'
+ }
  const specialties=['Thương cảng','Dược cốc','Lò rèn','Mật các'];
  const cap=()=>caps[s.storage.ring],used=()=>s.pack.bag.length+s.storage.count.filter(Boolean).length,full=()=>used()>=cap();
  let bagTab=0,shopTab=0,owner;
@@ -52,12 +81,12 @@ const Stock=(()=>{
      for(const g of [1,2,3,4])add(200+g,1)
    });
    for(const t of s.fair.towns){
-     if(!t.extra.some(x=>x.id===longevityId))t.extra.push({id:longevityId,n:1,p:100})
+     for(const id of rareIds)if(!t.extra.some(x=>x.id===id))t.extra.push({id,n:1,p:100})
    }
  }
  function valid(r){
    const x=r.storage;
-   if(x!==undefined&&(!x||!sane(x.ring,5)||!Array.isArray(x.count)||![12,longevityId,wares.length].includes(x.count.length)||!x.count.every(n=>sane(n,100000))))return false;
+   if(x!==undefined&&(!x||!sane(x.ring,5)||!Array.isArray(x.count)||![12,longevityId,25,wares.length].includes(x.count.length)||!x.count.every(n=>sane(n,100000))))return false;
    const q=r.pack?.reserve;
    if(q!==undefined&&(!Array.isArray(q)||new Set(q).size!==q.length||!q.every(i=>[28,34,35,36,37,63].includes(i)&&Array.isArray(r.pack.bag)&&!r.pack.bag.includes(i))))return false;
    const pending=r.pack?.pendingHalos;
@@ -67,9 +96,9 @@ const Stock=(()=>{
    return Array.isArray(r.fair.towns)&&r.fair.towns.every(t=>{
      if(!t||t.extra!==undefined&&!Array.isArray(t.extra))return false;
      if(!t.extra)return true;
-     const longevity=t.extra.filter(a=>a?.id===longevityId);
-     return longevity.length<=1&&t.extra.length-longevity.length<=86&&t.extra.every(a=>a&&Number.isInteger(a.id)&&sane(a.p-88,25)&&
-       (a.id===longevityId?a.p===100&&sane(a.n,2):sane(a.id,longevityId)?sane(a.n,11):sane(a.n,2)&&(Gear.craftable(a.id-100)||sane(a.id-201,4)||Gear.validPlan(a.id-300,r.campaign)||Gear.isPet(a.id-100)||Gear.isPet(a.id-300))))
+     const rare=t.extra.filter(a=>rareIds.includes(a?.id));
+     return new Set(rare.map(a=>a.id)).size===rare.length&&t.extra.length-rare.length<=86&&t.extra.every(a=>a&&Number.isInteger(a.id)&&sane(a.p-88,25)&&
+       (rareIds.includes(a.id)?a.p===100&&sane(a.n,2):sane(a.id,longevityId)?sane(a.n,11):sane(a.n,2)&&(Gear.craftable(a.id-100)||sane(a.id-201,4)||Gear.validPlan(a.id-300,r.campaign)||Gear.isPet(a.id-100)||Gear.isPet(a.id-300))))
    })
  }
  function storeRare(id){
@@ -88,7 +117,7 @@ const Stock=(()=>{
    const n=second?4:6;
    return `<span class="gearIcon painted17 ${second?'second17':''}" aria-hidden="true" style="background-position:${i%n*100/(n-1)}% ${Math.floor(i/n)*100/(n-1)}%"></span>`
  }
- const bookArt=i=>painted(Dao.artIndex(i)+30);
+ const bookArt=i=>Dao.bookArt(i);
  const ringIcon=g=>g?painted(23+g):painted(11,true);
  function supply(name){
    const a=wares.findIndex(w=>w[0]===name);if(a>=0)return wareArt(a);
@@ -162,7 +191,7 @@ const Stock=(()=>{
    x.count.forEach((qty,i)=>{
      if(!qty)return;
      const [name,,,gain]=wares[i],lock=i===longevityId?longevityLock():'';
-     row(wareCat(i),wareArt(i),name+' ×'+qty,[wareDetail(i),lock].filter(Boolean).join(' · '),btn('consume:'+i,'Dùng','','primary',i===longevityId?!!lock:!useful(gain)))
+     row(wareCat(i),wareArt(i),name+' ×'+qty,[wareDetail(i),lock].filter(Boolean).join(' · '),btn('consume:'+i,'Dùng','','primary',i===longevityId?!!lock:restorative.has(i)?s.hp>=s.max:!useful(gain)))
    });
    for(const egg of p.eggs){
      const ready=egg.since!==null&&s.age>egg.since;
@@ -200,7 +229,11 @@ const Stock=(()=>{
      const t=Gear.items[i][1],j=p.worn.indexOf(i);
      Gear.open(j>=0?j:t===2&&p.worn[2]>=0&&p.worn[3]<0?3:Gear.category.indexOf(t),i);return true
    }
-   if(id==='consume'&&i===longevityId){
+   if(id==='consume'&&restorative.has(i)){
+     const delta=drink(i);
+     if(!delta)return true;
+     notify(wares[i][0]+' · '+delta)
+   }else if(id==='consume'&&i===longevityId){
      if(!s.storage.count[i])return true;
      const lock=longevityLock();
      if(lock){notify(lock);return true}
@@ -218,7 +251,7 @@ const Stock=(()=>{
    const lock=items[i]>=99999?'Đã đủ số lượng':!items[i]&&full()?'Túi đầy':'';
    return {name,lock,detail:wareDetail(i),add(){items[i]++;return 'Đã cất '+name+' vào Túi đồ.'}}
  }
- return {longevityId,reward,bookArt,supply,init,valid,full,storeRare,goods,shop,panel,go,categoryName:i=>cats[i]||'',filter:()=>shopTab,accept:x=>!shopTab||x.cat===shopTab,reset:()=>shopTab=0}
+ return {longevityId,remedies,medicine,drink,reward,bookArt,supply,init,valid,full,storeRare,goods,shop,panel,go,categoryName:i=>cats[i]||'',filter:()=>shopTab,accept:x=>!shopTab||x.cat===shopTab,reset:()=>shopTab=0}
 })();
 
 // Native dialogs capture pointer events over their backdrop. Never let a dismiss click hit the page below.

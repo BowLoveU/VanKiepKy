@@ -56,7 +56,7 @@ const Cloister=(()=>{
    if(r.battle?.contest29!==undefined&&(!x||r.battle.tag!=='exercise'||r.battle.contest29!==true))return false;
    if(x===undefined)return true;
    const person=i=>i===-1||sane(i,3);
-   return !!x&&g.rank>0&&sane(x.page,tabs.length)&&person(x.mentor)&&sane(x.lessons,4)&&sane(x.stock,100000)&&sane(x.spirit,101)&&
+   return !!x&&g.rank>0&&sane(x.page,tabs.length+1)&&Valley.valid(x.valley)&&(x.page!==6||!!x.valley)&&person(x.mentor)&&sane(x.lessons,4)&&sane(x.stock,100000)&&sane(x.spirit,101)&&
      Array.isArray(x.build)&&x.build.length===3&&x.build.every(i=>sane(i,4))&&sane(x.jobs,2000)&&
      (x.task===null||x.task&&sane(x.task.job,jobs.length)&&sane(x.task.prep,4)&&(x.task.prep!==3||r.fate?.active?.step===4)&&sane(x.task.due,2100))&&
      person(x.apprentice)&&sane(x.skill,101)&&typeof x.passed==='boolean'&&(!x.passed||x.skill>=80)&&
@@ -76,6 +76,7 @@ const Cloister=(()=>{
  }
  function annual(){
    const x=init();if(!x)return;
+   Valley.annual(x,credit,unit);
    if(x.build[0]){const d=apply({hp:3*x.build[0]});if(d)s.log[0].body+=' • Dược viên · '+d}
    if(x.policy===1)x.stock+=3;
    if(x.policy===2)adjust(x,2);
@@ -99,6 +100,7 @@ const Cloister=(()=>{
  function notice(){
    const x=member()?.hall29;
    if(!x)return '';
+   if(x.valley?.blocked)return 'Sơn hà · Trạm cần tiếp viện';
    if(x.task)return 'Ủy thác · Hạn '+x.task.due+' tuổi';
    if(x.due<=s.age)return 'Nội vụ · Chờ nghị sự';
    return x.report
@@ -311,18 +313,20 @@ const Cloister=(()=>{
    const x=init();
    if(!x||wMode()&&member().view!=='hall')return original();
    const nav=`<div class="threadTabs">${tabs.map((t,i)=>'<button data-do="hallPage:'+i+'" aria-pressed="'+(x.page===i)+'">'+t+(i===1&&x.task||i===3&&x.due<=s.age?' •':'')+'</button>').join('')}</div>`;
+   const map=x.page===0||x.page===6?Valley.board(x,school):'';
    const exchange=x.page===0?'<div class="batch34"><span>'+esc(duty().title)+' · +'+duty().rate+' '+unit()+'/năm</span>'+[1,3,5].map(n=>btn('hallWork:'+n,n+' năm')).join('')+'</div><div class="hallExchange">'+btn('hallPage:5','Đổi thưởng tại Thông tin','store')+'</div>':'';
    const note=x.report?'<div class="threadNote">'+Ritual.report(x.report,'Đệ tử xuất hành')+btn('hallRead','Đã đọc')+'</div>':'';
-   return '<section class="hall29">'+nav+note+(x.page?'<article>'+section(x,new Map())+'</article>':exchange)+'</section>'+(x.page?'':original())
+   return '<section class="hall29">'+nav+note+map+(x.page===6?Valley.chapter(x,unit):x.page?'<article>'+section(x,new Map())+'</article>':exchange)+'</section>'+(x.page?'':original())
  }
  function go(id,key,tab,ask){
-   if(!['hallPage','hallDo','hallRead','hallWork'].includes(id))return false;
+   if(!['hallPage','hallDo','hallRead','hallWork','valleySite','valleyAct','valleyPost'].includes(id))return false;
    if(tab!=='guild'||!alive()||s.battle||s.victory18||s.outcome16||dlg.open||Road.compulsory()||wMode()&&member().view!=='hall')return true;
    const x=init();if(!x)return true;
+   if(id.startsWith('valley')){Valley.go(x,id,key,ask,credit,unit);return true}
    if(id==='hallWork'&&!x.page&&[1,3,5].includes(key))workBatch(key,ask);
    if(id==='hallRead'){x.report='';save();render()}
    if(id==='hallPage'&&sane(key,tabs.length)){x.page=key;save();render()}
-   if(id==='hallDo'&&x.page){
+   if(id==='hallDo'&&x.page&&x.page<tabs.length){
      const actions=new Map();section(x,actions);
      actions.get(key)?.(ask)
    }
@@ -330,8 +334,9 @@ const Cloister=(()=>{
  }
  function ending(){
    const x=member()?.hall29;
-   if(!x||!x.passed&&!x.cups&&!x.jobs)return '';
-   return '<div class="chapterSeal">'+icon('hall')+'<div><b>'+school()+'</b><p>'+x.jobs+' ủy thác trọn vẹn · '+x.cups+' lần đoạt khôi.'+(x.passed?' '+students[x.apprentice][0]+' ngồi vào chỗ ngươi từng nhường, gọi người mới vào học. Sau mỗi buổi, trò lại kê thêm một ghế cho người đến muộn.':'')+'</p></div></div>'
+   const legacy=Valley.legacy(x?.valley);
+   if(!x||!x.passed&&!x.cups&&!x.jobs&&!legacy)return '';
+   return '<div class="chapterSeal">'+icon('hall')+'<div><b>'+school()+'</b><p>'+x.jobs+' ủy thác trọn vẹn · '+x.cups+' lần đoạt khôi.'+(x.passed?' '+students[x.apprentice][0]+' ngồi vào chỗ ngươi từng nhường, gọi người mới vào học. Sau mỗi buổi, trò lại kê thêm một ghế cho người đến muộn.':'')+'</p>'+legacy+'</div></div>'
  }
  function supply(){
    const x=init();

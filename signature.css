@@ -1,0 +1,75 @@
+/* Selected item · keep controls clear of the art at narrow widths. */
+#dlg .inventory15 .identity39{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(7px,1.5vw,16px);align-items:center;background:radial-gradient(ellipse at 105% 50%,#25565366,transparent 65%);padding:4px 3px 10px 0}
+.identity39 h3{overflow-wrap:anywhere;text-wrap:balance}
+#dlg .inventory15 .identity39 small{color:#dbc69f}
+#dlg .inventory15 .show39{touch-action:manipulation;display:grid;justify-items:center;gap:3px;padding:4px 6px;align-content:center;border:1px solid transparent;background:transparent;color:var(--tint39);font:600 max(12px,.86rem)/1.35 system-ui;letter-spacing:0;white-space:normal}
+#dlg .inventory15 .show39:is(:hover,:focus-visible){border-color:var(--tint39);background:#0b132368}
+.show39 .art39{display:grid;place-items:center;width:clamp(80px,9vw,118px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tint39) 18%,transparent),transparent 72%)}
+.art39>*{grid-area:1/1}
+.show39 .art39 svg{display:block;width:100%;height:100%;margin:0;color:inherit}
+.art39 .figure39{display:block;width:72%;height:72%;filter:drop-shadow(0 2px 3px #000)}
+.glyph39{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--tint39) 52%,transparent))}
+.art39:has(.figure39) .insignia39{opacity:0}
+.art39 .glyph39>circle{opacity:.55}
+.still39 .art39 .figure39{opacity:0}
+.still39 .art39 .insignia39{opacity:1}
+.still39 .art39 .glyph39{transform:scale(1.1)}
+#dlg .lootGrid{scrollbar-color:#856f4f #161921}
+@media(max-width:680px) and (orientation:portrait){
+ #dlg .inventory15:not(:has(.forgeTabs)) .columns15{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:clamp(295px,calc(92dvh - 210px),680px);gap:9px}
+ #dlg .inventory15:not(:has(.forgeTabs)) .lootGrid{flex-direction:row;overflow-x:auto;overflow-y:hidden;align-items:stretch;gap:6px;padding:2px 2px 4px}
+ #dlg .inventory15:not(:has(.forgeTabs)) .lootTile{flex:none;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;width:clamp(80px,23vw,100px);padding:6px 4px;gap:4px;min-height:0;overflow-wrap:anywhere;text-align:center}
+ #dlg .inventory15:not(:has(.forgeTabs)) .lootTile b{font:600 max(11px,.82rem)/1.23 system-ui;white-space:normal}
+ #dlg .inventory15:not(:has(.forgeTabs)) .lootTile small{display:none}
+ #dlg .inventory15:not(:has(.forgeTabs)) .lootTile[data-equipped]{position:relative}
+ #dlg .inventory15:not(:has(.forgeTabs)) .lootTile[data-equipped]:after{content:"✓";position:absolute;top:4px;right:4px;width:16px;line-height:16px;border-radius:50%;background:#edc57d;color:#112125;font-weight:bold}
+
+ #dlg .inventory15:not(:has(.forgeTabs)) .lootTile .gearIcon{width:37px;height:37px}
+ #dlg .inventory15 .identity39{gap:5px}
+ #dlg .inventory15 .identity39>.gearIcon{width:42px;height:42px}
+ #dlg .inventory15 .show39{padding:2px;width:78px}
+ #dlg .inventory15 .art39{width:68px}
+ #dlg .inventory15 .right15{min-height:0;overscroll-behavior:contain}
+ #dlg .inventory15:has(.forgeTabs) .identity39{grid-template-columns:1fr auto}
+ #dlg .inventory15:has(.forgeTabs) .identity39>div{grid-column:1/-1;grid-row:2}
+}
+@media(max-height:470px),(min-width:681px) and (max-width:860px){
+ #dlg .inventory15 .show39 .art39{width:65px}
+ #dlg .inventory15 .identity39>.gearIcon{width:41px;height:41px}
+}
+.cast39{pointer-events:none}
+.flash39{filter:drop-shadow(0 1px 3px #100e22) drop-shadow(0 0 3px currentColor)}
+@media(prefers-reduced-motion:no-preference){
+ .art39 .glyph39,.art39 .figure39{animation:appear39 .38s ease-out both}
+ .playing39 .art39 .figure39{animation:out39 1.65s ease-in-out both}
+ .playing39 .art39:has(.figure39) .insignia39{opacity:1}
+ .playing39 .art39 .glyph39{--strike28:1.65s;animation:show39 var(--strike28) both}
+ .playing39 .art39:has(.figure39) .glyph39{animation:pass39 var(--strike28) both}
+ .flash39{animation:pass39 var(--strike28) linear both}
+ .flash39 .wave39{animation:wave39 var(--strike28) both}
+ .flash39 .ray39{animation:ray39 var(--strike28) both}
+ .arena28 .a28-acts:has(.cast39) :is(.a28-orbit,.a28-leap){filter:drop-shadow(0 0 4px var(--tint39))}
+ .arena28 .a28-acts:is(.a28-pet,.a28-bao,.a28-khi,.a28-enemyBao,.a28-enemyKhi):has(.cast39) :is(.a28-cut,.a28-spark){animation:none}
+ .arena28:has(.cast39) .a28-aid{opacity:.18}
+ :is(.playing39,.cast39) .insignia39{animation:var(--signature39) var(--strike28) ease-out both}
+ .rise39{--signature39:rise39}
+ .fall39{--signature39:fall39}
+ .dash39{--signature39:dash39}
+ .flare39{--signature39:flare39}
+ .ring39{--signature39:ring39}
+ .turn39{--signature39:turn39}
+ .fan39{--signature39:fan39}
+}
+@keyframes appear39{from{opacity:0;transform:translateY(5px) scale(.85)}}
+@keyframes out39{0%,100%{opacity:1}19%,80%{opacity:0;transform:scale(.64)}}
+@keyframes pass39{0%,17%,96%,100%{opacity:0}37%,66%{opacity:1}}
+@keyframes show39{0%,100%{opacity:1}17%{opacity:.05}38%,73%{opacity:1}}
+@keyframes wave39{0%,27%{transform:scale(.15)}55%,100%{transform:scale(1.45);opacity:0}}
+@keyframes ray39{0%,36%{transform:translateY(30px);opacity:0}47%{opacity:1}78%,100%{transform:translateY(-18px);opacity:0}}
+@keyframes rise39{0%,14%{transform:translateY(47px) scale(.3)}52%{transform:translateY(0) scale(1.14)}80%{transform:translateY(-9px)}}
+@keyframes fall39{0%,19%{transform:translateY(-81px) scale(.55)}44%{transform:translateY(7px) scale(1.12)}65%{transform:none}}
+@keyframes dash39{0%,18%{transform:translateX(-94px) scaleX(.25)}45%{transform:translateX(3px) scaleX(1.22)}77%{transform:translateX(12px)}}
+@keyframes flare39{0%,18%{transform:scale(.12,.68)}48%{transform:scale(1.18)}77%{transform:scale(.93,1.22)}}
+@keyframes ring39{0%,20%{transform:scale(.25)}47%{transform:scale(1.09)}62%{transform:scale(.95)}77%{transform:scale(1.16)}}
+@keyframes turn39{0%,14%{transform:rotate(-140deg) scale(.25)}48%{transform:rotate(0) scale(1.08)}82%{transform:rotate(34deg)}}
+@keyframes fan39{0%,16%{transform:scale(.1,.5) rotate(-32deg)}44%{transform:scale(1.17,1)}61%{transform:none}}

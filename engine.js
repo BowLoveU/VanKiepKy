@@ -128,12 +128,14 @@ function buy(i){
 }
 const healing=()=>45+24*art(3)+30*has(4)+20*(s.path===1);
 const pillCooldown=2;
+const battleDose=()=>Stock.medicine(s.auto?.remedy);
 function pillLock(b){
  const wait=b?.flow22?.pillWait;
- return !s.pill?'Hết đan':wait?'Đan hồi sau '+wait+' lượt':s.hp>=s.max?'Đầy máu':''
+ return !(b?battleDose().count:s.pill)?'Hết đan':wait?'Đan hồi sau '+wait+' lượt':s.hp>=s.max?'Đầy máu':''
 }
 function heal(b=null){
  if(!alive()||s.battle&&s.battle!==b||pillLock(b))return;
+ if(b&&s.auto?.remedy){Stock.drink(s.auto.remedy);return}
  log('Dùng linh đan',apply({pill:-1,hp:healing(),xp:9*has(44)}));
 }
 function fight(name,boss){
@@ -331,7 +333,7 @@ const Clash=(()=>{
  return {state,foeStats,preview,valid,ours,banner,raw,threat,damage,record,enemy,arsenal,intercept,title,petChance}
 })();
 function intent(){return Clash.threat(s.battle)}
-function strike(i,seals=[]){
+function strike(i,seals=[],visual){
  const b=s.battle;if(!b||!alive())return;
  if(!Clash.ours(b)){Clash.enemy(b,seals);return}
  const f=Clash.state(b);
@@ -351,7 +353,7 @@ function strike(i,seals=[]){
   if(s.path===7)apply({hp:Math.ceil(s.max*.2)});
   if(s.path===9){factor=0;bonus=1}
  }
- if(i===0&&b.sonArt?.next)hit=SonMon.technique(b,atk,m,hit);
+ if(i===0&&b.sonArt?.next)hit=SonMon.technique(b,atk,m,hit,visual);
  if(i===3){
    heal(b);f.pillWait=pillCooldown
  }else{
@@ -370,7 +372,8 @@ function strike(i,seals=[]){
  if(m.aura===3)factor=0;
  if(m.aura===4){hit+=atk;factor=0;apply({hp:Math.ceil(s.max*.15)})}
  ;[hit,factor]=Dao.combat(b,i,m,hit,factor);
- ;[hit,factor]=Gear.weaponRound(b,i,m,hit,factor);
+ ;[hit,factor]=Gear.weaponRound(b,i,m,hit,factor,visual);
+ if(visual&&m.aura>=0)visual.aura=s.pack.worn[6];
  hit+=Chronicle.attack(f.hero,i,m.notes);
  if(s.level>=3&&f.hero%4===3){hit+=10*s.level;m.notes.push('Lôi Kiếm +'+10*s.level)}
  const art26=Arts26.modify(b,i,atk);
