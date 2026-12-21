@@ -86,6 +86,8 @@ const Dao=(()=>{
      'Đánh thường thêm '+n+'% sát thương','Từ đòn thứ hai, sát thương tăng '+n+'%'][kind(i)]
  }
  const ready=b=>b.r<4&&b.x>=goal[b.r]*3;
+ const readyBooks=()=>active().filter(i=>ready(s.dao.books[i]));
+ const canBreak=()=>readyBooks().length>0;
  function train(x){
    const notes=[];
    for(const i of active()){
@@ -191,6 +193,8 @@ const Dao=(()=>{
  }
  let selected=0;
  const price=b=>service(Math.ceil(costs[b.g]*(has(69)?.75:1)));
+ const canRaise=b=>b.g<3&&s.coin>=price(b);
+ const upgradable=()=>active().filter(i=>canRaise(s.dao.books[i]));
  const canUse=b=>s.level<=caps[b.g];
  function focus(i){
    selected=i??active().find(n=>ready(s.dao.books[n]))??active().find(n=>caps[s.dao.books[n].g]<=s.level&&s.level<6)??s.dao.main
@@ -663,15 +667,15 @@ const Dao=(()=>{
    }
    if(id==='awakening'&&eligible()&&!dual()){d.physique=true;log('Song mạch','Hai luồng linh khí vận hành độc lập. Đã có thể tu luyện bộ công pháp thứ hai.')}
    else if(!owned().includes(i)||!b)return true;
-   else if(id==='bookRaise'&&b.g<3&&s.coin>=price(b)){
+   else if(id==='bookRaise'&&canRaise(b)){
      returnRaise=dlg.open;show('raise',title(names[i]+' · '+Glossary.grade(b.g+1),'Nâng phẩm công pháp')+`<div class="daoBox"><p>${detail(i,{...b,g:b.g+1})} · Giới hạn mới ${Birth.realm(s.path,caps[b.g+1])}.</p><p>Còn ${s.coin-price(b)} linh thạch sau khi nâng. Giữ nguyên độ tinh thông.</p><div class="spread">${btn(returnRaise?'bookView:'+i:'close','Quay lại','back')}${btn('bookPay:'+i,'Trả '+price(b)+' linh thạch','coin','primary')}</div></div>`);return true
-   }else if(id==='bookPay'&&dlg.open&&modal==='raise'&&b.g<3&&s.coin>=price(b)){
+   }else if(id==='bookPay'&&dlg.open&&modal==='raise'&&canRaise(b)){
      const bill=price(b);s.coin-=bill;b.g++;log('Nâng phẩm · '+names[i],grades[b.g]+' phẩm · −'+bill+' linh thạch.')
    }else return true;
    if(dlg.open)dlg.close();save();render();
    if(id==='bookPay'&&returnRaise)inspect(i);
    return true
  }
- return {reactive:k=>active().filter(i=>kind(i)===k),seal,flourish,bookArt,color,grades,caps,ranks,haloGoal,defense,regen,regenName,go,init,year,valid,artIndex:i=>kind(i)%6,preview:i=>element(i)+' · '+detail(i,{g:0,r:0}),owned,names,findBook,bag,insight,panel,focus,canBreak:()=>active().some(i=>ready(s.dao.books[i])),banner,justResolved,blocked,combat,enemyLine}
+ return {reactive:k=>active().filter(i=>kind(i)===k),seal,flourish,bookArt,color,grades,caps,ranks,haloGoal,defense,regen,regenName,go,init,year,valid,artIndex:i=>kind(i)%6,preview:i=>element(i)+' · '+detail(i,{g:0,r:0}),owned,names,findBook,bag,insight,panel,focus,upgradable,readyBooks,canBreak,banner,justResolved,blocked,combat,enemyLine}
 })();
 

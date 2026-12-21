@@ -134,7 +134,7 @@ const Desk=(()=>{
    modal='purchase';order={stock:x.stock,i};
    const quantity=bulk?'<label>Số lượng <select id="orderCount">'+Array.from({length:x.limit-1},(_,j)=>'<option>'+(j+2)+'</option>').join('')+'</select></label>':'';
    const details=x.gear!=null?Gear.preview(x.gear):'<div class="gearName">'+(x.art||Stock.supply(x.name)||icon(x.icon))+'<b>'+esc(x.desc)+'</b></div>';
-   const plan=x.cat===7?'<p>Trứng được giữ tại ổ ấp. Bắt đầu ấp trong Túi đồ → Linh thú. Sau một năm, nhận vào túi rồi trang bị.</p>':x.cat===9?'<p>Học một lần, dùng suốt kiếp.'+(x.gear!=null?' Tại xưởng cần thêm '+Gear.plan(x.gear).cost+'.':'')+'</p>':'';
+   const plan=x.cat===7?'<p>Trứng được giữ tại ổ ấp. Bắt đầu ấp trong Túi đồ → Linh thú. Sau một năm, nhận vào túi rồi trang bị.</p>':x.cat===9?'<p>Học một lần, dùng suốt kiếp.'+(x.gear!=null?' Tại xưởng cần thêm '+Gear.plan(Gear.planKey(x.gear)).cost+'.':'')+'</p>':'';
    dlg.innerHTML=`<div class="spread modalHead"><h2>${esc(x.name)}</h2>${ib('close','close','Đóng')}</div>
     <section class="inventory15 purchase"><div class="productDetails">${plan}${details}</div>
     <div class="orderLine"><span>Đơn giá ${Ferry.costText(x.price,x.jade)} · ${x.tag}</span>${quantity}</div>
@@ -168,7 +168,12 @@ const Desk=(()=>{
    const category=Stock.categoryName(x.cat);
    return folded([x.name,category,kind,it?Gear.tier[it[2]]:'',it&&[3,6,7].includes(it[1])?'Bảo vật':''].filter(Boolean).join(' '))
  }
- function matchesShop(key,q){return q.split(' ').every(word=>key.includes(word))}
+ function matchesShop(key,q){
+   // Keep compound names together: "linh đan" must not match Áo Đằng La of Linh phẩm.
+   if(!q.includes(' '))return key.includes(q);
+   const words=key.split(' ');
+   return q.split(' ').every(word=>words.includes(word))
+ }
  function searchField(total,matches){
    return `<div class="shopSearch" role="search">
      <div class="shopField">
@@ -287,7 +292,7 @@ const Desk=(()=>{
    const graphic=admission&&i<4?'<span class="schoolArt atlas l'+i+'"></span>':friends&&i<8?profileFace(i):'<span class="number">'+(isBack?'↩':i<9?i+1:'›')+'</span>';
    const join=tab==='guild'&&s.w.guild.view==='charter'&&i===0;
    const label=join?'Dự thi':admission&&i<4?'Xem phái':isBack?'':o.lock?'':'›';
-   return btn('choose:'+i,graphic+'<span><b>'+esc(o.t)+'</b>'+Wander.prompt(i)+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+(o.lock?'<small class="blocked">'+icon('lock')+' '+esc(o.lock)+'</small>':'')+'</span>'+(label?'<em>'+label+'</em>':''),'','decision '+(isBack?'return ':'')+(join?'oath':''),!!o.lock)
+   return btn('choose:'+i,graphic+'<span><b>'+esc(o.t)+'</b>'+Wander.prompt(i)+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+(o.lock?'<small class="blocked">'+icon('lock')+' '+esc(o.lock)+'</small>':'')+'</span>'+(label?'<em>'+label+'</em>':''),'','decision '+(isBack?'return ':'')+(join?'oath':'')+(o.opportunity?' pendingChoice':''),!!o.lock)
   }).join('')}</div>`
  }
  function main(p){
@@ -331,8 +336,10 @@ function confirmPage(t,msg,yes,op,details){
   dlg.showModal()
  }
  function after(id,i){
+  const option=id==='choose'?current()?.options[i]:null;
+  if(id==='seaRest'||id==='act'&&i===3||option?.cmd===treat)return Treatment.open();
   let origAge=s.age,old=tab,top=s.log[0],was=s.w?.guild?.rank;
-  const retreat=id==='act'&&i===0||id==='choose'&&current()?.options[i]?.t==='Bế quan';
+  const retreat=id==='act'&&i===0||option?.t==='Bế quan';
   if(retreat&&Life.retreatBlocked())return;
   if(id==='act')action(i);
   const showDie=id==='choose'&&!s.campaign&&s.event!==null&&i<2?Wander.resolve(i):null;
@@ -340,7 +347,7 @@ function confirmPage(t,msg,yes,op,details){
   if(id==='hit'){if(s.battle?.boss&&!s.campaign&&s.age===39)s.chron.crossed=true;Auto.resolve(i);if(s.victory18){tab='duel';save();render();return}}
   if(id==='level'){levelUp();return}
   if(id==='heal')heal();
-  if(id==='seaRest')treat();
+  if(id==='treatment'&&!treat(i))return;
   const newTab=auto(),yearChanged=origAge!==s.age;
   if(!alive()||s.battle||Road.compulsory())tab=newTab;
   else if(yearChanged){
@@ -355,7 +362,7 @@ function confirmPage(t,msg,yes,op,details){
     if(wMode()&&was!==s.w.guild.rank)n=s.w.guild.rank?(was?'Thăng chức · ':'Bái sư thành công · ')+Guild.summary().split(' • ')[0]:'Rời phái · Đã trở thành tán tu';
     result={t:(yearChanged?origAge+' → '+s.age+' tuổi  ·  ':'')+n,body:x.body};
     s.lastNotice=null;
-    if(yearChanged&&!s.battle&&['act','choose','seaRest','hit'].includes(id)){
+    if(yearChanged&&!s.battle&&['act','choose','treatment','hit'].includes(id)){
      const logs=s.log.slice(0,Math.min(5,s.log.indexOf(top)<0?1:s.log.indexOf(top))).reverse();
      s.outcome16=logs.length<2?result:{t:origAge+' → '+s.age+' tuổi · '+logs[0].title,body:logs.map((l,j)=>(j?l.title+' · ':'')+l.body).join(' • ')}
      if(retreat){
@@ -372,8 +379,10 @@ function confirmPage(t,msg,yes,op,details){
   }else if(!s.battle){result=null;s.lastNotice=null}
   if((old==='event'||old==='duel')&&roadResume()&&!Road.compulsory()&&alive()){tab='map';previous='roam'}
   save();
-  if(id==='hit'&&Auto.showDefeat())return;
   render();if(showDie)showDie();
+ }
+ function finishTreatment(cost){
+   if(mode==='play'&&alive()&&Receipt.begin('treatmentConfirm'))after('treatment',cost)
  }
  function roadResume(){return s.roadTarget!=null&&s.roadTarget!==Road.here()}
  function goDesk(id,i){
@@ -490,9 +499,11 @@ function confirmPage(t,msg,yes,op,details){
   if(click&&Receipt.blocked(click.dataset.do.split(':')[0])){e.stopImmediatePropagation();e.preventDefault();Receipt.refuse();return}
 
   const b=e.target.closest?.('button[data-do]');if(!b||b.disabled||['confirmOutcome','revealRoll','finishOutcome','confirmFight'].includes(b.dataset.do)||mode!=='play'||!e.detail||/^(speed:|pauseFight|stepFight|remedy:|pillLimit:)/.test(b.dataset.do))return;
+  // The guide only marks navigation and preview controls, sometimes less than 60px apart.
+  if(b.classList.contains('firstTarget')||b.dataset.do==='close')return;
   const now=performance.now(),xy=[e.clientX,e.clientY];
   const dup=lastTap&&now-lastTap.t<475&&Math.hypot(lastTap.x-xy[0],lastTap.y-xy[1])<60;
-  if(/^(spirit26|view26|art26:|gearShow:)/.test(b.dataset.do))return;
+  if(/^(openEgg:|hvPage:|hvBack|spirit26|view26|art26:|gearShow:)/.test(b.dataset.do))return;
   if(dup||e.detail>1){e.stopImmediatePropagation();e.preventDefault();return}
   lastTap={t:now,x:xy[0],y:xy[1]};
  }
@@ -527,7 +538,7 @@ function confirmPage(t,msg,yes,op,details){
    }else if(result)notify(result.t);
    save();render()
  }
- return {searchShop,currentTab:()=>tab,is:k=>tab===k,html,remember,refresh,go:goDesk,key:keydown,guard}
+ return {searchShop,currentTab:()=>tab,is:k=>tab===k,html,remember,refresh,finishTreatment,go:goDesk,key:keydown,guard}
 })();
 document.addEventListener('click',Desk.guard,true);
 document.addEventListener('click',e=>{

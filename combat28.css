@@ -151,7 +151,7 @@ body .desk.d-duel.wide21 .paper.sheet {
   .desk.d-duel .duelBox:has(.confirmFight18) {grid-template-rows:clamp(78px,14dvh,128px) auto}
   .score28:has(.confirmFight18) .duelTools h2 {flex-basis:auto}
   .score28:has(.confirmFight18) .duelHead26 {display:none}
-  .score28:has(.confirmFight18) .duelNotes {max-height:clamp(96px,16dvh,180px)}
+  .score28:has(.confirmFight18) .duelNotes {max-height:clamp(108px,70dvh - 342px,260px)}
 }
 @media (max-width:565px) and (max-height:760px) {
   .desk.d-duel .duelBox:not(:has(.confirmFight18)) {

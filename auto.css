@@ -105,3 +105,9 @@ dialog .artMenu26 button:disabled{opacity:.62}
  .d-duel .duelHead26 .artOpen26{font-size:0.875rem;padding:7px 10px;min-height:42px}
  .artBar26{font-size:0.8125rem}
 }
+
+/* Keep the last turn in view until the player asks for the breakdown. */
+.d-duel .duelNotes details.reward18{display:block;margin:3px 6px;padding:0;border:1px solid #b18d4f;box-shadow:none;border-radius:7px}
+.d-duel .duelNotes .reward18>summary{padding:5px 12px;cursor:pointer;line-height:1.35;font-weight:700;color:#ffe5aa}
+.d-duel .duelNotes .reward18>summary svg{width:16px;height:16px;vertical-align:middle}
+.d-duel .duelNotes details.reward18[open] .combat21{padding:8px 12px}

@@ -210,9 +210,19 @@ const Avatar24=(()=>{
    const [x,y,side]=entry.box;
    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${side} ${side}">${artwork(entry)}</svg>`
  }
- function engraving(i){return Gear.gem?.(null,i)?.match(/<path[^>]+>/)?.[0]||'<path d="M22 2L34 22 22 42 10 22Z"/>'}
+ function painting(id,x,y,size){
+   return `<foreignObject x="${x-size/2}" y="${y-size/2}" width="${size}" height="${size}" class="wornPainting">${Gear.gem(0,id)}</foreignObject>`
+ }
+ const fabrics=['#27694d','#995d36','#dddde5','#8042af','#be5334','#4e3c4a','#128688','#c99649','#637ec8','#b2bca3','#826b60','#de83a4','#cc9735','#393349','#9fbfe1','#f5d792','#56755c','#b53624','#8da9d8','#453779'];
+ function held(id){
+   const compact=[90,94,100,101,102,107].includes(id);
+   const angle=[68,70,88,91,92,101,104].includes(id)?128:-52;
+   const size=compact?84:126,grip=(angle>0?-1:1)*(compact?19:32);
+   return `<g transform="translate(65 219) rotate(${angle})">${painting(id,grip,-grip,size)}</g>`
+ }
  // Centered artwork shared by the portrait and independent arena actors.
  function charm(i,x=0,y=0){
+   if(i>=83)return painting(i,x,y,56);
    const entry=boundArt[i];
    if(entry?.box)return `<g transform="translate(${x} ${y})">${artwork(entry)}</g>`;
    const c=palette[i]||gold;
@@ -226,20 +236,20 @@ const Avatar24=(()=>{
     26:disc+'<path d="M0 -18V18M-18 0H18M-12 -12L12 12M-12 12L12 -12"/><circle r="9" fill="none"/>',
     27:'<circle cy="-11" r="10"/><ellipse cy="9" rx="16" ry="14"/><path d="M-9 -2H9L18 17" stroke="#b23a2c" stroke-width="4"/>'
    };
-   const art=i>=83?'<g transform="translate(-22 -22)" fill="none" stroke="'+c+'">'+engraving(i)+'</g>':details[i]||disc;
+   const art=details[i]||disc;
    return `<g transform="translate(${x} ${y})" stroke="${gold}" fill="${c}" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><circle r="24" opacity=".14"/>${art}</g>`
  }
  function draw(w,r,items,sitting=false,petOnly=false){
   const [weapon,robe,left,right,relic,pet,halo,bao,khi]=w;
   const color=i=>colors[items[i]?.[2]]||gold;
   const layer=(j,shape)=>!items[w[j]]?'':'<g data-worn="'+j+'" data-item="'+w[j]+'"><title>'+items[w[j]][0]+'</title>'+shape+'</g>';
-  const fabric=({6:'#ab7752',7:'#a1d9e7',8:'#dd889b',9:'#745743',10:'#b28de2',11:'#d38733',44:'#be4d47',45:'#738598',46:'#2ca9ac',47:'#354996',74:'#a19a58',75:'#799251',76:'#bccbdf',77:'#387275',78:'#695092',79:'#bc5243'})[robe]||'#ebe1c7';
+  const fabric=({6:'#ab7752',7:'#a1d9e7',8:'#dd889b',9:'#745743',10:'#b28de2',11:'#d38733',44:'#be4d47',45:'#738598',46:'#2ca9ac',47:'#354996',74:'#a19a58',75:'#799251',76:'#bccbdf',77:'#387275',78:'#695092',79:'#bc5243'})[robe]||fabrics[robe-108]||'#ebe1c7';
   const trim=[9,11,45,47,75,77].includes(robe);
   const hair=['#222337','#503d62','#713a32','#e3e9f0'][r];
   const skin=['#f9d1ac','#e2c9eb','#f5c095','#ffe1c0'][r];
   const sigil=['#78ebc3','#ca82fa','#ff7752','#7dd9ff','#ffe78b'][Gear.aura()]||gold;
   function hand(i){
-   if(i>=68&&i<=73)return '<g transform="translate(65 219) rotate(22) scale(2.1 3) translate(-15 -29)" fill="none" stroke="'+['#bfe9dd','#eabb78','#d6acff','#d5bcf7','#95e496','#8de4ff'][i-68]+'">'+engraving(i)+'</g>';
+   if(i>=68)return held(i);
    if(i===5)return '<g transform="translate(65 193)"><path d="M0 32V-30" stroke="'+gold+'" stroke-width="6"/><path d="M0 -28Q42 -90 -34 -102Q4 -116 23 -84Q43 -49 0 -28Z" fill="#c695ef"/></g>';
    const c=({0:'#8eebc6',40:'#91eb89',41:'#b069de',38:'#ff7046',39:'#81d8ff',42:'#bd83ed',43:'#fff19b'})[i]||color(i);
    const blade='<path d="M-4 -24L-4 -124 0 -143 5 -123 4 -24Z" fill="'+c+'"/><path d="M0 -24V-137L5 -123 4 -24" fill="#efffff" stroke="none"/>';
@@ -253,6 +263,7 @@ const Avatar24=(()=>{
    return '<g transform="translate(65 219) rotate(-12)"><path d="M0 25V-22" stroke="#a26b40" stroke-width="8"/>'+head+'<path d="M-14 -25Q0 -19 14 -25M-3 22H3" stroke="'+gold+'" stroke-width="5" fill="none"/></g>'
   }
   function ornament(i,j){
+   if(i>=128)return painting(i,sitting?(j===2?78:222):(j===2?125:174),sitting?186:239,32);
    const x=j===2?125:174,c=({17:'#c189ef',20:'#f09a38',21:'#5bbcef',12:'#f35d53',15:'#ef7062',14:'#75ebb1',50:'#d39aff',48:gold})[i]||color(i);
    if(i===49)return '<path transform="translate('+x+' 44)" d="M-20 -8L-9 0 0 -16 9 0 20 -8 16 6H-16Z" fill="#647690" stroke="#c3dcf6"/>';
    if(i===50||i===66)return '<g transform="translate('+(j===2?126:174)+' 46)"><path d="M-13 2L18 -5" stroke="'+gold+'" stroke-width="4"/><path d="M0 0Q-24 -24 -15 -2Q-20 14 0 2Q17 12 14 -4Q19 -24 0 0" fill="'+c+'"/></g>';

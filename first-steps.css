@@ -1,0 +1,44 @@
+#firstWelcome,#firstCoach{
+ color:#f9e8c4;font:inherit;background:radial-gradient(ellipse at top left,#23463f,transparent 75%),#111c20;
+ border:1px solid #bc9c5b;border-radius:16px;box-shadow:0 12px 40px #0009;
+ overflow-wrap:anywhere;text-align:left;box-sizing:border-box;
+}
+#firstWelcome{width:min(470px,calc(100vw - 28px));max-height:90dvh;padding:clamp(17px,4vw,28px);margin:auto}
+#firstWelcome::backdrop{background:#04080bd9;backdrop-filter:blur(3px)}
+.firstSky,.firstTop,#firstWelcome button{display:flex;align-items:center;gap:12px}
+.firstSky{border-bottom:1px solid #bd98554f;padding-bottom:15px}
+.firstCrane{flex:none;width:60px;height:auto;filter:drop-shadow(0 3px 6px #0005)}
+#firstWelcome small,#firstCoach small{font-size:12px;line-height:1.4;color:#dbc38e;letter-spacing:.06em}
+#firstWelcome h2{text-wrap:balance;font-size:clamp(19px,4.6vw,24px);color:#ffe29f;line-height:1.4;margin:4px 0 0;outline:0}
+#firstWelcome p,#firstCoach p{font-family:var(--serif);font-size:16px;line-height:1.65}
+#firstWelcome p{margin:16px 0 20px}
+#firstWelcome button{padding:13px;width:100%;border:1px solid #dabc794d;border-radius:10px;background:#ffffff06;color:#ffeac1;justify-content:flex-start;text-align:left;margin:10px 0 0;min-height:68px}
+#firstWelcome button[data-lesson=start]{background:#205245;border-color:#7bba99;color:#ecfff2}
+#firstWelcome button span{display:grid;gap:4px;flex:auto}
+#firstWelcome button small{letter-spacing:0;color:#decead}
+#firstWelcome button b{font-size:16px;line-height:1.4}
+#firstWelcome button:hover,#firstWelcome button:focus-visible,#firstCoach button:focus-visible{border-color:#ffda88;outline:2px solid #ffda88;outline-offset:2px}
+#firstCoach{position:fixed;inset:auto;z-index:9999;width:min(350px,calc(100vw - 18px));margin:0;max-height:calc(50dvh - 40px);overflow:auto;padding:7px 16px 12px;border-radius:12px;pointer-events:auto}
+.firstTop{gap:8px}
+.firstTop .firstCrane{width:32px}
+#firstCoach .firstTop button{margin-left:auto;min-height:40px;padding:6px 10px;border:1px solid #d4bd7d61;color:#ffdf9e;background:#0002;font-size:14px}
+#firstCoach b{display:block;color:#ffe299;font:700 18px/1.4 var(--serif);margin:3px 0}
+#firstCoach p{font-size:15px;line-height:1.5;margin:0}
+body .firstTarget,#dlg .firstTarget{outline:3px solid #ffdc80!important;outline-offset:-3px;box-shadow:inset 0 0 18px #ffc24a70,0 0 14px #facf6159!important;border-radius:9px;scroll-margin:5px}
+@media(prefers-reduced-motion:no-preference){
+ #firstCoach,#firstWelcome[open]{animation:firstIn .26s ease-out}
+ .firstTarget{animation:firstPulse 1.5s ease-in-out infinite alternate}
+ @keyframes firstIn{from{opacity:0;translate:0 7px}}
+ @keyframes firstPulse{to{filter:brightness(1.28)}}
+}
+@media(max-width:380px){
+ .firstSky .firstCrane{width:40px}
+ #firstWelcome button{gap:7px;padding:10px}
+ #firstWelcome button b{font-size:15px}
+ #firstWelcome button>svg:last-child{display:none}
+}
+#firstCoach [data-next-guide]{display:block;background:#215848;color:#fff0cb;border:1px solid #a2bc8b;border-radius:8px;min-height:38px;min-width:90px;margin:9px 0 0 auto;padding:5px 14px;font-weight:700}
+#firstCoach #firstHint{animation:firstIn .2s ease-out}
+#firstCoach .firstTop{position:sticky;top:-7px;background:#182e2a;border-radius:8px;z-index:1}
+body .firstTarget:not(button),#dlg .firstTarget:not(button){outline-offset:2px!important}
+@media(prefers-reduced-motion:reduce){#firstCoach #firstHint{animation:none}}

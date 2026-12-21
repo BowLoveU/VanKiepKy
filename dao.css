@@ -1,5 +1,13 @@
 /* 1.4 · Bản mệnh */
 .itemArt{display:block;width:100%;height:100%;border-radius:inherit;background-size:400% 400%;background-color:#08272b}
+.itemArt.painted{background-size:500% 400%;background-repeat:no-repeat}
+.treasures0{background-image:url(treasures0.png)}
+.treasures1{background-image:url(treasures1.png)}
+.treasures2{background-image:url(treasures2.png)}
+.treasures3{background-image:url(treasures3.png)}
+.treasures4{background-image:url(treasures4.png)}
+.treasures5{background-image:url(treasures5.png)}
+.wornPainting .painted,.figure39 .painted{background-color:transparent}
 .atlas0{background-image:url(icons0.png)}.atlas1{background-image:url(icons1.png)}
 .atlas2{background-image:url(icons2.png)}.atlas3{background-image:url(icons3.png)}
 .gearIcon{display:block;width:54px;height:54px;box-shadow:0 0 0 2px #224e49}

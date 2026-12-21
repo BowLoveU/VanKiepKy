@@ -47,6 +47,7 @@ function wWork(area){
   if(w.cargo){
     const {to,pay}=w.cargo;
     go('Giao hàng tại '+wTitles[to],'Chủ kho ra tận cổng đón hàng. Trả đủ tiền xong, ông còn nấn ná, hai tay cầm một phong thư. “Lượt về, phiền ngươi ghé nhà ta một chút.”',{coin:pay,good:1,xp:22},()=>w.area='deliver',a!==to?'Hãy tới '+wTitles[to]:'');
+    options.at(-1).opportunity=w.cargo.left>0;
   }else for(let to=0;to<4;to++)if(a!==to){
     const pay=114+Math.floor(w.region[to]*.58)+29*(s.job===0)+13*has(22),good=to%2?'ore':'herb';
     c('Nhận đơn tới '+wTitles[to],'Cọc 59 · Góp 2 '+labels[good].toLowerCase()+' · Nhận '+income(pay)+' · Đi đường '+Math.abs(to-a)+' năm',()=>{

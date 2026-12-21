@@ -57,7 +57,7 @@ const Dawn=(()=>{
  function enter(){mode='dawn';page=prologue;progress=null;window.scrollTo(0,0);render()}
  function go(action){
    if(action==='dawnSkip'||action==='dawnNext'&&page===2){
-     mode='play';progress=null;render();return
+     mode='play';progress=null;render();FirstSteps.offer();return
    }
    if(page<0){
      if(action!=='dawnNext'&&action!==(page===prologue?'inkWalk':'inkContinue'))return;

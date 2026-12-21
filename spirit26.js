@@ -85,6 +85,12 @@ const Spirit26=(()=>{
    }
    return a
  }
+ // A free first choice or an unclaimed seal deserves attention. Paid re-specs stay quiet.
+ function available(){
+   const z=s.spirit26;
+   return actions().filter(a=>!a.lock&&(a.id>=10||a.id===5||
+     (a.id>=2&&a.id<=4&&z.base<0)||(a.id>=7&&a.id<=9&&z.field<0)))
+ }
  // The seven petals become a full seal at the last breakthrough.
  function seal(l){
    return '<svg aria-hidden="true" class="seal26" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" stroke-width=".6"/><circle cx="50" cy="50" r="42" stroke-dasharray="1 4"/>'+Array.from({length:7},(_,i)=>'<path transform="rotate('+i*360/7+' 50 50)" opacity="'+(i<=l?1:.22)+'" d="M50 10Q29 36 50 46Q71 36 50 10ZM50 16V42"/>').join('')+'<circle cx="50" cy="50" r="9" fill="#122d2c"/><circle cx="50" cy="50" r="4" fill="currentColor"/></svg>'
@@ -128,7 +134,7 @@ const Spirit26=(()=>{
      (note?'<div role="status" class="note26">'+esc(note)+'</div>':'')+'<div class="powers26">'+groups+'</div>':
      '<div class="preview26">'+(unlocked?'Năng lực bậc này được kế thừa hoặc tiến hóa theo đạo đồ.':'Cần '+need[l-1].toLocaleString('vi-VN')+' tu vi qua ba kỳ của '+label(l-1)+(l>=3?' và vượt lôi kiếp':'')+'.')+btn('view26:'+real,'Về '+label(real),'back')+'</div>')+
      '<footer>'+btn('close','Trở lại','back')+(here&&real>=2?btn('sky26','Mở địa đồ','map'):'')+(here&&real>=1?btn('drill26','Diễn võ','atk','primary'):'')+'</footer></article>';
-   if(!dlg.open)dlg.showModal();dlg.scrollTop=prev
+   if(!dlg.open)dlg.showModal();dlg.scrollTop=prev;queueMicrotask(FirstSteps.suggest)
  }
  function go(id,i){
    if(!['spirit26','view26','cast26','sky26','drill26'].includes(id))return false;
@@ -149,5 +155,5 @@ const Spirit26=(()=>{
    else cast();
    return true
  }
- return {init,valid,cap,energy,spend,gain,year,rise,storm,useStorm,canRevive,revive,power,guard,unlock,banner,open,go}
+ return {lesson:l=>({name:names[l],text:feats[l]}),available,init,valid,cap,energy,spend,gain,year,rise,storm,useStorm,canRevive,revive,power,guard,unlock,banner,open,go}
 })();

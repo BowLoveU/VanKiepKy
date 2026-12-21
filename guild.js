@@ -122,7 +122,7 @@ const Guild = (() => {
   }
 
   const go = (view) => { g().view = view; };
-  const link = (t, sub, view) => ({t, sub, cmd: () => go(view)});
+  const link = (t, sub, view) => ({t, sub, opportunity: view === 'trial' && promotion(), cmd: () => go(view)});
   const back = () => link('Về sảnh tông môn', '', 'hall');
   const payText = (cost) => Object.entries(cost).map(([k, amount]) => amount + ' ' + attributes[k]).join(', ');
   const canPay = (cost) => Object.entries(cost).every(([k, amount]) => s[k] >= amount);
@@ -304,7 +304,7 @@ const Guild = (() => {
         title, body: body + '\nHội đồng cần 15 phiếu tín nhiệm. Uy tín, người bảo trợ và ưu thế ở địa phương quyết định số phiếu. Hiện có ' + votes() + ' phiếu.',
         options: [
           {t: 'Trình công trạng trước hội đồng', sub: 'Tiêu công trạng theo yêu cầu, nhận ấn chưởng môn • 1 năm',
-            lock: gate || serviceLock || (votes() < 15 ? 'Cần 15 phiếu tín nhiệm.' : ''), cmd: () => promote(false)},
+            lock: gate || serviceLock || (votes() < 15 ? 'Cần 15 phiếu tín nhiệm.' : ''), opportunity: true, cmd: () => promote(false)},
           {t: 'Gặp người bảo trợ', sub: '−51 linh thạch, +17 công trạng, tăng phiếu tín nhiệm • 1 năm',
             lock: payLock({coin: 51}), cmd: securePledge},
           back(),
@@ -314,7 +314,7 @@ const Guild = (() => {
 
     const options = [
       {t: current().proof, sub: 'Nộp ' + payText(current().evidence) + ', tiêu công trạng theo yêu cầu • 1 năm',
-        lock: gate || serviceLock || payLock(current().evidence), cmd: () => promote(false)},
+        lock: gate || serviceLock || payLock(current().evidence), opportunity: true, cmd: () => promote(false)},
     ];
     if (typeof wDuel === 'function') {
       const enemy = stage === 1 ? [80, 10] : [148, 15];
@@ -322,7 +322,7 @@ const Guild = (() => {
       options.push({
         t: 'Tỷ thí với người giữ ấn',
         sub: foe.hp + ' sinh lực, ' + foe.power + ' công kích. Thất trận mất mạng.',
-        lock: gate, cmd: () => wDuel('Người giữ ấn • ' + current().name, enemy[0], enemy[1], 'guild:trial' + stage),
+        lock: gate, opportunity: true, cmd: () => wDuel('Người giữ ấn • ' + current().name, enemy[0], enemy[1], 'guild:trial' + stage),
       });
     }
     return {title, body: body + '\nNộp vật chứng hoặc thắng người giữ ấn để lên chức.', options: [...options, back()]};

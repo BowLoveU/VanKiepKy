@@ -8,6 +8,7 @@
 .filter19 select{max-width:50%;min-height:33px}
 .filter19 button:hover:not(:disabled){border-color:#357066}
 .filter19 [role=group] button{flex:1}
+.filterMeta .lockFilters{display:flex;gap:inherit}
 .filterMeta small{margin-left:auto;color:#495e54;font-weight:600}
 .filterMeta button.plain{color:#94452a;padding:5px}
 .filterMeta .plain svg{width:14px}

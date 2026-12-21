@@ -3,14 +3,18 @@ const income=n=>n>0?Math.floor(n*4/5):n;
 const service=n=>Math.ceil(n*5/3);
 const trainingRate=(offset=0)=>Math.max(40,100-15*((s.practiceChain||0)+offset));
 const trainingXP=n=>Math.round(n*trainingRate()/100);
-function care(){
- const amount=Math.max(0,Math.min(s.max-s.hp,Math.floor(s.coin/2),wMode()?85:seaMode()?80:65));
- const lock=s.hp>=s.max?'Đã đầy sinh lực':!amount?'Cần ít nhất 2 linh thạch':'';
- return {amount,cost:amount*2,lock,label:lock||'Hồi '+amount+' máu · Trả '+amount*2+' linh thạch · Nhận linh đan'}
+function care(budget=s?.coin){
+ const busy=!alive()||Road.compulsory()||s.outcome16||s.victory18||s.wander?.scene24;
+ const amount=busy||!Number.isSafeInteger(budget)?0:Math.max(0,Math.min(s.max-s.hp,Math.floor(Math.min(budget,s.coin)/2)));
+ const lock=busy?'Đang có việc chưa hoàn thành':s.hp>=s.max?'Đã đầy sinh lực':!amount?'Cần ít nhất 2 linh thạch':'';
+ return {amount,cost:amount*2,lock,label:lock||'Chọn mức hồi phục · 2 linh thạch mỗi sinh lực · 1 năm'}
 }
-function treat(){
- const {amount,cost,lock}=care();if(lock||!alive()||Road.compulsory())return;
- Life.year('Dưỡng thương','Y sư thay băng, gói thuốc rồi dặn ngươi lần sau đừng đợi đến khi đau quá mới tìm đến.',{coin:-cost,hp:amount,max:5*has(23),pill:1+has(21),xp:wMode()?18:seaMode()?14:16})
+function treat(budget){
+ if(budget===undefined)return Treatment.open();
+ const {amount,cost,lock}=care(budget);
+ if(lock)return false;
+ Life.year('Dưỡng thương','Y sư thay băng, gói thuốc rồi dặn ngươi lần sau đừng đợi đến khi đau quá mới tìm đến.',{coin:-cost,hp:amount,max:5*has(23),pill:1+has(21),xp:wMode()?18:seaMode()?14:16});
+ return true
 }
 const fresh=()=>({v:1,lives:0,points:0,gift:[0,0,0],book:[],unlocked:[],run:null});
 let meta=fresh(),s=null;
@@ -141,6 +145,7 @@ function heal(b=null){
 function fight(name,boss){
  const max=boss?435:60+Math.floor((s.age-16)*5);
  s.battle={name,boss,max,hp:max,turn:0,newFoe28:true,power:boss?(s.ward?30:38):10+Math.floor((s.age-16)*.65),qi:2*has(9)+has(70),note:'Đã vào trận. Có thể tạm dừng để chỉnh chiến thuật.',paused:false,rounds:[]};
+ Soundscape.enter(s.battle);
 }
 const ult=()=>s.path===3?2:3;
 // A turn is one action. Keep individual action counters for recurring abilities.

@@ -2,7 +2,7 @@
 // Snapshot the origin before dispatch. Save the return address with the result so a reload is safe.
 const Receipt=(()=>{
  let before=null;
- function pending(){return mode==='play'&&s&&alive()&&!s.battle&&!!(s.outcome16||s.victory18)}
+ function pending(){return mode==='play'&&s&&!s.battle&&!!(alive()&&s.outcome16||s.victory18)}
  function refuse(){
    notify('Hãy hoàn thành việc đang làm');
    el('notice').classList.add('unfinished21');el('notice').setAttribute('role','alert')
@@ -102,7 +102,15 @@ const Receipt=(()=>{
  }
  function reveal(){
    const panel=app.querySelector('.receipt21');
-   if(panel)Reading.result(panel,s.victory18||s.outcome16)
+   if(!panel)return;
+   const reward=panel.closest('details.reward18');
+   if(reward){
+     const entry=s.victory18;
+     reward.ontoggle=()=>{
+       if(!reward.open){Reading.finishIn(panel);return}
+       Reading.result(panel,entry);reward.scrollIntoView({block:'nearest'})
+     }
+   }else Reading.result(panel,s.outcome16)
  }
  return {begin,blocked,refuse,remember,restore,target,html,reveal,retreatReady}
 })();

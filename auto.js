@@ -16,7 +16,7 @@ const Auto=(()=>{
   if((r.envy!==undefined&&!sane(r.envy,101))||(r.envyWarned!==undefined&&typeof r.envyWarned!=='boolean'))return false;
   if(!Clash.valid(b)||!Clash.valid(v?.b))return false;
   if(!Arts26.valid(b,r.level)||!Arts26.valid(v?.b,r.level))return false;
-  if(v!=null&&(b||!v.b||v.b.hp!==0||!sane(v.b.turn,100000)||!sane(v.b.max,100000)||!v.b.max||!sane(v.b.qi,6)||typeof v.b.name!=='string'||!Array.isArray(v.b.rounds)||v.b.rounds.length>300||!v.b.rounds.every(x=>typeof x==='string'&&x.length<=800)||typeof v.reward!=='string'||typeof v.details!=='string'||typeof v.trait!=='string'))return false;
+  if(v!=null&&(b||!v.b||(v.lost===true?(!sane(v.b.hp,v.b.max+1)||!v.b.hp):v.b.hp!==0)||!sane(v.b.turn,100000)||!sane(v.b.max,100000)||!v.b.max||!sane(v.b.qi,6)||typeof v.b.name!=='string'||!Array.isArray(v.b.rounds)||v.b.rounds.length>300||!v.b.rounds.every(x=>typeof x==='string'&&x.length<=800)||typeof v.reward!=='string'||typeof v.details!=='string'||typeof v.trait!=='string'))return false;
   return (!a||speeds.includes(a.speed)&&(a.arts===undefined||sane(a.arts,Arts26.modes.length))&&limits.includes(a.pill)&&(a.remedy===undefined||Stock.remedies.includes(a.remedy))&&[0,1,2].includes(a.style))
     && (!b||(b.paused===undefined||typeof b.paused==='boolean')&&(!b.rounds||Array.isArray(b.rounds)&&b.rounds.length<=300&&b.rounds.every(x=>typeof x==='string'&&x.length<=800)));
  }
@@ -180,7 +180,7 @@ const Auto=(()=>{
        meter.querySelector('.bar>div').style.width=100*n/max+'%'
      })
    }
-   const follow=ending||log.scrollHeight-log.clientHeight-log.scrollTop<20;
+   const follow=log.scrollHeight-log.clientHeight-log.scrollTop<20;
    const scroll=()=>{if(follow)log.scrollTop=log.scrollHeight};
    function restore(){
      if(ending){render();return}
@@ -216,6 +216,7 @@ const Auto=(()=>{
    return reduced?0:ms*rows.length
  }
  function tick(){
+  Soundscape.sync();
   clearTimeout(timerId);
   // Closing a previous dialog can dispatch after the next turn has already rendered.
   if(pendingStrike||!sequence?.stage.isConnected||document.hidden)finishSequence();
@@ -226,10 +227,10 @@ const Auto=(()=>{
    const stage=document.querySelector('.arena28');
    if(stage)duration=replay(move,stage)
   }
-  if(typeof mode==='undefined'||mode!=='play'||!alive()||!s.battle||s.battle.paused||document.hidden||dlg.open||el('termCard').open)return;
+  if(typeof mode==='undefined'||mode!=='play'||FirstSteps.holding()||!alive()||!s.battle||s.battle.paused||document.hidden||dlg.open||el('termCard').open)return;
   const run=s,b=s.battle;
   const loop=()=>{
-   if(mode!=='play'||run!==s||s.battle!==b||!alive()||b.paused||document.hidden||dlg.open||el('termCard').open)return;
+   if(mode!=='play'||FirstSteps.holding()||run!==s||s.battle!==b||!alive()||b.paused||document.hidden||dlg.open||el('termCard').open)return;
    if(held||sequence){timerId=setTimeout(loop,100);return}
    const mobile=document.querySelector('.deskBody'),sheet=document.querySelector('.paper');
    const y=mobile?.scrollTop||0,y2=sheet?.scrollTop||0;
@@ -238,7 +239,7 @@ const Auto=(()=>{
     const strip=document.querySelector('.deskBody'),paper=document.querySelector('.paper');
     if(strip)strip.scrollTop=y;
     if(paper)paper.scrollTop=y2;
-   }else chime(1);
+   }
   };
   const delay=Math.max(duration,(b.turn?pace:Math.max(pace,1700))/config().speed);
   document.querySelector('.duelBox')?.style.setProperty('--duelPace',delay+'ms');
@@ -277,24 +278,6 @@ const Auto=(()=>{
    <div class="autoTip">Thay đổi được lưu ngay cho kiếp này.${s.battle?' Trận đấu dừng khi mở bảng này.':''}</div>
   </section>`
  }
- // A defeat removes the battle immediately. Keep only the old, inert view for the last blow.
- function showDefeat(){
-   if(!pendingStrike||s.battle||s.victory18||pendingStrike.actor!=='enemy')return false;
-   const desk=app.querySelector('.desk.d-duel');
-   if(!desk?.querySelector('.arena28')||document.hidden||reducedMotion.matches)return false;
-   finishSequence();
-   const move=pendingStrike,b=move.b,log=desk.querySelector('.duelNotes');
-   pendingStrike=null;
-   desk.inert=true;
-   move.defeated=true;
-   log.querySelector('p')?.remove();
-   log.insertAdjacentHTML('beforeend',roundLine(b.note,b.turn,b));
-   log.scrollTop=log.scrollHeight;
-   const stage=desk.querySelector('.arena28');
-   stage.querySelectorAll('[data-seal],.a28-critical').forEach(el=>el.remove());
-   replay(move,stage);
-   return true
- }
  // Capture the settled fight without putting a live enemy back into the turn loop.
  function resolve(i){
    const b=s.battle;if(!b)return;
@@ -303,6 +286,7 @@ const Auto=(()=>{
    pendingStrike=null;
    const seals=[],visual={};strike(i,seals,visual);
    if(b.turn===turn)return;
+   if(s.battle!==b)Soundscape.settle(b);
    const parts=b.note.split(' · '),hit=parts.some(part=>damageText.test(part)),pet=parts.some(part=>petText.test(part));
    Soundscape.effect(ours&&i===3&&!hit?'pill':!hit&&!pet?'miss':b.note.includes('Bạo kích')?'crit':ours?'player':'enemy');
    const defense=ours?'':parts.includes('Ngươi né đòn')?'dodge':
@@ -310,13 +294,15 @@ const Auto=(()=>{
    const critical=ours&&parts.find(t=>t.startsWith('Bạo kích ')&&damageText.test(t));
    pendingStrike={b,seals,visual,lineage:visual.lineage,actor:ours?'player':'enemy',hit,pill:ours&&i===3&&!hit,defense,
       critical:critical?damageText.exec(critical)[2]:null}
-   if(b.hp!==0||s.battle)return;
+   if(s.battle)return;
+   const lost=b.hp>0;
+   pendingStrike.defeated=lost;
    const entries=s.log.slice(0,s.log.indexOf(first)<0?10:s.log.indexOf(first)).reverse();
    const changes=entries.slice(1).flatMap(e=>[e.title,...e.body.split(/ • | · /)]);
    const earned=changes.filter(x=>/([+-]\d+|^Pháp bảo|^Nhận |^Thu phục |^Đủ sức|chiến lợi phẩm|^Vượt tầng|^Địa mạch)/i.test(x));
    if(meta.points>points)earned.push('Mảnh ký ức +'+(meta.points-points));
    const details=changes.filter(x=>!earned.includes(x)&&x&&!x.startsWith('Thắng ')).join(' · ');
-   s.victory18={b,trait,reward:earned.join('  ·  ')||'Đã hoàn tất thử thách',details};
+   s.victory18={b,trait,lost,reward:earned.join('  ·  ')||(lost?'Bại trận':'Đã hoàn tất thử thách'),details};
    s.outcome16=null;s.excursion=null
  }
  const damageText=/^(Gây|Bạo kích) (\d+) sát thương$/;
@@ -387,7 +373,7 @@ const Auto=(()=>{
     <section class="score28">
     <div class="duelTools">
      <h2>Giao đấu <small>· Lượt ${turn||1}</small></h2>
-     ${v?'<b class="won18">Đã kết thúc</b>':'<button data-do="pauseFight" class="autoPause" aria-keyshortcuts="Space" title="Tạm dừng / tiếp tục (Space)">'+(paused?'Tiếp tục':'Tạm dừng')+'</button>'+(paused?btn('stepFight','Từng lượt','','autoPause'):'')+speedBar(a)+btn('battleSettings','Cài đặt','pill','autoOpen')+
+     ${v?'<b class="won18">'+(v.lost?'Bại trận':'Chiến thắng')+'</b>':'<button data-do="pauseFight" class="autoPause" aria-keyshortcuts="Space" title="Tạm dừng / tiếp tục (Space)">'+(paused?'Tiếp tục':'Tạm dừng')+'</button>'+(paused?btn('stepFight','Từng lượt','','autoPause'):'')+speedBar(a)+btn('battleSettings','Cài đặt','pill','autoOpen')+
      '<div class="pace18"><b>'+(turn?'Kế tiếp · ':'Mở trận · ')+(heroTurn?'Ngươi':'Địch')+'</b><div class="duelProgress"><i></i></div></div>'}
     </div>
     ${!v&&s.sonMon?.books.length?btn('smArts',b.sonArt?.next?'Đã chọn · '+esc(b.sonArt.next):'Truyền thừa · '+Spirit26.energy()+' linh tức','book','smBattle'):''}
@@ -397,7 +383,7 @@ const Auto=(()=>{
       <strong>${esc(s.name)}${!v&&flow.pillWait?'<span class="pillWait" title="Lượt của địch không tính vào thời gian hồi">Đan · '+flow.pillWait+' lượt</span>':''}</strong>
       <div class="stats22">${Stage27.title()} · Thân pháp ${flow.mine}</div>
       <div class="trait18">${paths[s.path][0]} · ${styles[a.style]} · ${battleDose().count} ${battleDose().name}${a.pill?' (dùng dưới '+a.pill+'% máu)':''}${aura?' · '+esc(aura):''}</div>
-      ${meter('Sinh lực',s.hp,s.max)}
+      ${meter('Sinh lực',v?.lost?0:s.hp,s.max)}
       <div class="qiTrack" aria-label="${b.qi} trên 5 khí">${Array.from({length:5},(_,j)=>'<i class="'+(j<b.qi?'lit':'')+'"></i>').join('')}<span>${b.qi}/5 khí</span></div>
      </div>
      <div class="duelDivider">${icon('atk')}</div>
@@ -406,17 +392,17 @@ const Auto=(()=>{
       <div class="stats22">${Clash.title(flow)} (${flow.level+1}/7) · Thân pháp ${flow.step}</div>
       <div class="trait18">${flow.counter?'Kính Hồi Quang '+(flow.counter.ready?'· Chắn sẵn':'· Bậc '+flow.counter.tier)+' · ':''}${esc(trait)}</div>
       ${meter('Sinh lực',b.hp,b.max,'hp')}
-      <div class="duelThreat">${v?'Đã bị đánh bại':'Đòn tới · '+intent()+' sát thương'}</div>
+      <div class="duelThreat">${v?v.lost?'Đối thủ thắng':'Đã bị đánh bại':'Đòn tới · '+intent()+' sát thương'}</div>
      </div>
     </div>
     <div class="duelHead26"><h3 class="diaryHead18">${icon('book')} Diễn biến</h3>${!v&&s.level?artBar(b):''}</div>
     <div class="duelNotes" tabindex="0" role="log" aria-label="Diễn biến giao đấu">
      ${rounds||'<p>'+esc(b.note)+'</p>'}
-     ${v&&!finishing?`<article class="reward18"><strong>${icon('crown')} Chiến thắng · Phần thưởng</strong>${Receipt.html({t:'Chiến thắng',body:[v.reward,v.details].filter(Boolean).join(' · ')},true)}</article>`:''}
+     ${v&&!finishing?`<details class="reward18"><summary>${icon(v.lost?'book':'crown')} ${v.lost?'Xem kết quả trận đấu':'Xem phần thưởng'}</summary>${Receipt.html({t:v.lost?'Bại trận':'Chiến thắng',body:[v.reward,v.details].filter(Boolean).join(' · ')},true)}</details>`:''}
     </div>
     ${v&&!finishing?btn('confirmFight','Xác nhận','next','primary confirmFight18'):''}
     </section>
    </div>`
  }
- return {dodgeRate,critRate,resolve,go,tick,arena,settings,modifiers,record,valid,choose,insight,showDefeat}
+ return {dodgeRate,critRate,resolve,go,tick,arena,settings,modifiers,record,valid,choose,insight}
 })();

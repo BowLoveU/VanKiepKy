@@ -74,10 +74,10 @@ function valid(m){
  if(![...Object.keys(labels).filter(k=>!['bond','ore','herb'].includes(k)),'weapon','robe','won'].every(k=>Number.isSafeInteger(r[k]))||(r.event!==null&&!sane(r.event,24))||(r.ending!==null&&(!sane(r.ending,ends.length)||!sane(r.reward,1000))))return false;
  if(r.excursion!=null&&(!['wander','oath','event','tales','node','plot','deep','last'].includes(r.excursion.tab)||!sane(r.excursion.age,2000)||!sane(r.excursion.site,r.campaign===3?16:4)))return false;
  if(r.pendingStory!=null&&(typeof r.pendingStory.t!=='string'||typeof r.pendingStory.body!=='string'))return false;
- if(!SonMon.valid(r)||!Haven.valid(r)||!Fate.valid(r)||!Cloister.valid(r)||!VanBao.valid(r)||!Ferry.valid(r)||!Stage27.valid(r)||!Spirit26.valid(r)||!Ritual.validRoll(r.outcome16?.roll212)||!Atlas.valid(r)||!Orders.valid(r)||!Stock.valid(r)||!validSea(r)||!Bazaar.valid(r)||!Life.valid(r)||!Auto.valid(r)||!Dao.valid(r)||!Gear.valid(r)||!Wander.valid(r))return false;const b=r.battle;return b===null||!!b&&['hp','max','qi','turn','power'].every(k=>sane(b[k],1e5))&&typeof b.note==='string'&&typeof b.name==='string';
+ if(!FirstSteps.valid(r)||!SonMon.valid(r)||!Haven.valid(r)||!Fate.valid(r)||!Cloister.valid(r)||!VanBao.valid(r)||!Ferry.valid(r)||!Stage27.valid(r)||!Spirit26.valid(r)||!Ritual.validRoll(r.outcome16?.roll212)||!Atlas.valid(r)||!Orders.valid(r)||!Stock.valid(r)||!validSea(r)||!Bazaar.valid(r)||!Life.valid(r)||!Auto.valid(r)||!Dao.valid(r)||!Gear.valid(r)||!Wander.valid(r))return false;const b=r.battle;return b===null||!!b&&['hp','max','qi','turn','power'].every(k=>sane(b[k],1e5))&&typeof b.note==='string'&&typeof b.name==='string';
 }
 
-function save(){if(s){Chronicle.claim();capXP();Orders.init();Road.mark()}Desk.remember();try{localStorage.setItem(Accounts.scope(),JSON.stringify(meta));storage=true;return true}catch{storage=false;notify("Không thể tự lưu. Hãy xuất bản lưu JSON.");return false}}
+function save(){if(s){FirstSteps.track();Chronicle.claim();capXP();Orders.init();Road.mark()}Desk.remember();try{localStorage.setItem(Accounts.scope(),JSON.stringify(meta));storage=true;return true}catch{storage=false;notify("Không thể tự lưu. Hãy xuất bản lưu JSON.");return false}}
 function notify(t,duration=2600){el('notice').textContent=t;el('notice').className='on';clearTimeout(timer);timer=setTimeout(()=>el('notice').className='',duration)}
 function chime(start=0){Soundscape.chime(start)}
 const textSizes={small:'Nhỏ',medium:'Vừa',large:'To'};
@@ -177,7 +177,7 @@ function play(){if(wMode())return wScreen();if(seaMode())return oceanPlay();
 function render(){
  if(mode==='dawn'){document.body.className='dawn';Dawn.paint();return}
  const old=app.querySelector('.duelNotes'),top=old?.scrollTop||0;
- const follow=!old||old.scrollHeight-old.clientHeight-top<18;
+ const follow=!old||Number(old.dataset.viewWidth)!==innerWidth||old.scrollHeight-old.clientHeight-top<18;
  if(s)Life.init();document.body.className=mode;app.innerHTML=mode==='home'?home():mode==='setup'?Birth.setup():Desk.html();
  const dock=app.querySelector('.dock'),currentTab=dock?.querySelector('[aria-current]');
  if(currentTab&&dock.scrollWidth>dock.clientWidth){
@@ -190,8 +190,8 @@ function render(){
   Reading.journal(app)
  }
  const list=app.querySelector('.duelNotes');
- if(list)list.scrollTop=follow||s.victory18?list.scrollHeight:top;
- Auto.tick();;
+ if(list){list.dataset.viewWidth=innerWidth;list.scrollTop=follow?list.scrollHeight:top}
+ Auto.tick();;Opportunities.refresh();FirstSteps.refresh();
  // A single turn may also start a dice roll or open a journey panel.
  if(s?.pack?.pendingHalos?.length)queueMicrotask(Gear.showHalo)
 }
@@ -210,6 +210,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
   <label for="settingsWidth"><b>Độ phân giải</b></label><select id="settingsWidth" aria-describedby="settingsWidthHelp">${['auto','1280','1600','1920'].map(width=>
    `<option value="${width}" ${document.documentElement.dataset.frameWidth===width?'selected':''}>${frameWidths[width]}</option>`
   ).join('')}</select><small id="settingsWidthHelp">Giới hạn chiều rộng khung game web. Khung tự thu theo kích thước cửa sổ.</small>
+  ${FirstSteps.settings()}
   ${releaseButton()}
   ${mode==='home'?'':btn('home','Về màn hình tiêu đề','home','',Receipt.blocked('home'))}
   </div>`;
@@ -223,7 +224,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  body=`<div class="guide"><h3>Không có lộ trình bắt buộc</h3>
  <p><b>Hồ sơ</b> · về trang chủ để đổi hồ sơ. Hồ sơ và các ô lưu chỉ có trên trình duyệt, hồ sơ và đường dẫn đang dùng. Hãy xuất JSON trước khi chuyển bản hoặc đổi máy.</p>
  <p><b>Du ngoạn</b> · Mở một nhánh rồi xem Túi đồ hoặc Nhân vật. Bấm Du ngoạn để trở lại đúng chỗ. Dùng nút Về Du ngoạn để rời nhánh. Qua năm vẫn có thể lỡ hẹn.</p>
- <p><b>Cài đặt</b> · Chọn cỡ chữ, chiều rộng khung game web, nhạc nền và tiếng hiệu ứng. Có thể về màn hình tiêu đề từ đây.</p>
+ <p><b>Cài đặt</b> · Chọn cỡ chữ, chiều rộng khung game web, nhạc nền và tiếng hiệu ứng. Khi nhạc nền đang bật, game tự chuyển sang Lôi đình phá trận lúc khai chiến và trở lại bài đã chọn sau đoạn nhạc thắng hoặc thua. Có thể về màn hình tiêu đề từ đây.</p>
  <p><b>Giao đấu</b> · Thân pháp cao hơn ra tay trước, hòa thì ngươi đi trước. Hai bên luân phiên, mỗi lượt chỉ một bên hành động. Chu kỳ chiêu thức tính riêng cho mỗi bên. Mỗi đại cảnh giới chênh lệch giúp bên mạnh tăng 45% sát thương và chia sát thương nhận vào cho 1 + 0,55 × số bậc chênh lệch.</p>
  <p><b>Tu hành</b> · Bế quan nhận 20–25 tu vi cơ bản mỗi năm, đã gồm phần qua năm. Bế quan và chuyên tu liên tiếp làm giảm phần thưởng thêm. Với chuyên tu, hiệu suất phần tu vi từ hành động lần lượt là 100%, 85%, 70%, 55% rồi 40%. Tu vi qua năm và kinh nghiệm công pháp giữ mức riêng. Làm việc khác một năm để về 100%. Bế quan dừng khi đầy tu vi. Chuyên tu 1, 5 hoặc 10 năm có thể dừng sớm khi có tin mới hoặc đủ điểm đột phá.</p>
  <p><b>Dưỡng thương</b> · Mỗi điểm sinh lực tốn 2 linh thạch. Nếu thiếu tiền, y sư chỉ chữa phần ngươi trả được. Uống đan dùng vật phẩm đã có.</p>
@@ -238,7 +239,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <p><b>Công pháp</b> · Thanh danh từ −100 đến +100. Số âm thuộc Ma đạo, số dương thuộc Chính đạo, 0 là trung lập. Tại Tông môn, chọn việc làm để đổi thanh danh. Qua khảo hạch rồi tích 64 cống hiến (công trạng ở Tứ Châu) để đổi bí kíp riêng tại Thông tin. Khi du ngoạn, chỉ vượt thử thách trong Đại cơ duyên mới có thể nhận bí kíp. Vào Công pháp → Công pháp sở hữu để chọn học. Lần đầu học miễn phí. Đổi bộ cùng hệ mất 10% tu vi hiện có, khác hệ mất 20%. Bấm Xem 5 cấp để cân nhắc trước khi học. Khi đầy kinh nghiệm, tự bấm Đột phá. Thiên phẩm phải vượt lôi kiếp. Du ngoạn cho ít kinh nghiệm hơn chuyên tu. Bản Linh chỉ đủ sức đưa ngươi đến bậc thứ ba. Dùng linh thạch để nâng phẩm và giữ độ tinh thông. Thiên phú Song thức hoặc thể chất Song mạch cho phép song tu với chi phí kinh nghiệm gấp ba.</p>
 <p><b>Bản mệnh</b> · Có thể kết khế cùng lúc một pháp bảo và một pháp khí. Mỗi món chỉ so hệ với món cùng loại của đối thủ. Khắc đúng hệ sẽ khóa kỹ năng của riêng món đó. Gỡ món nào chỉ trả phí cho món ấy.</p>
 <p><b>Người xuyên không</b> · Mở xuất thân ở nhóm Đặc biệt bằng mảnh ký ức. ${Dao.haloGoal}</p>
-<p>Chọn Cốt truyện để tìm một thiên truyện, hoặc chọn Tu tiên tự do để khám phá 16 miền. Chọn chủng tộc, xuất thân, ba thiên phú và một đường tu. Bấm một chỉ số để xem các lựa chọn cộng điểm đó trong mọi nhóm. Bật Đã mở để ẩn thẻ khóa. Xóa lọc giữ nguyên những gì đã chọn. Bấm thẻ có ổ khóa để xem đúng lựa chọn trong Luân hồi các. Chỉ khi xác nhận mở mới mất mảnh ký ức.</p>
+<p>Chọn Cốt truyện để tìm một thiên truyện, hoặc chọn Tu tiên tự do để khám phá 16 miền. Chọn chủng tộc, xuất thân, ba thiên phú và một đường tu. Bấm một chỉ số để xem các lựa chọn cộng điểm đó trong mọi nhóm. Chọn Đang khóa để xem những mục chưa mở, hoặc Đã mở để xem các mục có thể dùng. Bấm lại nút đang chọn để thấy cả hai. Xóa lọc giữ nguyên những gì đã chọn. Bấm thẻ có ổ khóa để xem đúng lựa chọn trong Luân hồi các. Chỉ khi xác nhận mở mới mất mảnh ký ức.</p>
  <p>Đọc tin ở đầu trang để gặp người và xem chuyện trong năm. Ngươi có thể trở về Du ngoạn mà chưa cần quyết định. Khi qua năm, lựa chọn bỏ qua cũng để lại dấu vết trong Nhật ký. Từ năm 35 tuổi, có thể quy ẩn tại Du ngoạn. Hết thọ nguyên thì đời này khép lại.</p>
  <h3>Thư nhà</h3><p>Khi tạo nhân vật, mở nhóm Đặc biệt và chọn Thiên Tử Chi Muội hoặc Thiên Tử Chi Đệ. Vào Du ngoạn → Thư nhà để đọc thư của anh và hồi âm. Quà được gửi thẳng vào hành trang. Đọc lại thư không nhận thêm quà.</p>
  <h3>Căn cốt và thọ nguyên</h3><p>Mở Nhân vật → Mô tả để so sánh điểm cơ bản (nét đứt) với tổng điểm khi mặc trang bị (nét liền). Nhấn dấu hỏi khoanh tròn bên cạnh thuật ngữ để xem giải thích. Nhục thân tăng công khi giao đấu. Thân pháp giúp né đòn. Căn cơ thêm tu vi mỗi năm. Ngộ tính giúp bế quan. Khí vận tăng cơ hội tìm hào quang và bạo kích. Ở hai bậc đầu, đột phá từ Sơ kỳ lên Trung kỳ được thêm 2 năm, từ Trung kỳ lên Hậu kỳ thêm 3 năm. Đột phá từ bậc 1 lên bậc 2 kéo dài thọ nguyên thêm 100 năm. Năm lần đột phá đại cảnh giới tiếp theo lần lượt thêm 200, 260, 320, 380 và 440 năm. Từ bậc 2 trở đi, cứ 5 điểm Thần thức cho thêm 1 năm khi vượt đại cảnh giới, tối đa 6 năm mỗi lần. Có thể rèn từng chỉ số ở Du ngoạn → Tu hành. Bế quan dài sẽ dừng khi có tin mới hoặc vừa đủ tu vi đột phá.</p>
@@ -246,6 +247,8 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <p>Trong Nhân vật, bấm ô vuông và cuộn danh sách bên trái để chọn đồ. Màu xanh chỉ phần tăng, màu đỏ chỉ phần giảm, tên gạch ngang là kỹ năng sẽ mất. Vào Xưởng chế tác để làm đồ. Linh thú nở từ trứng. Túi đồ có 30 ô. Mua nhẫn ở Phường thị để mở rộng. Phi chu đi một năm mỗi chặng, bộ hành gấp đôi, truyền tống mất nửa thời gian làm tròn xuống. Phường thị nhập hàng theo lịch riêng từng nơi sau 1–3 năm. Mỗi năm có thể bán hai lô.</p>
  <h3>Giao đấu tự động</h3><p>Đặt chiến thuật, tốc độ và ngưỡng dùng đan ở Nhân vật → Tự động chiến đấu hoặc trong trận. Khi máu thấp hơn ngưỡng, nhân vật uống một viên thay cho ra chiêu nếu còn đan. Mở Cài đặt sẽ tạm dừng trận. Vào Tu hành → Diễn võ để thử chiến thuật. Diễn võ và trận tái đấu trong Thư dưới gốc mai là tỷ thí, thua vẫn tiếp tục sống. Các trận khác có thể mất mạng.</p>
  <h3>Tin báo</h3><p>Chấm đỏ chỉ việc có thể làm ở từng mục. Rê chuột lên tab để xem lý do. Gieo xong, kết quả sẽ chờ ngươi bấm Xác nhận hoặc bấm bất kỳ đâu.</p><h3>Kết quả hành động</h3><p>Bấm vào tổng tu vi hoặc kinh nghiệm để xem từng khoản. Chọn Xác nhận để tiếp tục tại mục vừa thao tác. Một biến cố bắt buộc có thể đưa ngươi vào trang truyện.</p>
+ <p><b>Chấm đỏ</b> · Theo dấu từ thanh dưới tới nút đang sẵn sàng. Hạc giấy sẽ hỏi trước khi chỉ dẫn tính năng mới. Sau giao đấu, bấm Xác nhận để rời diễn biến trận.</p>
+ <p><b>Dưỡng thương</b> · Trong Tu hành, chọn phần trăm sinh lực tối đa hoặc số linh thạch muốn chi. Kiểm tra số máu và giá trước khi xác nhận.</p>
  <p><b>Đan hồi máu</b> · Ngọc Tủy Đan hồi 30% sinh lực tối đa, Huyết Phách Đan hồi 50%. Vào Phường thị → Đan dược để mua, rồi dùng trong Túi đồ. Trong trận, mở Cài đặt để chọn loại đan và ngưỡng tự uống. Mỗi lần uống tốn một lượt. Đổi loại đan vẫn phải chờ đủ hai lượt của ngươi. Đột phá đại cảnh giới thành công sẽ hồi đầy sinh lực theo mức tối đa mới.</p>
  <p>Từ bậc 5/7, Bến Vô Nhật trong Mưu sinh và Phường thị mở cửa. Chèo đò kiếm Thiên ngọc, đổi linh thạch hoặc hoàn thành hai sự kiện Địa đồ cùng kỳ. Dùng ngọc để mua đan quý, trang bị cao cấp và chọn lối đi trong Chuyện bến.</p>
   <p>Nguyên Thọ Đan kéo dài thọ nguyên thêm 10 năm. Có thể mua ở Phường thị hoặc đổi tại Tông môn với 240 cống hiến hay công trạng. Mở Túi đồ ngoài trận để dùng. Nếu còn chưa đầy 10 năm trước khi chạm trần 1.999 tuổi, ngươi vẫn giữ được viên đan.</p>
@@ -293,6 +296,7 @@ function begin(){randomDraft();draft.origin=0;draft.talents=[];draft.path=0;draf
 function go(a){
  if(mode==='dawn'){Dawn.go(a);return}
  if(gamePrompt.open||el('haloAward')?.open||el('termCard').open)return;
+ if(a==='firstGuide'){FirstSteps.begin();return}
  if(a==='settings'){pop(a);return}
  if(dlg.open&&modal==='settings'&&a==='close'){dlg.close();return}
  if(dlg.open&&modal==='settings'&&a.startsWith('setTextSize:')){
@@ -316,7 +320,7 @@ function go(a){
  
  if(!Receipt.begin(a.split(":")[0]))return;
  if(Accounts.handle(a))return;
- let [id,v]=a.split(':'),i=Number(v);if(Stage27.handle(id)||Spirit26.go(id,i)||Ritual.go(id)||Birth.go(id,i,v)||mode==='play'&&(Stock.go(id,i)||Dao.go(id,i)||Auto.go(id,i)||Life.go(id,i)||Gear.go(id,i)||Wander.go(id,i))||Desk.go(id,i)||echoGo(id,i)||slotAction(id,i)||navAction(id,i)||wUI(id,i))return;
+ let [id,v]=a.split(':'),i=Number(v);if(Treatment.go(id,i)||Stage27.handle(id)||Spirit26.go(id,i)||Ritual.go(id)||Birth.go(id,i,v)||mode==='play'&&(Stock.go(id,i)||Dao.go(id,i)||Auto.go(id,i)||Life.go(id,i)||Gear.go(id,i)||Wander.go(id,i))||Desk.go(id,i)||echoGo(id,i)||slotAction(id,i)||navAction(id,i)||wUI(id,i))return;
  if(id==='close'){dlg.close();return}
  if(id==='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>notify('Hãy dùng phím F11'));return}
  if(['help','profile','archive','log','files','map','shop'].includes(id)){pop(id);return}
@@ -328,7 +332,7 @@ function go(a){
  if(id==='buy'){buy(i);save();render();pop('shop');return}
  if(id==='home'){if(dlg.open&&modal==='settings')dlg.close();mode='home'}
  if(id==='new')begin();
- if(id==='continue')mode='play';
+ if(id==='continue'){mode='play';FirstSteps.attach()}
  if(mode==='setup'){
  if(id==='rename')draft.name=pick(names);
  if(id==='random'){
@@ -343,7 +347,7 @@ function go(a){
  if(!step)draft.name=draft.name.trim()||pick(names);
  if(step<2||(step===2&&draft.campaign)){step++;tab=step===1?-1:0}
  else{
-   const enter=()=>{start(draft);mode='play';chime(1);save();Dawn.enter()};
+   const enter=()=>{start(draft);mode='play';FirstSteps.attach();chime(1);save();Dawn.enter()};
    if(alive())askGame('Bắt đầu kiếp mới?','Nhập thế sẽ thay lượt đang chơi của '+s.name+' ('+s.age+' tuổi) trong bản tự lưu. Ký ức và các ô lưu thủ công vẫn được giữ.','Nhập thế',enter);
    else enter();
    return
@@ -383,7 +387,7 @@ function restore26(copy,success){
  const prior={meta,s,mode};
  if(dlg.open)dlg.close();
  try{
-   meta=copy;s=meta.run;mode=s?'play':'home';render();
+   meta=copy;s=meta.run;mode=s?'play':'home';FirstSteps.attach();render();
    if(!save())throw Error('write');
  }catch{
    meta=prior.meta;s=prior.s;mode=prior.mode;render();

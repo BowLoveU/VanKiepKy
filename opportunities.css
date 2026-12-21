@@ -1,0 +1,11 @@
+.desk button.event212.opReady::after,.desk .river24 button.event212.opReady b::before{display:none!important}
+.desk button.opReady:not(.ascend27),#dlg button.opReady{position:relative}
+body .desk button.opReady > i.opDot,body #dlg button.opReady > i.opDot{
+ position:absolute;display:block;inset:4px 4px auto auto;z-index:2;
+ width:8px;height:8px;min-width:0;margin:0;padding:0;pointer-events:none;
+ border-radius:50%;background:#ff4137;border:1px solid #ffc2a1;
+ box-shadow:0 0 0 1px #690d0b,0 0 6px #ef392984;
+}
+@media(max-width:480px){
+ body .desk button.opReady > i.opDot,body #dlg button.opReady > i.opDot{inset:2px 2px auto auto;width:7px;height:7px}
+}

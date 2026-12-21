@@ -174,8 +174,9 @@ const Cloister=(()=>{
        const price=[cost&&cost+' '+unit(),coin&&coin+' linh thạch'].filter(Boolean).join(' và ');
        const text=owned?'Đã có trong tàng thư':locked||price+(detail?' · '+detail:'');
        return action(key,label,text,ask=>ask('Đổi '+label+'?','Dùng '+price+'. Sau khi đổi còn '+(points()-cost)+' '+unit()+'.','Xác nhận đổi',()=>{
+         const planKey=key-100,item=Gear.planItem(planKey);
          if(member()!==g||g.hall29!==x||!Desk.is('guild')||x.page!==5||points()<cost||s.coin<coin||canReceive&&!canReceive()||
-           (key>=100?(Gear.isPet(key-100)?Gear.hasPet(key-100):s.pack.plans.includes(key-100)):key>=10&&Dao.owned().includes(key-10)))return;
+           (key>=100?(Gear.isPet(item)?Gear.hasPet(item):s.pack.plans.includes(planKey)):key>=10&&Dao.owned().includes(key-10)))return;
          if(cost)credit(-cost);s.coin-=coin;
          quick('Đổi thưởng · '+label,receive()+' · Đã dùng '+price+'.')
        }),!!locked||!!owned||points()<cost||s.coin<coin)
@@ -184,7 +185,7 @@ const Cloister=(()=>{
      const specialties=wMode()?[[1,7],[2,4],[0,1],[3,6]][g.member]:[[0,1],[1,2],[2,4],[3,6],[1,7],[0,6]][Orders.specialty()];
      const plans=[...Gear.plans(),...Gear.petIds.filter(id=>!Gear.hasPet(id))].filter(id=>specialties.includes(Gear.plan(id).type)&&!s.pack.plans.includes(id)).map(id=>{
        const {name,grade,detail}=Gear.plan(id);
-       return offer(100+id,[name,[6,12,22,36][grade],0,()=>Gear.learn(id),false,false,detail])
+       return offer(100+id,[name,[6,12,22,36][Math.min(grade,3)],0,()=>Gear.learn(id),false,false,detail])
      });
      return info+'<div class="orderLine"><b>Kho phái '+x.stock+' · Lòng người '+x.spirit+'/100</b><span>'+x.jobs+' ủy thác · '+x.cups+' lần đoạt khôi</span></div>'+
       heading('Đổi thưởng','Đang có '+points()+' '+unit()+' và '+s.coin+' linh thạch. Đổi không tốn năm. '+(wMode()?'Hãy để dành công trạng để thăng chức.':'Tiêu cống hiến vẫn giữ nguyên công trạng.'))+

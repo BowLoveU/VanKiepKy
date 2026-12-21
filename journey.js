@@ -49,6 +49,9 @@ const Stock=(()=>{
    return 'Hồi '+percent+'% sinh lực tối đa ('+amount+' máu) · Dùng trong túi hoặc chọn ở Cài đặt giao đấu'
  }
  const specialties=['Thương cảng','Dược cốc','Lò rèn','Mật các'];
+ const gearStockId=id=>(id<88?100:600)+id;
+ const stockGear=id=>id>=688&&id<788?id-600:id>=100&&id<188?id-100:-1;
+ const stockPlan=id=>id>=300&&id<600?id-300:-1;
  const cap=()=>caps[s.storage.ring],used=()=>s.pack.bag.length+s.storage.count.filter(Boolean).length,full=()=>used()>=cap();
  let bagTab=0,shopTab=0,owner;
  function init(){
@@ -58,26 +61,26 @@ const Stock=(()=>{
    s.pack.reserve??=[];
    if(!s.fair)return;
    s.fair.towns.forEach((t,l)=>{
-     if(t.extra?.some(x=>x.id>=300))return;
+     if(t.extra?.some(x=>stockPlan(x.id)>=0))return;
      let seed=(t.seed+9631*s.campaign+l)>>>0;
      const pick=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n};
      const lines=t.extra??=[];
      const add=(id,n)=>{if(!lines.some(x=>x.id===id))lines.push({id,n,p:88+pick(25)})};
      const typeHome=l%4;
-     const sample=(pool,n,offset,qty)=>{
-       const remaining=pool.filter(i=>!lines.some(x=>x.id===offset+i));
-       for(let j=0;j<n&&remaining.length;j++)add(offset+remaining.splice(pick(remaining.length),1)[0],qty?qty():1)
+     const sample=(pool,n,qty)=>{
+       const remaining=pool.filter(id=>!lines.some(x=>x.id===id));
+       for(let j=0;j<n&&remaining.length;j++)add(remaining.splice(pick(remaining.length),1)[0],qty?qty():1)
      };
      for(let i=0;i<longevityId;i+=4)add(i+typeHome,4+pick(7));
-     sample([...wares.keys()].slice(0,longevityId),Math.max(0,13-lines.filter(x=>x.id<longevityId).length),0,()=>3+pick(6));
+     sample([...wares.keys()].slice(0,longevityId),Math.max(0,13-lines.filter(x=>x.id<longevityId).length),()=>3+pick(6));
      for(const type of [0,1,2,3,4,6,7]){
        const pool=Gear.items.flatMap((x,i)=>x[1]===type&&(Gear.craftable(i)||Gear.isPet(i))?[i]:[]);
-       const current=lines.filter(x=>pool.includes(x.id-100)).length;
-       sample(pool,[9,8,7,4,4,4,3][type>5?type-1:type]-current,100);
-       if(type!==4)sample(pool.filter(id=>!s.pack.plans.includes(id)&&!s.pack.bag.includes(id)),type<2?3:1,300)
+       const current=lines.filter(x=>pool.includes(stockGear(x.id))).length;
+       sample(pool.map(gearStockId),[9,8,7,4,4,4,3][type>5?type-1:type]-current);
+       if(type!==4)sample(pool.filter(id=>!s.pack.plans.includes(Gear.planKey(id))&&!s.pack.bag.includes(id)).map(id=>300+Gear.planKey(id)),type<2?3:1)
      }
      for(const id of Gear.plans().filter(i=>i>=100&&i<110))add(300+id,1);
-     if(wMode())sample(relics.map((_,i)=>110+i),3,300);
+     if(wMode())sample(relics.map((_,i)=>410+i),3);
      for(const g of [1,2,3,4])add(200+g,1)
    });
    for(const t of s.fair.towns){
@@ -97,8 +100,13 @@ const Stock=(()=>{
      if(!t||t.extra!==undefined&&!Array.isArray(t.extra))return false;
      if(!t.extra)return true;
      const rare=t.extra.filter(a=>rareIds.includes(a?.id));
-     return new Set(rare.map(a=>a.id)).size===rare.length&&t.extra.length-rare.length<=86&&t.extra.every(a=>a&&Number.isInteger(a.id)&&sane(a.p-88,25)&&
-       (rareIds.includes(a.id)?a.p===100&&sane(a.n,2):sane(a.id,longevityId)?sane(a.n,11):sane(a.n,2)&&(Gear.craftable(a.id-100)||sane(a.id-201,4)||Gear.validPlan(a.id-300,r.campaign)||Gear.isPet(a.id-100)||Gear.isPet(a.id-300))))
+     return new Set(rare.map(a=>a.id)).size===rare.length&&t.extra.length-rare.length<=86&&t.extra.every(a=>{
+       if(!a||!Number.isInteger(a.id)||!sane(a.p-88,25))return false;
+       const id=a.id,gear=stockGear(id),key=stockPlan(id);
+       if(rareIds.includes(id))return a.p===100&&sane(a.n,2);
+       if(sane(id,longevityId))return sane(a.n,11);
+       return sane(a.n,2)&&(Gear.craftable(gear)||Gear.isPet(gear)||sane(id-201,4)||Gear.validPlan(key,r.campaign)||Gear.isPet(Gear.planItem(key)))
+     })
    })
  }
  function storeRare(id){
@@ -146,27 +154,30 @@ const Stock=(()=>{
      return out
    }
    // Old town inventories may contain a second, blueprint-priced row for one species.
-   return t.extra.filter(row=>!Gear.isPet(row.id-300)||!t.extra.some(other=>other.id===row.id-200)).map(row=>{
+   return t.extra.filter(row=>{
+     const pet=Gear.planItem(stockPlan(row.id));
+     return !Gear.isPet(pet)||!t.extra.some(other=>other.id===gearStockId(pet))
+   }).map(row=>{
      let name,icon,base,desc,cat,pic,lock,run,gear;
-     const id=row.id;
-     const pet=id>=300?id-300:id-100;
+     const id=row.id,j=stockGear(id),key=stockPlan(id);
+     const pet=key>=0?Gear.planItem(key):j;
      if(Gear.isPet(pet)){
        gear=pet;name=Gear.eggName(pet);base=gearCost(pet);cat=7;pic=Gear.eggArt();
        desc='Linh thú · Ấp 1 năm · '+info(pet);
        lock=p.eggs.some(e=>e.id===pet)?'Đã có trong ổ ấp':Gear.hasPet(pet)?'Đã sở hữu':'';
        run=()=>Gear.giveEgg(pet)
-     }else if(id>=300){
-       const j=id-300,plan=Gear.plan(j);
-       name=plan.name;base=[9,22,48,88][plan.grade];cat=9;pic=painted(5);desc=plan.detail;
-       if(j<100)gear=j;
-       lock=p.plans.includes(j)?'Đã học':'';run=()=>Gear.learn(j)
+     }else if(key>=0){
+       const plan=Gear.plan(key),item=Gear.planItem(key);
+       name=plan.name;base=[9,22,48,88][Math.min(plan.grade,3)];cat=9;pic=painted(5);desc=plan.detail;
+       if(item>=0)gear=item;
+       lock=p.plans.includes(key)?'Đã học':'';run=()=>Gear.learn(key)
+     }else if(j>=0){
+       const k=Gear.items[j][1];gear=j;name=Gear.items[j][0];base=gearCost(j);cat=group[k];pic=art(j);desc=Gear.groups[k]+' · '+info(j);
+       lock=p.bag.includes(j)||p.reserve.includes(j)?'Đã sở hữu':full()?'Túi đầy':'';run=()=>p.bag.push(j)
      }else if(id>=200){
        const g=id-200;name='Nhẫn trữ vật · '+grades[g];base=charges[g];cat=8;pic=ringIcon(g);
        desc='Tổng '+caps[g]+' ô · Thay túi hiện tại, giữ nguyên đồ';
        lock=g<=x.ring?'Đã có sức chứa tương đương hoặc hơn':'';run=()=>x.ring=g
-     }else if(id>=100){
-       const j=id-100,k=Gear.items[j][1];gear=j;name=Gear.items[j][0];base=gearCost(j);cat=group[k];pic=art(j);desc=Gear.groups[k]+' · '+info(j);
-       lock=p.bag.includes(j)||p.reserve.includes(j)?'Đã sở hữu':full()?'Túi đầy':'';run=()=>p.bag.push(j)
      }else{
        [name,icon,base]=wares[id];cat=wareCat(id);
        desc=wareDetail(id)+' · Cất vào túi';lock=x.count[id]>=99999?'Đã đủ số lượng':!x.count[id]&&full()?'Túi đầy':'';run=n=>x.count[id]+=n

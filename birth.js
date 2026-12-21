@@ -122,7 +122,7 @@ const Birth=(()=>{
  // Compare two previews with identical race, path and gifts. Keep derived bonuses
  // (including the attack threshold) in Stats.base, the same source as the preview.
  let filters=[];
- const freshFilter=()=>({attr:-1,open:false,group:-1});
+ const freshFilter=()=>({attr:-1,availability:null,group:-1});
  function contribution(k,i,d){
   const base={...d,origin:k==='origin'?i:d.origin,
     talents:k==='tal'?d.talents.filter(t=>t!==i):d.talents};
@@ -133,18 +133,22 @@ const Birth=(()=>{
  function matching(k,d){
   const f=filters[step],size=k==='origin'?8:6;
   return prices[k].map((_,i)=>i).filter(i=>
-   (f.group<0||Math.floor(i/size)===f.group)&&(!f.open||unlocked(k,i))&&
+   (f.group<0||Math.floor(i/size)===f.group)&&(!f.availability||unlocked(k,i)===(f.availability==='open'))&&
    (f.attr<0||contribution(k,i,d)[f.attr]>0))
  }
  function filterRow(labels,items){
   const f=filters[step];
+  const open=f.availability==='open',locked=f.availability==='locked';
   return `<div class="filter19">
    <div role="group" aria-label="Lọc theo chỉ số"><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8Z"/></svg>Lọc</strong>
     ${stat.map((name,i)=>pickButton('attr:'+i,name,f.attr===i)).join('')}</div>
    <div class="filterMeta"><select id="group19" aria-label="Nhóm ${step?'thiên phú':'xuất thân'}">${['Tất cả nhóm',...labels].map((n,j)=>'<option value="'+(j-1)+'" '+(j-1===f.group?'selected':'')+'>'+n+'</option>').join('')}</select>
-    ${pickButton('availableOnly',(f.open?'✓ ':'')+'Đã mở',f.open)}
+    <div class="lockFilters" role="group" aria-label="Lọc theo trạng thái mở khóa">
+     ${pickButton('availability:open',(open?'✓ ':'')+'Đã mở',open)}
+     ${pickButton('availability:locked',(locked?'✓ ':'')+'Đang khóa',locked)}
+    </div>
     <small aria-live="polite">${items.length} kết quả</small>
-    ${f.attr>=0||f.open||f.group>=0?btn('clearFilter','Xóa lọc','close','plain'):''}</div>
+    ${f.attr>=0||f.availability||f.group>=0?btn('clearFilter','Xóa lọc','close','plain'):''}</div>
   </div>`
  }
  function tileText(k,i,d,bonus,j){
@@ -314,14 +318,14 @@ const Birth=(()=>{
      return true
    }
    if(mode!=='setup')return false;
-   if(filters[step]&&['attr','availableOnly','clearFilter','tab'].includes(id)){
+   if(filters[step]&&['attr','availability','clearFilter','tab'].includes(id)){
      const f=filters[step];
      if(id==='attr'&&stat[i]){f.attr=f.attr===i?-1:i;f.group=-1}
-     if(id==='availableOnly')f.open=!f.open;
+     if(id==='availability')f.availability=f.availability===v?null:v;
      if(id==='clearFilter')filters[step]=freshFilter();
      if(id==='tab')f.group=i;
      render();
-     const selector=id==='tab'?'#group19':id==='attr'?'[data-do="attr:'+i+'"]':id==='availableOnly'?'[data-do="availableOnly"]':'[data-do="attr:0"]';
+     const selector=id==='tab'?'#group19':`[data-do="${id==='clearFilter'?'attr:0':id+':'+v}"]`;
      document.querySelector(selector)?.focus({preventScroll:true});return true
    }
    if(Object.hasOwn(pool,id)&&!unlocked(id,i)){

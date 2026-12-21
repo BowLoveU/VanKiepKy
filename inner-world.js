@@ -132,6 +132,20 @@ const InnerWorld=(()=>{
  function canCast(w,i){
    return s.level>=5&&sane(i,laws.length)&&!law(i)&&running(w).length<(w.cosmos===2?2:1)&&w.faith>=8&&enough(lawCost)
  }
+ const canAlign=w=>s.level===6&&w.stars.length===3&&!w.aligned&&w.dust>=4&&w.faith>=15;
+ function available(w){
+   const pages=[[],[],[],[]];
+   if(!w)return pages;
+   if(w.homes.length<3&&enough(homeCost(w)))pages[0].push('hvSettle');
+   if(s.level>=4)routes.forEach((_,i)=>{if(canSend(w,i))pages[1].push('hvSend:'+i)});
+   laws.forEach((_,i)=>{if(canCast(w,i))pages[2].push('hvLaw:'+i)});
+   if(s.level===6){
+     stars.forEach((_,i)=>{if(!w.stars.includes(i)&&canLight(w,i))pages[3].push('hvStar:'+i)});
+     if(canAlign(w))pages[3].push('hvAlign');
+     if(ready(w))pages[3].push('hvEvolve:'+(w.cosmos+1))
+   }
+   return pages
+ }
  function perform(id,i,w){
    switch(id){
     case 'hvSettle':{
@@ -168,7 +182,7 @@ const InnerWorld=(()=>{
      }
      w.primary=i;return 'Chủ tinh · '+stars[i][0];
     case 'hvAlign':
-     if(s.level!==6||w.stars.length!==3||w.aligned||w.dust<4||w.faith<15)return;
+     if(!canAlign(w))return;
      w.dust-=4;w.faith-=15;w.aligned=10;
      return 'Tam tài đồng chiếu · Tinh sa −4 · Nguyện lực −15'
    }
@@ -224,7 +238,7 @@ const InnerWorld=(()=>{
    const chart=`<svg class="hvSky" viewBox="0 0 216 88" aria-hidden="true"><path d="M35 63L107 26 180 59 35 63Z" fill="none" stroke="#ceab6c" stroke-dasharray="2 3"/>${points.map(([x,y],i)=>`<g transform="translate(${x} ${y})" fill="${star(i)?'#ffdc86':w.stars.includes(i)?'#98daba':'#bac4d0'}"><circle r="15" opacity=".16"/><circle r="10" stroke="currentColor" fill="none"/><path d="M0-9L2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"/><text y="${i===1?-16:-19}" font-size="10" text-anchor="middle">${stars[i][0]}</text></g>`).join('')}</svg>`;
    return evolution(w)+chart+'<p>Vượt đại kiếp được 5 tinh sa. Thương đoàn mang về '+dustPerTrip(w)+' tinh sa mỗi chuyến. Thắp mỗi sao tốn 3 tinh sa, 18 vật tư và 6 linh tủy. Chọn lại sao đã thắp để đổi chủ tinh miễn phí.</p>'+
     cards(stars.map(([n,d],i)=>choice('hvStar:'+i,n+' · '+(star(i)?'Đang chiếu':w.stars.includes(i)?'Chọn làm chủ tinh':'Thắp sao'),d,!canLight(w,i),star(i))).join(''))+
-    btn('hvAlign','Trận Tam tài · '+w.stars.length+'/3 sao','shard','primary',w.stars.length<3||w.aligned>0||w.dust<4||w.faith<15)+
+    btn('hvAlign','Trận Tam tài · '+w.stars.length+'/3 sao','shard','primary',!canAlign(w))+
     '<small>Dùng 4 tinh sa và 15 nguyện lực để cả ba sao cùng chiếu trong 10 năm.</small>'
  }
  function panel(h,page){
@@ -247,5 +261,5 @@ const InnerWorld=(()=>{
     running(w).map(a=>laws[a.id][0]+' · '+a.left+' năm').join(' / ')||'Chưa vận hành',
     w.aligned?'Tam tài · '+w.aligned+' năm':w.stars.length+'/3 sao · '+w.dust+' tinh sa']
  }
- return {summary,name,unlock,init,valid,law,star,tendVillage,annual,endYear,reward,go,panel,outlook}
+ return {available,summary,name,unlock,init,valid,law,star,tendVillage,annual,endYear,reward,go,panel,outlook}
 })();

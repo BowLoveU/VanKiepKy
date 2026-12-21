@@ -6,8 +6,10 @@ const Haven=(()=>{
  const labels=['Vật tư','Linh mễ','Dược liệu','Linh tủy'];
  const icons=['bag','leaf','pill','shard'];
  const active=()=>s?.level>=2;
- const grade=()=>!active()?0:s.level===6?13:1+3*(s.level-2)+s.phase27;
- const period=n=>n===13?'Viên mãn':['Sơ kỳ','Trung kỳ','Hậu kỳ'][(n-1)%3];
+ const maxGrade=13;
+ const grade=(level=s?.level,phase=s?.phase27)=>level>=2?Math.min(maxGrade,1+3*(level-2)+phase):0;
+ const rising=()=>active()&&grade()<maxGrade;
+ const period=n=>n===maxGrade?'Viên mãn':['Sơ kỳ','Trung kỳ','Hậu kỳ'][(n-1)%3];
  const scale=()=>Math.min(3,Math.ceil(grade()/4));
  const title=n=>'Cấp '+n+' · '+period(n);
  const life=()=>s.phase27===2?Stats.growth():10+5*(s.level-2);
@@ -33,7 +35,7 @@ const Haven=(()=>{
    return (h.clock.passed?'Đã vượt '+name+' · Lần kế tiếp':name)+' sau '+HavenClock.fmt(HavenClock.left())+' năm trong giới (còn '+HavenClock.remaining()+' năm bên ngoài)'
  }
  function lock(){
-   if(!active()||s.level===6)return '';
+   if(!rising())return '';
    if(!init().clock.passed)return 'Cần vượt '+forecast();
    return enough(cost())?'':'Cần '+describe(cost())+' trong kho Phúc địa'
  }
@@ -46,7 +48,7 @@ const Haven=(()=>{
    const h=init();
    if(HavenClock.remaining()<=2)return 'Sắp tới '+HavenClock.event().toLowerCase();
    if(h.unread)return 'Có tin độ kiếp';
-   return s.level<6&&h.clock.passed&&s.xp>=Stage27.need()?'Kiểm tra điều kiện thăng Phúc địa':''
+   return rising()&&h.clock.passed&&s.xp>=Stage27.need()?'Kiểm tra điều kiện thăng Phúc địa':''
  }
  const defenseCap=()=>98-4*(s.level-2);
  function odds(sky,years=1){
@@ -182,6 +184,19 @@ const Haven=(()=>{
    const [,,,name,fee,benefit]=groups[i];
    return ['Xây '+name,fee,benefit,()=>true,()=>{(h.projects??=[]).push(i)}]
  }
+ function available(){
+   const h=init(),pages=InnerWorld.available(h.world);
+   for(let i=0;i<groups.length;i++){
+     const done=built(h,i),plan=project(h,i,done);
+     pages[i]??=[];
+     if(plan&&plan[3](h.world,h)&&enough(plan[1]))pages[i].push((done?'hvArt:':'hvBuild:')+i)
+   }
+   for(const i of recipes.keys()){
+     if(recipes[i][3](h)&&enough(recipeCost(h,i)))pages[6].push('hvMake:'+i)
+   }
+   if(pages[6].includes('hvMake:0'))pages[7].push('hvMake:0');
+   return pages.entries()
+ }
  function improve(h,i,cast){
    const plan=project(h,i,cast);
    if(!plan)return false;
@@ -248,12 +263,12 @@ const Haven=(()=>{
    const future=s.level<6?'Bậc '+(s.level+2)+'/7 mở '+InnerWorld.unlock(s.level+1):InnerWorld.outlook(h.world);
    return `<div class="haven30 form${s.level+1}${h.world?.cosmos?' cosmos'+h.world.cosmos:''}"><div class="hvVista">${s.level===6?firmament(h.world?.cosmos):'<span class="hvPaint" aria-hidden="true"></span>'}<small>Khai mở ${s.age-h.born} năm bên ngoài · Cảnh giới ${s.level+1}/7</small>
      <h2>${InnerWorld.name()}</h2><b>${title(d)} · Sản lượng ×${scale()}</b>
-     <div class="hvSteps">${Array.from({length:13},(_,i)=>'<span class="'+(i<d?'lit':'')+'">'+(i+1)+'</span>').join('')}</div>
+     <div class="hvSteps">${Array.from({length:maxGrade},(_,i)=>'<span class="'+(i<d?'lit':'')+'">'+(i+1)+'</span>').join('')}</div>
      <small>${future}</small>
      ${HavenClock.panel(h)}
-     ${d<13?'<p>Lên cấp '+(d+1)+' · '+Stage27.trial().chance+'% thành công · Cần '+describe(cost())+' · Tu vi '+s.xp+'/'+Stage27.need()+' · Thọ nguyên +'+Life.extension(life())+' năm</p>':''}
-     ${d<13?btn('level','Thăng Phúc địa','mountain','primary'):''}${btn('tab-train','Tu hành','leaf')}
-     ${btn('hvYear','Chăm sóc · 1 năm','compass')}${careYears()>=2?btn('hvTend','Chăm sóc · '+careYears()+' năm','leaf'):''}${!ready&&d<13?'<small>Bế quan hoặc chăm sóc để tích tu vi.</small>':''}
+     ${rising()?'<p>Lên cấp '+(d+1)+' · '+Stage27.trial().chance+'% thành công · Cần '+describe(cost())+' · Tu vi '+s.xp+'/'+Stage27.need()+' · Thọ nguyên +'+Life.extension(life())+' năm</p>':''}
+     ${rising()?btn('level','Thăng Phúc địa','mountain','primary'):''}${btn('tab-train','Tu hành','leaf')}
+     ${btn('hvYear','Chăm sóc · 1 năm','compass')}${careYears()>=2?btn('hvTend','Chăm sóc · '+careYears()+' năm','leaf'):''}${!ready&&rising()?'<small>Bế quan hoặc chăm sóc để tích tu vi.</small>':''}
     </div>
     <div class="hvStore">${h.store.map((n,i)=>'<div>'+icon(icons[i])+'<b>'+n+'</b><small>'+labels[i]+'</small></div>').join('')}</div>
     ${h.unread?'<div class="threadNote">'+Ritual.report(h.history[0])+btn('hvRead','Đã đọc')+'</div>':''}
@@ -261,7 +276,7 @@ const Haven=(()=>{
     ${expires?'<small>'+expires+' sẽ hết hạn trước ngày độ kiếp.</small>':''}
     ${near<=2?'<div>'+wardButton+'</div>':''}
     ${h.hurt?'<small>Giảm nửa sản lượng · Còn '+h.hurt+' năm trong giới</small>':''}</div>
-    ${sections(h,`<div><p>Mỗi bậc cần hai tiểu kiếp, mỗi kỳ 50 năm trong giới, rồi một đại kiếp sau 100 năm. Qua kiếp mới được thử thăng cấp. Trượt thăng cấp vẫn được thử lại. Nếu chưa lên cấp, kiếp vẫn lặp theo kỳ hiện tại. Bậc 7 gặp đại kiếp mỗi 100 năm. Mỗi kiếp tiêu hết hộ trận. Trượt kiếp cộng 7 điểm % cho lần phòng thủ sau, tối đa 6 lần. Thất bại mất ${r.loss}% kho (làm tròn lên), mất ${r.wound}% máu tối đa (còn ít nhất 1 máu) và giảm nửa sản lượng trong ${r.hurt} năm trong giới. ${h.hurt?'Còn '+h.hurt+' năm bị giảm sản lượng.':''}</p>
+    ${sections(h,`<div><p>Từ bậc 3 đến 6, mỗi bậc cần hai tiểu kiếp, mỗi kỳ 50 năm trong giới, rồi một đại kiếp sau 100 năm. Qua kiếp mới được thử thăng cấp. Trượt thăng cấp vẫn được thử lại. Nếu chưa lên cấp, kiếp vẫn lặp theo kỳ hiện tại. Ở bậc 7, Phúc địa giữ cấp 13 và gặp đại kiếp mỗi 100 năm. Vào Tu hành để đột phá hai tiểu kỳ còn lại. Mỗi kiếp tiêu hết hộ trận. Trượt kiếp cộng 7 điểm % cho lần phòng thủ sau, tối đa 6 lần. Thất bại mất ${r.loss}% kho (làm tròn lên), mất ${r.wound}% máu tối đa (còn ít nhất 1 máu) và giảm nửa sản lượng trong ${r.hurt} năm trong giới. ${h.hurt?'Còn '+h.hurt+' năm bị giảm sản lượng.':''}</p>
     ${near>2?wardButton:''}
     ${h.history.length?'<details><summary>Nhật ký độ kiếp</summary>'+h.history.map(t=>'<div>'+Ritual.report(t)+'</div>').join('')+'</details>':''}</div>`)}</div>`
  }
@@ -311,5 +326,5 @@ const Haven=(()=>{
    ['.deskBody','.paper'].forEach((sel,j)=>{const el=app.querySelector(sel);if(el)el.scrollTop=at[j]});
    return true
  }
- return {built,active,init,valid,annual,imminent,notice,grade,title,period,life,extraHP,cost,describe,consume,forecast,lock,panel,go}
+ return {art:i=>arts[i],available,built,active,init,valid,annual,imminent,notice,grade,rising,title,period,life,extraHP,cost,describe,consume,forecast,lock,panel,go}
 })();

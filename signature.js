@@ -99,6 +99,12 @@ const Signature=(()=>{
  const hues=[jade,gold,ice,pearl,rose,violet];
  function ink(id){
    if(designs[id])return designs[id];
+   if(id>=88){
+     const [,,grade,,main,,element]=Gear.items[id];
+     const tint=[fire,ice,jade][element]||hues[main];
+     const petal=ornaments[6+(id-88)%20]||ornaments[6];
+     return [tint,['fan','turn','rise','ring','dash'][Math.floor((id-88)/20)],petal,'',3+grade]
+   }
    return [hues[id%6],'turn',ornaments[id],'',3+id%4]
  }
  function motif(id,heal=false){
@@ -111,10 +117,10 @@ const Signature=(()=>{
    </g>`
  }
  function card(id){
-   const it=Gear.items[id],active=!!designs[id],title=active?'Xem chiêu':'Xem hoa văn';
+   const it=Gear.items[id],active=id>=88||!!designs[id],title=active?'Xem chiêu':'Xem hoa văn';
    const [color]=ink(id);
    const isBound=[4,6,7].includes(it[1]);
-   const face=isBound?Avatar24.emblem(id):'';
+   const face=id>=83?Gear.gem(0,id):isBound?Avatar24.emblem(id):'';
    return `<button type="button" data-do="gearShow:${id}" class="show39" aria-label="${title} · ${it[0]}" style="--tint39:${color}">
       <span class="art39" aria-hidden="true"><svg class="glyph39" viewBox="-76 -76 152 152">
        <circle r="68" stroke="currentColor" fill="none" stroke-dasharray="1 6" stroke-width="2"/>
@@ -133,8 +139,8 @@ const Signature=(()=>{
    button.classList.remove('still39','playing39');void button.offsetWidth;button.classList.add('playing39')
  }
  function cast(stage,moving,id,x,y,heal=false){
-   if(!designs[id]||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-   const [color]=designs[id];
+   if(!designs[id]&&!(id>=88&&Gear.items[id])||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   const [color]=ink(id);
    const target=moving.querySelector('.a28-step,.a28-leap,.a28-orbit');
    const effect=document.createElementNS('http://www.w3.org/2000/svg','g');
    effect.setAttribute('class','cast39');

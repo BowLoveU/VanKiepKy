@@ -138,7 +138,7 @@ const Reading=(()=>{
    const target=event.target;
    if(target instanceof Element && target.closest('input,textarea,select,[contenteditable=true]'))return;
    if(window.getSelection()?.toString().trim())return;
-   const modal=document.querySelector('dialog[open]');
+   const modal=document.querySelector('#firstWelcome[open]')||document.querySelector('dialog[open]');
    const active=[...pendingReads].filter(r=>r.anchor.isConnected && r.anchor.getClientRects().length &&
      (!modal||modal.contains(r.anchor)));
    if(!active.length)return;
@@ -262,7 +262,10 @@ const Reading=(()=>{
      reveal(paragraphs,state(results,entry),last.closest('.notes21,.totals21')||last)
    }
  }
- return {lines,html,inline,encounter,passage,story,journal,result,reveal,deferResult:entry=>results.delete(entry)}
+ function finishIn(root){
+   for(const entry of [...pendingReads])if(root.contains(entry.anchor))entry.finish(true)
+ }
+ return {finishIn,lines,html,inline,encounter,passage,story,journal,result,reveal,deferResult:entry=>results.delete(entry)}
 })();
 
 // No read flags or timers. A marker goes away as soon as the action is unavailable.
@@ -271,11 +274,14 @@ const Notices=(()=>{
  function collect(){
    const notes={};
    const add=(key,text)=>{(notes[key]??=[]).push(text)};
-   if(!alive()||s.battle||s.victory18)return notes;
+   if(!alive()||s.battle||s.victory18||s.outcome16)return notes;
    if(Road.compulsory()){
      add('roam',s.event!==null?'Kỳ ngộ đang chờ quyết định':'Chọn tâm pháp sau đột phá');
      return notes
    }
+   const actions=Opportunities.list();
+   if(actions.has('spirit26'))add('roam',actions.get('spirit26'));
+   if(Haven.active()&&(Haven.rising()&&actions.has('level')||[...actions.keys()].some(id=>id.startsWith('hvPage:'))))add('haven','Có thể nâng cấp hoặc vận hành Phúc địa');
    if(Stage27.pointsLeft())add('hero','Còn '+Stage27.pointsLeft()+' điểm tự do');
    if(Kin37.unread())add('roam','Có thư của huynh trưởng');
    if(Life.pending())add('roam','Đã đến hẹn với Lạc Ninh · Thư dưới gốc mai');
@@ -292,10 +298,12 @@ const Notices=(()=>{
    if(Cloister.notice())add('guild',Cloister.notice());
    if(Orders.promotion())add('guild','Có thể khảo hạch thăng chức');
    if(wMode()&&s.w.cargo?.to===s.land&&s.w.cargo.left>0)add('work','Đã đến nơi giao hàng');
-   if(Dao.canBreak())add('manual','Có thể đột phá công pháp');
-   if(!Stage27.last()&&s.xp>=Stage27.need()){
+   if(actions.has('tab-manual'))add('manual',actions.get('tab-manual'));
+   if(actions.has('tab-bag'))add('bag',actions.get('tab-bag'));
+   if(!s.wander?.scene24&&!Stage27.last()&&s.xp>=Stage27.need()){
      if(realmReady())add('roam','Tu hành · Có thể đột phá cảnh giới');
      else if(Stage27.block()&&Dao.owned().length)add('manual',s.dao.main<0?'Chọn công pháp tu chính':'Cần nâng phẩm công pháp');
+     else if(Haven.lock())add('haven',Haven.lock());
      else if(!Stage27.block())add('hero','Đủ tu vi · Cần hồi sinh lực');
      else add('hero','Đủ tu vi · Cần tìm bí kíp')
    }

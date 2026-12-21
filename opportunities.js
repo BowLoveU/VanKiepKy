@@ -1,0 +1,91 @@
+'use strict';
+// One list of available actions feeds both navigation and the controls behind it.
+const Opportunities=(()=>{
+ function list(){
+   const ids=new Map();
+   function mark(id,why){ids.set(id,why)}
+   if(!alive()||s.battle||s.victory18||s.outcome16||Road.compulsory()||s.wander?.scene24)return ids;
+   if(Stage27.pointsLeft())mark('points27','Còn điểm tự do');
+   if(!Stage27.lock()){
+     mark('level','Đủ điều kiện đột phá');
+     mark('roll27','Có thể thử đột phá');
+     mark('tab-train','Đủ điều kiện đột phá');
+   }
+   for(const id of Dao.upgradable()){
+     for(const key of ['bookFocus','bookView','bookRaise','bookPay'])mark(key+':'+id,'Đủ tiền nâng phẩm công pháp');
+     mark('tab-manual','Đủ tiền nâng phẩm công pháp')
+   }
+   for(const id of Dao.readyBooks()){
+     for(const key of ['bookFocus','bookView','bookBreak','bookStorm'])mark(key+':'+id,'Công pháp đủ điểm đột phá');
+   }
+   if(Dao.canBreak())mark('tab-manual','Công pháp đủ điểm đột phá');
+   if(ids.has('tab-manual')){
+     mark('dao',ids.get('tab-manual'));
+     mark('bookShelf',ids.get('tab-manual'))
+   }
+   if(s.pack&&s.storage&&!Stock.full()){
+     for(const egg of s.pack.eggs||[]){
+       if(egg.since===null||s.age<=egg.since)continue;
+       for(const id of ['tab-bag','bagFilter:7','openEgg:'+egg.id,'eggClaim:'+egg.id])mark(id,'Có linh thú đã nở')
+     }
+     for(const item of s.pack.reserve||[]){
+       mark('tab-bag','Có trang bị đang giữ hộ');
+       mark('claimGear:'+item,'Nhận trang bị')
+     }
+   }
+   if(Life.pending()){
+     mark('tab-oath','Đã đến hẹn với Lạc Ninh');
+     mark('pledge:2','Đã đến hẹn tái đấu')
+   }
+   if(Orders.promotion()){
+     mark('hallPage:0','Có thể khảo hạch thăng chức');
+     if(!wMode())mark('oRank','Có thể khảo hạch thăng chức')
+   }
+   if(Orders.target()===Road.here()){
+     mark('hallPage:0','Đã đến nơi giao thư');
+     mark('oDeliver','Đã đến nơi giao thư')
+   }
+   const hall=(wMode()?s.w.guild:s.order20)?.hall29;
+   if(hall?.task)mark('hallPage:1','Có ủy thác đang chờ');
+   if(hall?.report)mark('hallRead','Có tin mới');
+   if(hall?.due<=s.age){
+     mark('hallPage:3','Chờ nghị sự');
+     if(hall.page===3)for(const i of [10,11])mark('hallDo:'+i,'Quyết định nội vụ')
+   }
+   const buffs=Spirit26.available();
+   if(buffs.length){
+     mark('spirit26','Đạo đồ · '+buffs.map(a=>a.title).join(', '));
+     mark('tab-train','Đạo đồ có lựa chọn mới');
+     for(const a of buffs)mark('cast26:'+a.id,a.title)
+   }
+   if(Haven.active()){
+     if(s.haven?.unread)mark('hvRead','Có tin độ kiếp');
+     for(const [i,actions] of Haven.available()){
+       if(!actions.length)continue;
+       mark('hvPage:'+i,'Có thể thao tác');
+       for(const id of actions)mark(id,'Đủ điều kiện')
+     }
+   }
+   return ids
+ }
+ function refresh(){
+   if(mode!=='play'||!s)return;
+   const ids=list();
+   const canChoose=alive()&&!s.battle&&!s.victory18&&!s.outcome16&&!Road.compulsory();
+   for(const button of document.querySelectorAll('#dlg[open] button[data-do],.desk button[data-do]')){
+     if(button.closest('.dock'))continue;
+     const note=!button.disabled&&(ids.get(button.dataset.do)||canChoose&&button.classList.contains('pendingChoice')&&'Đã đủ điều kiện');
+     if(note){
+       if(button.classList.contains('opReady'))continue;
+       button.classList.add('opReady');
+       const tag=document.createElement('i');
+       tag.className='opDot';tag.role='img';tag.setAttribute('aria-label',note);
+       button.append(tag)
+     }else if(button.classList.contains('opReady')){
+       button.classList.remove('opReady');button.querySelector('.opDot')?.remove()
+     }
+   }
+ }
+ new MutationObserver(()=>{if(dlg.open)refresh()}).observe(dlg,{attributes:true,attributeFilter:['open'],childList:true});
+ return {refresh,list}
+})();
