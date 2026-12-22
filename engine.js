@@ -108,7 +108,9 @@ function select(i){
  year(c.t,c.r,e);
 }
 const meditation=()=>24+Stats.practice()+s.mind+16*has(14)+10*(s.land===1)+10*(s.sect===1)+14*Number(Free.active()&&s.job===5);
-const wage=()=>32+22*has(22)+10*(s.land===0)+15*(s.sect===2)+18*Number(Free.active()&&s.job===0);
+// Scale earned rewards only. Sales, refunds and purchases keep their original prices.
+const realmPay=amount=>amount*[1,1,1,1,5,10,20][s.level];
+const wage=()=>realmPay(32+22*has(22)+10*(s.land===0)+15*(s.sect===2)+18*Number(Free.active()&&s.job===0));
 function action(i){
  if(current()||s.battle||!alive())return;
  if(Free.active()&&i>=6){Free.act(i);return}
@@ -417,9 +419,10 @@ function strike(i,seals=[],visual){
  if(m.drain&&(hit||bonusHit))apply({hp:Math.floor(m.drain*(hit+bonusHit))});
  const pet=s.pack.worn[5],chance=Clash.petChance(pet);
  if(b.hp&&chance&&Math.random()*100<chance){
-   const extra=Math.min(b.hp,Clash.damage(Math.floor(atk/2),s.level-f.level));
+   const follow=Companions.strike(pet,b,atk);
+   const extra=Math.min(b.hp,Clash.damage(follow.damage,s.level-f.level));
    b.hp-=extra;
-   m.pet=Gear.items[pet][0]+' gây '+extra+' máu'
+   m.pet=Gear.items[pet][0]+follow.technique+' gây '+extra+' máu'
  }
  Auto.record(b,i,m,hit,s.hp-hpBefore);
  if(!b.hp){

@@ -28,7 +28,7 @@ const Atlas=(()=>{
    if(!s.campaign)delete e.herb;
    if(l){
      const rare=id>=5;
-     e.coin=Math.round((e.coin||12)*(1+l*.35)+l*l*(rare?14:9));
+     e.coin=Math.round((e.coin||12)*(1+l*.35)+l*l*(rare?14:9)) + [0,0,0,0,200,500,1200][l];
      if(e.xp)e.xp+=l*l*14;
      if(e.hp)e.hp+=l*12;
      if(e.herb)e.herb+=l;

@@ -41,7 +41,7 @@ function wWork(area){
  }else if(area==='craft'){
   p.title='Mưu sinh';p.body='Phồn thịnh '+n+'/100. '+(w.cargo?'Đơn hàng tới '+wTitles[w.cargo.to]+'. Còn '+w.cargo.left+' năm. '+(a===w.cargo.to?'Chọn Giao hàng tại '+wTitles[a]+'.':'Mở Địa đồ để di chuyển.'):'Chuyển hàng lấy lãi theo vùng. Nhận đơn và giao hàng mỗi việc mất một năm.');
   const pay=34+Math.floor(n/5)+18*(s.job===0)+22*(a===0)+25*(h===3)+22*has(22);
-  go('Hộ tống','Thuyền đến chợ khi trời vừa sáng.',{coin:pay,xp:17,atk:1},()=>w.region[a]+=2);
+  go('Hộ tống','Thuyền đến chợ khi trời vừa sáng.',{coin:realmPay(pay),xp:17,atk:1},()=>w.region[a]+=2);
   const more=Number(n>=65);
   go('Thu hái và khai khoáng','Trước khi xuống núi, ngươi vẽ lại thế núi và đánh dấu từng mạch đá mới tìm được.',{herb:2+more+4*(a===1)+3*(h===2)+2*(s.job===1),ore:2+more+4*(a===2)+3*(h===4)+2*(s.job===2),xp:16});
   if(w.cargo){

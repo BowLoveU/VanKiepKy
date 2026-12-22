@@ -319,7 +319,7 @@ const Haven=(()=>{
    if(id==='hvEvolve'){
      const vista=app.querySelector('.hvVista');
      vista?.scrollIntoView({block:'start'});
-     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+     if(document.documentElement.dataset.fx!=='low'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
        vista?.querySelector('.hvCosmos')?.animate([{opacity:0,scale:'.75'},{opacity:1,scale:'1'}],{duration:750,easing:'ease-out'});
      return true
    }

@@ -205,7 +205,7 @@ const Avatar24=(()=>{
    return `<g fill="none" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${entry.art}</g>`
  }
  function emblem(id){
-   const entry=pets[id]||boundArt[id];
+   const entry=pets[id]||Companions.entry(id)||boundArt[id];
    if(!entry?.box)return '';
    const [x,y,side]=entry.box;
    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${side} ${side}">${artwork(entry)}</svg>`
@@ -270,7 +270,7 @@ const Avatar24=(()=>{
    const shape=[13,18,19,48,65].includes(i)?'<circle r="8" stroke="'+c+'" fill="none" stroke-width="5"/>':i===16?'<path d="M-10 4Q-8 -16 0 -11Q8 -16 10 4Z" fill="'+gold+'"/>':i===12||i===15?'<path d="M0 0Q-22 -14 -8 2L0 10 8 2Q22 -14 0 0L0 -9Z" stroke="'+c+'" fill="none" stroke-width="4"/>':'<path d="M0 -12L9 0 0 12 -9 0Z" fill="'+c+'"/>';
    return '<g transform="translate('+(sitting?(j===2?78:222):x)+' '+(sitting?186:239)+')"><path d="M0 -30V22" stroke="'+gold+'" stroke-width="2"/><path d="M0 8L-5 38 0 35 5 38Z" fill="'+c+'"/>'+shape+'</g>'
   }
-  const companion=pets[pet];
+  const companion=pets[pet]||Companions.entry(pet);
   const petArt=companion?artwork(companion):'';
   if(petOnly)return '<g transform="scale(-.53 .53)">'+layer(5,petArt)+'</g>';
   return `<svg class="avatar24" data-pose="${sitting?'sitting':'standing'}" viewBox="${sitting?'-30 0 360 310':'0 0 300 440'}" role="img" aria-label="Tu sĩ 2D · ${w.filter(i=>i>=0).map(i=>items[i][0]).join(' · ')}" stroke="${ink}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">

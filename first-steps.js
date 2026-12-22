@@ -31,7 +31,7 @@ const FirstSteps=(()=>{
    owner=s;
    if(!s.guidance)s.guidance={known:milestones(),pending:[],seen:[]}
  }
- const knownId=id=>typeof id==='string'&&/^(?:battle|work|manual|points|ferry|dao[0-6]|land[0-6]|art[0-4])$/.test(id);
+ const knownId=id=>typeof id==='string'&&/^(?:battle|work|peers|manual|points|ferry|dao[0-6]|land[0-6]|art[0-4])$/.test(id);
  function valid(r){
    const data=r.guidance;
    return data===undefined||!!data&&['known','pending','seen'].every(k=>Array.isArray(data[k])&&data[k].length<=32&&data[k].every(knownId)&&new Set(data[k]).size===data[k].length)
@@ -56,6 +56,7 @@ const FirstSteps=(()=>{
        if(modal==='spirit26'&&dlg.querySelector('.res26'))id='dao'+s.level
      }else{
        id=data.pending[0];
+       if(!id&&Desk.is('guild')&&document.querySelector('.peerHouse'))id='peers';
        if(!id&&Desk.is('work'))id='work';
        if(!id&&Desk.is('haven')&&Haven.active())id='land'+(s.level-2+(s.haven?.world?.cosmos||0))
      }

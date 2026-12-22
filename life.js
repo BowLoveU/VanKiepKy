@@ -208,7 +208,7 @@ const Life=(()=>{
   const n=(s.chron.drills||0)+1;
   if(win){s.chron.drills=n;s.won++}
   s.battle=null;s.hp=Math.max(1,s.hp);
-  yearOf('Diễn võ · Bậc '+n,win?'Mộc nhân thu tay, thả xuống một tấm thẻ gỗ. Trên thẻ là dấu mực của người đã vượt qua bậc này trước ngươi.':'Chuông vang trước khi đòn cuối chạm tới. Người giữ sân đặt một bát nước ấm vào tay ngươi. “Hãy thử đổi trang bị hoặc chiến thuật rồi quay lại.”',win?{xp:46,coin:22,hp:25}:{hp:42,xp:14})
+  yearOf('Diễn võ · Bậc '+n,win?'Mộc nhân thu tay, thả xuống một tấm thẻ gỗ. Trên thẻ là dấu mực của người đã vượt qua bậc này trước ngươi.':'Chuông vang trước khi đòn cuối chạm tới. Người giữ sân đặt một bát nước ấm vào tay ngươi. “Hãy thử đổi trang bị hoặc chiến thuật rồi quay lại.”',win?{xp:46,coin:realmPay(22),hp:25}:{hp:42,xp:14})
  }
  function epilogue(){
   const c=s.chron,words=[null,'Lạc Ninh chờ bên gốc mai. Người mang tin tới chỉ đem theo nửa chiếc khánh.','Khánh ngọc đã liền. Lạc Ninh thay ngươi mở cửa lớp mỗi mùa xuân.','Sau trận tỷ thí, Lạc Ninh còn cùng ngươi chép lại những thế võ cũ.','Nơi đặt đài năm xưa, một gốc mai mọc xuyên qua kẽ đá.','Hai nhà đã thôi nhắc đến hôn ước. Sách ngươi tặng ngày ấy vẫn được truyền tay.'];

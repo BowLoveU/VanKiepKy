@@ -99,6 +99,7 @@ const Signature=(()=>{
  const hues=[jade,gold,ice,pearl,rose,violet];
  function ink(id){
    if(designs[id])return designs[id];
+   if(Companions.isNew(id))return Companions.ink(id);
    if(id>=88){
      const [,,grade,,main,,element]=Gear.items[id];
      const tint=[fire,ice,jade][element]||hues[main];
@@ -123,6 +124,7 @@ const Signature=(()=>{
    const face=id>=83?Gear.gem(0,id):isBound?Avatar24.emblem(id):'';
    return `<button type="button" data-do="gearShow:${id}" class="show39" aria-label="${title} · ${it[0]}" style="--tint39:${color}">
       <span class="art39" aria-hidden="true"><svg class="glyph39" viewBox="-76 -76 152 152">
+       ${FxQuality.tier()==='high'?FxQuality.halo():''}
        <circle r="68" stroke="currentColor" fill="none" stroke-dasharray="1 6" stroke-width="2"/>
        <circle r="62" stroke="currentColor" fill="none" stroke-width=".8"/>
        ${motif(id)}
@@ -131,7 +133,7 @@ const Signature=(()=>{
  }
  function replay(button){
    if(!button)return;
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(FxQuality.tier()==='low'){
      button.classList.remove('playing39');
      button.classList.toggle('still39');
      return
@@ -155,5 +157,8 @@ const Signature=(()=>{
    if(target)moving.style.setProperty('--tint39',color);
    effect.addEventListener('animationend',e=>{if(e.target.classList.contains('flash39'))effect.remove()})
  }
- return {cast,card,replay}
+ function icon(id){
+   return designs[id]||id>=88&&Gear.items[id]?'<g transform="scale(.68)">'+motif(id)+'</g>':''
+ }
+ return {cast,card,replay,icon}
 })();

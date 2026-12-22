@@ -503,7 +503,7 @@ function confirmPage(t,msg,yes,op,details){
   if(b.classList.contains('firstTarget')||b.dataset.do==='close')return;
   const now=performance.now(),xy=[e.clientX,e.clientY];
   const dup=lastTap&&now-lastTap.t<475&&Math.hypot(lastTap.x-xy[0],lastTap.y-xy[1])<60;
-  if(/^(openEgg:|hvPage:|hvBack|spirit26|view26|art26:|gearShow:)/.test(b.dataset.do))return;
+  if(/^(peerView:|fxQuality:|fxReplay|openEgg:|hvPage:|hvBack|spirit26|view26|art26:|gearShow:)/.test(b.dataset.do))return;
   if(dup||e.detail>1){e.stopImmediatePropagation();e.preventDefault();return}
   lastTap={t:now,x:xy[0],y:xy[1]};
  }

@@ -8,7 +8,7 @@ const GuideTopics=(()=>{
  const entry=(id,title)=>['.dock [data-do="tab-'+id+'"]','Mở '+title,'Bấm vào ô có viền vàng. Ta sẽ chỉ từng việc ở đây.'];
  const pages=['Dân cư','Thương lộ','Pháp tắc','Tinh tú','Linh điền','Linh thú','Công phòng','Hộ trận'];
  const havenNames=['Phúc địa','Dân cư','Thương lộ','Pháp tắc','Tinh tú','Tinh hà','Vũ trụ'];
- const titles={battle:'Trận đầu tiên',work:'Mưu sinh',points:'Điểm tự do',ferry:'Bến Vô Nhật',manual:'Đột phá công pháp'};
+ const titles={peers:'Đồng môn',battle:'Trận đầu tiên',work:'Mưu sinh',points:'Điểm tự do',ferry:'Bến Vô Nhật',manual:'Đột phá công pháp'};
  const title=id=>id.startsWith('art')?'Thuật mới · '+Haven.art(Number(id.slice(3)))[0]:id.startsWith('land')?havenNames[Number(id.slice(4))]:id.startsWith('dao')?'Đạo đồ · '+Spirit26.lesson(Number(id.slice(3))).name:titles[id];
  function battle(){
    return [
@@ -77,6 +77,11 @@ const GuideTopics=(()=>{
  }
  function route(id){
    if(id==='battle')return battle();
+   if(id==='peers')return [
+     inspect('.peerRoster','Ba người bạn','Mỗi người có hai hồi. Chọn một cái tên để đọc chuyện của họ.'),
+     inspect('.peerStory','Một năm cho một lần gặp','Đọc chi phí trước khi nhận lời. Muốn mở hồi sau, hãy học một bài, nâng công trình hoặc làm xong một ủy thác.'),
+     inspect('.peerBond','Chọn người đồng hành','Sau hồi đầu, ngươi có thể mời một người. Chỉ người đang đồng hành mới giúp sức. Mỗi năm được đổi một lần.'),
+     end('Hẹn dưới mái đình','Hạc chỉ dẫn đường. Ngươi chưa mất năm nào, cũng chưa tiêu vật tư.')];
    if(id==='work')return work();
    if(id.startsWith('art')){
      const i=Number(id.slice(3)),[name,cost,desc]=Haven.art(i);
@@ -86,7 +91,7 @@ const GuideTopics=(()=>{
    }
    if(id.startsWith('land'))return land(Number(id.slice(4)));
    if(id.startsWith('dao'))return dao();
-   if(id==='points')return [entry('hero','Nhân vật'),open('points27','Mở Cộng điểm','Tiểu kỳ cho 3 điểm, đại cảnh giới cho 6 điểm. Mở bảng để xem sáu chỉ số.'),inspect('.pointRow27','Cân nhắc trước khi cộng','Bấm + hoặc − để phân bổ. Chỉ khi xác nhận mới cố định điểm trong kiếp này.'),end('Có thể để dành','Ta để nguyên số điểm. Ngươi có thể cộng ngay hoặc chọn Để sau.')];
+   if(id==='points')return [entry('hero','Nhân vật'),open('points27','Mở Cộng điểm','Tiểu kỳ cho 3 điểm, đại cảnh giới cho 6 điểm. Mở bảng để xem sáu chỉ số.'),inspect('.pointRow27','Cân nhắc trước khi cộng','Chạm + hoặc − để phân bổ từng điểm. Giữ lâu để tăng tốc. Chỉ khi xác nhận mới cố định điểm trong kiếp này.'),end('Có thể để dành','Ta để nguyên số điểm. Ngươi có thể cộng ngay hoặc chọn Để sau.')];
    if(id==='manual')return [entry('manual','Công pháp'),inspect('[data-do^="bookBreak:"]','Vượt bình cảnh','Bấm Đột phá khi đủ kinh nghiệm. Công pháp Thiên phẩm còn phải vượt lôi kiếp.'),end('Chọn bộ muốn luyện','Nếu song tu, xem cả tu chính và tu phụ. Bộ đủ điểm sẽ có dấu đỏ.')];
    return [entry('market','Phường thị'),open('ferryOpen','Mở Bến Vô Nhật','Bậc 5 mở thêm Thiên ngọc. Hãy đến bến xem cách kiếm viên đầu tiên.'),
      inspect('#dlg [data-do="ferryTrip"]','Chuyến đò đầu tiên','Chèo đò một năm được một viên. Sau chuyến đầu, mỗi sáu năm có thể đổi 1.000 linh thạch lấy một viên.'),

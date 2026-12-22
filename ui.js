@@ -204,6 +204,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
   <div class="textOptions" role="group" aria-labelledby="settingsTextLabel"><b id="settingsTextLabel">Cỡ chữ</b>${Object.entries(textSizes).map(([size,label])=>
    `<button data-do="setTextSize:${size}" aria-pressed="${document.documentElement.dataset.textSize===size}">${label}</button>`
   ).join('')}</div>
+  ${FxQuality.settings()}
   <label for="settingsTheme"><b>Nhạc nền</b></label><select id="settingsTheme">${Soundscape.options()}</select>
   <div class="volumeSetting"><label for="settingsVolume"><b>Âm lượng chung</b></label><output for="settingsVolume">${Soundscape.volume()}%</output><input id="settingsVolume" type="range" min="0" max="100" value="${Soundscape.volume()}"></div>
   <button data-do="sound" aria-pressed="${sound}">Hiệu ứng âm thanh <span aria-hidden="true">· ${sound?'Bật':'Tắt'}</span></button>
@@ -231,11 +232,11 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <p><b>Trắc linh căn</b> · Bước chọn đường tu cho một lần trắc miễn phí và ba lần thử lại. Mỗi lần thay kết quả trước đó.</p>
  <p><b>Gieo xúc xắc</b> · Gieo cao hơn mốc thì thành công. Bằng hoặc thấp hơn mốc thì thất bại. Ví dụ, với mốc 19 trên xúc xắc 100 mặt, từ 20 đến 100 là đạt. Vạch sáng đánh dấu kết quả, phần xanh là khoảng thắng.</p>
  <p><b>Thử chỉ số khi du ngoạn</b> · Mốc đã giảm theo nửa chỉ số liên quan, làm tròn xuống. Bấm khi đang gieo để xem điểm ngay rồi bấm tiếp để xem phần thưởng.</p>
- <p><b>Rủi ro đột phá</b> · Trượt tiểu kỳ mất một nửa tu vi kỳ này. Trượt đại cảnh giới mất 60% tu vi kỳ này, làm tròn lên, và chịu thương tổn bằng 50–70% máu tối đa. Mỗi lần trượt cộng 8 điểm phần trăm cho lần thử tiếp theo. Xem ước tính số năm bế quan để lấy lại tu vi đã mất ngay trong bảng đột phá. Từ bậc 4/7, lôi kiếp đủ sức đoạt mạng khi còn ít sinh lực. Dưỡng thương hoặc kết Ấn hộ kiếp trước khi thử.</p>
+<p><b>Rủi ro đột phá</b> · Trượt tiểu kỳ mất một nửa tu vi kỳ này. Trượt đại cảnh giới mất 60% tu vi kỳ này, làm tròn lên, và chịu thương tổn bằng 50–70% máu tối đa. Mỗi lần trượt tăng trợ lực từ 8 xuống 2 điểm phần trăm tùy bậc, tối đa 20 lần. Tổng xác suất có giới hạn riêng theo kỳ. Xem ước tính số năm bế quan để lấy lại tu vi đã mất ngay trong bảng đột phá. Từ bậc 4/7, lôi kiếp đủ sức đoạt mạng khi còn ít sinh lực. Dưỡng thương hoặc kết Ấn hộ kiếp trước khi thử.</p>
  <p><b>Trứng linh thú</b> · Mua ở Phường thị → Linh thú hoặc tìm khi du ngoạn. Mở Túi đồ → Linh thú → Ổ ấp. Khi đã ấp đủ một năm, nhận linh thú vào túi rồi trang bị. Trứng không chiếm ô túi cho đến khi nhận.</p>
  <p><b>Bản vẽ</b> · Mua ở Phường thị, đổi bằng cống hiến hoặc công trạng tại tông môn phù hợp, hoặc tìm khi du ngoạn. Xưởng chỉ hiện công thức đã học. Trong chợ, chọn món để xem chi tiết và chọn Mua sỉ nếu quầy còn nhiều món cùng loại.</p>
  <p><b>Đạo đồ</b> · Từ Du ngoạn, chọn Tu hành rồi mở Đạo đồ để xem bảy bậc, vận linh tức và chọn năng lực. Mỗi năm hồi linh tức. Trong Chiến đấu tự động, chọn Dùng sớm hoặc Tùy cơ để tự thi triển thần thông. Ngươi vẫn có thể chọn tay cho đòn kế tiếp.</p>
- <p><b>Lôi kiếp</b> · Tu vi dừng ở ngưỡng cảnh giới. Từ khi lên bậc 4/7 (tương đương Kim Đan), phải vượt lôi kiếp. Thất bại được cộng 8 điểm phần trăm cho lần thử tiếp theo. Hai bậc đầu chia ba kỳ với 30%, 30% và 40% tu vi. Từ 3/7, chọn Thăng Phúc địa để tiến cảnh. Vượt kiếp mở Lôi Kiếm, tự gây thêm sát thương sau mỗi 4 lần ngươi ra tay.</p>
+ <p><b>Lôi kiếp</b> · Tu vi dừng ở ngưỡng cảnh giới. Từ khi lên bậc 4/7 (tương đương Kim Đan), phải vượt lôi kiếp. Hai bậc đầu chia ba kỳ với 30%, 30% và 40% tu vi. Từ 3/7 đến 6/7, chọn Thăng Phúc địa để tiến cảnh. Ở bậc 7/7, đột phá hai tiểu kỳ trong Tu hành. Vượt kiếp mở Lôi Kiếm, tự gây thêm sát thương sau mỗi 4 lần ngươi ra tay.</p>
  <p><b>Công pháp</b> · Thanh danh từ −100 đến +100. Số âm thuộc Ma đạo, số dương thuộc Chính đạo, 0 là trung lập. Tại Tông môn, chọn việc làm để đổi thanh danh. Qua khảo hạch rồi tích 64 cống hiến (công trạng ở Tứ Châu) để đổi bí kíp riêng tại Thông tin. Khi du ngoạn, chỉ vượt thử thách trong Đại cơ duyên mới có thể nhận bí kíp. Vào Công pháp → Công pháp sở hữu để chọn học. Lần đầu học miễn phí. Đổi bộ cùng hệ mất 10% tu vi hiện có, khác hệ mất 20%. Bấm Xem 5 cấp để cân nhắc trước khi học. Khi đầy kinh nghiệm, tự bấm Đột phá. Thiên phẩm phải vượt lôi kiếp. Du ngoạn cho ít kinh nghiệm hơn chuyên tu. Bản Linh chỉ đủ sức đưa ngươi đến bậc thứ ba. Dùng linh thạch để nâng phẩm và giữ độ tinh thông. Thiên phú Song thức hoặc thể chất Song mạch cho phép song tu với chi phí kinh nghiệm gấp ba.</p>
 <p><b>Bản mệnh</b> · Có thể kết khế cùng lúc một pháp bảo và một pháp khí. Mỗi món chỉ so hệ với món cùng loại của đối thủ. Khắc đúng hệ sẽ khóa kỹ năng của riêng món đó. Gỡ món nào chỉ trả phí cho món ấy.</p>
 <p><b>Người xuyên không</b> · Mở xuất thân ở nhóm Đặc biệt bằng mảnh ký ức. ${Dao.haloGoal}</p>
@@ -299,6 +300,7 @@ function go(a){
  if(a==='firstGuide'){FirstSteps.begin();return}
  if(a==='settings'){pop(a);return}
  if(dlg.open&&modal==='settings'&&a==='close'){dlg.close();return}
+ if(dlg.open&&modal==='settings'&&FxQuality.choose(a))return;
  if(dlg.open&&modal==='settings'&&a.startsWith('setTextSize:')){
   const size=a.split(':')[1];
   if(!Object.hasOwn(textSizes,size))return;

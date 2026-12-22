@@ -89,6 +89,27 @@
  .journey-art g[class],.journey-art path[class]{animation:none}
  .journey-art .ja-beam{opacity:.32}
 }
+html[data-fx="low"] .journey-art :is(.ja-stride,.ja-left,.ja-right,.ja-float,.ja-wind,.ja-rise){
+ animation:none;
+}
+html[data-fx="low"] .journey-art .ja-rise{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+ html[data-fx="high"] .journey:not(.journey-done) .journey-stage{position:relative;isolation:isolate}
+ html[data-fx="high"] .journey:not(.journey-done) .journey-stage::before{
+  content:"";position:absolute;inset:12% 8% 24%;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(circle at 8% 55%,#ddfaff 1px,#95e7ff55 2px,transparent 4px),
+   radial-gradient(circle at 23% 78%,#ffe7af 1px,transparent 2.5px),
+   radial-gradient(circle at 77% 29%,#ddfaff 1px,#95e7ff44 2px,transparent 4px),
+   radial-gradient(circle at 87% 60%,#ffe7af 1px,transparent 2.5px);
+  animation:ja-glimmer var(--journey-time,2.5s) ease-in-out both;
+ }
+}
+@keyframes ja-glimmer{
+ from{transform:translateX(5%);opacity:0}
+ 45%{opacity:.7}
+ to{transform:translateX(-5%);opacity:0}
+}
 .journey-done .journey-art g,.journey-done .journey-art path{animation:none}
 .journey-done .ja-walker{transform:translateX(78px)}
 .journey-done .ja-ship{transform:translate(65px,-5px)}

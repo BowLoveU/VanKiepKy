@@ -56,7 +56,7 @@ const Cloister=(()=>{
    if(r.battle?.contest29!==undefined&&(!x||r.battle.tag!=='exercise'||r.battle.contest29!==true))return false;
    if(x===undefined)return true;
    const person=i=>i===-1||sane(i,3);
-   return !!x&&g.rank>0&&sane(x.page,tabs.length+1)&&Valley.valid(x.valley)&&(x.page!==6||!!x.valley)&&person(x.mentor)&&sane(x.lessons,4)&&sane(x.stock,100000)&&sane(x.spirit,101)&&
+   return !!x&&g.rank>0&&sane(x.page,tabs.length+2)&&Peers.valid(x.peers)&&(x.page!==7||!!x.peers)&&Valley.valid(x.valley)&&(x.page!==6||!!x.valley)&&person(x.mentor)&&sane(x.lessons,4)&&sane(x.stock,100000)&&sane(x.spirit,101)&&
      Array.isArray(x.build)&&x.build.length===3&&x.build.every(i=>sane(i,4))&&sane(x.jobs,2000)&&
      (x.task===null||x.task&&sane(x.task.job,jobs.length)&&sane(x.task.prep,4)&&(x.task.prep!==3||r.fate?.active?.step===4)&&sane(x.task.due,2100))&&
      person(x.apprentice)&&sane(x.skill,101)&&typeof x.passed==='boolean'&&(!x.passed||x.skill>=80)&&
@@ -88,7 +88,7 @@ const Cloister=(()=>{
      const roll=die.text+' ';
      x.trip=null;x.skill=Math.min(100,x.skill+(win?10:4));
      if(win){
-       const loot=[{pill:1},{xp:44},{coin:40}][j],d=apply(loot);
+       const loot=[{pill:1},{xp:44},{coin:realmPay(40)}][j],d=apply(loot);
        credit(7);x.stock+=8;adjust(x,4);
        report(x,roll+students[x.apprentice][0]+' trở về thành công · +7 '+unit()+' · Kho +8 · Lòng người +4'+(d?' · '+d:''))
      }else{
@@ -103,6 +103,7 @@ const Cloister=(()=>{
    if(x.valley?.blocked)return 'Sơn hà · Trạm cần tiếp viện';
    if(x.task)return 'Ủy thác · Hạn '+x.task.due+' tuổi';
    if(x.due<=s.age)return 'Nội vụ · Chờ nghị sự';
+   if(Peers.ready(x))return Peers.firstInvite(x)?'Đồng môn · Có thể mời đồng hành':'Đồng môn · Có người chờ ở đình';
    return x.report
  }
  function boost(x){
@@ -113,16 +114,16 @@ const Cloister=(()=>{
  function odds(x,j,k){
    const a=jobs[j][k+3][1],stat=Stats.values()[duties[a][3]];
    return Math.min(97, (k?32:52)+Math.min(20,Math.floor(stat/2))+(x.mentor===a?6+x.lessons*3:0)+
-     Math.floor(x.spirit/10)+x.build[1]*4+(x.task?.prep===1?14:x.task?.prep===2?20:x.task?.prep===3?boost(x):0)+(x.passed&&!x.trip?6:0))
+     Math.floor(x.spirit/10)+x.build[1]*4+Peers.bonus(x,0)+(x.task?.prep===1?14:x.task?.prep===2?20:x.task?.prep===3?boost(x):0)+(x.passed&&!x.trip?6:0))
  }
- const tripChance=(x,j)=>Math.min(96,36+Math.floor(x.skill*.4)+Math.floor(x.spirit/6)+(x.apprentice===j?16:0));
+ const tripChance=(x,j)=>Math.min(96,36+Peers.bonus(x,1)+Math.floor(x.skill*.4)+Math.floor(x.spirit/6)+(x.apprentice===j?16:0));
  const board=x=>[0,1,2].map(j=>j+3*((Math.floor(s.age/2)+j+x.jobs)%2));
- const reward=k=>k?{coin:48,xp:44}:{coin:28,xp:32};
+ const reward=k=>({coin:realmPay(k?48:28),xp:k?44:32});
  const fee=(x,j)=>18+16*x.build[j];
  function rival(x){
    const n=x.round,stage=s.level;
    const hp=Math.round((90+stage*70+n*(35+stage*9))*(1+x.cups*.08));
-   const power=Math.round((10+stage*5+4*n)*(1+x.cups*.05)*(1-.05*x.build[2]));
+   const power=Math.round((10+stage*5+4*n)*(1+x.cups*.05)*(1-.05*x.build[2])*(1-Peers.bonus(x,2)/100));
    return {name:['Hạ Khê','Mạc Tử Lăng','Kiếm thủ Ôn Dương'][n],max:hp,hp,power,pattern:[1,3,4][n],tag:'exercise',contest29:true}
  }
  function settle(win){
@@ -135,7 +136,7 @@ const Cloister=(()=>{
    }
    Life.year(win?champion?'Đoạt khôi thủ':'Thắng '+foe:'Bại dưới tay '+foe,
     champion?'Tiếng xướng tên ngươi vừa dứt, các đệ tử ở cuối sân mới cùng kéo cờ phái lên. +30 '+unit()+' · Kho +22.':win?'Đối thủ thu kiếm, cúi chào rồi đợi ngươi đáp lễ mới bước xuống đài. +10 '+unit()+' · Kho +6.':'Đối thủ đưa tay đỡ ngươi, chờ ngươi đứng vững mới quay về chỗ cũ. Có thể đấu lại vòng này sau khi hồi phục.',
-    win?champion?{xp:84,coin:80,pill:2,hp:30}:{xp:42,hp:20}:{hp:35,xp:12})
+    win?champion?{xp:84,coin:realmPay(80),pill:2,hp:30}:{xp:42,hp:20}:{hp:35,xp:12})
  }
  // Build the same set of currently available actions for rendering and for dispatch.
  function section(x,actions){
@@ -183,7 +184,7 @@ const Cloister=(()=>{
      };
      const books=[offer(local+10,[Dao.names[local]+' · Bản môn',Orders.bookFee,0,()=>Dao.findBook(local),false,Dao.owned().includes(local),Dao.preview(local)])];
      const specialties=wMode()?[[1,7],[2,4],[0,1],[3,6]][g.member]:[[0,1],[1,2],[2,4],[3,6],[1,7],[0,6]][Orders.specialty()];
-     const plans=[...Gear.plans(),...Gear.petIds.filter(id=>!Gear.hasPet(id))].filter(id=>specialties.includes(Gear.plan(id).type)&&!s.pack.plans.includes(id)).map(id=>{
+     const plans=[...Gear.plans(),...Gear.petIds.filter(id=>Gear.commonPet(id)&&!Gear.hasPet(id))].filter(id=>specialties.includes(Gear.plan(id).type)&&!s.pack.plans.includes(id)).map(id=>{
        const {name,grade,detail}=Gear.plan(id);
        return offer(100+id,[name,[6,12,22,36][Math.min(grade,3)],0,()=>Gear.learn(id),false,false,detail])
      });
@@ -240,7 +241,7 @@ const Cloister=(()=>{
         x.passed=true;credit(24);adjust(x,12);year('Truyền y bát',name+' nhận y bát rồi quay xuống hỏi đám đệ tử mới muốn học gì trước. Ngươi nhường ghế giảng cho trò. Lòng người +12.',{good:3})
       },x.passed||x.skill<80))+
       heading('Phái đi làm việc','Đệ tử tự trở về sau hai năm. Thành công nhận thêm 7 '+unit()+', 8 vật tư và 10 học lực. Thất bại tăng 4 học lực, lòng người giảm 4.')+
-      cards(['Hái thuốc','Tìm sách','Hộ tống'].map((title,j)=>action(9+j,title+' · '+tripChance(x,j)+'% hiện tại',['+1 linh đan','+22 tu vi','+'+income(40)+' linh thạch'][j]+' · Xét kết quả khi về',()=>{
+      cards(['Hái thuốc','Tìm sách','Hộ tống'].map((title,j)=>action(9+j,title+' · '+tripChance(x,j)+'% hiện tại',['+1 linh đan','+22 tu vi','+'+income(realmPay(40))+' linh thạch'][j]+' · Xét kết quả khi về',()=>{
         x.trip={job:j,due:s.age+2};quick('Giao việc cho '+name,title+' · Hẹn về năm '+x.trip.due+' tuổi.')
       })).join('')))
    }
@@ -265,7 +266,7 @@ const Cloister=(()=>{
    const b=rival(x),foe=Clash.preview(b.hp,b.power,b.tag);
    return heading('Đại hội luận kiếm · '+x.cups+' lần đoạt khôi','Đấu ba vòng, mỗi trận một năm. Thua có thể thử lại vòng hiện tại. Linh đan đã dùng vẫn bị trừ. Đấu đến khi phân thắng bại, không tử trận.')+
      '<div class="fateStages">'+['Sơ tuyển','Bán kết','Chung kết'].map((v,i)=>'<span class="'+(x.round>=i?'lit':'')+'">'+v+'</span>').join('')+'</div>'+
-     cards(action(0,x.rest>s.age?'Kỳ sau · '+x.rest+' tuổi':'Giao đấu với '+b.name,foe.hp+' sinh lực · '+foe.power+' công lực · '+(x.round===2?'Thắng nhận 30 '+unit()+', 22 vật tư và 2 linh đan':'Thắng nhận 10 '+unit()+' và 6 vật tư'),ask=>{
+     cards(action(0,x.rest>s.age?'Kỳ sau · '+x.rest+' tuổi':'Giao đấu với '+b.name,foe.hp+' sinh lực · '+foe.power+' công lực · '+(x.round===2?'Thắng nhận 30 '+unit()+', 22 vật tư, 2 linh đan và '+income(realmPay(80))+' linh thạch':'Thắng nhận 10 '+unit()+' và 6 vật tư'),ask=>{
        ask('Lên đài gặp '+b.name+'?','Trận đấu kéo dài một năm. Thua vẫn còn sống và giữ vòng hiện tại.','Lên đài',()=>{
          fight(b.name,false);Object.assign(s.battle,b);Desk.refresh()
        })
@@ -315,14 +316,20 @@ const Cloister=(()=>{
    if(!x||wMode()&&member().view!=='hall')return original();
    const nav=`<div class="threadTabs">${tabs.map((t,i)=>'<button data-do="hallPage:'+i+'" aria-pressed="'+(x.page===i)+'">'+t+(i===1&&x.task||i===3&&x.due<=s.age?' •':'')+'</button>').join('')}</div>`;
    const map=x.page===0||x.page===6?Valley.board(x,school):'';
+   const peers=x.page===7?Peers.panel(x):x.page===0?Peers.entry(x):'';
+   const support=x.page>=1&&x.page<=4&&x.peers?.ally>=0?'<div class="peerSupport">'+Peers.summary(x)+'</div>':'';
    const exchange=x.page===0?'<div class="batch34"><span>'+esc(duty().title)+' · +'+duty().rate+' '+unit()+'/năm</span>'+[1,3,5].map(n=>btn('hallWork:'+n,n+' năm')).join('')+'</div><div class="hallExchange">'+btn('hallPage:5','Đổi thưởng tại Thông tin','store')+'</div>':'';
    const note=x.report?'<div class="threadNote">'+Ritual.report(x.report,'Đệ tử xuất hành')+btn('hallRead','Đã đọc')+'</div>':'';
-   return '<section class="hall29">'+nav+note+map+(x.page===6?Valley.chapter(x,unit):x.page?'<article>'+section(x,new Map())+'</article>':exchange)+'</section>'+(x.page?'':original())
+   return '<section class="hall29">'+nav+note+map+peers+support+(x.page===7?'':x.page===6?Valley.chapter(x,unit):x.page?'<article>'+section(x,new Map())+'</article>':exchange)+'</section>'+(x.page?'':original())
  }
  function go(id,key,tab,ask){
-   if(!['hallPage','hallDo','hallRead','hallWork','valleySite','valleyAct','valleyPost'].includes(id))return false;
+   if(!['hallPage','hallDo','hallRead','hallWork','peerOpen','peerView','peerInvite','peerAct','valleySite','valleyAct','valleyPost'].includes(id))return false;
    if(tab!=='guild'||!alive()||s.battle||s.victory18||s.outcome16||dlg.open||Road.compulsory()||wMode()&&member().view!=='hall')return true;
    const x=init();if(!x)return true;
+   if(id.startsWith('peer')){
+     Peers.go(x,id,key,ask,()=>member()?.hall29===x&&alive()&&Desk.is('guild')&&!s.battle&&!s.outcome16&&!s.victory18&&!Road.compulsory());
+     return true
+   }
    if(id.startsWith('valley')){Valley.go(x,id,key,ask,credit,unit);return true}
    if(id==='hallWork'&&!x.page&&[1,3,5].includes(key))workBatch(key,ask);
    if(id==='hallRead'){x.report='';save();render()}
@@ -335,7 +342,7 @@ const Cloister=(()=>{
  }
  function ending(){
    const x=member()?.hall29;
-   const legacy=Valley.legacy(x?.valley);
+   const legacy=Valley.legacy(x?.valley)+(x?.peers?Peers.journal(x):'');
    if(!x||!x.passed&&!x.cups&&!x.jobs&&!legacy)return '';
    return '<div class="chapterSeal">'+icon('hall')+'<div><b>'+school()+'</b><p>'+x.jobs+' ủy thác trọn vẹn · '+x.cups+' lần đoạt khôi.'+(x.passed?' '+students[x.apprentice][0]+' ngồi vào chỗ ngươi từng nhường, gọi người mới vào học. Sau mỗi buổi, trò lại kê thêm một ghế cho người đến muộn.':'')+'</p>'+legacy+'</div></div>'
  }

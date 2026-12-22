@@ -61,7 +61,7 @@ const Ferry=(()=>{
      btn('ferryTrip','<b>Chèo đò · +1 Thiên ngọc</b><small>Đi 1 năm · '+(trip||'Mỗi '+(8-s.level)+' năm một chuyến')+'</small>','boat','',!!trip)+
      btn('ferryTrade','<b>Đổi 1.000 linh thạch lấy 1 viên</b><small>'+(trade||'Mỗi 6 năm một lần · Đổi ngay')+'</small>','coin','',!!trade)+
      '</div><p class="ferryNote">'+survey()+' · Kỳ mới sau '+Atlas.left()+' năm.</p>'+
-     '<details><summary>Dùng Thiên ngọc ở đâu?</summary><p>Chọn Chuyện bến để vào bí cảnh, hoặc Đổi hàng để tiếp tế Phúc địa. Phường thị thu ngọc khi bán ba loại đan quý, nhẫn trữ vật Thiên phẩm, trang bị, trứng và bản vẽ từ Thiên phẩm.</p></details>'
+     '<details><summary>Dùng Thiên ngọc ở đâu?</summary><p>Chọn Chuyện bến để vào bí cảnh, hoặc Đổi hàng để lấy trứng linh thú và tiếp tế Phúc địa. Phường thị thu ngọc khi bán ba loại đan quý, nhẫn trữ vật Thiên phẩm, trang bị, trứng và bản vẽ từ Thiên phẩm.</p></details>'
  }
  const rewards=[[60,8],[100,12],[160,18]];
  function tint(text){
@@ -85,15 +85,17 @@ const Ferry=(()=>{
  function goods(){
    const h=Haven.init(),w=h.world;
    return [
-     ['Gỗ trầm và tủy đá',1,'+12 vật tư · +5 linh tủy',h.store[0]+12>=1000000||h.store[3]+5>=1000000?'Kho đầy':'',()=>{h.store[0]+=12;h.store[3]+=5}],
-     ['Hương định thần',1,'Hồi đầy linh tức',Spirit26.energy()>=Spirit26.cap()?'Linh tức đã đầy':'',()=>{s.spirit26.q=Spirit26.cap()}],
-     ['Cát sông trời',2,'+2 tinh sa',w.dust>28?'Kho cần hai chỗ trống':'',()=>{w.dust+=2}]
+     ['Gỗ trầm và tủy đá',1,'+12 vật tư · +5 linh tủy',h.store[0]+12>=1000000||h.store[3]+5>=1000000?'Kho đầy':'',()=>{h.store[0]+=12;h.store[3]+=5},4],
+     ['Hương định thần',1,'Hồi đầy linh tức',Spirit26.energy()>=Spirit26.cap()?'Linh tức đã đầy':'',()=>{s.spirit26.q=Spirit26.cap()},5],
+     ['Cát sông trời',2,'+2 tinh sa',w.dust>28?'Kho cần hai chỗ trống':'',()=>{w.dust+=2},6],
+     ['Trận kỳ hộ giới',2,'Dựng ngay 1 tầng hộ trận · Tối đa 3 tầng',h.ward>=3?'Hộ trận đã đầy':'',()=>{h.ward++},4],
+     ...Companions.offers()
    ]
  }
  function shop(){
-   return '<p>Nhận ngay tại bến. Vật tư, linh tủy và tinh sa chuyển thẳng về Phúc địa.</p><div class="ferryActions">'+goods().map(([name,cost,desc,reason],i)=>{
-     const why=s.level<4+i?'Mở ở bậc '+(5+i)+'/7':reason||(balance()<cost?'Thiếu '+(cost-balance())+' viên':'');
-     return btn('ferryBuy:'+i,'<b>'+name+' · '+cost+' Thiên ngọc</b><small>'+desc+(why?' · '+why:'')+'</small>',['bag','leaf','shard'][i],'',!!why)
+   return '<p>Đổi trứng bằng Thiên ngọc. Vào Túi đồ → Linh thú để ấp trong một năm. Mỗi loài chỉ giữ một con.</p><div class="ferryActions">'+goods().map(([name,cost,desc,reason,,level,pet],i)=>{
+     const why=s.level<level?'Mở ở bậc '+(level+1)+'/7':reason||(balance()<cost?'Thiếu '+(cost-balance())+' viên':'');
+     return btn('ferryBuy:'+i,(pet?Gear.gem(4,pet):'')+'<b>'+name+' · '+cost+' Thiên ngọc</b><small>'+desc+(why?' · '+why:'')+'</small>',['bag','leaf','shard','mountain'][i],'',!!why)
    }).join('')+'</div>'
  }
  let page=0;
@@ -148,11 +150,15 @@ const Ferry=(()=>{
      s.coin-=1000;s.ferry.jade++;s.ferry.traded=s.age;
      finish('Đổi ngọc ở Bến Vô Nhật','Chủ đò đếm đủ mười túi đá, ghi tuổi ngươi vào sổ rồi đặt một viên ngọc lên đĩa cân. • Linh thạch −1000 • Thiên ngọc +1')
    }
-   if(page===2&&id==='ferryBuy'&&sane(i,3)&&s.level>=4+i){
-     const [name,cost,desc,why,use]=goods()[i];
-     if(!why&&balance()>=cost){
-       purse().jade-=cost;use();
-       const note=desc+' · Thiên ngọc −'+cost;
+   if(page===2&&id==='ferryBuy'){
+     const stock=goods();
+     if(!sane(i,stock.length))return true;
+     const [name,cost,desc,why,use,level,pet]=stock[i];
+     if(s.level>=level&&!why&&balance()>=cost){
+       const received=use();
+       if(pet&&!received)return true;
+       purse().jade-=cost;
+       const note=(pet?received:desc)+' · Thiên ngọc −'+cost;
        log(name,note);save();render();open(2,name+' · '+note)
      }
    }

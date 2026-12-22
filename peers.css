@@ -1,0 +1,55 @@
+.peerHouse,.peerSupport,body .desk.d-guild .hall29 button.peerEntry{
+ margin:12px 0;border:1px solid #93794c;border-radius:10px;overflow:hidden;color:#eee4ca;
+ background:#102225;line-height:1.5;text-align:left
+}
+.peerSupport{padding:9px 14px;color:#b4ebdc}
+body .desk.d-guild .hall29 button.peerEntry{
+ display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 17px;width:100%;
+ background:linear-gradient(110deg,#25433b,#15252c 65%,#253437);white-space:normal
+}
+body .desk .peerEntry>span:last-of-type{font-size:1.6rem;color:#ffd586}
+.peerEntry b,.peerHouse header strong,.peerHouse .peerStory h3{display:block;font:700 1.3rem/1.35 var(--serif);color:#ffdc98;margin:0}
+.peerEntry small,.peerHouse small{display:block;font-size:max(12px,.9rem);color:#bcd9d2;line-height:1.4}
+.peerHouse header,.peerBond{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 18px}
+.peerHouse header{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:radial-gradient(circle at 65% 95%,#fff1bd 0 23px,#ffeba52b 24px,transparent 65px),linear-gradient(115deg,#142a2c,#285354 64%,#172533)
+}
+.peerHouse header::before,.peerHouse header::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none}
+.peerHouse header::before{background:#0d2125aa;clip-path:polygon(0 95%,26% 100%,46% 40%,55% 84%,60% 68%,75% 96%,89% 12%,100% 58%,100% 100%,0 100%)}
+.peerHouse header::after{background:repeating-linear-gradient(103deg,transparent 0 15px,#cdfdf821 16px,transparent 17px 32px);inset:-40px 0}
+.peerHouse header small{letter-spacing:.12em;color:#f0c88a}
+.peerRoster,.peerChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px 0}
+body .desk.d-guild .hall29 .peerHouse button{min-width:0;white-space:normal;line-height:1.4;min-height:44px;padding:8px 12px;background:#173639;color:#f6e2b9;border:1px solid #598580;box-shadow:none;border-radius:7px}
+body .desk.d-guild .hall29 .peerRoster button{display:grid;justify-items:center;gap:4px;padding:12px 1px}
+.peerRoster svg,.peerEntry>svg{width:25px;height:25px;color:#f3c77c}
+.peerRoster button:nth-child(2) svg{color:#9ce1b0}
+.peerRoster button:nth-child(3) svg{color:#a6caff}
+body .desk.d-guild .hall29 .peerHouse button:is([aria-pressed=true],:hover:not(:disabled),:focus-visible),body .desk.d-guild .hall29 button.peerEntry:hover{border-color:#efc778;box-shadow:inset 0 0 0 1px #efc778;background:#334439}
+body .desk.d-guild .hall29 .peerHouse button:disabled{color:#cabfa9;opacity:.8;background:#202c2e}
+.peerBond b{color:#a2e6d4}
+.peerHouse .peerStory{padding:16px 20px;background:#f4e1b6;color:#3a2318}
+body .desk.d-guild .hall29 .peerHouse .peerStory h3{color:#7c2d15;text-shadow:none;font-size:1.32rem}
+body .desk.d-guild .hall29 .peerHouse .peerStory>small{color:#663d21;margin-bottom:10px}
+body .desk.d-guild .hall29 .peerChoices button small{color:#d8e7dd}
+.peerHouse .peerStory p,.peerHouse details p{font:1.08rem/1.65 var(--serif);color:inherit;margin:.65em 0}
+.peerHouse .peerChoices{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+body .desk.d-guild .hall29 .peerChoices button{display:grid;align-content:center;justify-content:start;gap:3px;text-align:left;background:#194742}
+body .desk.d-guild .hall29 .peerChoices button+button{background:#313848}
+.peerHouse footer,.peerHouse details{padding:10px 16px;font-size:max(12px,.94rem);color:#d3dfd3}
+.peerHouse summary{color:#f6d89e;cursor:pointer}
+.peerHouse .peerStory p.peerLock{font:600 .94rem/1.5 system-ui;border-left:3px solid #956428;padding-left:12px}
+@media(max-width:680px){
+ .peerRoster{padding:9px 8px 0;gap:5px}
+ .peerRoster b{font-size:max(12px,.95rem)}
+ .peerHouse header,.peerBond,.peerHouse .peerStory,.peerHouse footer{padding:11px 12px}
+ .peerHouse header strong{font-size:1.16rem}
+ .peerHouse header small{font-size:11px;letter-spacing:.04em}
+ .peerHouse .peerChoices{grid-template-columns:1fr}
+ .peerBond button{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-fx=low]) :is(.peerHouse,.peerEntry,.peerStory){animation:v41Arrival .3s ease-out both}
+ html[data-fx=high] .peerHouse header::after{animation:peerRain 2.2s linear infinite}
+}
+@keyframes peerRain{from{transform:translateY(-30px)}to{transform:translateY(30px)}}

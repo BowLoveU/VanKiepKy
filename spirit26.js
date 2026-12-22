@@ -74,7 +74,8 @@ const Spirit26=(()=>{
    add(1,0,l?'Chân khí hồi nguyên':'Điều tức','Hồi '+(l?35:12)+'% sinh lực tối đa',l?3:2,full?'Sinh lực đã đầy':one,()=>{z.used=s.age;return apply({hp})});
    foundations.forEach(([n,t],i)=>add(2+i,2,n,t,z.base<0?0:4,z.base===i?'Đạo cơ hiện tại':'',()=>{z.base=i;return t}));
    if(l<6)add(5,3,'Kết ấn hộ kiếp','Lần vượt lôi kiếp kế tiếp tăng 12 điểm phần trăm và giữ ít nhất 1 máu nếu thất bại',5,z.bless?'Đã kết ấn':'',()=>{z.bless=true;return 'Ấn hộ kiếp đã kết. Lần vượt lôi kiếp tới được cộng 12 điểm phần trăm và giữ ít nhất 1 máu.'});
-   add(6,4,'Phân thân tầm bảo','Thu '+income(60+10*l)+' linh thạch',5,one,()=>{z.used=s.age;return apply({coin:60+10*l})});
+   const treasure=realmPay(100);
+   add(6,4,'Phân thân tầm bảo','Thu '+income(treasure).toLocaleString('vi-VN')+' linh thạch',5,one,()=>{z.used=s.age;return apply({coin:treasure})});
    fields.forEach(([n,t],i)=>add(7+i,5,n,t,z.field<0?0:5,z.field===i?'Đang mở':'',()=>{z.field=i;return t}));
    if(l===6){
     const here=Road.here();

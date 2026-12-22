@@ -112,9 +112,10 @@ const Gear=(()=>{
    ['Lá Bùa Hồi Xuân',6,1,[0,0,1,0,2,1],4,2,2],
    ['Chuông Hàn Triều',7,2,[0,1,4,0,0,2],2,1,1]
  );
- items.push(...Heirlooms.items);
+ items.push(...Heirlooms.items,...Companions.items);
  const validId=i=>Number.isInteger(i)&&i>=0&&i<items.length;
  const isPet=i=>validId(i)&&items[i][1]===4;
+ const commonPet=i=>isPet(i)&&!Companions.isNew(i);
  const craftable=i=>validId(i)&&!isPet(i)&&items[i][1]!==5&&!jewels.includes(i);
  const petIds=items.map((_,i)=>i).filter(isPet);
  const eggName=id=>'Trứng '+items[id][0];
@@ -183,7 +184,7 @@ const Gear=(()=>{
      const cash=income(80);s.coin+=cash;
      return 'Hào quang trùng cộng hưởng · +'+cash+' linh thạch'
    }
-   const pool=items.map((_,i)=>i).filter(i=>items[i][1]!==5&&!jewels.includes(i)&&!p.bag.includes(i)&&(!isPet(i)||!hasPet(i,p)));
+   const pool=items.map((_,i)=>i).filter(i=>items[i][1]!==5&&!jewels.includes(i)&&!p.bag.includes(i)&&(!isPet(i)||commonPet(i)&&!hasPet(i,p)));
    const id=pool[Math.floor(Math.random()*pool.length)];
    if(id===undefined){
      const cash=income(24);s.coin+=cash;
@@ -254,6 +255,7 @@ const Gear=(()=>{
  }
  function ability(id){
    const w=weapons[id],it=items[id];if(!it)return null;
+   if(Companions.isNew(id))return Companions.ability(id);
    if(id>=88){
      const skill=Heirlooms.ability(id);
      if(it[1]>=6)skill[1]+=' · '+bondSkill(id);
@@ -285,6 +287,7 @@ const Gear=(()=>{
    return `<span class="itemArt painted treasures${Math.floor(index/20)}" style="background-position:${cell%5*25}% ${Math.floor(cell/5)*100/3}%" aria-hidden="true"></span>`
  }
  function gem(t,id){
+   if(Companions.isNew(id))return Avatar24.emblem(id);
    if(validId(id)&&id>=68)return painted(id);
    if(jewels.includes(id))return VanBao.jewel(items[id][2]);
    if(validId(id)&&id<64)return `<span class="itemArt atlas${Math.floor(id/16)}" style="background-position:${id%4*100/3}% ${Math.floor(id%16/4)*100/3}%" aria-hidden="true"></span>`;
@@ -610,7 +613,7 @@ const Gear=(()=>{
    p.plans.push(key);return 'Đã học '+plan(key).name
  }
  function findPlan(){
-   const p=init(),pool=[...plans(),...petIds.filter(i=>!hasPet(i,p))].filter(key=>{
+   const p=init(),pool=[...plans(),...petIds.filter(i=>commonPet(i)&&!hasPet(i,p))].filter(key=>{
      const id=planItem(key),relic=key-110;
      return !p.plans.includes(key)&&!p.bag.includes(id)&&!p.reserve?.includes(id)&&!(sane(relic,relics.length)&&s.w.inv.includes(relic))
    });
@@ -707,5 +710,5 @@ const Gear=(()=>{
    document.body.append(box);box.showModal();chime(1)
  }
  document.addEventListener('close',showHalo,true);
- const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,jewels,gem,tier,desc,open,category,slotsList,weaponRound,compatible,duels,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid,showHalo,groups,ability,preview,plans,planKey,planItem,plan,learn,findPlan,emptyPlans,validPlan,craftable,isPet,petIds,hasPet,giveEgg,eggName,eggState,eggArt};
+ const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,jewels,gem,tier,desc,open,category,slotsList,weaponRound,compatible,duels,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid,showHalo,groups,ability,preview,plans,planKey,planItem,plan,learn,findPlan,emptyPlans,validPlan,craftable,isPet,commonPet,petIds,hasPet,giveEgg,eggName,eggState,eggArt};
 })();

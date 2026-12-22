@@ -8,7 +8,7 @@ function setupSea(){
  log('Bức thư gửi người còn sống','Phong thư ghi đúng năm ngươi tròn 52 tuổi. Hôm ấy triều đen sẽ ngập cả bốn đảo. Người gửi chừa bốn vòng tròn vừa khít hải ấn. Ngươi còn ba mươi sáu năm để tìm chúng.');
 }
 const affinity=i=>island().comp===i;
-const earnings=()=>37+22*has(22)+18*(s.job===0)+20*(s.land===0)+26*(season()===0)+12*affinity(0);
+const earnings=()=>realmPay(37+22*has(22)+18*(s.job===0)+20*(s.land===0)+26*(season()===0)+12*affinity(0));
 const study=()=>24+Stats.practice()+s.mind+16*has(14)+18*(s.land===3)+20*(season()===3)+14*(s.job===5)+island().base[2]*7;
 const harvest=()=>[2+3*(s.land===1)+3*(season()===1)+2*(s.job===1),2+3*(s.land===2)+3*(season()===2)+2*(s.job===2)];
 function gains(e){return Object.entries(e).filter(([k,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+(k==='xp'?xpGain(v):k==='coin'?income(v):v)).join(' · ')}

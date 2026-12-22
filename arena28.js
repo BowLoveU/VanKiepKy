@@ -183,7 +183,7 @@ const Arena28=(()=>{
    </g>`
  };
  function lineage(stage,branch,book){
-   if(!Object.hasOwn(arts,branch))return;
+   if(FxQuality.tier()==='low'||!Object.hasOwn(arts,branch))return;
    const layer=stage.querySelector('.a28-fight');
    const group=document.createElementNS(layer.namespaceURI,'g');
    group.setAttribute('class','a28-lineage');
@@ -202,7 +202,7 @@ const Arena28=(()=>{
    const stage=document.querySelector('.arena28');
    if(!stage||!['player','enemy','pet','bao','khi','enemyBao','enemyKhi'].includes(actor))return;
    const moving=stage.querySelector('.a28-'+actor);
-   stage.querySelectorAll('.a28-lineage,.a28-bookFx,.cast39').forEach(n=>n.remove());
+   stage.querySelectorAll('.a28-lineage,.a28-bookFx,.cast39,.fxStrike,.fxSeals').forEach(n=>n.remove());
 
    stage.classList.remove('a28-hit','a28-miss');
    stage.querySelectorAll('.a28-acts').forEach(el=>el.classList.remove('a28-acts'));
@@ -212,6 +212,13 @@ const Arena28=(()=>{
    const aid=kind==='heal'||kind==='shield';
    const symbol=stage.querySelector('.a28-aid');
    stage.style.setProperty('--strike28',Math.min(ms,920)+'ms');
+   const level=FxQuality.tier();
+   if(level==='low'){
+     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+     const item=actor==='player'?visual.aura??visual.weapon:actor==='pet'?s.pack.worn[5]:Number(moving.querySelector('[data-item]')?.dataset.item);
+     FxQuality.strike(stage,actor,kind,hit,critical,!aid&&hit&&Signature.icon(item),visual.lineage);
+     return
+   }
    moving.parentNode.append(moving);
    // Keep the impact layer above the attacker at the point of contact.
    if(aid){
@@ -221,6 +228,7 @@ const Arena28=(()=>{
    void stage.offsetWidth;
    stage.dataset.actor=actor;
    stage.dataset.kind=aid?kind:'attack';
+   if(level==='high'&&(hit||aid||stage.dataset.defense==='guard'))FxQuality.strike(stage,actor,kind,hit,critical,null,visual.lineage);
    moving.classList.add('a28-acts');
    if(actor==='player'){
      if(hit&&visual.weapon!==undefined)Signature.cast(stage,moving,visual.weapon,345,153);
@@ -235,15 +243,16 @@ const Arena28=(()=>{
  }
  function runes(ids,ms){
    const layer=document.querySelector('.arena28 .a28-fight');
-   if(!layer)return;
+   if(!layer||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    // Short and long rays share one origin. The damage number is drawn above the seals.
-   const fan=Array.from({length:12},(_,k)=>'<path transform="rotate('+k*30+')" d="M-1 -50Q-6 -68 1 -'+(k%3?78:102)+'L2 -62Z"/>').join('');
+   const simple=FxQuality.tier()==='low';
+   if(simple)layer.querySelector('.fxStrike')?.remove();
+   const fan=simple?'':Array.from({length:12},(_,k)=>'<path transform="rotate('+k*30+')" d="M-1 -50Q-6 -68 1 -'+(k%3?78:102)+'L2 -62Z"/>').join('');
    const group=ids.map((id,j)=>{
      const x=ids.length===1?240:192+96*j;
      return `<g transform="translate(${x} 133) scale(${ids.length===1?1.05:.78})" data-seal="${id}" style="color:${Dao.color(id)}">
       <g class="seal37">
-       <g class="seal37-rays" fill="currentColor" opacity=".45">${fan}</g>
-       ${Dao.flourish(id)}
+       ${simple?'':'<g class="seal37-rays" fill="currentColor" opacity=".45">'+fan+'</g>'+Dao.flourish(id)}
        <g class="seal37-ink" transform="translate(-60 -60)">
          <g stroke="#170f23" stroke-width="11" opacity=".72">${Dao.seal(id)}</g>
          <g stroke="currentColor" stroke-width="8">${Dao.seal(id)}</g>
@@ -251,7 +260,7 @@ const Arena28=(()=>{
        </g>
       </g></g>`;
    }).join('');
-   layer.insertAdjacentHTML('beforeend','<g style="--seal-time:'+Math.min(950,ms)+'ms">'+group+'</g>');
+   layer.insertAdjacentHTML('beforeend','<g class="fxSeals" style="--seal-time:'+Math.min(950,ms)+'ms">'+group+'</g>');
    const crit=layer.querySelector('.a28-critical');
    if(crit)layer.append(crit.parentNode)
  }

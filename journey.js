@@ -74,7 +74,7 @@ const Stock=(()=>{
      for(let i=0;i<longevityId;i+=4)add(i+typeHome,4+pick(7));
      sample([...wares.keys()].slice(0,longevityId),Math.max(0,13-lines.filter(x=>x.id<longevityId).length),()=>3+pick(6));
      for(const type of [0,1,2,3,4,6,7]){
-       const pool=Gear.items.flatMap((x,i)=>x[1]===type&&(Gear.craftable(i)||Gear.isPet(i))?[i]:[]);
+       const pool=Gear.items.flatMap((x,i)=>x[1]===type&&(Gear.craftable(i)||Gear.commonPet(i))?[i]:[]);
        const current=lines.filter(x=>pool.includes(stockGear(x.id))).length;
        sample(pool.map(gearStockId),[9,8,7,4,4,4,3][type>5?type-1:type]-current);
        if(type!==4)sample(pool.filter(id=>!s.pack.plans.includes(Gear.planKey(id))&&!s.pack.bag.includes(id)).map(id=>300+Gear.planKey(id)),type<2?3:1)

@@ -46,6 +46,19 @@ const Opportunities=(()=>{
      mark('oDeliver','Đã đến nơi giao thư')
    }
    const hall=(wMode()?s.w.guild:s.order20)?.hall29;
+   if(Peers.ready(hall)){
+     if(hall.page!==0&&hall.page!==7)mark('hallPage:0','Đồng môn đang chờ');
+     mark('peerOpen:0','Có thể gặp đồng môn');
+     if(hall.page===7)hall.peers.paths.forEach((a,i)=>{
+       if(a.length&&Peers.firstInvite(hall)){
+         mark('peerView:'+i,'Có thể mời đồng hành');
+         mark('peerInvite:'+i,'Có thể mời đồng hành')
+       }
+       if(!Peers.unlocked(hall,a.length)||s.age+1>=Stats.life())return;
+       mark('peerView:'+i,'Có thể gặp mặt');
+       if(i===hall.peers.focus)for(let k=0;k<2;k++)mark('peerAct:'+(i*4+a.length*2+k),'Có thể gặp mặt')
+     })
+   }
    if(hall?.task)mark('hallPage:1','Có ủy thác đang chờ');
    if(hall?.report)mark('hallRead','Có tin mới');
    if(hall?.due<=s.age){

@@ -154,7 +154,7 @@ const Auto=(()=>{
    stage.querySelectorAll('.a28-acts').forEach(el=>el.classList.remove('a28-acts'));
    stage.classList.remove('a28-hit','a28-miss');
    delete stage.dataset.actor;delete stage.dataset.kind;delete stage.dataset.defense;
-   stage.querySelectorAll('[data-seal],.a28-critical,.a28-lineage,.a28-bookFx,.cast39').forEach(el=>el.remove());
+   stage.querySelectorAll('[data-seal],.a28-critical,.a28-lineage,.a28-bookFx,.cast39,.fxStrike,.fxSeals').forEach(el=>el.remove());
    restore();
    return true
  }
@@ -249,7 +249,7 @@ const Auto=(()=>{
  reducedMotion.addEventListener?.('change',e=>{
    if(e.matches){
      finishSequence();
-     document.querySelectorAll('.arena28 :is(.a28-lineage,.a28-bookFx,.cast39)').forEach(n=>n.remove())
+     document.querySelectorAll('.arena28 :is(.a28-lineage,.a28-bookFx,.cast39,.fxStrike,.fxSeals)').forEach(n=>n.remove())
    }
  });
  document.getElementById('dlg')?.addEventListener('close',tick);
