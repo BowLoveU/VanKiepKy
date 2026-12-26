@@ -5,7 +5,7 @@ const Stats=(()=>{
  const base=(d,omitOrigin=false)=>{
   const o=omitOrigin?null:origins[d.origin??0][5],t=i=>Number(d.talents?.includes(i)??false);
   const mind=d.mind??(4+2*t(43)+5*t(12)+3*(d.root===2)+2*meta.gift[1]+3*(o==='mind'));
-  const atk=d.atk??(12+3*t(36)+6*t(6)+3*(d.root===0)+3*meta.gift[2]+4*(o==='atk')+5*Number(d.job===3&&!!d.campaign));
+  const atk=d.atk??(12+3*t(36)+(BirthCatalog.current(d)?10:6)*t(6)+3*(d.root===0)+3*meta.gift[2]+4*(o==='atk')+5*Number(d.job===3&&!!d.campaign));
   return Birth.mods(d,omitOrigin).map((n,i)=>n+6+[1+Math.floor(Math.max(0,atk-12)/6),0,1,Math.max(0,mind-4),0,0][i])
  };
  const life=()=>s.chron?.limit||78;
@@ -39,9 +39,10 @@ const Kin37=(()=>{
    const i=count(s)-1;if(i<=0||age(s,i)!==s.age)return;
    const {gifts}=state(),last=gifts.at(-1);
    let text='',book=false;
-   if(gifts.length<3&&(!last||age(s,i)-age(s,last.i)>=8)&&roll(i,0)<.4){
+   const promised=BirthCatalog.origin(49)&&i===1;
+   if(gifts.length<3&&(!last||age(s,i)-age(s,last.i)>=8)&&(promised||roll(i,0)<.4)){
      const options=Dao.names.map((_,id)=>id).filter(id=>!Dao.owned().includes(id));
-     if(options.length&&!gifts.some(g=>g.book)&&roll(i,1)<.35){
+     if(options.length&&!gifts.some(g=>g.book)&&(promised||roll(i,1)<.35)){
        const id=options[Math.floor(roll(i,2)*options.length)],grade=roll(i,3)<.15?3:2;
        Dao.findBook(id);s.dao.books[id].g=grade;book=true;
        text=Dao.names[id]+' · '+Dao.grades[grade]+' phẩm';

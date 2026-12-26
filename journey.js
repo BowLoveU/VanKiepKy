@@ -149,7 +149,12 @@ const Stock=(()=>{
      for(const id of p.bag){
        const [name,k]=Gear.items[id];if(p.worn.includes(id)||k===5||id===28&&s.pet)continue;
        const price=VanBao.local(Math.floor(gearCost(id)*.31));
-       out.push({name,gear:id,price:income(price),lock,tag:'',cat:group[k],art:art(id),desc:info(id),e:{coin:price},run:()=>{p.bag.splice(p.bag.indexOf(id),1);sold()}})
+       const cared=Gear.isPet(id)&&p.care?.[id];
+       out.push({name,gear:id,price:income(price),lock,tag:'',cat:group[k],art:art(id),desc:info(id)+(cared?' · Bán sẽ mất thân thiết và kỹ năng đã chọn.':''),e:{coin:price},run:()=>{
+         p.bag.splice(p.bag.indexOf(id),1);
+         if(cared)delete p.care[id];
+         sold()
+       }})
      }
      return out
    }
@@ -212,7 +217,7 @@ const Stock=(()=>{
    }
    p.bag.forEach(id=>{
      const [name,t]=Gear.items[id],j=p.worn.indexOf(id);
-     row(group[t],art(id),name,Glossary.equipment(info(id)),btn('bagView:'+id,j<0?'Xem':'Đang đeo','',''+(j<0?'':'equipped16')))
+     row(group[t],art(id),name,Glossary.equipment(info(id))+(t===4?' · '+PetCare.summary(id):''),btn('bagView:'+id,j<0?'Xem':'Đang đeo','',''+(j<0?'':'equipped16')))
    });
    if(!types.includes(bagTab))bagTab=0;
    return `<div class="sectionHead"><h2>Túi đồ</h2><small>${used()} / ${cap()} ô</small></div>

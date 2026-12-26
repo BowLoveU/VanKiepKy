@@ -1,3 +1,11 @@
+// Show the live balances for the current counter without initializing any purse.
+function tradeWallet(extra=[],className='',help=false){
+ const coin=help?Glossary.resource(labels.coin):'linh thạch';
+ const lines=[...extra,['coin',s.coin,coin]];
+ return '<div class="tradeWallet '+className+'" aria-label="Số dư">'+lines.map(([kind,n,label])=>
+   '<span class="walletItem wallet-'+kind+'"><b>'+n.toLocaleString('vi-VN')+'</b> '+label+'</span>'
+ ).join('')+'</div>'
+}
 const wBuildings=[['Thương quán','+4 linh thạch mỗi năm'],['Dược viên','+3 sinh lực mỗi năm'],['Tàng thư','+2 tu vi mỗi năm']];
 function wPrices(){
  const w=s.w,a=s.land,scarce=Math.floor((100-w.region[a])/18);

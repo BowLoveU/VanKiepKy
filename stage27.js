@@ -163,7 +163,7 @@ const Stage27=(()=>{
  function growth(land=Haven.rising()){
    if(!major())return {max:land?Haven.extraHP():4+2*s.level,atk:1+Math.floor(s.level/3),mind:0};
    const l=s.level;
-   return {max:Math.round(s.max*[30,40,60,80,100,150][l]/100)+(land?Haven.extraHP():0),atk:Math.round(s.atk*[20,30,45,60,80,100][l]/100)+3*has(34),mind:1}
+   return {max:Math.round(s.max*[30,40,60,80,100,150][l]/100)+(land?Haven.extraHP():0),atk:Math.round(s.atk*[20,30,45,60,80,100][l]/100)+(BirthCatalog.trait(34)?5:3)*has(34),mind:1}
  }
  const fullHeal='Hồi đầy sinh lực theo mức tối đa mới';
  const lifeGain=(land=Haven.rising())=>Life.extension(last()?0:land?Haven.life():major()?Stats.growth():2+s.phase27);

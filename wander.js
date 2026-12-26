@@ -162,6 +162,7 @@ const Wander=(()=>{
  }
  function spend(){
    const v=progress();
+   if(v.scene24)PetCare.travel();
    s.excursion=null;
    s.wander={turn:v.turn+1,ordinary:v.ordinary+Number(v.scene24==='story'),steps:0,open:false}
  }

@@ -87,10 +87,10 @@ const Reading=(()=>{
    '.readingPending{opacity:0!important;pointer-events:none}',
    '@media(prefers-reduced-motion:no-preference){.totals21 details[open]>div{animation:receiptLine .25s ease-out both}}',
    '@keyframes receiptLine{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}',
-   '[data-vkk36-choice]{transition:translate .16s ease,scale .12s ease,box-shadow .18s ease,background-color .18s ease}',
+   '[data-vkk36-choice]{transition:scale .12s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease}',
    '[data-vkk36-choice]:focus-visible{outline:2px solid #773510;outline-offset:2px}',
-   '@media (hover:hover) and (pointer:fine){[data-vkk36-choice]:enabled:hover{translate:0 -2px;box-shadow:inset 3px 0 #9c431a,0 4px 10px #622d0928}}',
-   '[data-vkk36-choice]:enabled:active{scale:.988;translate:0 1px}',
+   '@media (hover:hover) and (pointer:fine){button[data-vkk36-choice]:enabled:hover{transform:none!important;box-shadow:inset 3px 0 #e1ae5b,inset 0 0 0 1px #e1ae5b55}}',
+   '[data-vkk36-choice]:enabled:active{scale:.988}',
    '@media (prefers-reduced-motion:reduce){[data-vkk36-choice]{transition:none!important;translate:none!important;scale:none!important}}'
  ].join('\n');
  document.head.append(feedback);
@@ -154,8 +154,9 @@ const Reading=(()=>{
    for(const r of [...pendingReads])r.finish();
  });
  function reveal(paragraphs,progress,anchor){
-   if(progress.done||!paragraphs.length)return;
-   if(reduced.matches){progress.done=true;animateChoices(anchor);return}
+   if(!paragraphs.length)return;
+   // Redrawing replaces the buttons even when the story is already complete.
+   if(progress.done||reduced.matches){progress.done=true;animateChoices(anchor,true);return}
    let length=0;
    const runs=[],frames=new Map();
    for(const paragraph of paragraphs){

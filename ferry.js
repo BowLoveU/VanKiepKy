@@ -18,6 +18,7 @@ const Ferry=(()=>{
  const nextTrip=()=>wait(s.ferry?.sailed,8-s.level);
  const nextTrade=()=>wait(s.ferry?.traded,6);
  const started=()=>s.ferry?.sailed>=0;
+ const wallet=(jade=active(),className='',help=false)=>tradeWallet(jade?[['jade',balance(),'Thiên ngọc']]:[],className,help);
  const costText=(coin,jade)=>[coin?coin+' linh thạch':'',jade?jade+' Thiên ngọc':''].filter(Boolean).join(' và ')||'0 linh thạch';
  // In high realms part of a premium quote is payable in jade, before bulk discounts.
  function price(id,gear,base){
@@ -104,7 +105,7 @@ const Ferry=(()=>{
    const tabs=['Đò ngang','Chuyện bến','Đổi hàng'].map((t,j)=>'<button data-do="ferryPage:'+j+'" aria-pressed="'+(page===j)+'">'+t+'</button>').join('');
    dlg.innerHTML=`<section class="ferry" aria-labelledby="ferryTitle">
      <header><div><small>PHƯỜNG THỊ · BẬC ${s.level+1}/7</small><h2 id="ferryTitle">Bến Vô Nhật</h2></div>${ib('close','close','Đóng')}</header>
-     <div class="ferryPurse"><b>${icon('shard')} ${balance()} Thiên ngọc</b><span>${fmt(s.coin)} linh thạch</span></div>
+     ${wallet(true,'ferryPurse')}
      <nav>${tabs}</nav>${notice?'<p class="ferryNote" role="status">'+esc(notice)+'</p>':''}
      ${[stand,story,shop][i]()}</section>`;
    if(!dlg.open)dlg.showModal();
@@ -164,5 +165,5 @@ const Ferry=(()=>{
    }
    return true
  }
- return {active,balance,topUp,valid,entry,price,costText,go,survey,surveyReward}
+ return {active,balance,topUp,valid,entry,price,costText,wallet,go,survey,surveyReward}
 })();

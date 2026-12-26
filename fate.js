@@ -207,7 +207,15 @@ const Fate=(()=>{
    }
    a.note=body;
    log(title,body);save();render();
+   showCast(die.text);
    if(!state().active)notify('Duyên đã đoạn · Xem kết quả trong Tình duyên')
+ }
+ function showCast(text){
+   const verse=app.querySelector('.d-heart .verse32');
+   if(!verse)return;
+   verse.insertAdjacentHTML('beforebegin',Ritual.report(text,'Tình duyên'));
+   const card=verse.previousElementSibling;
+   setTimeout(()=>card.remove(),4000)
  }
  function go(id,i,tab,ask){
    if(!id.startsWith('fate'))return false;
@@ -241,12 +249,12 @@ const Fate=(()=>{
    return true
  }
  function letter(body,parted=false){
-   const {cards,rest}=Ritual.unpack(body,'Tình duyên');
+   const {rest}=Ritual.unpack(body);
    const verse=parted?'Ta vẫn quen nhích sang một bên mỗi khi ngồi xuống. Chỗ bên cạnh từ nay để gió sông ngồi.':
      rest.includes('Tin cậy giảm')?'Nước đã nguội. Giá lúc ấy ta chịu ngồi nghe thêm chừng một tuần trà.':
      rest.includes('buộc tơ hồng')?'Ta học được hai tiếng mới hôm nay. Qua bao nhiêu bến, giờ mới biết gọi một nơi là nhà mình.':
      'Chợt nhớ ra một chuyện rất buồn cười. Đành để dành, lần tới gặp nhau ta kể.';
-   return cards+'<div class="verse32">'+verse+'</div><div>'+esc(rest)+'</div>'
+   return '<div class="verse32">'+verse+'</div><div>'+esc(rest)+'</div>'
  }
  function panel(){
    const f=state(),a=f.active,wait=Math.max(0,f.next-s.age);

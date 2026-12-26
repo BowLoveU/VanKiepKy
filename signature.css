@@ -38,6 +38,20 @@
  #dlg .inventory15 .identity39>.gearIcon{width:41px;height:41px}
 }
 .cast39{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .flash39 .fang39{animation:fang39 var(--strike28) ease-out both}
+ .flash39 .guard39{animation:guard39 var(--strike28) ease-out both}
+}
+@keyframes fang39{
+ 0%,24%{opacity:0;transform:translateY(-26px) scaleX(1.32)}
+ 43%,57%{opacity:1;transform:none}
+ 78%,100%{opacity:0;transform:translateY(18px) scaleX(.7)}
+}
+@keyframes guard39{
+ 0%,18%{opacity:0;transform:translateY(22px) scale(.72)}
+ 45%,62%{opacity:1;transform:none}
+ 86%,100%{opacity:0;transform:translateY(-14px) scale(1.08)}
+}
 .flash39{filter:drop-shadow(0 1px 3px #100e22) drop-shadow(0 0 3px currentColor)}
 @media(prefers-reduced-motion:no-preference){
  .art39 .glyph39,.art39 .figure39{animation:appear39 .38s ease-out both}

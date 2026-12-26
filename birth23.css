@@ -6,7 +6,21 @@
 .birthSheet .bTile,.birthSheet:has(.filter19) .bTile.bLocked{background:#202027;border:1px solid #86704742;box-shadow:none}
 .birthSheet .bTile b{font-size:1.0625rem;font-weight:600;color:#e1d3b5}
 .birthSheet .bTile small,.birthSheet .filterMeta small,.birthSheet .bStrip small{color:#a49c8d}
-.birthSheet .bTile.bLocked{opacity:.68;border-style:dashed}
+.birthSheet:has(.filter19) .bTile.bLocked{opacity:1;border-style:dashed;border-color:#665941;background:#1b1b22}
+.birthSheet .bShelf .bTile{transition:background-color .15s,border-color .15s;transform:none;min-width:0}
+.birthSheet .bShelf .bTile:hover:not(:disabled){transform:none;border-color:#c9a365;background-color:#302c26}
+.birthSheet .bShelf .bTile:focus-visible{outline:2px solid #f0c67a;outline-offset:-3px}
+.birthSheet .bTile .birthTrait{color:#d8d2c6}
+.birthSheet .bTile .birthBonus{color:#9dcbbd}
+.birthSheet .bTile.bLocked .birthBonus{color:#c4b99f}
+.birthSheet .bTile[aria-pressed=true] .birthTrait{color:#fff0cc}
+.birthSheet .bTile[aria-pressed=true] .birthBonus{color:#b5e7cf}
+.birthSheet .bTile .birthTrait,.birthSheet .bTile .birthBonus{white-space:normal;overflow-wrap:anywhere}
+.birthSheet .bShelf .bTile>span{flex-wrap:wrap;row-gap:4px}
+.birthSheet .birthPair{display:block;margin:8px 0;color:#ddd2b9;line-height:1.45}
+.birthPair b{color:#9fe1ca}
+.birthSheet .bShelf{align-content:start;padding-bottom:5px}
+.birthSheet .bTile small.birthTrait{font-size:.97rem}
 .birthSheet .bTile[aria-pressed=true],.birthSheet .bPick[aria-pressed=true]{background:linear-gradient(100deg,#58402b55,#3b3325);border:1px solid #d2a44d;box-shadow:inset 3px 0 #ebbd63;color:#ffe2a2}
 .birthSheet .bTile[aria-pressed=true] b,.birthSheet .bTile[aria-pressed=true] small,.birthSheet .filter19 strong{color:#e3bd72}
 .birthSheet .filter19 select,.birthSheet .filter19 button[aria-pressed=false]{background:#222229;color:#bbb09a;border-color:#8d744646}

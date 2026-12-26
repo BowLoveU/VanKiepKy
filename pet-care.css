@@ -1,0 +1,43 @@
+dialog .inventory15 footer .careOpen{color:#abead6;border-color:#538f80;background:#19342e}
+dialog .inventory15 footer .careOpen:hover{background:#295347}
+body dialog:has(.petCare){width:min(580px,94vw);height:fit-content;max-height:92dvh;overflow:auto}
+dialog .petCare{color:var(--text,#eee1c9);font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
+.petCare header{display:grid;grid-template-columns:5.4rem 1fr;align-items:center;gap:14px;padding:14px 12px;border-bottom:1px solid #4b665a;background:radial-gradient(ellipse at 15% 70%,#20453f,transparent 80%)}
+.petCare .careArt{display:grid;place-items:center;aspect-ratio:1;border:1px solid #619786;border-radius:50%;box-shadow:inset 0 0 20px #2c7f7166;background:#10221f}
+.petCare .careArt>*{width:82%;height:82%}
+.petCare h3{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px;color:#f7cc80;font-size:1.1rem;margin:16px 0 8px}
+.petCare header h3{font-size:1.35rem;margin:2px 0 6px}
+.petCare small,.petCare p,.petCare .careTrip{color:#d6c8b3;font-weight:400;font-size:.94rem}
+.petCare p{margin:10px 0}
+.petCare [role=status]{color:#a5dfc9}
+.petCare .careScore,.petCare footer{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.petCare progress{display:block;width:100%;height:8px;accent-color:#92ddbd;margin-top:4px}
+.petCare .careFood,.petCare .careChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.petCare .careFood button:last-child{grid-column:1/-1}
+dialog .petCare .careAction{display:flex;justify-content:space-between;align-items:center;text-align:left;white-space:normal;gap:6px;width:100%;min-width:0;height:auto;min-height:48px;padding:9px 12px;background:#192523;border:1px solid #556b5f}
+.petCare .careAction span,.petCare .careAction small{display:block}
+.petCare .careAction b,.petCare .careTrip b{color:#f2dfba}
+.petCare .careAction strong{color:#9de5c0;font-size:1.08rem}
+dialog .petCare .careAction:hover:enabled{border-color:#d8b770;background:#283a33}
+dialog .petCare .careAction:disabled{background:#20211f;border-color:#45443c;opacity:.76;filter:grayscale(.8)}
+.petCare .careAction+.careAction:not(.careFood *){margin-top:8px}
+.petCare .careTrip{margin:10px 0}
+.petCare footer{margin-top:14px;border-top:1px solid #635436;padding-top:10px}
+.petCare footer small{text-align:right}
+.petCare footer button{flex-shrink:0}
+@media(max-width:480px){
+ dialog .inventory15 footer:has(.careOpen){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ dialog .inventory15 footer:has(.careOpen) button{padding:6px 2px;min-width:0;white-space:normal;margin:0;min-height:42px}
+ dialog .inventory15 footer:has(.careOpen) svg{display:none}
+ .petCare header{padding:10px 4px;grid-template-columns:4.5rem 1fr;gap:10px}
+ dialog .petCare .careAction{padding:8px}
+ .petCare .careFood{grid-template-columns:1fr;gap:5px}
+ .petCare h3{margin-top:12px}
+ .petCare footer{flex-wrap:wrap}
+}
+@media(max-width:480px) and (max-height:660px){
+ .petCare header{padding-block:5px}
+ .petCare h3{margin:8px 0 5px}
+ .petCare p,.petCare .careTrip{margin:6px 0}
+ .petCare footer{margin-top:7px;padding-top:6px}
+}

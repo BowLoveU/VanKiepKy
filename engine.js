@@ -20,10 +20,10 @@ const fresh=()=>({v:1,lives:0,points:0,gift:[0,0,0],book:[],unlocked:[],run:null
 let meta=fresh(),s=null;
 function start(d){
  let a=d.talents,r=d.root,p=d.path,o=origins[d.origin][5],t=i=>Number(a.includes(i));
- let max=100+18*t(36)+35*t(0)+22*(r===4)+45*(p===2)+15*meta.gift[0]+22*(o==='hp');
- s=meta.run={...d,talents:[...a],hp:max,max,age:16,level:0,atk:12+3*t(36)+6*t(6)+3*(r===0)+3*meta.gift[2],mind:4+2*t(43)+5*t(12)+3*(r===2)+2*meta.gift[1],xp:10*t(43)+23*t(13)+13*(r===3),coin:income(35)+income(90)*t(18),pill:2+4*t(3),good:4*t(24),mien:2*t(25),kha:2*t(26),pet:!!t(29),land:0,sect:0,shard:0,log:[],seen:[],weapon:0,robe:0,battle:null,event:null,ending:null,won:0};
+ let max=100+18*t(36)+(BirthCatalog.current(d)?60:35)*t(0)+22*(r===4)+45*(p===2)+15*meta.gift[0]+22*(o==='hp');
+ s=meta.run={...d,talents:[...a],hp:max,max,age:16,level:0,atk:12+3*t(36)+(BirthCatalog.current(d)?10:6)*t(6)+3*(r===0)+3*meta.gift[2],mind:4+2*t(43)+5*t(12)+3*(r===2)+2*meta.gift[1],xp:10*t(43)+23*t(13)+13*(r===3),coin:income(35)+income(BirthCatalog.current(d)?180:90)*t(18),pill:2+4*t(3),good:4*t(24),mien:2*t(25),kha:2*t(26),pet:!!t(29),land:0,sect:0,shard:0,log:[],seen:[],weapon:0,robe:0,battle:null,event:null,ending:null,won:0};
  if(o!=='hp')s[o]+=o==='coin'?income(baseGift[o]):baseGift[o];
- s.fairSeed=Math.floor(Math.random()*4294967295);if(wMode())wInit();if(seaMode())setupSea();if(Free.active())Free.init();Bazaar.init();Life.init();log('Nhập thế',Birth.originName(s)+' · '+paths[p][0]+' · '+roots[r][0]+' linh căn. Kỷ vật là '+origins[s.origin][1].toLowerCase()+'.');
+ s.fairSeed=Math.floor(Math.random()*4294967295);if(wMode())wInit();if(seaMode())setupSea();if(Free.active())Free.init();Bazaar.init();Life.init();BirthCatalog.enter();log('Nhập thế',Birth.originName(s)+' · '+paths[p][0]+' · '+roots[r][0]+' linh căn. Kỷ vật là '+origins[s.origin][1].toLowerCase()+'.'+(BirthCatalog.current(s)?' '+BirthCatalog.heritage(s.origin)[1]:''));
 }
 const has=i=>Number(s.talents.includes(i)), alive=()=>s&&s.ending===null;
 function log(title,body){s.log.unshift({age:s.age,title,body});s.log.length=Math.min(180,s.log.length)}
@@ -34,7 +34,7 @@ function capXP(){Stage27.init();s.xp=Math.min(Stage27.need()||0,Math.max(0,s.xp)
 function apply(e){
  if(e.xp>0&&s.insight27){e={...e,xp:e.xp+2*s.insight27};s.insight27=0}
  if(e.shard&&s.shard>=3)e={...e,shard:0,xp:(e.xp||0)+35};
- if(e.good>0&&has(46))e={...e,xp:(e.xp||0)+8};if(e.good>0&&has(27))e={...e,hp:(e.hp||0)+16};
+ if(e.good>0&&has(46))e={...e,xp:(e.xp||0)+(BirthCatalog.trait(46)?16:8)};if(e.good>0&&has(27))e={...e,hp:(e.hp||0)+16};
  let a=[];
  for(const k of Object.keys(e).sort((a,b)=>Number(b==='max')-Number(a==='max'))){
   const before=s[k];s[k]+=k==='xp'?xpGain(e[k]):k==='coin'?income(e[k]):e[k];if(k==='xp')capXP();if(k==='hp')s.hp=Math.min(s.max,Math.max(0,s.hp));
@@ -45,14 +45,14 @@ function apply(e){
 function finish(n){
  if(!alive())return;
  Chronicle.claim();s.ending=n;s.battle=null;s.event=null;
- meta.unlocked??=[...new Set(meta.book.map(x=>x.n))];const points=1+Number((seaMode()||wMode()||Free.active())&&s.diff===2)+Math.floor((s.age-16)/8)+2*has(35)+Number(!meta.unlocked.includes(n));if(!meta.unlocked.includes(n))meta.unlocked.push(n);
+ meta.unlocked??=[...new Set(meta.book.map(x=>x.n))];const points=1+Number((seaMode()||wMode()||Free.active())&&s.diff===2)+Math.floor((s.age-16)/8)+(BirthCatalog.trait(35)?3:2)*has(35)+Number(!meta.unlocked.includes(n));if(!meta.unlocked.includes(n))meta.unlocked.push(n);
  s.reward=points;meta.lives++;meta.points+=points;
  meta.book.unshift({n,name:s.name,age:s.age,level:s.level,origin:s.origin});
  meta.book.length=Math.min(meta.book.length,200);
  log(ends[n][0],ends[n][1]);
 }
 function check(){
- if(s.hp<=0){if(has(5)&&!s.revived){s.revived=true;s.hp=50;log('Phượng sinh','Giữa lúc tim vừa ngừng đập, một đốm lửa phượng bùng lên trong ngực. Ngươi bật thở.')}else if(s.carry===0&&!s.spent){s.spent=true;s.hp=Math.ceil(s.max*.6);log('Đèn không tắt','Trong bóng tối hiện lên một ngọn đèn quen. Ngươi lần theo ánh lửa trở về, tay vẫn nắm chặt tín vật tiền kiếp.')}else if(!Spirit26.revive()){finish(0);return false}}
+ if(s.hp<=0){if(has(5)&&!s.revived){s.revived=true;s.hp=BirthCatalog.trait(5)?Math.max(50,Math.ceil(s.max/2)):50;log('Phượng sinh','Giữa lúc tim vừa ngừng đập, một đốm lửa phượng bùng lên trong ngực. Ngươi bật thở.')}else if(s.carry===0&&!s.spent){s.spent=true;s.hp=Math.ceil(s.max*.6);log('Đèn không tắt','Trong bóng tối hiện lên một ngọn đèn quen. Ngươi lần theo ánh lửa trở về, tay vẫn nắm chặt tín vật tiền kiếp.')}else if(!Spirit26.revive()){finish(0);return false}}
  return true;
 }
 const annualPractice=()=>3+Math.floor(Stats.values()[2]/3)+6*has(15);
@@ -60,7 +60,7 @@ function retreatGain(preview=true,offset=0,room=Math.max(0,(Stage27.need()||0)-s
  const score=wMode()?29+Stats.practice()+s.mind+16*has(14)+18*(s.land===3)+16*(s.w.weather===1)+14*(s.job===5)+(wBonus().xp||0)+7*art(4)+3*s.w.estate[2]:
    seaMode()?study()+5+7*art(4):meditation();
  const bonus=Math.floor((score+annualPractice()-22)/16)-Math.min(4,(s.practiceChain||0)+offset);
- return Math.min(20+Math.min(5,Math.max(0,bonus))+Spirit26.gain()+(InnerWorld.law(1,offset+1)?20:0)+(preview&&!offset?s.insight27||0:0),room)
+ return Math.min(20+(BirthCatalog.trait(14)?3:0)+Math.min(5,Math.max(0,bonus))+Spirit26.gain()+(InnerWorld.law(1,offset+1)?20:0)+(preview&&!offset?s.insight27||0:0),room)
 }
 function year(title,body,e={},passiveCoin=0){
  body=LongTale(title,body);
@@ -81,8 +81,8 @@ function year(title,body,e={},passiveCoin=0){
  const change=apply(e);log(title,body+(change?' • '+change:''));
  if(!check())return;
  s.age++;if(s.debt27)s.debt27--;Spirit26.year(resting);s.event=null;if(typeof Bazaar!=='undefined')Bazaar.init();
- const extra=apply({pill:has(39)*Number(s.age%4===0),hp:healingYear?0:3+4*Number(Free.active()&&s.job===4)+5*has(1)+3*(s.root===1),xp:resting?2*annualPart:annualPractice(),coin:6*has(19)+passiveCoin});
- if(extra)s.log[0].body+=' • Qua năm: '+extra;Life.advance(healingYear);
+ const extra=apply({pill:has(39)*Number(s.age%4===0),hp:healingYear?0:3+4*Number(Free.active()&&s.job===4)+5*has(1)+(BirthCatalog.trait(1)?Math.ceil(s.max*.02):0)+3*(s.root===1),xp:resting?2*annualPart:annualPractice(),coin:6*has(19)+passiveCoin});
+ if(extra)s.log[0].body+=' • Qua năm: '+extra;BirthCatalog.annual();Life.advance(healingYear);
 }
 function current(){
  if(wMode())return wPage();if(seaMode())return seaPage();if(s.event!==null){
@@ -132,7 +132,7 @@ function buy(i){
  if(!alive()||s.battle||s.coin<price(i))return;
  const delta=apply({coin:-price(i),...stock()[i]});if(i===1)s.weapon++;if(i===2)s.robe++;log('Giao dịch',delta)
 }
-const healing=()=>45+24*art(3)+30*has(4)+20*(s.path===1);
+const healing=()=>45+24*art(3)+30*has(4)+(BirthCatalog.trait(4)?Math.ceil(s.max*.1):0)+20*(s.path===1);
 const pillCooldown=2;
 const battleDose=()=>Stock.medicine(s.auto?.remedy);
 function pillLock(b){
@@ -156,7 +156,7 @@ const Clash=(()=>{
  const warning='Trời đố kỵ ngươi quá mạnh mẽ, con đường tương lai của ngươi sẽ ngày càng trắc trở, kẻ địch hùng mạnh sẽ lần lượt kéo tới để đả bại ngươi';
  const quality=()=>Gear.init().worn.reduce((n,id)=>n+(id<0?0:1+Gear.items[id][2]),0);
  const envy=(gear=quality())=>Math.min(100,(s.envy||0)+Math.max(0,gear-3)*2);
- const petChance=id=>Gear.items[id]?.[1]===4?15+Gear.items[id][2]*10:0;
+ const petChance=id=>Gear.items[id]?.[1]===4?15+Gear.items[id][2]*10+(BirthCatalog.origin(4)?15:0):0;
  function warn(score){
    if(score<70){delete s.envyWarned;return}
    if(!s.envyWarned){
@@ -280,7 +280,7 @@ const Clash=(()=>{
  function threat(b,boosted=foeSkills(b).some(w=>w.enemy===0)){
    const f=state(b),boost=boosted?1.25:1;
    const factor=f.shield*Dao.defense()*boost*Arts26.ward(b)*Spirit26.guard()*Chronicle.guard();
-   const armor=Math.floor(Gear.bonus().defense+Stats.values()[2]/8)+4*has(2)+3*(s.path===2)+9*has(45)*(s.hp*2<s.max)+6*art(7)+8*relic(2);
+   const armor=Math.floor(Gear.bonus().defense+Stats.values()[2]/8)+BirthCatalog.armor()+3*(s.path===2)+9*has(45)*(s.hp*2<s.max)+6*art(7)+8*relic(2);
    return Math.max(0,damage(Math.floor(factor*raw(b))-armor,f.level-s.level)-(b.sonArt?.shield||0))
  }
  function record(b,hero,lines){
@@ -366,12 +366,13 @@ function strike(i,seals=[],visual){
  }else{
  // Only a subsequent, valid player action advances the cooldown.
  if(f.pillWait)f.pillWait--;
- if(i===0)hit+=9*art(0)+16*relic(0);if(i===1)hit+=26*relic(4);if(i===2)hit+=38*art(6)+50*relic(3);if(f.hero===0)hit+=25*has(7);
+ if(i===0)hit+=9*art(0)+16*relic(0);if(i===1)hit+=26*relic(4);if(i===2)hit+=38*art(6)+50*relic(3);if(f.hero===0)hit+=25*has(7)+(BirthCatalog.trait(7)?Math.floor(atk/2):0);
+ hit+=BirthCatalog.combat(i,b,f.hero,atk,m.notes);
  if(i===2)hit+=m.ult;
  if(m.critical)hit=Math.floor(hit*1.5);
  apply({hp:4*has(38)*(i===0)+9*art(1)*(i===1)+7*(s.path===5)+10*(s.path===4&&i===1)});
  }
- b.qi=Math.min(5,b.qi+[1,2+has(42),-ult(),0,bonus,1][i]+m.qi);
+ b.qi=Math.min(5,b.qi+[1+Number(BirthCatalog.origin(41)&&hpBefore*2<s.max),2+has(42)+Number(BirthCatalog.trait(8)),-ult(),0,bonus,1][i]+m.qi);
  if(!factor&&i===4)m.blocker=techniques[s.path][0];
  if(m.aura===0)apply({hp:Math.ceil(s.max*.2)});
  if(m.aura===1){hit+=atk;apply({hp:Math.floor(atk/2)})}
@@ -419,10 +420,12 @@ function strike(i,seals=[],visual){
  if(m.drain&&(hit||bonusHit))apply({hp:Math.floor(m.drain*(hit+bonusHit))});
  const pet=s.pack.worn[5],chance=Clash.petChance(pet);
  if(b.hp&&chance&&Math.random()*100<chance){
-   const follow=Companions.strike(pet,b,atk);
-   const extra=Math.min(b.hp,Clash.damage(follow.damage,s.level-f.level));
+   const follow=Companions.strike(pet,b,atk),care=PetCare.strike(pet,atk);
+   const extra=Math.min(b.hp,Clash.damage(follow.damage+care.damage,s.level-f.level));
    b.hp-=extra;
-   m.pet=Gear.items[pet][0]+follow.technique+' gây '+extra+' máu'
+   s.hp+=care.heal;
+   m.petHeal=care.heal;
+   m.pet=Gear.items[pet][0]+follow.technique+(care.name?' · '+care.name:'')+' gây '+extra+' máu'+(care.heal?', hồi '+care.heal+' sinh lực':'')
  }
  Auto.record(b,i,m,hit,s.hp-hpBefore);
  if(!b.hp){

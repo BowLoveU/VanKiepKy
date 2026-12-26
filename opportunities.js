@@ -23,6 +23,13 @@ const Opportunities=(()=>{
      mark('dao',ids.get('tab-manual'));
      mark('bookShelf',ids.get('tab-manual'))
    }
+   for(const key of Object.keys(s.pack?.care||{})){
+     const choices=PetCare.ready(key);
+     if(!choices.length)continue;
+     const note=choices.includes('careAwake')?'Có thể thức tỉnh linh thú':'Có thể chọn kỹ năng linh thú';
+     for(const action of ['tab-bag','bagFilter:7','gearSlot:5'])mark(action,note);
+     for(const action of ['bagView','inspect','petCare',...choices])mark(action+':'+key,note)
+   }
    if(s.pack&&s.storage&&!Stock.full()){
      for(const egg of s.pack.eggs||[]){
        if(egg.since===null||s.age<=egg.since)continue;

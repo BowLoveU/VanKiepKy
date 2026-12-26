@@ -88,8 +88,10 @@ const Dao=(()=>{
  const ready=b=>b.r<4&&b.x>=goal[b.r]*3;
  const readyBooks=()=>active().filter(i=>ready(s.dao.books[i]));
  const canBreak=()=>readyBooks().length>0;
+ const bookGain=n=>s.dao.second>=0&&BirthCatalog.trait(66)?2*n:n;
  function train(x){
    const notes=[];
+   x=bookGain(x);
    for(const i of active()){
      const b=s.dao.books[i];if(b.r===4||ready(b))continue;
      const before=b.x;b.x=Math.min(goal[b.r]*3,b.x+x*3/rate());
@@ -138,17 +140,18 @@ const Dao=(()=>{
  const totalGoal=6,hardGoal=2;
  const haloGoal=`Hoàn thành ${totalGoal} ủy thác, trong đó có ít nhất ${hardGoal} lần Nghịch mệnh, để nhận vòng Đảo thời.`;
  const hasHalo=()=>s.pack.bag.includes(63)||s.pack.reserve.includes(63);
- const payout=risk=>({xp:(120+35*s.level)*(risk+1)*(1+has(61)),coin:45*(risk+1),pill:risk+1});
- const duration=(id,risk)=>offers[id][4]+2*has(60)-2*risk;
+ const payout=risk=>({xp:(120+35*s.level)*(risk+1)*(1+has(61)),coin:45*(risk+1),pill:(risk+1+(BirthCatalog.origin(48)?2:0))*(BirthCatalog.trait(61)?2:1)});
+ const duration=(id,risk)=>offers[id][4]+(BirthCatalog.trait(60)?4:2)*has(60)-2*risk;
  const penalty=risk=>Math.ceil(s.max*(risk?1.05:.4)*(has(62)?.5:1));
- const loss=risk=>risk?100:35;
+ const loss=risk=>Math.ceil((risk?100:35)*(BirthCatalog.trait(62) ? .5 : 1));
+ const bookYear=()=>2+(BirthCatalog.trait(67)?8:5)*has(67);
  function rotate(q){
    do{q.id=(q.id+1)%offers.length}while(q.id===2&&measure(2)>118);
    q.busy=false;q.changed=s.age
  }
  function year(healingYear=false){
    const d=s.dao,q=d.sys,wins=Math.max(0,s.won-d.wins);d.wins=s.won;
-   const note=train(2+5*has(67)+wins*(12+18*has(63)));
+   const note=train(bookYear()+wins*(12+18*has(63)));
    if(note)s.log[0].body+=' · '+note;
    if(!here())return;
    if(!healingYear&&has(64))apply({hp:12});
@@ -543,11 +546,11 @@ const Dao=(()=>{
        <div class="study28">
          ${ready(b)?btn('bookBreak:'+i,b.g===3?'Đột phá · Độ kiếp':'Đột phá · '+ranks[b.r+1],'mountain','primary golden16'):''}
          <div class="durations28"><b>Chuyên tu</b>${[1,5,10].map(durationButton).join('')}</div>
-         <small>Hiệu suất tu vi trung bình nếu tu đủ số năm. Kinh nghiệm mỗi bộ giữ nguyên +${studyXP()} mỗi năm, cộng ${2+5*has(67)} khi qua năm.</small>
+         <small>Hiệu suất tu vi trung bình nếu tu đủ số năm. Mỗi bộ thêm ${bookGain(studyXP())} kinh nghiệm chuyên tu và ${bookGain(bookYear())} khi qua năm.</small>
        </div>
      </section>
      ${upgrade(i,b)}
-     <small>Đủ điểm phải tự đột phá. Du ngoạn thêm 3–12 điểm. Thắng trận +${12+18*has(63)}. Song tu cần gấp 3 kinh nghiệm mỗi bộ.</small>
+     <small>Đủ điểm phải tự đột phá. Du ngoạn thêm ${bookGain(3)}–${bookGain(12)} điểm. Thắng trận +${bookGain(12+18*has(63))}. Song tu cần gấp 3 kinh nghiệm mỗi bộ.${BirthCatalog.trait(66)?' Song thức nhân đôi kinh nghiệm nhận được khi song tu.':''}</small>
      ${dual()?'<small>Đã mở song tu · '+(d.physique?'Thể chất Song mạch':'Thiên phú')+'</small>':btn('awakening','Khai Song mạch · Cần Căn cơ và Thần thức cơ bản ≥ 19','leaf','',!eligible())}
    </div>`
  }
@@ -564,7 +567,7 @@ const Dao=(()=>{
  const regenName=()=>active().filter(i=>kind(i)===2).map(i=>names[i]).join(' & ')||names[s.dao.main];
  function combat(b,i,m,hit,factor){
    const turn=Clash.state(b).hero;
-   const notes=m.notes=[],pairs=Gear.duels(b),strike=i!==3&&hit>0;
+   const notes=m.notes??=[],pairs=Gear.duels(b),strike=i!==3&&hit>0;
    for(const j of active()){
      const n=amount(j,s.dao.books[j]),k=kind(j);let used=true;
      if(k===0&&strike&&!b.firstDao)hit=Math.floor(hit*n);
@@ -643,7 +646,7 @@ const Dao=(()=>{
    if(id==='bookTrain'){
      const count=Number.isNaN(i)?1:i;
      if(![1,5,10].includes(count)||!active().includes(selected)||!canStudy())return true;
-     const perYear=studyXP()+2+5*has(67);
+     const perYear=bookGain(studyXP()+bookYear());
      const untilReady=Math.min(...active().map(j=>d.books[j]).filter(b=>b.r<4&&!ready(b)).map(b=>Math.ceil((goal[b.r]*3-b.x)*rate()/(3*perYear))));
      Life.confirmTraining(count,()=>{
      const before=s.age,points=s.xp,books=active(),base=books.map(j=>Math.floor(d.books[j].x*rate()/3));

@@ -152,6 +152,7 @@ const Gear=(()=>{
  function valid(r){
    const p=r.pack;
    if(p===undefined)return true;
+   if(!p||!PetCare.valid(r))return false;
    if(p?.plans!==undefined&&(!Array.isArray(p.plans)||new Set(p.plans).size!==p.plans.length||!p.plans.every(id=>validPlan(id,r.campaign)||p.eggs===undefined&&isPet(id))))return false;
    if(p?.eggs!==undefined&&(!Array.isArray(p.eggs)||p.eggs.length>petIds.length||
       !p.eggs.every(e=>e&&isPet(e.id)&&(e.since===null||Number.isSafeInteger(e.since)&&e.since>=0&&e.since<=r.age)&&
@@ -329,6 +330,7 @@ const Gear=(()=>{
     <div class="gearStash">${stash.map(([k,v])=>`<div><span>${Glossary.resource(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
     <div class="gearSection"><h3>Thiên phú</h3></div>
     <div class="talentsList">${s.talents.map(i=>'<div><b>'+talents[i][0]+'</b><small>'+talentText(i,talents[i][2],s)+'</small></div>').join('')}</div>
+    ${BirthCatalog.current(s)?'<p class="dedication"><b>'+BirthCatalog.heritage(s.origin)[0]+'</b> · '+BirthCatalog.heritage(s.origin)[1]+'</p>':''}
     <p class="dedication">${origins[s.origin][1]} · ${origins[s.origin][2]}</p>
     <h3>Giao đấu tại ${Road.at()}</h3><p class="enemyLine"><b>Trang bị bản mệnh của đối thủ</b><br>${forecast({})}</p>
    </section>`
@@ -375,7 +377,7 @@ const Gear=(()=>{
      if(t===2||t===3)ore=herb=[0,1,3,5][r];
      if(t===4)herb=[0,3,7,11][r];
    }else coin+=r*16;
-   if(has(71))coin=Math.ceil(coin*.8);coin=service(coin);
+   if(has(71))coin=Math.ceil(coin*(BirthCatalog.trait(71) ? .7 : .8));coin=service(coin);
    const lock=Stock.full()||s.coin<coin||(s.ore||0)<ore||(s.herb||0)<herb;
    const text=[coin+' linh thạch',ore?ore+' quặng':'',herb?herb+' sen':''].filter(Boolean).join(' · ');
    return {coin,ore,herb,lock,text};
@@ -563,7 +565,7 @@ const Gear=(()=>{
    }
    draw(title,`<section class="inventory15">${tabs}<div class="gearFunds" role="status"><span>${message}</span><span>${money}</span></div>
      ${ids.length?`<div class="columns15"><div class="lootGrid" aria-label="Danh sách vật phẩm">${list}</div><section class="right15">${compare(j,id,make)}</section></div>`:emptyPlans(p.plans.some(key=>items[planItem(key)]?.[1]===category[j]),category[j])}
-     <footer>${make?btn('gearSlot:'+j,'Túi đồ','bag'):btn('close','Quay lại','back')}${note}${action}</footer></section>`)
+     <footer>${make?btn('gearSlot:'+j,'Túi đồ','bag'):btn('close','Quay lại','back')}${!make&&j===5?btn('petCare:'+id,'Chăm sóc','','careOpen'):''}${note}${action}</footer></section>`)
  }
  const hereHint=()=>s.origin===48?Dao.haloGoal+' Hoặc du ngoạn để tìm vòng của bốn tộc.':'Tìm hào quang của bốn tộc khi du ngoạn.';
  function open(j,id){
@@ -640,6 +642,7 @@ const Gear=(()=>{
  }
 
  function go(id,i){
+   if(PetCare.go(id,i,chosen,draw))return true;
    if(id==='gearShow'){
      if(dlg.open&&chosen===i)Signature.replay(dlg.querySelector('.show39'));
      return true

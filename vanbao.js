@@ -374,7 +374,7 @@ const VanBao=(()=>{
    dlg.innerHTML=`<section class="vbPanel">
      <header><div><small>THƯƠNG HỘI VẠN BẢO · ${s.age} TUỔI</small><h2>${stock?'Sàn cổ phiếu':i===-2?'Sổ giám thạch':'Đổ thạch'}</h2></div>
      ${ib('close','close','Đóng')}</header>
-     <div class="vbBalance">${icon('coin')} ${fmt(s.coin)} linh thạch</div>
+     ${tradeWallet(stock?[]:[['stone',v.stones.reduce((total,n)=>total+n,0),'Tiên thạch đã giữ']],'vbBalance')}
      ${cut?stoneReveal(cut.best):''}
      ${message?'<p class="vbResult" role="status"'+(i===-2?' tabindex="-1"':'')+'>'+esc(message)+'</p>':''}
      ${stock?stockPanel(v,i):i===-2?catalogue(v):offer?salePanel(offer):stonePanel(v)}

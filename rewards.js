@@ -1,0 +1,129 @@
+'use strict';
+// Filters belong to a membership's view. They never become part of the saved character.
+const GuildRewards=(()=>{
+ const groups=['Tất cả','Đan dược','Phúc địa','Bản vẽ','Trứng linh thú','Công pháp'];
+ const filters=new WeakMap();
+ function view(x){
+   if(!filters.has(x))filters.set(x,{type:0,ready:false,query:''});
+   return filters.get(x)
+ }
+ function specialties(g){
+   return wMode()?[[1,7],[2,4],[0,1],[3,6]][g.member]:[[0,1],[1,2],[2,4],[3,6],[1,7],[0,6]][Orders.specialty()]
+ }
+ // Keys are the original hallDo codes, independent of display order and filtering.
+ function catalog(g){
+   const list=[],book=wMode()?Admission.book(g.member):Orders.schoolBook();
+   function add(key,type,name,cost,coin,receive,lock='',detail=''){
+     list.push({key,type,name,cost,coin,receive,lock,detail})
+   }
+   add(0,1,'Linh đan ×1',Orders.pillFee,0,()=>apply({pill:1}));
+   for(const [key,label,index,n,cost,coin] of [[1,'Vật tư',0,12,12,0],[2,'Linh tủy',3,3,18,0],[3,'Dược liệu',2,6,10,15]]){
+     add(key,2,label+' ×'+n,cost,coin,()=>{
+       s.haven.store[index]+=n;
+       return 'Kho Phúc địa · '+label+' +'+n
+     },Haven.active()?'':'Mở Phúc địa ở bậc 3/7')
+   }
+   add(4,1,'Linh đan ×3',25,40,()=>apply({pill:3}));
+   for(const [key,id,cost,coin] of [[5,2,12,12],[6,4,0,65],[7,5,32,20],[8,Stock.longevityId,240,0]]){
+     const item=Stock.reward(id);
+     add(key,1,item.name,cost,coin,item.add,item.lock,item.detail)
+   }
+   const types=specialties(g),eggs=Gear.petIds.filter(id=>Gear.commonPet(id)&&!Gear.hasPet(id));
+   for(const id of [...Gear.plans(),...eggs]){
+     if(s.pack.plans.includes(id))continue;
+     const {name,type,grade,detail}=Gear.plan(id);
+     if(types.includes(type))add(100+id,Gear.isPet(Gear.planItem(id))?4:3,name,[6,12,22,36][Math.min(grade,3)],0,()=>Gear.learn(id),'',detail)
+   }
+   add(10+book,5,Dao.names[book]+' · Bản môn',Orders.bookFee,0,()=>Dao.findBook(book),Dao.owned().includes(book)?'Đã có trong tàng thư':'',Dao.preview(book));
+   return list
+ }
+ const amount=(points,coin,unit)=>[points&&points+' '+unit,coin&&coin+' linh thạch'].filter(Boolean).join(' và ');
+ function reason(item,points,unit){
+   const missing=amount(Math.max(0,item.cost-points),Math.max(0,item.coin-s.coin),unit);
+   return item.lock||(missing?'Thiếu '+missing:'')
+ }
+ const searchKey=item=>Desk.folded(item.name+' '+groups[item.type]+' '+item.detail);
+ function matches(f,type,search,blocked){
+   return (!f.type||type===f.type)&&(!f.ready||!blocked)&&Desk.matchesShop(search,Desk.folded(f.query))
+ }
+ function wallet(g){
+   const totals=wMode()?[['merit',g.merit,'công trạng']]:[['credit',g.credit,'cống hiến'],['merit',g.total,'công trạng']];
+   return tradeWallet(totals,'guildFunds')
+ }
+ function controls(f,count,list){
+   const options=groups.map((name,i)=>i&&i!==f.type&&!list.some(item=>item.type===i)?'':
+     '<option value="'+i+'"'+(i===f.type?' selected':'')+'>'+name+'</option>').join('');
+   return `<div class="rewardTools" role="search" aria-label="Lọc vật phẩm đổi thưởng">
+     <select id="rewardType" aria-label="Loại vật phẩm" aria-controls="rewardList">${options}</select>
+     <input type="search" id="rewardQuery" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Tìm vật phẩm đổi thưởng" aria-controls="rewardList" placeholder="Tìm vật phẩm…" value="${esc(f.query)}">
+     <label><input type="checkbox" id="rewardReady" ${f.ready?'checked':''}>Đổi được</label>
+     <span role="status">${count} món</span>
+     <button type="button" id="rewardClear">Xóa lọc</button></div>`
+ }
+ function panel(g,points,unit,register){
+   const x=g.hall29,f=view(x),list=catalog(g);
+   const info=wMode()?'<p>Uy tín nội môn '+g.standing[g.member]+' · '+g.served+' việc đã xong</p>':Orders.progress();
+   const title=wMode()?Guild.page().title:Orders.ownerName()+' · '+Orders.ranks[g.rank];
+   const spec=specialties(g).map(k=>Gear.groups[k].toLowerCase()).join(' và ');
+   let count=0;
+   const rows=list.map(item=>{
+     const lock=reason(item,points,unit),search=searchKey(item),visible=matches(f,item.type,search,lock);
+     if(visible)count++;
+     if(visible&&!lock)register(item);
+     const detail=lock||item.detail,price=amount(item.cost,item.coin,unit);
+     return '<div data-kind="'+item.type+'" data-search="'+esc(search)+'"'+(visible?'':' hidden')+'>'+
+       btn('hallDo:'+item.key,'<b>'+esc(item.name)+'</b>'+(detail?'<small'+(lock?' class="rewardLock"':'')+'>'+esc(detail)+'</small>':'')+
+         '<span class="rewardPrice">'+price+'</span>','','threadChoice',!!lock)+'</div>'
+   }).join('');
+   return `<div class="rewardHead"><h3>Đổi thưởng</h3><details><summary>${esc(title)}</summary>${info}
+      <div class="orderLine"><b>Kho phái ${x.stock} · Lòng người ${x.spirit}/100</b><span>${x.jobs} ủy thác · ${x.cups} lần đoạt khôi</span></div>
+      <p>Phái chuyên về ${spec} và chỉ truyền một bí kíp. Rời phái vẫn giữ bản vẽ và công pháp đã học.</p>
+    </details></div>
+    <small class="rewardHint">Đổi không tốn năm. ${wMode()?'Dành công trạng để thăng chức.':'Tiêu cống hiến vẫn giữ nguyên công trạng.'}</small>
+    ${wallet(g)}${controls(f,count,list)}
+    <p id="rewardEmpty" ${count?'hidden':''}>Không có món phù hợp. Hãy thử xóa lọc.</p>
+    <div class="threadChoices" id="rewardList">${rows}</div>`
+ }
+ function filter(root){
+   const g=wMode()?s.w.guild:s.order20,x=g?.hall29;
+   if(!x||x.page!==5||!Desk.is('guild'))return;
+   const f=view(x);
+   f.query=root.querySelector('#rewardQuery').value;
+   f.type=Number(root.querySelector('#rewardType').value);
+   f.ready=root.querySelector('#rewardReady').checked;
+   let count=0;
+   for(const row of app.querySelectorAll('#rewardList [data-kind]')){
+     row.hidden=!matches(f,Number(row.dataset.kind),row.dataset.search,row.firstElementChild.disabled);
+     if(!row.hidden)count++
+   }
+   app.querySelector('#rewardEmpty').hidden=!!count;
+   root.querySelector('[role=status]').textContent=count+' món'
+ }
+ app.addEventListener('input',e=>{
+   const root=e.target.closest('.rewardTools');if(root)filter(root)
+ });
+ app.addEventListener('click',e=>{
+   if(e.target.id!=='rewardClear')return;
+   const root=e.target.closest('.rewardTools'),query=root.querySelector('#rewardQuery');
+   query.value='';root.querySelector('#rewardType').value='0';root.querySelector('#rewardReady').checked=false;
+   filter(root);query.focus({preventScroll:true})
+ });
+ function request({key,name,cost,coin},ask,{member,points,unit,credit,quick}){
+   const g=member(),x=g.hall29,owner=s;
+   function current(){
+     if(s!==owner||member()!==g||!g.rank||g.hall29!==x||x.page!==5||!Desk.is('guild')||!alive()||
+       s.battle||s.victory18||s.outcome16||Road.compulsory()||wMode()&&g.view!=='hall')return;
+     const item=catalog(g).find(v=>v.key===key);
+     if(item&&!reason(item,points(),unit())&&matches(view(x),item.type,searchKey(item),false))return item
+   }
+   const price=amount(cost,coin,unit());
+   const left=[cost?(points()-cost)+' '+unit():'',coin?(s.coin-coin)+' linh thạch':''].filter(Boolean).join(' và ');
+   ask('Đổi '+name+'?','Dùng '+price+'. Sau khi đổi còn '+left+'.','Xác nhận đổi',()=>{
+     const live=current();
+     if(!live||live.name!==name||live.cost!==cost||live.coin!==coin)return;
+     if(cost)credit(-cost);s.coin-=coin;
+     quick('Đổi thưởng · '+name,live.receive()+' · Đã dùng '+price+'.')
+   })
+ }
+ return {panel,wallet,request}
+})();

@@ -1,0 +1,67 @@
+/* Keep spendable balances in view inside the existing paper and modal scrollers. */
+.tradeWallet,.marketFunds,.marketStock,.walletItem{display:flex;align-items:center;flex-wrap:wrap;min-width:0}
+.tradeWallet,.marketFunds{gap:6px 14px;justify-content:space-evenly;background:linear-gradient(115deg,#292719,#142523);border:1px solid #8b7042;border-radius:6px;padding:7px 10px;color:#f8dfaa;font:600 max(12px,.95rem)/1.4 system-ui;font-variant-numeric:tabular-nums}
+.walletItem{justify-content:center;gap:0 6px;overflow-wrap:anywhere}
+.tradeWallet .walletItem b{font:700 max(17px,1.3rem)/1.2 var(--serif);color:#ffda82}
+.tradeWallet :is(.wallet-credit,.wallet-jade,.wallet-stone),.tradeWallet :is(.wallet-credit,.wallet-jade,.wallet-stone) b,.guildFunds .wallet-merit:first-child,.guildFunds .wallet-merit:first-child b{color:#a5f4d9}
+.guildFunds .wallet-merit:not(:first-child),.guildFunds .wallet-merit:not(:first-child) b{color:#d7d9cf}
+.rewardShop>.tradeWallet,.marketFunds,#dlg :is(.vbBalance,.ferryPurse){position:sticky;top:0;z-index:4;margin:9px 0;box-shadow:0 5px 10px #0006}
+#dlg :is(.vbBalance,.ferryPurse){padding:8px;justify-content:space-evenly;gap:6px 14px}
+.rewardShop>.tradeWallet,.marketFunds{top:-15px}
+.marketFunds{justify-content:space-between;gap:4px 16px;padding:6px 12px}
+body .desk.d-market .paper .marketFunds .money{flex:1 1 auto;margin:0;padding:0;gap:5px 18px;background:none;border:0;box-shadow:none}
+.marketStock{flex:1 1 auto;gap:4px 12px;justify-content:space-evenly;font-weight:400;color:#e0ddcc}
+.marketStock b{color:#fff2c6}
+.marketStock>span{display:flex;gap:4px;align-items:center}
+.purchase>.tradeWallet{margin-block:5px}
+:is(.d-market,.d-guild) .paper:has(.rewardShop,.marketFunds),#dlg:has(.vbBalance,.ferryPurse){scroll-padding-top:78px}
+.hallHome{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(305px,1fr);align-items:center;gap:16px;margin:12px 0}
+.hallActions{display:grid;gap:10px;min-width:0}
+.hallActions .batch34,.hallHome .valley41,body .desk.d-guild .hallActions button.peerEntry{margin:0}
+.hallActions .batch34 span{flex-basis:100%;color:#eee0c0}
+body .desk.d-guild .hallActions button.hallExchange{justify-content:center;gap:8px;min-height:44px;color:#ffe4a7;background:#42331f;border:1px solid #b0894b}
+body .desk.d-guild .hallActions button.hallExchange:is(:hover,:focus-visible){background:#60442a;border-color:#ffdb8c}
+.hall29 article.rewardShop{background:none;border:0;padding:0}
+.rewardHead{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:3px 14px}
+.rewardHead details{max-width:100%;color:#d7e5d9}
+.rewardHead details[open]{flex-basis:100%}
+.rewardHead summary{display:list-item;cursor:pointer;min-height:34px;padding-block:6px;line-height:1.45;color:#c4e5d9}
+.rewardHead summary:is(:hover,:focus-visible){color:#fff1c9;text-decoration:underline}
+.rewardHint{display:block;font:400 max(12px,.92rem)/1.5 system-ui;color:#d9ceba}
+.rewardTools{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:10px 0;color:#e4d8bc}
+.rewardTools :is(select,input[type=search]){color:#fff1d5;background:#131a17;border:1px solid #8a7749;border-radius:6px;min-width:0;min-height:42px;padding:6px 10px;font:400 max(16px,1rem)/1.4 system-ui}
+.rewardTools input[type=search]{flex:1 1 200px;user-select:text;cursor:text;-webkit-user-select:text}
+.rewardTools input::placeholder{color:#bcb7a9}
+.rewardTools label{display:flex;align-items:center;gap:6px;min-height:42px;cursor:pointer}
+.rewardTools input[type=checkbox]{width:18px;height:18px;accent-color:#94e5c9;cursor:pointer;margin:0}
+.rewardTools [role=status]{text-align:center;font-variant-numeric:tabular-nums}
+body .desk .rewardTools #rewardClear{padding:6px 12px;min-height:40px}
+body .desk .paper .rewardShop :focus-visible{outline:2px solid #ffe3a0;outline-offset:2px}
+#rewardList>div{min-width:0}
+#rewardList>[hidden],#rewardEmpty[hidden]{display:none}
+body .desk .paper #rewardList button.threadChoice{height:100%;width:100%;justify-content:flex-start;gap:5px}
+body .desk .paper #rewardList button.threadChoice:disabled{opacity:1;background:#1c1e1c;border-color:#494438}
+body .desk .paper #rewardList button.threadChoice:disabled b{color:#d1c5ad}
+body .desk .paper #rewardList button.threadChoice:enabled:is(:hover,:focus-visible){background:#263d34;border-color:#b2e9cd;transform:none}
+#rewardList .rewardPrice{margin-top:auto;display:block;width:100%;padding-top:6px;border-top:1px solid #a7865240;color:#ffdb93;font:600 max(12px,.92rem)/1.45 system-ui}
+#rewardList :disabled .rewardPrice{color:#c0bbaf}
+#rewardList .rewardLock{color:#f1b09a}
+@media(max-width:800px){
+ .hallHome{grid-template-columns:1fr;gap:10px}
+ .hallActions{grid-row:1;gap:7px}
+ .hallHome .valley41{grid-row:2}
+ .rewardTools{display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px}
+ .rewardTools select{grid-column:1/2;width:100%;padding-inline:5px}
+ .rewardTools input[type=search]{grid-column:2/-1;width:100%}
+ .rewardTools [role=status]{font-size:max(12px,.88rem)}
+ .rewardHead h3{margin-block:0}
+ .rewardShop>.guildFunds,.hallActions .guildFunds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:6px;gap:3px}
+ .guildFunds .walletItem{flex-direction:column;gap:2px}
+ .marketFunds{padding:5px 6px}
+ body .desk.d-market .paper .marketFunds .money{gap:5px}
+ .marketStock{gap:3px}
+}
+@media(max-width:380px){
+ .marketFunds .walletItem,#dlg :is(.ferryPurse,.vbBalance) .walletItem{flex-direction:column;gap:0}
+ .rewardTools :is(select,input[type=search]){padding-inline:4px}
+}

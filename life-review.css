@@ -1,0 +1,53 @@
+/* The paper crane returns at night, with the reading controls from the opening. */
+.lifeReview .dawnVista:before{background-image:url(night.png);background-position:62% 45%}
+.lifeReview .reviewCrane{z-index:1;position:absolute;width:clamp(100px,12vw,210px);height:auto;top:32%;right:15%;filter:drop-shadow(0 3px 7px #442210bb) drop-shadow(0 0 16px #fdb44170)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-fx=low]) .reviewCrane{animation:craneReturns 4.5s ease-out both}
+ @keyframes craneReturns{from{opacity:0;transform:translate(-8vw,5vh) rotate(-12deg)}40%{opacity:1}75%{transform:translate(-1vw,-1vh) rotate(3deg)}}
+}
+.lifeReview.chapter1 .dawnVista:before{background-image:url(art.png);background-position:76% 40%}
+.lifeReview.chapter2 .dawnVista:before{background-position:40% center}
+.lifeReview .dawnVista:after{background:linear-gradient(90deg,#0b1017fa,#0d161ee8 35%,#0d151cad 59%,transparent 87%),linear-gradient(#0c1118a8,transparent 25%,#08101a77)}
+.lifeReview article{width:min(54vw,680px);padding:2vh 0 9vh;overflow-wrap:anywhere}
+.lifeReview header small{color:#ffdb93}
+.lifeReview header b{color:#fff0cf;font:600 max(16px,1.14rem)/1.4 var(--serif)}
+.lifeReview h1{font-size:clamp(32px,4vw,60px);text-wrap:balance}
+.lifeReview .dawnStory p{line-height:1.65;text-wrap:pretty}
+.lifeReview .dawnStory b{color:#ffdc95}
+.lifeReview .dawnStory .reviewPath{color:#f1d199;font-size:max(15px,1rem);border-top:1px solid #dec28c60;padding-top:12px;margin-top:18px}
+.lifeReview .reviewMark{position:relative;padding-left:21px;border-left:1px solid #fbe0a859;margin-left:5px}
+.lifeReview .reviewMark:before{content:"";position:absolute;left:-4px;top:.6em;width:7px;height:7px;background:#ffd998;transform:rotate(45deg);box-shadow:0 0 12px #efab5a}
+.lifeReview .reviewMark b{display:block}
+.lifeReview [data-do=reviewNext]{background:var(--red23);border-color:#e3a565;font:700 max(16px,1.12rem)/1.4 var(--serif);padding:13px 22px}
+.lifeReview button:focus-visible{outline:2px solid #ffd688;outline-offset:3px}
+.lifeReview button:enabled:hover{color:#ffdf92;background:#451e15}
+.lifeReview [data-do=reviewBack]{width:46px}
+.homepage .menu .reviewLink{font-size:1.1rem}
+@media(max-width:760px),(orientation:portrait){
+ .lifeReview .dawnVista:before{height:46vh;background-position:63% center}
+ .lifeReview .dawnVista:after{background:linear-gradient(#0c1118d6,transparent 16vh,#0e141bea 34vh,#0e141b 46vh)}
+ .lifeReview .reviewCrane{top:15vh;right:21%;width:clamp(66px,22vw,108px)}
+ .lifeReview header{padding:16px 5vw;gap:10px;background:linear-gradient(#0d151cfa,#0d151ca1 70%,transparent)}
+ .lifeReview header button{font-size:max(13px,.9rem);padding:8px}
+ .lifeReview header .seal{display:none}
+ .lifeReview article{width:auto;margin:auto 0;padding:20vh 6vw max(22px,env(safe-area-inset-bottom))}
+ .lifeReview h1{font-size:clamp(28px,7vw,42px)}
+ .lifeReview .dawnStory p{line-height:1.52}
+ .lifeReview [data-do=reviewNext]{flex:1;padding:11px;white-space:normal}
+ .lifeReview .dawnTrack{font-size:max(12px,.8rem)}
+}
+@media(max-width:760px) and (max-height:680px){
+ .d-end .paper .dedication{margin-block:8px;padding-block:6px}
+ .d-end .paper .row.wrap{gap:6px}
+ .d-end .paper .reviewLink{width:100%}
+ .lifeReview article{padding:12vh 5vw max(16px,env(safe-area-inset-bottom))}
+ .lifeReview .dawnVista:after{background:linear-gradient(#0c1118d6,transparent 13vh,#0e141bf7 26vh,#0e141b 39vh)}
+ .lifeReview .reviewCrane{top:13vh;width:60px}
+ .lifeReview header{padding-block:10px}
+ .lifeReview .dawnStory .reviewPath{margin-top:12px;padding-top:8px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .lifeReview article{width:auto;padding:0 6vw 20px;margin:0}
+ .lifeReview .dawnVista:after{background:#0e141bdc}
+ .lifeReview .reviewCrane{display:none}
+}

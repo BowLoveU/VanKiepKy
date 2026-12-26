@@ -155,43 +155,8 @@ const Cloister=(()=>{
    const heading=(name,copy)=>'<h3>'+name+'</h3><p>'+copy+'</p>';
    const row=(n,letter)=>'<span class="hallBadge">'+icon(letter)+' '+n+'</span>';
    if(x.page===5){
-     const info=wMode()?'<div class="orderHead"><div><h3>'+Guild.page().title+'</h3><span>Uy tín nội môn '+g.standing[g.member]+' · '+g.served+' việc đã xong</span></div><div><b>'+points()+'</b> công trạng</div></div>':Orders.progress();
-     const local=wMode()?Admission.book(g.member):Orders.schoolBook();
-     const goods=[
-       ['Linh đan ×1',Orders.pillFee,0,()=>apply({pill:1})],
-       ['Vật tư ×12',12,0,()=>{s.haven.store[0]+=12;return 'Kho Phúc địa · Vật tư +12'},!Haven.active()&&'Mở Phúc địa ở bậc 3/7'],
-       ['Linh tủy ×3',18,0,()=>{s.haven.store[3]+=3;return 'Kho Phúc địa · Linh tủy +3'},!Haven.active()&&'Mở Phúc địa ở bậc 3/7'],
-       ['Dược liệu ×6',10,15,()=>{s.haven.store[2]+=6;return 'Kho Phúc địa · Dược liệu +6'},!Haven.active()&&'Mở Phúc địa ở bậc 3/7'],
-       ['Linh đan ×3',25,40,()=>apply({pill:3})]
-     ];
-     for(const [id,cost,coin] of [[2,12,12],[4,0,65],[5,32,20]]){
-       const item=Stock.reward(id);
-       goods.push([item.name,cost,coin,item.add,item.lock,false,item.detail])
-     }
-     const longevity=Stock.reward(Stock.longevityId);
-     goods.push([longevity.name,240,0,longevity.add,longevity.lock,false,longevity.detail,
-       ()=>alive()&&!s.battle&&!s.victory18&&!s.outcome16&&!Road.compulsory()&&(!wMode()||g.view==='hall')&&!Stock.reward(Stock.longevityId).lock]);
-     const offer=(key,[label,cost,coin,receive,locked,owned,detail,canReceive])=>{
-       const price=[cost&&cost+' '+unit(),coin&&coin+' linh thạch'].filter(Boolean).join(' và ');
-       const text=owned?'Đã có trong tàng thư':locked||price+(detail?' · '+detail:'');
-       return action(key,label,text,ask=>ask('Đổi '+label+'?','Dùng '+price+'. Sau khi đổi còn '+(points()-cost)+' '+unit()+'.','Xác nhận đổi',()=>{
-         const planKey=key-100,item=Gear.planItem(planKey);
-         if(member()!==g||g.hall29!==x||!Desk.is('guild')||x.page!==5||points()<cost||s.coin<coin||canReceive&&!canReceive()||
-           (key>=100?(Gear.isPet(item)?Gear.hasPet(item):s.pack.plans.includes(planKey)):key>=10&&Dao.owned().includes(key-10)))return;
-         if(cost)credit(-cost);s.coin-=coin;
-         quick('Đổi thưởng · '+label,receive()+' · Đã dùng '+price+'.')
-       }),!!locked||!!owned||points()<cost||s.coin<coin)
-     };
-     const books=[offer(local+10,[Dao.names[local]+' · Bản môn',Orders.bookFee,0,()=>Dao.findBook(local),false,Dao.owned().includes(local),Dao.preview(local)])];
-     const specialties=wMode()?[[1,7],[2,4],[0,1],[3,6]][g.member]:[[0,1],[1,2],[2,4],[3,6],[1,7],[0,6]][Orders.specialty()];
-     const plans=[...Gear.plans(),...Gear.petIds.filter(id=>Gear.commonPet(id)&&!Gear.hasPet(id))].filter(id=>specialties.includes(Gear.plan(id).type)&&!s.pack.plans.includes(id)).map(id=>{
-       const {name,grade,detail}=Gear.plan(id);
-       return offer(100+id,[name,[6,12,22,36][Math.min(grade,3)],0,()=>Gear.learn(id),false,false,detail])
-     });
-     return info+'<div class="orderLine"><b>Kho phái '+x.stock+' · Lòng người '+x.spirit+'/100</b><span>'+x.jobs+' ủy thác · '+x.cups+' lần đoạt khôi</span></div>'+
-      heading('Đổi thưởng','Đang có '+points()+' '+unit()+' và '+s.coin+' linh thạch. Đổi không tốn năm. '+(wMode()?'Hãy để dành công trạng để thăng chức.':'Tiêu cống hiến vẫn giữ nguyên công trạng.'))+
-      cards(goods.map((v,i)=>offer(i,v)).join(''))+heading(specialties.includes(4)?'Bản vẽ và trứng linh thú':'Bản vẽ bản môn',school()+' chuyên về '+specialties.map(k=>Gear.groups[k].toLowerCase()).join(' và ')+'. Bản vẽ đã học vẫn dùng được khi rời phái.')+
-      (plans.length?cards(plans.join('')):'<p>Đã nhận đủ vật phẩm của phái.</p>')+heading('Tàng thư các','Mỗi phái chỉ truyền một bí kíp cho đệ tử. Công pháp đã đổi vẫn thuộc về ngươi khi rời phái.')+cards(books.join(''))
+     return GuildRewards.panel(g,points(),unit(),item=>actions.set(item.key,ask=>
+       GuildRewards.request(item,ask,{member,points,unit,credit,quick})))
    }
    if(x.page===1){
      if(!x.task)return heading('Bảng treo thưởng','Nhận một việc, chuẩn bị rồi chọn cách giải quyết. Nhận việc và chuẩn bị không mất năm. Hoàn thành được tính vào nhiệm vụ thăng chức.')+
@@ -318,9 +283,16 @@ const Cloister=(()=>{
    const map=x.page===0||x.page===6?Valley.board(x,school):'';
    const peers=x.page===7?Peers.panel(x):x.page===0?Peers.entry(x):'';
    const support=x.page>=1&&x.page<=4&&x.peers?.ally>=0?'<div class="peerSupport">'+Peers.summary(x)+'</div>':'';
-   const exchange=x.page===0?'<div class="batch34"><span>'+esc(duty().title)+' · +'+duty().rate+' '+unit()+'/năm</span>'+[1,3,5].map(n=>btn('hallWork:'+n,n+' năm')).join('')+'</div><div class="hallExchange">'+btn('hallPage:5','Đổi thưởng tại Thông tin','store')+'</div>':'';
    const note=x.report?'<div class="threadNote">'+Ritual.report(x.report,'Đệ tử xuất hành')+btn('hallRead','Đã đọc')+'</div>':'';
-   return '<section class="hall29">'+nav+note+map+peers+support+(x.page===7?'':x.page===6?Valley.chapter(x,unit):x.page?'<article>'+section(x,new Map())+'</article>':exchange)+'</section>'+(x.page?'':original())
+   const head='<section class="hall29">'+nav+note;
+   if(!x.page){
+     const job=duty();
+     const work='<div class="batch34"><span>'+esc(job.title)+' · +'+job.rate+' '+unit()+'/năm</span>'+[1,3,5].map(n=>btn('hallWork:'+n,n+' năm')).join('')+'</div>';
+     return head+'<div class="hallHome">'+map+'<div class="hallActions">'+GuildRewards.wallet(member())+
+       btn('hallPage:5','Đổi thưởng tại Thông tin','store','hallExchange')+work+peers+'</div></div></section>'+original()
+   }
+   const body=x.page===7?peers:x.page===6?map+Valley.chapter(x,unit):'<article'+(x.page===5?' class="rewardShop"':'')+'>'+section(x,new Map())+'</article>';
+   return head+support+body+'</section>'
  }
  function go(id,key,tab,ask){
    if(!['hallPage','hallDo','hallRead','hallWork','peerOpen','peerView','peerInvite','peerAct','valleySite','valleyAct','valleyPost'].includes(id))return false;

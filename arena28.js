@@ -235,7 +235,7 @@ const Arena28=(()=>{
      if(visual.aura!==undefined)Signature.cast(stage,moving,visual.aura,106,134);
    }else if(actor!=='enemy'&&(aid||hit)){
      const item=actor==='pet'?s.pack.worn[5]:Number(moving.querySelector('[data-item]')?.dataset.item);
-     Signature.cast(stage,moving,item,aid?102:350,aid?142:155,kind==='heal')
+     Signature.cast(stage,moving,item,aid?102:350,aid?142:155,kind==='heal',visual.branch)
    }
    if(aid)return;
    stage.classList.add(hit?'a28-hit':'a28-miss');

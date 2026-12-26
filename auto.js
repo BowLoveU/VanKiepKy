@@ -34,12 +34,12 @@ const Auto=(()=>{
   const note=(wMode()||seaMode())&&t
    ?'<b>'+esc(t[0])+' · '+(b.used?'Đã dùng':'Sẵn sàng')+'</b><p>'+esc(t[1])+'</p>'
    :'<b>'+esc(paths[s.path][2])+' · '+ult()+' khí</b><p>'+esc(paths[s.path][1])+'</p>';
-  return '<section class="autoInsight"><div><span>'+Glossary.mark('dodge','Né đòn')+'<b>'+Math.round(100*dodgeRate(v[1]))+'%</b></span><span>'+Glossary.mark('crit','Bạo kích')+'<b>'+Math.round(100*critRate(v[4]))+'%</b></span><span>'+Glossary.mark('armor','Giáp cơ bản')+'<b>'+(Math.floor(g.defense+v[2]/8)+4*has(2)+3*(s.path===2)+6*art(7)+8*relic(2))+'</b></span></div>'+note+(s.level>=3?'<p>Lôi Kiếm · +'+s.level*10+' sát thương sau '+(4-Clash.state(b).hero%4)+' lần ra tay</p>':'')+(b.poison?'<p>Địch trúng độc · Còn '+b.poison+' lượt</p>':'')+'</section>'
+  return '<section class="autoInsight"><div><span>'+Glossary.mark('dodge','Né đòn')+'<b>'+Math.round(100*dodgeRate(v[1]))+'%</b></span><span>'+Glossary.mark('crit','Bạo kích')+'<b>'+Math.round(100*critRate(v[4]))+'%</b></span><span>'+Glossary.mark('armor','Giáp cơ bản')+'<b>'+(Math.floor(g.defense+v[2]/8)+BirthCatalog.armor()+3*(s.path===2)+6*art(7)+8*relic(2))+'</b></span></div>'+note+(s.level>=3?'<p>Lôi Kiếm · +'+s.level*10+' sát thương sau '+(4-Clash.state(b).hero%4)+' lần ra tay</p>':'')+(b.poison?'<p>Địch trúng độc · Còn '+b.poison+' lượt</p>':'')+'</section>'
  }
  function modifiers(b,i){
   const [body,step,base,mind,luck,sense]=Stats.values(),g=Gear.bonus(),aura=resonance(b);
   return {
-   aura,attack:Math.floor(g.attack+body/4),defense:Math.floor(g.defense+base/8),
+   aura,notes:[],attack:Math.floor(g.attack+body/4),defense:Math.floor(g.defense+base/8),
    heal:Math.floor(g.heal),qi:aura===0?2:aura===3?1:0,
 
    critical:i!==3&&Math.random()<critRate(luck),
@@ -53,7 +53,7 @@ const Auto=(()=>{
    const lines=[m.sonMove||name(i),...(m.notes||[])];
    if(m.aura>=0)lines.push('Hào quang '+skills[m.aura]);
    if(hit)lines.push((m.critical?'Bạo kích ':'Gây ')+hit+' sát thương');
-   const ownHeal=gain-m.assists.reduce((n,a)=>n+a.heal,0);
+   const ownHeal=gain-(m.petHeal||0)-m.assists.reduce((n,a)=>n+a.heal,0);
    if(ownHeal>0)lines.push('Hồi '+ownHeal);
    for(const {w,hit,heal} of m.assists){
      if(w.element===0&&!hit)continue;
@@ -199,7 +199,8 @@ const Auto=(()=>{
        if(move.seals.length)Arena28.runes(move.seals,ms)
      }else{
        delete stage.dataset.defense;
-       Arena28.play(actor,ms,kind==='attack',null,kind)
+       const branch=actor==='pet'&&move.actor==='player'?PetCare.read(s.pack.worn[5]).branch:'';
+       Arena28.play(actor,ms,kind==='attack',null,kind,{branch})
      }
      if(reduced||rows.length===1&&!ending){sequence=null;return}
      const timeout=setTimeout(()=>{
@@ -287,7 +288,7 @@ const Auto=(()=>{
    const seals=[],visual={};strike(i,seals,visual);
    if(b.turn===turn)return;
    if(s.battle!==b)Soundscape.settle(b);
-   const parts=b.note.split(' · '),hit=parts.some(part=>damageText.test(part)),pet=parts.some(part=>petText.test(part));
+   const parts=turnParts(b.note),hit=parts.some(part=>damageText.test(part)),pet=parts.some(part=>petText.test(part));
    Soundscape.effect(ours&&i===3&&!hit?'pill':!hit&&!pet?'miss':b.note.includes('Bạo kích')?'crit':ours?'player':'enemy');
    const defense=ours?'':parts.includes('Ngươi né đòn')?'dodge':
       parts.some(t=>/^(Khiên chặn |Ngươi đỡ trọn đòn|Bị vô hiệu hóa)/.test(t))?'guard':'';
@@ -306,7 +307,9 @@ const Auto=(()=>{
    s.outcome16=null;s.excursion=null
  }
  const damageText=/^(Gây|Bạo kích) (\d+) sát thương$/;
- const petText=/^Linh thú (.+) gây (\d+) máu$/;
+ // Saved rounds use the same separator between effects and before a companion's skill.
+ const turnParts=note=>note.split(/ · (?!(?:Liệt Nha|Hộ Tâm) gây \d+ máu)/);
+ const petText=/^Linh thú (.+) gây (\d+) máu(?:, hồi (\d+) sinh lực)?$/;
  function effectText(part){
    const heal=/^(Ngươi hồi|Hồi|Tự hồi|Công pháp .+ hồi) (\d+)$/.exec(part);
    if(heal){
@@ -322,7 +325,7 @@ const Auto=(()=>{
    return esc(part)
  }
  function roundLine(r,n,b){
-  const parts=r.split(' · '),actor=parts.shift();
+  const parts=turnParts(r),actor=parts.shift();
   const mine=actor==='Ngươi',enemy=actor==='Địch';
   const side=mine?'mine22':enemy?'foe22':'';
   const who=mine?s.name:enemy?b.name:actor;
@@ -338,7 +341,11 @@ const Auto=(()=>{
       const crit=damage[1]==='Bạo kích';
       main+=' gây <strong class="damage28'+(crit?' critical28':'')+'">'+damage[2]+(crit?Arena28.burst:'')+' máu</strong>'
     }
-    else if(assist)extras+=row('mine22 pet28','Linh thú '+esc(assist[1])+' ra đòn, gây <strong class="damage28">'+assist[2]+' máu</strong>.','pet','attack',assist[2]);
+    else if(assist){
+      const [,name,hit,heal]=assist;
+      extras+=row('mine22 pet28','Linh thú '+esc(name)+' ra đòn, gây <strong class="damage28">'+hit+' máu</strong>.','pet','attack',hit);
+      if(heal)extras+=row('mine22 pet28','Hộ Tâm <strong class="heal28">hồi '+heal+' máu</strong> cho '+esc(s.name)+'.','pet','heal',heal)
+    }
     else if(/^Linh thú Bạch Lộc dùng Lộc tức hồi \d+ máu$/.test(part)){
       const amount=Number(part.match(/\d+/)[0]);
       extras+=row('mine22 pet28','Linh thú Bạch Lộc dùng Lộc tức, <strong class="heal28">hồi '+amount+' máu</strong>.','pet','heal',amount)

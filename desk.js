@@ -138,7 +138,7 @@ const Desk=(()=>{
    dlg.innerHTML=`<div class="spread modalHead"><h2>${esc(x.name)}</h2>${ib('close','close','Đóng')}</div>
     <section class="inventory15 purchase"><div class="productDetails">${plan}${details}</div>
     <div class="orderLine"><span>Đơn giá ${Ferry.costText(x.price,x.jade)} · ${x.tag}</span>${quantity}</div>
-    <div class="orderBill" role="status"></div><footer>${btn('close','Quay lại')}${x.limit>1?btn((bulk?'counter:':'bulk:')+i,bulk?'Mua lẻ':'Mua sỉ'):''}${btn('confirmBuy','Đồng ý mua','','primary')}</footer></section>`;
+    ${Ferry.wallet(!!x.jade)}<div class="orderBill" role="status"></div><footer>${btn('close','Quay lại')}${x.limit>1?btn((bulk?'counter:':'bulk:')+i,bulk?'Mua lẻ':'Mua sỉ'):''}${btn('confirmBuy','Đồng ý mua','','primary')}</footer></section>`;
    const select=dlg.querySelector('#orderCount');
    function update(){
      const n=select?Number(select.value):1,bill=Bazaar.quote(x,n),confirm=dlg.querySelector('[data-do="confirmBuy"]');
@@ -223,7 +223,8 @@ const Desk=(()=>{
    return buy?product(x,i,attr):`<div class="itemLine" ${attr}><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${Glossary.equipment(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,sell?'Bán · +'+x.price:sub==='house'?'Xây':sub==='relic'?'Rèn':'Thực hiện',sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`
   }).join('');
   return title('Phường thị',Road.at())+Ferry.entry()+`<div class="tradeTabs">${tabs.map(k=>btn('mart-'+k,goodsTabs[k],'','mt-'+k+(sub===k?' active':''))).join('')}</div>
-   <div class="money">${[...['coin','pill'],...(s.campaign?['herb','ore']:[])].map(k=>'<span><b>'+s[k]+'</b> '+Glossary.resource(labels[k])+'</span>').join('')}</div>
+   <div class="marketFunds">${Ferry.wallet(buy&&Ferry.active(),'money',true)}
+    <div class="marketStock">${['pill',...(s.campaign?['herb','ore']:[])].map(k=>'<span><b>'+s[k]+'</b> '+Glossary.resource(labels[k])+'</span>').join('')}</div></div>
    <div role="status" class="cycle ${result?'dealDone':''}">${icon(buy?'store':'bag')} ${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới'+(result?'':' · Mỗi đợt kéo dài 1–3 năm'):sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Chế tác ngay · Trứng linh thú cần 1 năm để nở'}</div>
    ${sub==='forge'?'<div class="shopWorkshop">'+btn('forge:0','Xưởng chế tác','store')+btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf')+'</div>':buy&&(Stock.filter()===7||s.pack.eggs.length)?btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf','openNest'):''}
    ${!options.length&&['forge','relic'].includes(sub)?Gear.emptyPlans():''}
@@ -306,7 +307,7 @@ const Desk=(()=>{
    case 'market':return market();
    case 'map':return Road.chart();case 'manual':return SonMon.shortcut()+Dao.panel();case 'bag':return Stock.panel();
    case 'roam':return daybook()+(s.age>=35?btn('restLife','Quy ẩn · Chọn đoạn kết','book','plain'):'' );
-   case 'end':return (typeof s.fatalTrial32==='string'?Stage27.effect('miss')+Ritual.report(s.fatalTrial32)+'<p>Ngươi không qua khỏi lôi kiếp.</p>':'')+title(ends[s.ending][0],'Kết cục '+(s.ending+1)+'/'+ends.length)+`<p class="copy finale">${Reading.html(ends[s.ending][1])}</p>${Life.epilogue()}${Fate.ending()}${Cloister.ending()}${Chronicle.earned(s.ending)}<p class="dedication">${s.age} tuổi · ${Stage27.title()} · +${s.reward} mảnh ký ức</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')}</div>`;
+   case 'end':return (typeof s.fatalTrial32==='string'?Stage27.effect('miss')+Ritual.report(s.fatalTrial32)+'<p>Ngươi không qua khỏi lôi kiếp.</p>':'')+title(ends[s.ending][0],'Kết cục '+(s.ending+1)+'/'+ends.length)+`<p class="copy finale">${Reading.html(ends[s.ending][1])}</p>${Life.epilogue()}${Fate.ending()}${Cloister.ending()}${Chronicle.earned(s.ending)}<p class="dedication">${s.age} tuổi · ${Stage27.title()} · +${s.reward} mảnh ký ức</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')+LifeReview.button()}</div>`;
    case 'duel':return Auto.arena();
    case 'train':return title('Tu hành',Road.at())+Stage27.panel(p);
    default:return options(p)+(tab==='event'&&s.event!==null?'<br>'+btn('passEncounter','Đi tiếp · 1 năm','back'):tab==='event'&&!Road.compulsory()?'<br>'+btn('leaveBranch','Để sau · Trở về du ngoạn','back'):'');
@@ -538,7 +539,7 @@ function confirmPage(t,msg,yes,op,details){
    }else if(result)notify(result.t);
    save();render()
  }
- return {searchShop,currentTab:()=>tab,is:k=>tab===k,html,remember,refresh,finishTreatment,go:goDesk,key:keydown,guard}
+ return {searchShop,folded,matchesShop,currentTab:()=>tab,is:k=>tab===k,html,remember,refresh,finishTreatment,go:goDesk,key:keydown,guard}
 })();
 document.addEventListener('click',Desk.guard,true);
 document.addEventListener('click',e=>{
