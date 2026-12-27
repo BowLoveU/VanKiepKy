@@ -25,6 +25,7 @@ const Chronicle=(()=>{
  const chapter=r=>r?.campaign??0;
  const rank=r=>r&&chapter(r)<3?progress(r):0;
  function valid(m){
+   if(!SnowPass.valid(m.run?.snowPass)||!m.book.every(row=>SnowPass.valid(row.snowPass)))return false;
    const r=m.run,ids=m.titles===undefined?[]:m.titles;
    if(!Array.isArray(ids)||ids.length>honours.length||new Set(ids).size!==ids.length||!ids.every(i=>sane(i,honours.length)))return false;
    if(m.title!==undefined&&m.title!==-1&&!ids.includes(m.title))return false;

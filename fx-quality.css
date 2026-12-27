@@ -36,3 +36,45 @@ html[data-fx="low"] .glyph39>circle{display:none}
  .fxStrike,.fxSeals{display:none}
  html[data-fx="low"] .fxSample .fxBlade{animation:none}
 }
+
+@media(prefers-reduced-motion:no-preference){
+ .fxRush{animation:fxRush var(--strike28) ease-in-out both}
+ .fxCrescent{animation:fxCrescent var(--strike28) ease-out both}
+ .fxShard{animation:fxShard var(--strike28) ease-out both}
+ @keyframes fxRush{
+  0%,13%{opacity:0;transform:translateX(-260px) scale(.1)}
+  36%{opacity:1;transform:none}
+  68%,100%{opacity:0;transform:scale(.25,.1)}
+ }
+ @keyframes fxCrescent{
+  0%,30%{opacity:0;transform:rotate(-78deg) scale(.36)}
+  42%{opacity:1;transform:rotate(-6deg)}
+  67%,100%{opacity:0;transform:rotate(58deg) scale(1.25)}
+ }
+ @keyframes fxShard{
+  0%,38%{opacity:0;transform:scale(.1)}
+  45%{opacity:1;transform:scale(1)}
+  79%,100%{opacity:0;transform:translateY(104px) scale(.15)}
+ }
+}
+
+@media(prefers-reduced-motion:no-preference){
+ html[data-fx="high"] .fxStrike{filter:none}
+ html[data-fx="high"] .fxStrike .fxPulse,.fxCrescent{filter:drop-shadow(0 0 3px currentColor)}
+ .fxOverhead .fxEmblem{animation:fxShowMark var(--strike28) both}
+ .fxOverhead .fxSymbol{animation:fxDrawMark var(--strike28) ease-out both}
+ [data-mark="blades"] .fxSymbol{--enter-mark:rotate(-65deg) scale(.7)}
+ [data-mark="miss"] .fxSymbol{--enter-mark:translateX(14px) skewX(-15deg)}
+ [data-mark="heal"] .fxSymbol,[data-mark="medicine"] .fxSymbol{--enter-mark:translateY(12px) scale(.65)}
+ [data-mark="wards"] .fxSymbol{--enter-mark:rotate(-90deg) scale(.6)}
+ [data-mark="pet"] .fxSymbol{--enter-mark:translateY(-10px) rotate(-20deg)}
+ @keyframes fxDrawMark{
+  0%{transform:var(--enter-mark,scale(.55))}
+  23%{transform:scale(1.1)}
+  35%,100%{transform:none}
+ }
+ @keyframes fxShowMark{
+  0%,100%{opacity:0;transform:scale(.84)}
+  10%,85%{opacity:1;transform:none}
+ }
+}

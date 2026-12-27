@@ -1,0 +1,36 @@
+.trial27 details summary{cursor:pointer;color:#f0cf86}
+.trial27 footer button[data-do=fight27],.trial27 footer button[data-do=roll27]{flex:auto;min-height:44px}
+.trial27.boltArena{background:linear-gradient(160deg,#142837,#10181e 60%,#27211d);text-align:center;gap:16px}
+.boltVitals,.boltMoves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.boltVitals{font-variant-numeric:tabular-nums;color:#aae7cd}
+.boltVitals>div:last-child{color:#ebc2ff}
+.boltTrack{height:8px;border-radius:5px;background:#0008;margin-top:6px;overflow:hidden}
+.boltTrack i{display:block;height:100%;background:currentColor}
+.boltSky{position:relative;height:clamp(88px,18vh,150px);overflow:hidden;background:radial-gradient(ellipse at 50% 0,#7257ac88,transparent 70%),radial-gradient(ellipse at 50% 85%,#f6cd902b,transparent 50%);border-radius:9px}
+.boltSky svg{position:absolute;left:50%;transform:translateX(-50%);height:100%;fill:#f8f1ff;filter:drop-shadow(0 0 5px #ac8aff)}
+.boltSky .ring27{width:80%;height:auto;top:85%;transform:translate(-50%,-50%) scaleY(.16);color:#f4d487;filter:drop-shadow(0 0 6px #ffda82)}
+.bolt0 svg:last-child{opacity:.23}
+.bolt2{background:radial-gradient(ellipse at top,#a46261,transparent 74%)}
+.bolt2 svg:last-child{filter:drop-shadow(0 0 9px #ff9653);fill:#fff3c4}
+.boltArena h3{font:700 1.25rem/1.5 var(--serif);color:#fff0be}
+.boltMoves{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#dlg .boltMoves button{display:grid;gap:3px;justify-items:center;padding:9px 2px;white-space:normal;line-height:1.4;min-height:54px}
+#dlg .boltMoves small{font:normal .8125rem/1.35 system-ui;color:inherit;opacity:1}
+#dlg .boltSky>svg:last-child{width:100%;height:72%;max-width:none;top:-3%}
+#dlg .boltSky .avatar24{height:58%;width:auto;max-width:48%;bottom:5%;fill:none;filter:drop-shadow(0 1px 3px #000)}
+.boltSky::before,.boltSky::after{content:'';position:absolute;inset:0;background:#19203f;clip-path:polygon(0 24%,17% 66%,26% 51%,39% 79%,54% 85%,70% 50%,77% 66%,100% 16%,100% 100%,0 100%)}
+.boltSky::after{background:#0b1725;clip-path:polygon(0 56%,18% 86%,31% 91%,56% 95%,78% 88%,100% 47%,100% 100%,0 100%)}
+.boltSky>svg{z-index:1}
+#dlg .boltSky.gathered .avatar24{filter:drop-shadow(0 0 7px #ffe384)}
+html[data-fx=high] .boltSky{background-color:#251e46;box-shadow:inset 0 2px 16px #0b0c1db8}
+@media(prefers-reduced-motion:no-preference){
+ html[data-fx=high] .boltSky[data-move="0"] .ring27{animation:cleaveCloud .36s ease-out}
+ html[data-fx=high] .boltSky[data-move="1"] .ring27{animation:wardCloud .4s ease-out}
+}
+@keyframes cleaveCloud{from{translate:0 -42%;opacity:.3}to{translate:0 0;opacity:1}}
+@keyframes wardCloud{from{scale:.55;filter:drop-shadow(0 0 13px #abffff)}to{scale:1}}
+@media(max-width:430px){.trial27.boltArena{padding:13px;gap:12px}.boltVitals{gap:6px;font-size:.875rem}.boltVitals b{display:block}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-fx=low]) .boltSky:not(.bolt0) svg:last-child{animation:boltFlash .45s ease-out}
+}
+@keyframes boltFlash{from{opacity:.15;transform:translate(-50%,-35%)}45%{opacity:1;transform:translate(-50%,5%)}}

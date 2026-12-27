@@ -88,6 +88,9 @@ const Stock=(()=>{
    }
  }
  function valid(r){
+   const kept=r.storage?.kept;
+   if(kept!==undefined&&(!Array.isArray(kept)||kept.length>wares.length+Gear.items.length||new Set(kept).size!==kept.length||
+     !kept.every(key=>Number.isInteger(key)&&(key<0?sane(-1-key,wares.length):r.pack?.bag?.includes?.(key)))))return false;
    const x=r.storage;
    if(x!==undefined&&(!x||!sane(x.ring,5)||!Array.isArray(x.count)||![12,longevityId,25,wares.length].includes(x.count.length)||!x.count.every(n=>sane(n,100000))))return false;
    const q=r.pack?.reserve;
@@ -144,13 +147,13 @@ const Stock=(()=>{
      x.count.forEach((qty,i)=>{
        if(!qty)return;
        const [name,icon,base]=wares[i],price=VanBao.local(Math.floor(base*.36));
-       out.push({name,icon,price:income(price),lock,tag:'Có '+qty,desc:'Bán một vật phẩm',cat:wareCat(i),e:{coin:price},run:()=>{x.count[i]--;sold()}})
+       out.push({name,key:-1-i,icon,price:income(price),lock:x.kept?.includes(-1-i)?'Đã giữ lại':lock,tag:'Có '+qty,desc:'Bán một vật phẩm',cat:wareCat(i),e:{coin:price},run:()=>{x.count[i]--;sold()}})
      });
      for(const id of p.bag){
        const [name,k]=Gear.items[id];if(p.worn.includes(id)||k===5||id===28&&s.pet)continue;
        const price=VanBao.local(Math.floor(gearCost(id)*.31));
        const cared=Gear.isPet(id)&&p.care?.[id];
-       out.push({name,gear:id,price:income(price),lock,tag:'',cat:group[k],art:art(id),desc:info(id)+(cared?' · Bán sẽ mất thân thiết và kỹ năng đã chọn.':''),e:{coin:price},run:()=>{
+       out.push({name,key:id,gear:id,price:income(price),lock:x.kept?.includes(id)?'Đã giữ lại':lock,tag:'',cat:group[k],art:art(id),desc:info(id)+(cared?' · Bán sẽ mất thân thiết và kỹ năng đã chọn.':''),e:{coin:price},run:()=>{
          p.bag.splice(p.bag.indexOf(id),1);
          if(cared)delete p.care[id];
          sold()
@@ -199,7 +202,7 @@ const Stock=(()=>{
    if(!['buy','sell'].includes(sub))return '';
    const types=rows.map(x=>x.cat);
    if(!types.includes(shopTab))shopTab=0;
-   return VanBao.newsAt(Road.here())+`<div class="storeMeta"><b>${Free.active()?Free.sites[s.free.site][2]:specialties[s.land]} · ${Road.at()}</b><span>${VanBao.power()} · Túi ${used()}/${cap()} ô</span></div>`+filters('shopFilter',shopTab,types)
+   return (RiverJobs.market()?'<small>'+RiverJobs.market()+' · Mưu sinh → Chuyện bến Sa Vân</small>':'')+VanBao.newsAt(Road.here())+`<div class="storeMeta"><b>${Free.active()?Free.sites[s.free.site][2]:specialties[s.land]} · ${Road.at()}</b><span>${VanBao.power()} · Túi ${used()}/${cap()} ô</span></div>`+filters('shopFilter',shopTab,types)
  }
  function panel(){
    const p=s.pack,x=s.storage,buttons=[],types=[];
@@ -221,16 +224,69 @@ const Stock=(()=>{
    });
    if(!types.includes(bagTab))bagTab=0;
    return `<div class="sectionHead"><h2>Túi đồ</h2><small>${used()} / ${cap()} ô</small></div>
-    <div class="bagTop">${ringIcon(x.ring)}<div><b>${x.ring?'Nhẫn trữ vật · '+grades[x.ring]:'Túi vải bố'}</b><small>Đồ cùng loại xếp chồng. Linh đan, sen và quặng có ngăn riêng.</small></div>${btn('rings','Mua nhẫn','store','',x.ring===4)}</div>
+    <div class="bagTop">${ringIcon(x.ring)}<div><b>${x.ring?'Nhẫn trữ vật · '+grades[x.ring]:'Túi vải bố'}</b><small>Linh đan, sen và quặng có ngăn riêng.</small></div>${btn('rings','Mua nhẫn','store','',x.ring===4)}</div>
     ${p.reserve.map(i=>btn('claimGear:'+i,'Nhận '+Gear.items[i][0]+' · Đang giữ hộ','bag','',full())).join('')}
     ${full()?'<p class="blocked">Túi đã đầy. Bán đồ hoặc mua nhẫn trước khi nhận thêm. Đồ thường nhặt được sẽ đổi lấy 32 linh thạch.</p>':''}
+    <div class="shelfOpen17">${btn('bagSort','Giữ lại · Bán theo lô ('+(2-s.fair.sales)+' lượt còn lại)','bag','owned17')}</div>
     ${VanBao.bag()}
     <div class="shelfOpen17">${Dao.bag()}</div>
     ${filters('bagFilter',bagTab,types)}
     <div class="bagList">${buttons.filter(([type])=>!bagTab||type===bagTab).map(r=>r[1]).join('')}</div>`
  }
  const useful=e=>Object.keys(e).some(k=>k==='hp'?s.hp<s.max:k==='xp'?s.xp<Stage27.need():true);
+ function sortBag(){
+   const selected=new Set(),player=s,age=s.age;
+   const live=()=>player===s&&age===s.age&&alive()&&Desk.is('bag')&&dlg.open&&modal==='sortBag'&&!s.battle;
+   modal='sortBag';
+   dlg.innerHTML='<div class="spread modalHead"><h2>Dọn túi</h2>'+ib('close','close','Đóng')+'</div><div class="lotBill"></div><div class="lotList"></div>';
+   const list=dlg.querySelector('.lotList'),bill=dlg.querySelector('.lotBill');
+   const rows=()=>goods('sell');
+   function quote(){
+     const picked=rows().filter(x=>selected.has(x.key)&&!x.lock);
+     const freed=picked.filter(x=>x.key>=0||s.storage.count[-1-x.key]===1).length;
+     const price=picked.reduce((a,x)=>a+x.price,0);
+     return {picked,summary:'+'+price+' linh thạch · Trống '+Math.max(0,cap()-used()+freed)+'/'+cap()+' ô · Còn '+(2-s.fair.sales-picked.length)+' lượt bán năm nay'}
+   }
+   function display(){
+     const {picked,summary}=quote();
+     bill.innerHTML='<small role="status">'+summary+'</small><button class="primary" '+(!picked.length?'disabled':'')+'>Bán '+picked.length+' lô</button>';
+     list.innerHTML=rows().map(x=>{
+       const keep=s.storage.kept?.includes(x.key),on=selected.has(x.key);
+       return '<article><div><b>'+x.name+' '+(x.tag||'')+'</b><small>'+x.price+' linh thạch'+(x.key>=0&&Gear.isPet(x.key)?' · Bán mất cả kỹ năng và thân thiết':'')+'</small></div>'+
+         '<button data-keep="'+x.key+'" aria-pressed="'+!!keep+'">'+(keep?'Đã giữ ✓':'Giữ lại')+'</button><button data-pick="'+x.key+'" aria-pressed="'+on+'" '+(x.lock||!on&&s.fair.sales+picked.length>=2?'disabled':'')+'>'+(on?'Bỏ chọn':'Chọn')+'</button></article>'
+     }).join('')||'<p>Chưa có món nào có thể bán. Đồ đang đeo luôn được giữ lại.</p>'
+   }
+   list.onclick=e=>{
+     const button=e.target.closest('button');if(!button||button.disabled||!live())return;
+     const key=Number(button.dataset.keep??button.dataset.pick);
+     const toggle=button.hasAttribute('data-keep'),target=toggle?'keep':'pick';
+     if(toggle){
+       const kept=new Set(s.storage.kept);
+       if(kept.has(key))kept.delete(key);else kept.add(key);
+       s.storage.kept=[...kept];selected.delete(key);save()
+     }else if(selected.has(key))selected.delete(key);else selected.add(key);
+     display();list.querySelector('[data-'+target+'="'+key+'"]')?.focus({preventScroll:true})
+   };
+   bill.onclick=e=>{
+     if(!e.target.closest('button')||!live())return;
+     const {picked,summary}=quote();
+     if(!picked.length)return;
+     askGame('Bán '+picked.length+' lô?',picked.map(x=>x.name+' ×1').join(', ')+'. '+summary+'. Đã bán không thể lấy lại.','Bán',()=>{
+       if(!live())return;
+       const now=quote();
+       if(now.summary!==summary||now.picked.length!==picked.length||picked.some((x,i)=>x.key!==now.picked[i].key)||s.fair.sales+picked.length>2)return;
+       for(const item of now.picked){apply(item.e);item.run()}
+       log('Bán '+picked.length+' lô',picked.map(x=>x.name).join(', ')+' · '+summary);
+       dlg.close();Desk.refresh()
+     })
+   };
+   display();dlg.showModal();dlg.scrollTop=0
+ }
  function go(id,i){
+   if(id==='bagSort'){
+     if(alive()&&!s.battle&&!dlg.open&&Desk.is('bag'))sortBag();
+     return true
+   }
    if((id==='shopPlans'||id==='shopEggs')&&alive()&&!s.battle){
      if(dlg.open)dlg.close();Desk.go('tab-market');Desk.go('mart-buy');
      shopTab=id==='shopEggs'?7:9;Desk.searchShop(id==='shopPlans'&&Number.isInteger(i)?Gear.groups[i]||'':'');render();return true

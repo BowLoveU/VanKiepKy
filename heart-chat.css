@@ -1,0 +1,44 @@
+.d-heart .heartInbox,.d-heart .heartLetters,.d-heart .calmChoices,.d-heart .heartVisit{margin:10px 0;min-width:0}
+body .d-heart .paper button.chatBack{min-height:40px;padding:5px 10px;margin:0 0 8px;color:#ffe0ac;border:1px solid #98734f;background:#322525}
+body .d-heart .paper .heartInbox button{width:100%;display:flex;align-items:center;justify-content:start;gap:12px;border:1px solid #8b6755;border-radius:10px;background:linear-gradient(100deg,#382329,#17161c);padding:10px;margin:8px 0;text-align:left;color:#ffe8cb}
+.heartInbox button>span:nth-last-child(2){flex:1;min-width:0}
+.heartInbox button b,.heartInbox button small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heartInbox button small{color:#d7c1af;font:400 .9rem/1.6 system-ui}
+.heartInbox button em{font:600 .87rem/1.4 system-ui;color:#93e2cd}
+.heartLetters summary{cursor:pointer;color:#f7cf92;padding:7px 0}
+.heartLetters>div{max-width:66ch;overflow-wrap:anywhere;margin:10px auto}
+.heartLetters small{color:#eac391}
+.d-heart .threadBody article p.fateStory33,.d-heart .heartLetters p,.d-heart .heartVisit p{width:fit-content;max-width:min(95%,65ch);border-radius:3px 14px 14px;padding:9px 13px;background:#463039;color:#fff0db;font:400 1.02rem/1.55 var(--serif);margin:8px 0}
+.d-heart .heartLetters p.sent,.d-heart .threadBody article .heartReply .sent{margin-left:auto;background:#184942;border-radius:14px 3px 14px 14px;color:#e6ffef;width:fit-content;max-width:90%;padding:8px 12px}
+.calmChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.calmChoices>small{grid-column:1/-1}
+body .d-heart .paper :is(.calmChoices,.heartVisit,.heartSoul) button{white-space:normal;min-width:0;min-height:44px;line-height:1.4;border-radius:9px;padding:8px 11px;color:#fdf1dc;border:1px solid #967150;background:#342622;box-shadow:none}
+body .d-heart .paper .calmChoices button,body .d-heart .paper .heartSoul button[aria-pressed=true]{background:#19463f;border-color:#69b5a3;color:#d9fff3}
+body .d-heart .paper :is(.calmChoices,.heartVisit,.heartSoul,.heartInbox) button:enabled:is(:hover,:focus-visible){border-color:#ffdf92;box-shadow:inset 0 0 0 1px #ffdf92}
+body .d-heart .paper :is(.heartVisit,.heartSoul) button{margin:3px 3px 3px 0}
+body .d-heart .paper .heartVisit .visitReply{display:block;width:100%;text-align:left}
+body .d-heart .paper :is(.heartVisit,.heartSoul) h3{margin:12px 0 6px}
+.heartVisit{padding-top:5px;border-top:1px solid #956c535c}
+.heartSoul button:disabled{opacity:.66}
+.allyBattle{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#173834;color:#c6ffec;font:500 .9rem/1.45 system-ui;border-radius:6px}
+.allyBattle .fatePortrait{width:34px;border-radius:50%;margin-right:3px}
+.allyBattle.lastWard{background:#4a2021;color:#ffe1d8;box-shadow:inset 3px 0 #ff9889}
+@media(min-width:950px){
+ .d-heart .threadBody:has(.heartSoul):has(.fateHome){display:grid;gap:12px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+ .d-heart .threadBody:has(.heartSoul) .fateHome{grid-column:1/-1}
+}
+@media(max-width:600px){
+ .d-heart .calmChoices{grid-template-columns:1fr;gap:6px}
+ .d-heart .threadBody article{padding:9px;margin-top:5px}
+ .d-heart .threadBody article .fateStory33{margin:5px 0;max-width:100%;line-height:1.42;padding:7px 10px}
+ .d-heart .fateHero>div:first-of-type>span{font-size:.87rem}
+ .heartInbox .fatePortrait{width:42px}
+ .d-heart .threadHead{margin:0 0 5px;padding-bottom:4px}
+ .d-heart .threadHead span{display:none}
+ .d-heart .fateHero{padding:8px}
+ .d-heart .fateHero .fatePortrait{width:52px}
+ .d-heart .fateHero .threadMeter{display:flex;align-items:center;gap:10px}
+ .d-heart .fateHero .threadMeter progress{flex:1;min-width:0;margin:0}
+ .d-heart .fateStages span{font-size:max(12px,.79rem)}
+ .d-heart .fatePast>div{min-width:0}
+}

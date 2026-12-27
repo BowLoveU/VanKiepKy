@@ -48,6 +48,9 @@ function finish(n){
  meta.unlocked??=[...new Set(meta.book.map(x=>x.n))];const points=1+Number((seaMode()||wMode()||Free.active())&&s.diff===2)+Math.floor((s.age-16)/8)+(BirthCatalog.trait(35)?3:2)*has(35)+Number(!meta.unlocked.includes(n));if(!meta.unlocked.includes(n))meta.unlocked.push(n);
  s.reward=points;meta.lives++;meta.points+=points;
  meta.book.unshift({n,name:s.name,age:s.age,level:s.level,origin:s.origin});
+ if(s.lantern?.blessing)meta.book[0].blessing=s.lantern.blessing;
+ if(s.river?.heir)meta.book[0].apprentice=s.river.heir;
+ if(s.snowPass)meta.book[0].snowPass=s.snowPass;
  meta.book.length=Math.min(meta.book.length,200);
  log(ends[n][0],ends[n][1]);
 }
@@ -177,7 +180,7 @@ const Clash=(()=>{
  }
  function match(b){
    const gear=quality(),score=envy(gear),roll=(s.age*31+s.won*17+s.land*7+b.max*13+b.power*11)%100;
-   const roaming=!b.boss&&!b.type&&[undefined,'road24','wild17','patrol'].includes(b.tag);
+   const roaming=!b.boss&&!b.type&&[undefined,'road24','wild17','patrol','heartQuest'].includes(b.tag);
    let level=intrinsic(b);
    if(roaming){
      const gap=score>=70&&roll<score-35?1:score<30&&roll<25?(roll<7?-2:-1):0;
@@ -223,6 +226,7 @@ const Clash=(()=>{
    return b.flow22
  }
  function valid(b){
+   if(b?.heartHits!==undefined&&!sane(b.heartHits,7))return false;
    if(b?.burn37!==undefined&&!sane(b.burn37,3))return false;
    const f=b?.flow22;
    return f==null||sane(f.level,7)&&sane(f.step,10000)&&sane(f.mine,10000)&&typeof f.first==='boolean'&&
@@ -279,7 +283,7 @@ const Clash=(()=>{
  }
  function threat(b,boosted=foeSkills(b).some(w=>w.enemy===0)){
    const f=state(b),boost=boosted?1.25:1;
-   const factor=f.shield*Dao.defense()*boost*Arts26.ward(b)*Spirit26.guard()*Chronicle.guard();
+   const factor=f.shield*Dao.defense()*boost*Arts26.ward(b)*Spirit26.guard()*Chronicle.guard()*HeartAlly.guard(b);
    const armor=Math.floor(Gear.bonus().defense+Stats.values()[2]/8)+BirthCatalog.armor()+3*(s.path===2)+9*has(45)*(s.hp*2<s.max)+6*art(7)+8*relic(2);
    return Math.max(0,damage(Math.floor(factor*raw(b))-armor,f.level-s.level)-(b.sonArt?.shield||0))
  }
@@ -304,7 +308,9 @@ const Clash=(()=>{
      if(used)lines.push('Khiên chặn '+used)
    }
    if(!dodge&&attack>0)seals.push(...Dao.reactive(1));
+   if(s.hp*4>=s.max&&(s.hp-taken)*4<s.max)b.firstLowHpTurn??=b.turn+1;
    s.hp-=taken;
+   if(taken)HeartAlly.wound(b,lines);
    f.lost=(f.lost||0)+taken;
    const direct=Math.min(base,taken);
    const source=f.shield===0?f.blocker:has(32)&&f.foe===0?talents[32][0]:art(10)&&f.foe===2?arts[10][0]:'';
@@ -386,7 +392,7 @@ function strike(i,seals=[],visual){
  if(s.level>=3&&f.hero%4===3){hit+=10*s.level;m.notes.push('Lôi Kiếm +'+10*s.level)}
  const art26=Arts26.modify(b,i,atk);
  const fire=m.assists.filter(a=>a.w.element===0);
- const mainPower=hit+art26.hit;
+ const mainPower=HeartAlly.power(b,hit+art26.hit,m.notes);
  const power=mainPower+fire.reduce((n,a)=>n+a.w.power,0);
  hit=Math.floor(power*Spirit26.power());
  if(!hit)m.ward=null;
@@ -432,6 +438,7 @@ function strike(i,seals=[],visual){
  if(b.tag==='exercise'){Life.exercised(true);return}
  if(b.tag==='promise30'){Life.rematchEnd(true);return}
  s.won++;s.battle=null;
+ if(b.tag==='heartQuest'){HeartChat.victory(b,Fate.name(s.fate.active));return}
  if(b.tag==='road24'){
    if(b.guard32){
      log('Thắng '+b.name,'Ngươi đánh bật lưỡi đao, trao túi tiền cho chủ cũ rồi lách khỏi đám đông khi người ấy còn đang cúi đầu cảm tạ. · '+apply({xp:24}));return

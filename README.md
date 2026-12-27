@@ -2,6 +2,8 @@
 
 Trò chơi tu tiên trên trình duyệt với bốn hành trình. Mở **Nhật ký cập nhật** trên trang chủ để xem phiên bản đang chơi.
 
+[Giới thiệu](gioi-thieu.html) · [Hướng dẫn chơi](huong-dan.html) · [Quyền riêng tư](quyen-rieng-tu.html) · [Điều khoản](dieu-khoan.html) · [Liên hệ](lien-he.html)
+
 ## Bắt đầu một kiếp
 
 1. Chọn **Chơi khách** hoặc nhập tên để mở hồ sơ cục bộ.
@@ -10,7 +12,15 @@ Trò chơi tu tiên trên trình duyệt với bốn hành trình. Mở **Nhật
 
 ## Những điều nên biết
 
+- Mở **Mưu sinh → Hội đèn trên sông** để thắp năm đèn và gửi lời chúc qua một kiếp. Trong **Tu tiên tự do**, ghé **Bến Sa Vân** để nhận việc, chia nước và truyền nghề.
+- Chọn **Túi đồ → Giữ lại · Bán theo lô** để giữ đồ quý. Ở kết quả giao đấu, chọn một mốc trong **Diễn biến** để xem lại lượt đó.
+- Khi đủ điều kiện đột phá, chọn **Đấu thiên kiếp** để tự chống đỡ trong tối đa 12 lượt hoặc **Gieo nhanh** để thử vận.
+- Trong **Tu tiên tự do → Tình duyên**, chọn **Trò chuyện** để xem thư. Đạo lữ có thể song tu và cùng ra trận. Sau khi tử trận, đạo lữ chỉ chờ được ba năm.
+- **Cửa hàng trả phí** trên màn hình đầu cho thử trang phục và nền giao đấu. Bản thử nghiệm dùng chung mảnh ký ức với Luân hồi các, không thu tiền thật.
 - Từ bậc 5, chọn **Phường thị → Bến Vô Nhật**. Chèo đò một năm để kiếm viên Thiên ngọc đầu tiên và mở chuyện về chiếc chuông dưới đáy thuyền.
+- Xem thanh danh tại **Tông môn → Tán tu** hoặc **Ủy thác** nếu đã nhập phái. Điểm dương thuộc Chính đạo, điểm âm thuộc Ma đạo, 0 là Trung lập.
+- Mở chuyện **Thanh danh · 1 năm** trong **Tu hành** hoặc **Mưu sinh** để so phần thưởng và điểm thay đổi trước khi xác nhận. Khi du ngoạn hoặc giải quyết ủy thác, đọc mức tăng giảm cạnh lựa chọn.
+- Trong **Túi đồ**, chọn một món rồi bấm **Xem chiêu** hoặc **Xem hoa văn**. Xem thử giữ nguyên trang bị. Trong trận, ấn nhỏ theo người ra chiêu hoặc linh thú. Khi đỡ hay né, ấn hiện trên đầu bên phòng thủ.
 - Gia nhập một môn phái địa phương rồi mở **Tông môn → Đại điện**. Trên bản đồ Sơn hà, chọn Dược Cốc, Mỏ Huyền Thiết hoặc Bến Vân Giang để bắt đầu.
 - Ngọc Tủy Đan hồi 30% và Huyết Phách Đan hồi 50% sinh lực tối đa. Muốn tự uống một trong hai loại, chọn loại đan trong cài đặt giao đấu.
 - Trong trận đấu, mở **Cài đặt → Tự dùng thần thông**. Chọn **Dùng sớm**, **Tùy cơ** hoặc **Tắt**. Chiêu chọn tay luôn được ưu tiên.
@@ -21,6 +31,6 @@ Trò chơi tu tiên trên trình duyệt với bốn hành trình. Mở **Nhật
 
 ## Giữ tiến trình
 
-Hồ sơ được lưu trong trình duyệt trên thiết bị đang dùng. Người dùng chung máy có thể mở hồ sơ nếu biết tên. Trước khi đổi máy hoặc xóa dữ liệu trình duyệt, chọn **Bản lưu → Xuất bản lưu**. Trên máy mới, mở hồ sơ rồi chọn **Bản lưu → Nhập bản lưu** và chọn tệp JSON.
+Hồ sơ lưu tại trình duyệt đang dùng. Hồ sơ chưa đặt mật khẩu mở được bằng tên. Có thể đặt hoặc đổi mật khẩu trong **Bản lưu**. Trước khi đổi máy, dùng **Sao lưu hồ sơ** để tải tệp .vkk chứa tiến trình và cả ba ô lưu. Giữ riêng mật khẩu bản sao. Trên máy mới, mở hồ sơ đích, chọn **Bản lưu → Khôi phục** và kiểm tra trước khi xác nhận thay dữ liệu. Với tệp JSON cũ, dùng **Nhập bản lưu**.
 
 Phông chữ Noto Serif được phân phối kèm [giấy phép](NotoSerif-OFL.txt).

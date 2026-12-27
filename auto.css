@@ -85,7 +85,7 @@
 .autoSet .autoOption{padding:6px 5px;font-size:0.8125rem}
 }
 @media(prefers-reduced-motion:reduce){.duelProgress i{animation:none}}
-.duelHead26,.artBar26,.artMenu26 button>span:first-child{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 10px}
+.duelHead26,.artBar26,.artMenu26 button>span:first-of-type{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 10px}
 .artBar26{margin-left:auto;color:#9adfcb;font-size:0.875rem}
 .d-duel .duelHead26 .artOpen26{min-height:38px;padding:6px 14px;background:#31241b;color:#ffe5a4;border:1px solid #ba894b;font:bold 1rem/1.3 var(--serif)}
 .d-duel .duelHead26 .armed26,.d-duel .duelHead26 .artOpen26:hover:enabled{background:#183c37;color:#b8ffe7;border-color:#8acfb6}
@@ -111,3 +111,13 @@ dialog .artMenu26 button:disabled{opacity:.62}
 .d-duel .duelNotes .reward18>summary{padding:5px 12px;cursor:pointer;line-height:1.35;font-weight:700;color:#ffe5aa}
 .d-duel .duelNotes .reward18>summary svg{width:16px;height:16px;vertical-align:middle}
 .d-duel .duelNotes details.reward18[open] .combat21{padding:8px 12px}
+
+#dlg .artMenu26 button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 11px;align-content:center}
+#dlg .artMenu26 .techniqueArt{grid-row:1/3;align-self:center;width:46px;height:46px}
+#dlg .artMenu26 button>span{min-width:0}
+#dlg .artMenu26 button[aria-pressed=true] .techniqueArt{box-shadow:0 0 10px var(--ink)}
+#dlg .mount26 .war26 .techniqueArt{width:36px;height:36px;margin-right:6px}
+@media(max-width:430px){
+ #dlg .artMenu26 button{column-gap:8px}
+ #dlg .artMenu26 .techniqueArt{width:36px;height:36px}
+}

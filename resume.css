@@ -1,0 +1,50 @@
+.resumeTask {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 5px 10px;
+ min-width: 0;
+ padding: 4px 8px 4px 12px;
+ border: 1px solid #98764c85;
+ border-radius: 6px;
+ background: #121216ef;
+ color: #fff0ce;
+ font: .9375rem/1.4 var(--serif);
+}
+.resumeTask > span {
+ min-width: 0;
+ overflow-wrap: anywhere;
+}
+.homepage .menu .resumeTask > button {
+ flex: none;
+ min-height: 44px;
+ padding: 5px 10px;
+ border-color: #58998b;
+ background: linear-gradient(115deg,#194340,#102c30);
+ color: #e2fff4;
+ font: 600 .9375rem/1.3 var(--serif);
+ box-shadow: none;
+}
+.homepage .menu .resumeTask > button:hover {
+ border-color: #a2ead3;
+ background: #205049;
+ color: #fff8dc;
+ filter: none;
+ transform: none;
+}
+.resumeTask > button:focus-visible {
+ outline: 2px solid #a2ead3;
+ outline-offset: -3px;
+}
+.resumeTask > button::after { content: none; }
+@media (min-width: 901px) {
+ .homepage .menu:has(>.resumeTask) { width: clamp(355px,31vw,400px); max-width: none; }
+}
+@media (max-width: 700px) {
+ .resumeTask {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 6px 8px;
+ }
+ .homepage .menu .resumeTask > button { justify-content: center; }
+}

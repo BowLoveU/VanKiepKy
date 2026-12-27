@@ -177,5 +177,5 @@ const Heirlooms=(()=>{
    }
    return [hit+c.extra,c.factor]
  }
- return {items,ability,proc,secondary:id=>at(id)[4]}
+ return {items,ability,proc,effect:id=>at(id)[6],secondary:id=>at(id)[4]}
 })();

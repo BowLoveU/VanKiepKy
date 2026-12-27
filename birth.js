@@ -128,6 +128,7 @@ const Birth=(()=>{
  // Compare two previews with identical race, path and gifts. Keep derived bonuses
  // (including the attack threshold) in Stats.base, the same source as the preview.
  let filters=[];
+ let pins={};
  const freshFilter=()=>({attr:-1,availability:null,group:-1});
  function contribution(k,i,d){
   const base={...d,origin:k==='origin'?i:d.origin,
@@ -142,8 +143,10 @@ const Birth=(()=>{
    (!f.availability||unlocked(k,i)===(f.availability==='open'))&&
    (f.attr<0||contribution(k,i,d)[f.attr]>0))
  }
+ const optionName=(k,i,d)=>k==='origin'?originName(d,i):pool[k][i][0];
  function filterRow(labels,items){
   const f=filters[step];
+   const k=Object.keys(kind)[step],pin=pins[k];
   const open=f.availability==='open',locked=f.availability==='locked';
   return `<div class="filter19">
    <div role="group" aria-label="Lọc theo chỉ số"><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8Z"/></svg>Lọc</strong>
@@ -154,11 +157,24 @@ const Birth=(()=>{
      ${pickButton('availability:locked',(locked?'✓ ':'')+'Đang khóa',locked)}
     </div>
     <small aria-live="polite">${items.length} kết quả</small>
+    ${pin!=null&&!items.includes(pin)?`<button class="bPick" data-do="birthPin:${pin}">Bỏ ghim · ${optionName(k,pin,draft)}</button>`:''}
     ${f.attr>=0||f.availability||f.group>=0?btn('clearFilter','Xóa lọc','close','plain'):''}</div>
+   ${pin==null?'':`<details class="pinnedTrait"><summary>Đã ghim · ${optionName(k,pin,draft)}</summary>${desc(k,pin,draft)}</details>`}
   </div>`
+ }
+ function comparison(k,i,d,pin){
+   const name=optionName(k,pin,d);
+   const baseline=k==='tal'?{...d,talents:d.talents.filter(t=>t!==pin&&t!==i)}:d;
+   const pinned=contribution(k,pin,baseline);
+   const delta=contribution(k,i,baseline).flatMap((value,j)=>{
+     const diff=value-pinned[j];
+     return diff?[stat[j]+' '+(diff>0?'+':'')+diff]:[]
+   });
+   return '<small class="birthBonus">So với '+name+' · '+(delta.join(' · ')||'Sáu chỉ số ngang nhau')+'</small>'
  }
  function tileText(k,i,d,bonus,j){
    if(k==='path')return '<small>'+desc(k,i,d)+'</small>';
+   if(pins[k]!=null&&pins[k]!==i)return '<small class="birthTrait">'+desc(k,i,d)+'</small>'+comparison(k,i,d,pins[k]);
    const stats=bonus.flatMap((x,l)=>x>0&&l!==j?[stat[l]+' +'+x]:[]);
    const gift=k==='origin'?origins[i][5]:'';
    if(gift&&gift!=='mind')stats.unshift(labels[gift]+(gift==='hp'?' tối đa':'')+' +'+(gift==='coin'?income(baseGift[gift]):baseGift[gift]));
@@ -172,7 +188,11 @@ const Birth=(()=>{
     const bonus=k==='path'?[]:contribution(k,i,d),j=filters[step]?.attr??-1;
     const match=k==='tal'&&BirthCatalog.pair(d.origin)[0]===i;
     const badge=j>=0?'<strong class="gain19">'+stat[j]+' +'+bonus[j]+'</strong>':match?'<strong class="gain19">Hợp xuất thân</strong>':'';
-    return `<button data-do="${k}:${i}" class="bTile ${wrong?'wrongOrigin':''} ${locked?'bLocked':''}" aria-pressed="${on}"><span><b>${k==='origin'?originName(d,i):pool[k][i][0]}</b>${badge}${locked?lock(prices[k][i]):wrong?icon('lock'):on?'<em>✓</em>':''}</span>${tileText(k,i,d,bonus,j)}</button>`
+    const name=optionName(k,i,d);
+    const tile=`<button data-do="${k}:${i}" class="bTile ${wrong?'wrongOrigin':''} ${locked?'bLocked':''}" aria-pressed="${on}"><span><b>${name}</b>${badge}${locked?lock(prices[k][i]):wrong?icon('lock'):on?'<em>✓</em>':''}</span>${tileText(k,i,d,bonus,j)}</button>`;
+    if(k==='path')return tile;
+    const pinned=pins[k]===i;
+    return `<div class="birthOption">${tile}<button class="birthPin" data-do="birthPin:${i}" aria-label="Ghim ${name} để so sánh" aria-pressed="${pinned}">${pinned?'Bỏ ghim':'Ghim'}</button></div>`
    }).join('')}</div>`
  }
  function birthRadar(vals){
@@ -218,7 +238,8 @@ const Birth=(()=>{
    </section></div>`
  }
  function setupPage(){
-  if(owner!==draft){owner=draft;filters=[freshFilter(),freshFilter()];choosingStory=false;Ritual.reset(draft);draft.race??=0;draft.gender??=genders[0]}
+  if(owner!==draft){owner=draft;pins={};filters=[freshFilter(),freshFilter()];choosingStory=false;Ritual.reset(draft);draft.race??=0;draft.gender??=genders[0]}
+  if(pins.tal!=null&&!catalog('tal',draft).includes(pins.tal))delete pins.tal;
   if(step===-2)return identity(draft);
   if(step===-1)return chapters();
   if(step===3)return professionPick();
@@ -329,6 +350,17 @@ const Birth=(()=>{
      return true
    }
    if(mode!=='setup')return false;
+   if(id==='birthPin'&&filters[step]){
+     const k=Object.keys(kind)[step];
+     if(catalog(k,draft).includes(i)){
+       pins[k]=pins[k]===i?null:i;
+       refreshDraft();
+       const control=document.querySelector(`[data-do="birthPin:${i}"]`);
+       if(control)control.scrollIntoView({block:'nearest'});
+       else document.querySelector('#group19')?.focus({preventScroll:true})
+     }
+     return true
+   }
    if(filters[step]&&['attr','availability','clearFilter','tab'].includes(id)){
      const f=filters[step];
      if(id==='attr'&&stat[i]){f.attr=f.attr===i?-1:i;f.group=-1}
@@ -358,6 +390,7 @@ const Birth=(()=>{
     choosingStory=id==='stories';render();window.scrollTo(0,0);return true
   }
   if(id==='campaign'){
+    if(i!==3)delete draft.season;
     choosingStory=i!==3;draft.campaign=i;step=-2;tab=Math.floor(draft.origin/8);
     render();window.scrollTo(0,0);return true
   }

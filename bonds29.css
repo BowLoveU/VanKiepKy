@@ -22,6 +22,22 @@ body .desk.d-heart:not(.report21) .paper button:disabled{opacity:.65}
 .hall29{margin-bottom:10px}
 .hall29 article,.threadBody article{border:1px solid #95714155;background:#0b0c0c82;border-radius:9px;padding:clamp(12px,1.6vw,22px);margin-block:10px}
 .hall29 article p,.threadBody article p,.fateEmpty p{margin:5px 0 12px;font:400 1rem/1.62 system-ui;color:#ddd1bc}
+.fateActions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.desk.d-heart .paper .fateNext h3{margin:0}
+.threadBody .fateNext p{margin:2px 0 9px}
+body .desk.d-heart:not(.report21) .paper .fateNext button.primary{
+ background:#f0cc92;color:#2c1b16;border-color:#f5d8a8;font-weight:700
+}
+body .desk.d-heart:not(.report21) .paper .fateNext button.primary:hover{background:#ffe1af}
+body .desk.d-heart:not(.report21) .paper button.fateSecondary{background:transparent;border-color:transparent;color:#e9c4a8}
+body .desk.d-heart:not(.report21) .paper button.fateSecondary:hover{background:#37292a;border-color:#9865589c;color:#ffe0b8}
+body .desk.d-heart:not(.report21) .paper .fateActions button.fateSecondary{padding-inline:8px}
+.threadBody .fateRisk{margin-top:10px;color:#e7c8b2}
+.threadBody .fateRisk.urgent{color:#ffb0a1;font-weight:650}
+.fateFarewell{margin-top:14px;border-top:1px solid #946b484f}
+.fateFarewell summary{display:list-item;min-height:40px;padding-block:8px;cursor:pointer;color:#d4baa3}
+.fateFarewell summary:focus-visible{outline:2px solid #ffd896;outline-offset:2px}
+.fateFarewell details p{margin:0 0 5px;color:#f3d3bd}
 .threadTabs,.fateStages{align-items:stretch;gap:6px;margin:8px 0 12px}
 .threadTabs button,.fateStages span{flex:1 1 0;min-width:0;text-align:center}
 body .desk .hall29 .threadTabs button{font:600 .95rem/1.4 system-ui;padding:8px 4px;white-space:normal;min-height:38px}
@@ -46,14 +62,16 @@ body .desk .paper .threadChoices button.threadChoice{display:flex;flex-direction
 .threadChoice small{min-width:0;overflow-wrap:anywhere}
 .threadChoice .risk{color:#ff9e91}
 .fateHome h3{margin-top:0}
+.fateHome ul{padding-inline-start:1.25em;margin:0 0 8px;color:#ddd1bc}
+.fateHome li+li{margin-top:4px}
 .fateHomePaths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
-body .desk.d-heart:not(.report21) .paper .fateHomePaths>button,.fateHomePaths>div{
+body .desk.d-heart:not(.report21) .paper .fateHomePaths>button{
  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;
  text-align:left;padding:11px 13px;border-radius:8px;min-height:44px;min-width:0;
  border:1px solid #98655888;background:#261d1f;color:#eadcc3
 }
-.fateHomePaths>:is(button,div) b{font:700 1rem/1.35 var(--serif);color:#ffdaa0}
-.fateHomePaths>:is(button,div) small{display:block;font:400 0.8125rem/1.45 system-ui;color:#dcc8b3;min-width:0;overflow-wrap:anywhere}
+.fateHomePaths>button b{font:700 1rem/1.35 var(--serif);color:#ffdaa0}
+.fateHomePaths>button small{display:block;font:400 0.8125rem/1.45 system-ui;color:#dcc8b3;min-width:0;overflow-wrap:anywhere}
 body .desk.d-heart:not(.report21) .paper .fateHomePaths>button[aria-pressed=true] small{color:#f7e2cb}
 .hallBadge{color:#ffdc94}
 .threadTools{margin:12px 0}
@@ -64,7 +82,7 @@ body .desk.d-heart:not(.report21) .paper .fateHomePaths>button[aria-pressed=true
 .fateEmpty button,.threadBody article>button{margin:4px}
 .fateHero{background:linear-gradient(98deg,#271c21 20%,#29171cbc),url(atlas.png) left 96%/202% 202%;padding:16px;gap:16px;border:1px solid #81594488;border-radius:9px}
 .fatePortrait{display:block;flex:none;width:58px;aspect-ratio:1;background:url(romance.png) 0 0/400% 400%;border-radius:12px;box-shadow:0 0 0 1px #cca476,0 5px 18px #11081473}
-.fateHero .fatePortrait{width:clamp(122px,15vw,186px)}
+.fateHero .fatePortrait{width:clamp(96px,10vw,124px)}
 .fateHero span,.fatePast{font-size:.94rem}
 .threadMeter{margin-left:auto;min-width:155px}
 .threadMeter progress{display:block;accent-color:#df907e;width:100%;height:9px;margin-top:6px}
@@ -78,7 +96,7 @@ body .desk.d-heart:not(.report21) .paper .fateHomePaths>button[aria-pressed=true
 }
 @media(max-width:600px){
  .fateHero{padding:11px;gap:8px}
- .fateHero .fatePortrait{width:clamp(78px,26vw,126px)}
+ .fateHero .fatePortrait{width:clamp(64px,20vw,86px)}
  .fateHero>div:first-of-type{flex:1;min-width:0}
  .threadMeter{min-width:100%}
  .threadTabs,.fateStages{gap:3px}

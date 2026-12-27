@@ -164,3 +164,32 @@
  .seal37-rays{display:none}
  .seal37{filter:none}
 }
+
+.a28-terrace,.a28-haze{display:none}
+html[data-fx="high"] .arena28{
+ background:radial-gradient(ellipse at 50% 22%,#edce9b,#478795 24%,#163951 54%,#081523 84%);
+}
+html[data-fx="high"] .arena28 .a28-moon{
+ background:radial-gradient(circle at 40% 32%,#ffffed,#ffe3a6 70%);
+ box-shadow:0 0 0 5px #fff1ce33,0 0 0 6px #ffebbc88,0 0 32px #fff1bb;
+}
+html[data-fx="high"] .a28-land{opacity:.8}
+html[data-fx="high"] .a28-terrace{display:block}
+html[data-fx="high"] .arena28>svg.a28-fight{overflow:visible}
+html[data-fx="high"] .a28-haze{
+ display:block;position:absolute;inset:0 -15%;
+ background:radial-gradient(ellipse 44% 5% at 26% 36%,#ffecc174,transparent),
+ radial-gradient(ellipse 38% 4% at 70% 27%,#fff6c966,transparent),
+ radial-gradient(ellipse 52% 10% at 63% 61%,#93e4d75c,transparent);
+}
+html[data-fx="high"] .a28-haze::before{
+ content:"";position:absolute;left:50%;top:50%;width:2px;height:2px;border-radius:50%;
+ color:#ffdf98;
+ box-shadow:-174px -49px,-134px -92px,-60px -37px,-51px -45px,136px -31px,
+ 50px -72px,147px -120px,73px -164px,-122px -187px,-23px -149px,204px -151px,
+ 92px 23px #afffec,-110px 52px #afffec,180px 37px #afffec,-23px 20px #afffec;
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-fx="high"] .a28-haze{animation:a28-clouds 11s ease-in-out infinite alternate}
+ @keyframes a28-clouds{to{transform:translate(8%,-5%);opacity:.65}}
+}

@@ -13,6 +13,22 @@ const Arena28=(()=>{
    <path fill="#101924" d="M0 232L86 241 158 238 126 251 289 263 402 232 480 234V280H0Z"/>
    <path fill="none" stroke="#d3c090" opacity=".32" d="M0 217L87 212 137 218 199 213M80 235L137 218M401 235L357 217 460 211M200 245L259 236 320 241"/>
   </svg>`;
+ const terrace=`<g class="a28-terrace">
+   <defs>
+    <linearGradient id="jadeStone28" x2="0" y2="1">
+     <stop stop-color="#54858b"/><stop offset=".43" stop-color="#244653"/><stop offset="1" stop-color="#102332"/>
+    </linearGradient>
+   </defs>
+   <path fill="#091822" d="M-200 208H680V239L490 282H-10L-200 239Z"/>
+   <path fill="url(#jadeStone28)" stroke="#94c7b9" d="M-200 208L80 192H400L680 208V226L490 269H-10L-200 226Z"/>
+   <g transform="translate(240 225) scale(1 .17)" stroke="#ecd69d" fill="none">
+    <circle r="196" stroke-width="3"/><circle r="188" stroke-width="5" stroke-dasharray="42 7"/>
+    <circle r="154" stroke-width="2"/><circle r="84" stroke-width="5"/>
+    ${Array.from({length:16},(_,i)=>`<path transform="rotate(${i*22.5})" d="M-14 -164H14M-14 -173H-3M3 -173H14M0 -150L14 -115 0 -85 -14 -115Z" stroke-width="4"/>`).join('')}
+    <path fill="#b5dfcd" d="M0 -75A75 75 0 0 0 0 75A37.5 37.5 0 0 0 0 0A37.5 37.5 0 0 1 0 -75"/>
+    <circle cy="-37" r="10" fill="#b5dfcd"/><circle cy="37" r="10" fill="#163340"/>
+   </g>
+  </g>`;
  function player(){
    const worn=s.pack.worn.slice();
    worn[5]=worn[7]=worn[8]=-1;
@@ -112,9 +128,12 @@ const Arena28=(()=>{
  }
  function draw(b){
    const pet=Clash.petChance(s.pack.worn[5])?Avatar24.draw(s.pack.worn,s.race||0,Gear.items,false,true):'';
-   return `<div class="arena28" aria-hidden="true">
-     <div class="a28-moon"></div>${landscape}
+   const scene=VanityShop.equipped(0);
+   return `<div class="arena28" data-scene="${scene}" aria-hidden="true">
+     ${VanityArt.background(scene)}
+     <div class="a28-haze"></div>
      <svg class="a28-fight" viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet">
+       ${terrace}
        ${fighter('player','<g transform="scale(-1 1)">'+player()+'</g>',s.pack.worn[0])}
        ${fighter('enemy',enemy(b.name),'claw')}
        ${boundActors(b)}
@@ -141,10 +160,11 @@ const Arena28=(()=>{
  function criticalHit(stage,value,ms){
    if(!/^\d+$/.test(value))return;
    const layer=stage.querySelector('.a28-fight');
-   const width=value.length*32,scale=Math.min(1,176/width);
+   const width=value.length*32;
    // Use the sky above the 480×280 scene when the arena has extra height.
    const sky=Math.max(0,240*stage.clientHeight/Math.max(1,stage.clientWidth)-140);
-   layer.insertAdjacentHTML('beforeend',`<g transform="translate(326 ${Math.max(43,82-sky)}) rotate(-9) scale(${scale})">
+   const roomy=sky>=126,scale=roomy?Math.min(1,160/width):Math.min(.74,86/width);
+   layer.insertAdjacentHTML('beforeend',`<g transform="translate(${roomy?326:385} ${roomy?-38:71}) rotate(-9) scale(${scale})">
     <g class="a28-critical" style="--crit-time:${Math.min(920,ms)}ms">
      <defs><linearGradient id="critGold28" x2="0" y2="1"><stop stop-color="#fffbc9"/><stop offset=".48" stop-color="#ffda58"/><stop offset="1" stop-color="#ff762b"/></linearGradient></defs>
      <text text-anchor="middle" textLength="${width}" lengthAdjust="spacingAndGlyphs" fill="url(#critGold28)" stroke="#511916" stroke-width="8" stroke-linejoin="round" paint-order="stroke">${value}</text>
@@ -202,7 +222,7 @@ const Arena28=(()=>{
    const stage=document.querySelector('.arena28');
    if(!stage||!['player','enemy','pet','bao','khi','enemyBao','enemyKhi'].includes(actor))return;
    const moving=stage.querySelector('.a28-'+actor);
-   stage.querySelectorAll('.a28-lineage,.a28-bookFx,.cast39,.fxStrike,.fxSeals').forEach(n=>n.remove());
+   stage.querySelectorAll('.a28-lineage,.a28-bookFx,.cast39,.fxStrike,.fxOverhead,.fxSeals').forEach(n=>n.remove());
 
    stage.classList.remove('a28-hit','a28-miss');
    stage.querySelectorAll('.a28-acts').forEach(el=>el.classList.remove('a28-acts'));
@@ -228,7 +248,11 @@ const Arena28=(()=>{
    void stage.offsetWidth;
    stage.dataset.actor=actor;
    stage.dataset.kind=aid?kind:'attack';
-   if(level==='high'&&(hit||aid||stage.dataset.defense==='guard'))FxQuality.strike(stage,actor,kind,hit,critical,null,visual.lineage);
+   FxQuality.overhead(stage,actor,kind,hit,visual.lineage);
+   if(level==='high'){
+     FxQuality.strike(stage,actor,kind,hit,critical,null,visual.lineage);
+     if(actor==='pet')moving.parentNode.append(moving)
+   }
    moving.classList.add('a28-acts');
    if(actor==='player'){
      if(hit&&visual.weapon!==undefined)Signature.cast(stage,moving,visual.weapon,345,153);
@@ -264,5 +288,5 @@ const Arena28=(()=>{
    const crit=layer.querySelector('.a28-critical');
    if(crit)layer.append(crit.parentNode)
  }
- return {draw,play,burst,runes,lineage};
+ return {draw,play,burst,runes,lineage,landscape,terrace};
 })();

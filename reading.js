@@ -55,7 +55,10 @@ const Reading=(()=>{
    return esc(text).replace(accents,(word,name)=>name?'<strong class="actor42">'+word+'</strong>':'<em class="clue42">'+word+'</em>')
  }
  function encounter(body){
-   return body.split(/\n\n/).map(part=>'<span class="verse212">'+passage(part)+'</span>').join(' ')
+   return body.split(/\n\n/).map(part=>{
+     const sentences=lines(part).map(sentence=>'<span class="sentence">'+passage(sentence)+'</span>');
+     return '<span class="verse212">'+sentences.join(' ')+'</span>'
+   }).join(' ')
  }
  function inline(text){
    // Journal entries can have rewards after a sentence, separated by a bullet.
@@ -96,7 +99,7 @@ const Reading=(()=>{
  document.head.append(feedback);
  function choicesFor(anchor){
    if(anchor.closest('[data-reading-log]'))return [];
-   const box=anchor.closest('.receipt21,.wandering,.day25,.paper,.narrative25,.deskBody,dialog')||anchor.parentElement;
+   const box=anchor.closest('.routeRumor,.receipt21,.wandering,.day25,.paper,.narrative25,.deskBody,dialog')||anchor.parentElement;
    if(!box)return [];
    return [...box.querySelectorAll('button,[data-reading-frame]')].filter(el=>
      !!(anchor.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)
@@ -188,7 +191,7 @@ const Reading=(()=>{
        if(count<=offset)break;
        frames.delete(el);
        el.removeAttribute('data-vkk36-wait');
-       if(animate&&!el.matches('.totals21,.verse212')){
+       if(animate&&!el.matches('.totals21,.verse212,.sentence')){
          motion(el,[{opacity:0,translate:'0 6px'},{opacity:getComputedStyle(el).opacity,translate:'0 0'}])
        }
      }
@@ -226,8 +229,33 @@ const Reading=(()=>{
    frame(performance.now())
  }
  function verses(node){
-   const paragraphs=[...node.querySelectorAll(':scope > .verse212')];
+   const paragraphs=[...node.querySelectorAll(':scope > .verse212:not(:has(.sentence)),:scope > .verse212 > .sentence')];
    return paragraphs.length?paragraphs:[node]
+ }
+ // Both links stay in the paper scroller. Neither invokes a game action.
+ function chapterLinks(node){
+   const paper=node.closest('.paper.folio23');
+   if(!paper)return;
+   const scroller=getComputedStyle(paper).overflowY==='visible'?paper.closest('.deskBody'):paper;
+   if(!scroller)return;
+   const box=node.parentElement;
+   const head=box.querySelector(':scope > .folioMeta23');
+   const prompt=box.querySelector(':scope > .prompt23');
+   const list=box.querySelector(':scope > .decisionList');
+   if(!head||!prompt||!list||head.querySelector('.readJump'))return;
+   const count=list.querySelectorAll('button.decision').length;
+   if(!count||list.getBoundingClientRect().top<scroller.getBoundingClientRect().top+scroller.clientHeight*.65)return;
+   function link(from,to,text){
+     const button=document.createElement('button');
+     button.type='button';button.className='readJump';button.textContent=text;
+     button.addEventListener('click',()=>{
+       to.tabIndex=-1;to.focus({preventScroll:true});
+       to.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'})
+     });
+     from.append(button)
+   }
+   link(head,prompt,'Xem '+count+' lựa chọn ↓');
+   link(prompt,head,'Đọc lại ↑')
  }
  function story(root){
    const node=root.querySelector('.storyCopy,.finale,.day25>.copy,.wandering>.copy,.d-oath .copy,.fateStory33,.narrative25>p');
@@ -243,6 +271,7 @@ const Reading=(()=>{
      cache.set(frameKey,{done:true})
    }
    if(!node)return;
+   chapterLinks(node);
    const sequence=[];
    for(const el of node.parentElement.children){
      if(el===node)sequence.push(...verses(node));

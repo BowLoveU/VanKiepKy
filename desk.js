@@ -64,6 +64,11 @@ const Desk=(()=>{
   if(seaMode()&&['roam','work','plot','deep','last','train'].includes(to))s.sea.route=({work:'life',plot:'plot',deep:'deep',last:'last'})[to]||'port';
   tab=to;pin();
  }
+ function openReminder(to,forced){
+  sync();
+  if(forced){tab=to;return}
+  swap(to);
+ }
  function hud(){
  const n=Stage27.need();
  const vital=(label,value,max,kind)=>{
@@ -73,9 +78,10 @@ const Desk=(()=>{
  const brief=Stats.values().map((value,i)=>'<span class="hudStat"><span>'+['Thân','Pháp','Căn','Ngộ','Vận','Thức'][i]+'</span><b>'+value+'</b>'+Glossary.help('stat'+i,Stats.names[i])+'</span>').join('');
  return `<header class="hud hud27"><div class="crest row">${seal}<span><b>Vạn Kiếp Ký</b><small>${Road.at()} · Kiếp ${meta.lives+Number(alive())}</small></span></div>
  <button data-do="tab-hero" class="who" title="${esc(s.name)}"><b>${esc(s.name)}</b></button>
+ <label class="hudStatsToggle"><input type="checkbox" aria-controls="hudAttributes">Chỉ số</label>
  <div class="hud27-stage"><span>${Glossary.mark('realm',esc(Stage27.title()))}</span><small>${Glossary.mark('age',s.age+' / '+Stats.life()+' tuổi')}</small></div>
  <div class="hud27-vitals">${vital('Sinh lực',s.hp,s.max,'health')}${vital('Tu vi',s.xp,n,'cultivation')}</div>
- <div class="spirit23" aria-label="Căn cốt">${brief}</div><div class="purse">${icon('coin')} ${s.coin}<small>${Glossary.mark('coin','Linh thạch')}</small></div>
+ <div class="spirit23" id="hudAttributes" aria-label="Căn cốt">${brief}</div><div class="purse">${icon('coin')} ${s.coin}<small>${Glossary.mark('coin','Linh thạch')}</small></div>
  <div class="tools">${ib('files','save','Bản lưu')+ib('help','help','Cách chơi')+(s.carry>=0?ib('echo','leaf','Tín vật'):'')+tools()}</div></header>`
  }
  function dock(){
@@ -111,12 +117,20 @@ const Desk=(()=>{
   const still=tab==='guild'&&wMode()&&s.w.guild.view==='charter';
   let badge=still?'Đang tìm hiểu · '+p.title.split(' • ')[0]:tag()+'　/　'+(tab==='roam'?'Du ngoạn':Road.at());
   if(tab==='map')badge=tag()+' · Vị trí hiện tại';
+  if(tab==='event'){
+    badge='Kiếp thứ '+(meta.lives+1);
+    caption=Road.at();below=tag()
+  }
   return `<aside class="artColumn"><div class="${scenePic(p)}"><div class="vLabel"><small>${esc(badge)}</small><h1>${esc(caption)}</h1><div>${esc(below)}</div></div></div>
    ${v?`<div class="speaker">${tab==='folk'&&s.w.folk.view>=0?profileFace(s.w.folk.view,true):''}<div><b>${esc(v[0])}</b><p>“${Reading.inline(v[1])}”</p></div></div>`:''}
-   ${tab==='duel'&&Auto.insight?Auto.insight():tab==='event'||tab==='duel'||tab==='end'?'<div class="speaker"><div><b>'+esc(Road.at())+' · '+s.age+' tuổi</b><p>'+esc(Stage27.title())+' · '+esc(paths[s.path][0])+' · '+s.pill+' linh đan</p></div></div>':''}
+   ${tab==='duel'&&Auto.insight?Auto.insight():tab==='event'?eventContext():tab==='duel'||tab==='end'?'<div class="speaker"><div><b>'+esc(Road.at())+' · '+s.age+' tuổi</b><p>'+esc(Stage27.title())+' · '+esc(paths[s.path][0])+' · '+s.pill+' linh đan</p></div></div>':''}
    ${tab==='hero'?Gear.slots():tab==='map'?Road.directory():tab==='guild'&&!wMode()?Orders.side():Life.voice(tab)}
    ${tab==='tales'||tab==='node'||tab==='plot'||tab==='deep'||tab==='last'?'<div class="speaker"><div><b>'+esc(tag())+'</b><p>'+esc(wMode()?Tales.summary():seaMode()?'Hải ấn '+seals()+'/4 · '+(s.age>52?'Sau đại triều':(52-s.age)+' năm trước đại triều'):'Mảnh chuông '+s.shard+'/3')+'</p></div></div>':''}
    <div class="artTools">${tab==='map'?btn('tab-roam','Du ngoạn','compass'):btn('tab-map','Địa đồ','map','',!!s.battle||!!s.victory18||!alive())}${wMode()?btn('destiny','Đích đến','crown'):seaMode()?btn('goals','Đích đến','crown'):btn('help','Cách chơi','help')}${btn('tab-journal','Nhật ký','book')}</div></aside>`
+ }
+ function eventContext(){
+   const detail=s.campaign?paths[s.path][0]+' · '+s.pill+' linh đan':'Miên '+s.mien+' · Kha '+s.kha+' · Mảnh chuông '+s.shard+'/3';
+   return '<div class="speaker"><div><b>'+esc(Birth.originName(s))+'</b><p>'+esc(detail)+'</p></div></div>'
  }
  const title=(t,v='')=>`<div class="sectionHead"><h2>${esc(t)}</h2>${v?'<small>'+esc(v)+'</small>':''}</div>`;
  function outcome(){return Receipt.html(s.outcome16)}
@@ -222,16 +236,16 @@ const Desk=(()=>{
    const attr='data-shop-name="'+esc(name)+'"'+(visible?'':' hidden');
    return buy?product(x,i,attr):`<div class="itemLine" ${attr}><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${Glossary.equipment(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,sell?'Bán · +'+x.price:sub==='house'?'Xây':sub==='relic'?'Rèn':'Thực hiện',sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`
   }).join('');
-  return title('Phường thị',Road.at())+Ferry.entry()+`<div class="tradeTabs">${tabs.map(k=>btn('mart-'+k,goodsTabs[k],'','mt-'+k+(sub===k?' active':''))).join('')}</div>
+  return title('Phường thị',Road.at())+Ferry.entry()+`<div class="tradeTabs" role="group" aria-label="Giao dịch">${tabs.map(k=>'<button data-do="mart-'+k+'" class="mt-'+k+(sub===k?' active':'')+'" aria-pressed="'+(sub===k)+'">'+goodsTabs[k]+'</button>').join('')}</div>
    <div class="marketFunds">${Ferry.wallet(buy&&Ferry.active(),'money',true)}
     <div class="marketStock">${['pill',...(s.campaign?['herb','ore']:[])].map(k=>'<span><b>'+s[k]+'</b> '+Glossary.resource(labels[k])+'</span>').join('')}</div></div>
-   <div role="status" class="cycle ${result?'dealDone':''}">${icon(buy?'store':'bag')} ${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới'+(result?'':' · Mỗi đợt kéo dài 1–3 năm'):sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Chế tác ngay · Trứng linh thú cần 1 năm để nở'}</div>
+   <div role="status" class="cycle ${result?'dealDone':''}">${icon(buy?'store':'bag')} ${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới':sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Chế tác ngay · Trứng linh thú cần 1 năm để nở'}</div>
    ${sub==='forge'?'<div class="shopWorkshop">'+btn('forge:0','Xưởng chế tác','store')+btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf')+'</div>':buy&&(Stock.filter()===7||s.pack.eggs.length)?btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf','openNest'):''}
    ${!options.length&&['forge','relic'].includes(sub)?Gear.emptyPlans():''}
-   ${filters}${options.length?searchField(total,matches):''}<div id="shopGoods" class="merchandise ${buy?'productGrid':''}">${rows}</div>`;
+   ${options.length?searchField(total,matches):''}${filters}<div id="shopGoods" class="merchandise ${buy?'productGrid':''}">${rows}</div>`;
  }
  function feed(){
-  return title('Nhật ký',s.log.length+' ghi chép')+`<div class="row wrap">${wMode()?btn('ledger','Sổ đời','book'):''}${btn('archive','Luân hồi các','crown')+btn('files','Bản lưu','save')}</div>`+logs();
+  return title('Nhật ký',s.log.length+' ghi chép')+`<div class="row wrap journalTools">${wMode()?btn('ledger','Sổ đời','book'):''}${btn('archive','Luân hồi các','crown')+btn('files','Bản lưu','save')}</div>`+logs();
  }
  function row(id,t,sub,shape='map',note='',disabled=false,cls=''){
   return btn(id,`<span class="tileIcon">${icon(shape)}</span><span><b>${esc(t)}</b><small>${esc(sub)}</small></span>${note?'<em>'+esc(note)+'</em>':''}`,'','routeAction '+cls,disabled)
@@ -246,7 +260,7 @@ const Desk=(()=>{
    <div class="digest25"><div class="issue25"><strong>Tin giang hồ</strong><small>Đổi tin sau ${Atlas.left()} năm</small></div>
    ${news}${cards||'<p>Đã giải quyết hết chuyện trong vùng.</p>'}</div></details>`;
   const tag=Free.active()?'Địa chí '+Free.count()+'/16':wMode()?s.age+' / '+s.w.limit+' tuổi':seaMode()?(s.age>52?'Sau đại triều':'Đại triều sau '+(52-s.age)+' năm'):'Làng Dâu';
-  const copy=Free.active()?Free.sites[here][3]:wMode()?provinces[s.land][1]:'';
+  const copy=Free.active()?Free.region(here)[0]:wMode()?provinces[s.land][1]:'';
   const tip=Free.active()?Free.tip():wMode()?(s.w.cargo?'Còn '+s.w.cargo.left+' năm để giao hàng ở '+wTitles[s.w.cargo.to]+'. Mở Mưu sinh khi tới nơi.':s.age<23?'Thử mở Tông môn ở thanh dưới để nghe từng phái giới thiệu trước khi bái sư.':weathers[s.w.weather][1]):'';
   return `<section class="day25">
     <div class="dayHead25"><div><div class="folioMeta23">${esc(Road.at())} · ${wMode()?esc(tag):s.age+' tuổi · '+esc(tag)}</div>
@@ -280,7 +294,25 @@ const Desk=(()=>{
    if(seaMode()&&!train)return null;
    let data=seaMode()?[['choose:2','Bế quan','+'+retreatGain()+' tu vi','leaf'],['seaRest','Dưỡng thương',care().label,'pill'],['tab-deep','Tháp Chìm','Tầng '+s.sea.abyss+'/6','mountain']]:train?[['act:0','Bế quan','+'+retreatGain()+' tu vi','leaf'],['act:3','Dưỡng thương',care().label,'pill']]:[['act:2','Hộ tống thương đoàn','+'+income(wage())+' linh thạch · +1 công lực','coin'],['tab-market','Ghé chợ','Mua bán vật phẩm hoặc rèn trang bị','store']];
    if(Free.active()&&!train)data.splice(1,0,['act:7','Thu hái',gains(Free.gather()),'leaf']);
-   return title(train?'Chọn cách tu luyện':titles[tab],Stage27.title())+`<div class="waypoints">${data.map(([id,n,d,k])=>row(id,n,d,k,id.startsWith('tab-')?'Mở':'1 năm',n==='Dưỡng thương'&&!!care().lock)).join('')}</div>`;
+   const trip=!train&&Seasons.job();
+   if(trip)data.splice(1,0,trip);
+   return title(train?'Chọn cách tu luyện':titles[tab],Stage27.title())+(trip?Seasons.panel():'')+`<div class="waypoints">${data.map(([id,n,d,k,lock])=>row(id,n,d,k,id.startsWith('tab-')?'Mở':'1 năm',lock||n==='Dưỡng thương'&&!!care().lock)).join('')}</div>`;
+ }
+ // Only village story choices have direct effects here. Roll previews belong to Wander.
+ function storyPreview(o){
+   if(tab!=='event'||s.campaign||s.event!==null||o.sub||o.lock)return '';
+   if(o.battle)return '<small class="costStory">Giao đấu</small>';
+   if(o.end!==undefined)return '<small class="costStory">Khép lại kiếp này</small>';
+   if(o.set?.sect)return '<small>Phải qua khảo hạch</small>';
+   const effects={...o.e};
+   if(effects.shard&&s.shard>=3){delete effects.shard;effects.xp=(effects.xp||0)+35}
+   const lines=[];
+   for(const [key,value] of Object.entries(effects)){
+     if(!labels[key]||!value)continue;
+     const label=key==='hp'&&value>0?'Hồi tối đa '+value+' sinh lực':gains({[key]:value});
+     lines.push('<span class="'+(value<0?'costStory':'gainStory')+'">'+esc(label)+'</span>')
+   }
+   return lines.length?'<small class="storyEffects">'+lines.join(' · ')+'</small>':''
  }
  function options(p){
   const member=tab==='guild'&&s.w.guild.rank,admission=tab==='guild'&&s.w.guild.view==='hall'&&!member;
@@ -293,7 +325,7 @@ const Desk=(()=>{
    const graphic=admission&&i<4?'<span class="schoolArt atlas l'+i+'"></span>':friends&&i<8?profileFace(i):'<span class="number">'+(isBack?'↩':i<9?i+1:'›')+'</span>';
    const join=tab==='guild'&&s.w.guild.view==='charter'&&i===0;
    const label=join?'Dự thi':admission&&i<4?'Xem phái':isBack?'':o.lock?'':'›';
-   return btn('choose:'+i,graphic+'<span><b>'+esc(o.t)+'</b>'+Wander.prompt(i)+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+(o.lock?'<small class="blocked">'+icon('lock')+' '+esc(o.lock)+'</small>':'')+'</span>'+(label?'<em>'+label+'</em>':''),'','decision '+(isBack?'return ':'')+(join?'oath':'')+(o.opportunity?' pendingChoice':''),!!o.lock)
+   return btn('choose:'+i,graphic+'<span><b>'+esc(o.t)+'</b>'+Wander.prompt(i)+storyPreview(o)+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+(o.lock?'<small class="blocked">'+icon('lock')+' '+esc(o.lock)+'</small>':'')+'</span>'+(label?'<em>'+label+'</em>':''),'','decision '+(isBack?'return ':'')+(join?'oath':'')+(o.opportunity?' pendingChoice':''),!!o.lock)
   }).join('')}</div>`
  }
  function main(p){
@@ -303,7 +335,7 @@ const Desk=(()=>{
   switch(tab){
    case 'hero':return Gear.panel();case 'oath':return Life.oath();case 'study':return Life.school();case 'wander':return Wander.panel();
    case 'journal':return feed();
-   case 'work':return Ferry.entry()+VanBao.entry()+(wMode()?options(p):routine()||options(p));
+   case 'work':return (wMode()?options(p):routine()||options(p))+WorkBoard.entry()+Deeds.panel('work')+Ferry.entry()+VanBao.entry();
    case 'market':return market();
    case 'map':return Road.chart();case 'manual':return SonMon.shortcut()+Dao.panel();case 'bag':return Stock.panel();
    case 'roam':return daybook()+(s.age>=35?btn('restLife','Quy ẩn · Chọn đoạn kết','book','plain'):'' );
@@ -389,8 +421,11 @@ function confirmPage(t,msg,yes,op,details){
  function goDesk(id,i){
   if(mode!=='play'||!s)return false;
   sync();
+  if(Vow.go(id,i))return true;
   if(SonMon.onAction(id,i,tab,confirmPage)||Haven.go(id,i,tab)||Fate.go(id,i,tab,confirmPage)||Cloister.go(id,i,tab,confirmPage)||Chronicle.go(id,i,tab)||VanBao.go(id,i,tab)||Ferry.go(id,i,tab))return true;
   if((tab==='map'||tab==='roam'&&['atlasPreview','atlasTake','atlasDark'].includes(id)&&i===Road.here())&&Atlas.go(id,i))return true;
+  if(WorkBoard.go(id,i))return true;
+  if(id==='deed'){Deeds.choose(tab,i,confirmPage);return true}
   if(Orders.go(id,i,confirmPage))return true;
   if(['localGuild','localRoam','localRecord','localNode'].includes(id)&&tab==='map'&&dlg.open&&modal==='province'){
    dlg.close();if(Road.compulsory())return true;
@@ -479,6 +514,12 @@ function confirmPage(t,msg,yes,op,details){
     }
     return true
   }
+  if(id==='routeMark'){Seasons.askMark(confirmPage);return true}
+  if(id==='routeAsk'){Seasons.question();return true}
+  if(id==='act'&&[9,10,11].includes(i)){
+    if(tab==='work'&&!dlg.open)Seasons.ask(confirmPage,()=>after(id,i),i===9?undefined:i-10);
+    return true
+  }
   if(id==='act'&&Free.active()&&(i===8||i===7&&tab!=='work'))return true;
   if(['choose','hit','act','level','heal','seaRest'].includes(id)){
    if(id==='choose'&&tab==='guild'&&wMode()&&i===0&&['charter','leave'].includes(s.w.guild.view)){
@@ -501,12 +542,14 @@ function confirmPage(t,msg,yes,op,details){
 
   const b=e.target.closest?.('button[data-do]');if(!b||b.disabled||['confirmOutcome','revealRoll','finishOutcome','confirmFight'].includes(b.dataset.do)||mode!=='play'||!e.detail||/^(speed:|pauseFight|stepFight|remedy:|pillLimit:)/.test(b.dataset.do))return;
   // The guide only marks navigation and preview controls, sometimes less than 60px apart.
+  // Reading consumes reveal taps first. Turning a page never settles a reward.
+  if(b.closest('.lifeReview')&&['reviewNext','reviewBack','reviewEnd'].includes(b.dataset.do))return;
   if(b.classList.contains('firstTarget')||b.dataset.do==='close')return;
   const now=performance.now(),xy=[e.clientX,e.clientY];
-  const dup=lastTap&&now-lastTap.t<475&&Math.hypot(lastTap.x-xy[0],lastTap.y-xy[1])<60;
-  if(/^(peerView:|fxQuality:|fxReplay|openEgg:|hvPage:|hvBack|spirit26|view26|art26:|gearShow:)/.test(b.dataset.do))return;
+  const dup=lastTap?.owner===s&&now-lastTap.t<475&&Math.hypot(lastTap.x-xy[0],lastTap.y-xy[1])<60;
+  if(/^(oFilter:|peerView:|fxQuality:|fxReplay|openEgg:|hvPage:|hvBack|spirit26|view26|art26:|gearShow:)/.test(b.dataset.do))return;
   if(dup||e.detail>1){e.stopImmediatePropagation();e.preventDefault();return}
-  lastTap={t:now,x:xy[0],y:xy[1]};
+  lastTap={owner:s,t:now,x:xy[0],y:xy[1]};
  }
  function keydown(e){
   if(mode!=='play'||dlg.open||e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;
@@ -539,7 +582,7 @@ function confirmPage(t,msg,yes,op,details){
    }else if(result)notify(result.t);
    save();render()
  }
- return {searchShop,folded,matchesShop,currentTab:()=>tab,is:k=>tab===k,html,remember,refresh,finishTreatment,go:goDesk,key:keydown,guard}
+ return {searchShop,folded,matchesShop,currentTab:()=>tab,is:k=>tab===k,html,remember,refresh,finishTreatment,openReminder,go:goDesk,key:keydown,guard}
 })();
 document.addEventListener('click',Desk.guard,true);
 document.addEventListener('click',e=>{

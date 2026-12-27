@@ -42,7 +42,8 @@ const GuildRewards=(()=>{
    const missing=amount(Math.max(0,item.cost-points),Math.max(0,item.coin-s.coin),unit);
    return item.lock||(missing?'Thiếu '+missing:'')
  }
- const searchKey=item=>Desk.folded(item.name+' '+groups[item.type]+' '+item.detail);
+ // Search only fields the player can read in this state.
+ const searchKey=(item,blocked)=>Desk.folded([item.name,groups[item.type],blocked?'':item.detail].join(' '));
  function matches(f,type,search,blocked){
    return (!f.type||type===f.type)&&(!f.ready||!blocked)&&Desk.matchesShop(search,Desk.folded(f.query))
  }
@@ -54,35 +55,46 @@ const GuildRewards=(()=>{
    const options=groups.map((name,i)=>i&&i!==f.type&&!list.some(item=>item.type===i)?'':
      '<option value="'+i+'"'+(i===f.type?' selected':'')+'>'+name+'</option>').join('');
    return `<div class="rewardTools" role="search" aria-label="Lọc vật phẩm đổi thưởng">
-     <select id="rewardType" aria-label="Loại vật phẩm" aria-controls="rewardList">${options}</select>
      <input type="search" id="rewardQuery" maxlength="80" autocomplete="off" spellcheck="false" aria-label="Tìm vật phẩm đổi thưởng" aria-controls="rewardList" placeholder="Tìm vật phẩm…" value="${esc(f.query)}">
-     <label><input type="checkbox" id="rewardReady" ${f.ready?'checked':''}>Đổi được</label>
+     <select id="rewardType" aria-label="Loại vật phẩm" aria-controls="rewardList">${options}</select>
+     <label><input type="checkbox" id="rewardReady" aria-controls="rewardList" ${f.ready?'checked':''}>Đổi được</label>
      <span role="status">${count} món</span>
      <button type="button" id="rewardClear">Xóa lọc</button></div>`
+ }
+ function resultGroup(id,title,{rows,count}){
+   return `<section class="rewardGroup" aria-labelledby="${id}"${count?'':' hidden'}>
+     <h4 id="${id}">${title} <span class="rewardCount">${count}</span></h4>
+     <div class="threadChoices">${rows.join('')}</div>
+   </section>`
  }
  function panel(g,points,unit,register){
    const x=g.hall29,f=view(x),list=catalog(g);
    const info=wMode()?'<p>Uy tín nội môn '+g.standing[g.member]+' · '+g.served+' việc đã xong</p>':Orders.progress();
    const title=wMode()?Guild.page().title:Orders.ownerName()+' · '+Orders.ranks[g.rank];
    const spec=specialties(g).map(k=>Gear.groups[k].toLowerCase()).join(' và ');
-   let count=0;
-   const rows=list.map(item=>{
-     const lock=reason(item,points,unit),search=searchKey(item),visible=matches(f,item.type,search,lock);
-     if(visible)count++;
+   const available={rows:[],count:0},unavailable={rows:[],count:0};
+   for(const item of list){
+     const lock=reason(item,points,unit),search=searchKey(item,lock),visible=matches(f,item.type,search,lock);
+     const group=lock?unavailable:available;
+     if(visible)group.count++;
      if(visible&&!lock)register(item);
      const detail=lock||item.detail,price=amount(item.cost,item.coin,unit);
-     return '<div data-kind="'+item.type+'" data-search="'+esc(search)+'"'+(visible?'':' hidden')+'>'+
+     group.rows.push('<div data-kind="'+item.type+'" data-search="'+esc(search)+'"'+(visible?'':' hidden')+'>'+
        btn('hallDo:'+item.key,'<b>'+esc(item.name)+'</b>'+(detail?'<small'+(lock?' class="rewardLock"':'')+'>'+esc(detail)+'</small>':'')+
-         '<span class="rewardPrice">'+price+'</span>','','threadChoice',!!lock)+'</div>'
-   }).join('');
+         '<span class="rewardPrice"><span>'+price+'</span>'+(lock?'':' <span class="rewardAction">Đổi</span>')+'</span>','','threadChoice',!!lock)+'</div>')
+   }
+   const count=available.count+unavailable.count;
    return `<div class="rewardHead"><h3>Đổi thưởng</h3><details><summary>${esc(title)}</summary>${info}
       <div class="orderLine"><b>Kho phái ${x.stock} · Lòng người ${x.spirit}/100</b><span>${x.jobs} ủy thác · ${x.cups} lần đoạt khôi</span></div>
       <p>Phái chuyên về ${spec} và chỉ truyền một bí kíp. Rời phái vẫn giữ bản vẽ và công pháp đã học.</p>
+      <small class="rewardHint">Đổi không tốn năm. ${wMode()?'Dành công trạng để thăng chức.':'Tiêu cống hiến vẫn giữ nguyên công trạng.'}</small>
     </details></div>
-    <small class="rewardHint">Đổi không tốn năm. ${wMode()?'Dành công trạng để thăng chức.':'Tiêu cống hiến vẫn giữ nguyên công trạng.'}</small>
     ${wallet(g)}${controls(f,count,list)}
-    <p id="rewardEmpty" ${count?'hidden':''}>Không có món phù hợp. Hãy thử xóa lọc.</p>
-    <div class="threadChoices" id="rewardList">${rows}</div>`
+    <p id="rewardEmpty"${count?' hidden':''}>Không có món phù hợp. Hãy thử xóa lọc.</p>
+    <div id="rewardList">
+      ${resultGroup('rewardAvailable','Đổi được',available)}
+      ${resultGroup('rewardUnavailable','Chưa đổi được',unavailable)}
+    </div>`
  }
  function filter(root){
    const g=wMode()?s.w.guild:s.order20,x=g?.hall29;
@@ -92,9 +104,15 @@ const GuildRewards=(()=>{
    f.type=Number(root.querySelector('#rewardType').value);
    f.ready=root.querySelector('#rewardReady').checked;
    let count=0;
-   for(const row of app.querySelectorAll('#rewardList [data-kind]')){
-     row.hidden=!matches(f,Number(row.dataset.kind),row.dataset.search,row.firstElementChild.disabled);
-     if(!row.hidden)count++
+   for(const group of app.querySelectorAll('#rewardList .rewardGroup')){
+     let shown=0;
+     for(const row of group.querySelectorAll('[data-kind]')){
+       row.hidden=!matches(f,Number(row.dataset.kind),row.dataset.search,row.firstElementChild.disabled);
+       if(!row.hidden)shown++
+     }
+     group.hidden=!shown;
+     group.querySelector('.rewardCount').textContent=shown;
+     count+=shown
    }
    app.querySelector('#rewardEmpty').hidden=!!count;
    root.querySelector('[role=status]').textContent=count+' món'
@@ -114,15 +132,18 @@ const GuildRewards=(()=>{
      if(s!==owner||member()!==g||!g.rank||g.hall29!==x||x.page!==5||!Desk.is('guild')||!alive()||
        s.battle||s.victory18||s.outcome16||Road.compulsory()||wMode()&&g.view!=='hall')return;
      const item=catalog(g).find(v=>v.key===key);
-     if(item&&!reason(item,points(),unit())&&matches(view(x),item.type,searchKey(item),false))return item
+     if(item&&!reason(item,points(),unit())&&matches(view(x),item.type,searchKey(item,false),false))return item
    }
    const price=amount(cost,coin,unit());
    const left=[cost?(points()-cost)+' '+unit():'',coin?(s.coin-coin)+' linh thạch':''].filter(Boolean).join(' và ');
-   ask('Đổi '+name+'?','Dùng '+price+'. Sau khi đổi còn '+left+'.','Xác nhận đổi',()=>{
+   ask('Đổi '+name+'?','Dùng '+price+'. Sau khi đổi còn '+left+'. Đổi không tốn năm.','Xác nhận đổi',()=>{
      const live=current();
      if(!live||live.name!==name||live.cost!==cost||live.coin!==coin)return;
+     const scrollers=['.deskBody','.paper'];
+     const offsets=scrollers.map(selector=>app.querySelector(selector).scrollTop);
      if(cost)credit(-cost);s.coin-=coin;
-     quick('Đổi thưởng · '+name,live.receive()+' · Đã dùng '+price+'.')
+     quick('Đổi thưởng · '+name,live.receive()+' · Đã dùng '+price+'.');
+     scrollers.forEach((selector,i)=>{const target=app.querySelector(selector);if(target)target.scrollTop=offsets[i]})
    })
  }
  return {panel,wallet,request}

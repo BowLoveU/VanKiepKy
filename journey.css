@@ -1,3 +1,11 @@
+.lotBill,.lotList article{display:flex;gap:8px;align-items:center;padding:10px 2px;justify-content:space-between;border-bottom:1px solid #bea36666}
+.lotBill{position:sticky;top:0;background:#15212a;color:#f8e3ba;padding:10px;z-index:2}
+.lotBill small{color:inherit;line-height:1.6}
+.lotList div{flex:1;overflow-wrap:anywhere}
+.lotList small{display:block}
+.lotList button,.lotBill button{min-height:40px;padding:8px;flex-shrink:0}
+.lotList button[aria-pressed=true]{background:#155749;color:#fff2cc;border-color:#79d8bb}
+@media(max-width:540px){.lotList article{display:grid;grid-template-columns:1fr 1fr}.lotList div{grid-column:1/-1}.lotBill{font-size:.88rem}}
 /* Hành trình */
 @media(min-width:761px){
  .desk .deskBody{grid-template-columns:31% minmax(0,1fr);width:min(96%,1540px);gap:clamp(12px,1.3vw,22px);margin:clamp(9px,1.8vh,24px) auto}

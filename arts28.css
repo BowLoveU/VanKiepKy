@@ -17,11 +17,11 @@
   display:grid; grid-template-columns:minmax(210px,34%) minmax(0,1fr);
   gap:10px; color:#e8dbc2;
 }
-.element28-0 {--glow28:#f1dca7}
-.element28-1 {--glow28:#9ce1bd}
-.element28-2 {--glow28:#8ad7f4}
-.element28-3 {--glow28:#ff9376}
-.element28-4 {--glow28:#e9b970}
+.element28-0 {--glow28:#ffde99;--silk28:#42465f;--ink28:#151827}
+.element28-1 {--glow28:#9cebc1;--silk28:#116450;--ink28:#032721}
+.element28-2 {--glow28:#95e6ff;--silk28:#235782;--ink28:#081c3a}
+.element28-3 {--glow28:#ffac86;--silk28:#8d2f26;--ink28:#390f1e}
+.element28-4 {--glow28:#ffd494;--silk28:#845224;--ink28:#351f0f}
 .folio28>div {border:1px solid #645639; border-radius:9px; min-width:0}
 .seal28 {
   position:relative; isolation:isolate; overflow:hidden; grid-row:span 2;

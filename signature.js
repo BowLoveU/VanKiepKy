@@ -4,7 +4,7 @@ const Signature=(()=>{
  const ice='#82e6ff',jade='#7effbf',gold='#ffd175',fire='#ff7646',violet='#c6a3ff',rose='#ff92ba',pearl='#ffedcb';
  // Ink outline, luminous inlay, and rotational symmetry for each design.
  const designs={
-  0:[jade,'rise','M-32 38L-7-39M-16 42L8-45M-25 12L-6 18M-17-15L2-10','M-3 13Q13-19 49-16Q26-6-3 13M-11-10Q-43-9-46-38Z'],
+  0:[jade,'rise'],
   1:[jade,'fan','M0 36L-50-14Q0-64 50-14L0 36M-34-26L0 36L34-26M0-36V36','M-48-13Q0-47 48-13Q0-66-48-13M-14-20Q-22 0 0 12Q22 0 14-20Q0-11-14-20'],
   2:[ice,'dash','M-57 23Q-28-12 16-26T57-43M-49 42Q-31 19 7 15T44 0','M-52 16L53-21L22-2L-52 16'],
   3:[pearl,'ring','M-50-23Q-18 7 55-23M-50 0Q-18 30 55 0M-50 21Q-18 51 55 21M-10 7V-39L14-28','M-10 4a11 7 0 1 0 0 1M32-12l4-10 4 10-4 9Z'],
@@ -97,20 +97,58 @@ const Signature=(()=>{
    84:'M-14-10V-36H14V-10ZM-8-28H7L-8-16H8'
  };
  const hues=[jade,gold,ice,pearl,rose,violet];
+ // A static inventory illustration. The cast itself is a bamboo shoot, not the blade.
+ function bambooBlade(){
+   return `<svg class="bambooBlade" aria-hidden="true" viewBox="0 0 100 100" stroke-linejoin="round">
+    <path fill="#397c65" d="M9 71Q7 42 40 18Q16 41 9 71M20 53Q27 27 65 12Q32 32 20 53M46 84Q71 69 78 47Q78 71 46 84"/>
+    <g transform="translate(50 50) rotate(44)" stroke="#112630" stroke-width="2">
+     <path fill="#e5fff2" d="M-7-26L-6 40 0 61 6 40 7-26Z"/>
+     <path fill="#68d3b5" stroke="none" d="M0-25L0 55 5 39 6-25Z"/>
+     <path stroke="#247c75" d="M0-22V36"/>
+     <path stroke="#ffdf85" fill="#174b42" d="M-4-52H4V-24H-4Z"/>
+     <path stroke="#d1ffe1" d="M-3-48L3-44-3-40 3-36-3-32"/>
+     <path fill="#e9a847" stroke="#fff2ab" d="M0-60L6-54 3-49H-3L-6-54ZM-21-33Q-13-27 0-30Q13-27 21-33Q19-23 7-21L0-13-7-21Q-19-23-21-33Z"/>
+     <path fill="#116b5e" stroke="#fffabd" d="M0-34L7-26 0-18-7-26Z"/>
+     <path stroke="#ebca7a" fill="none" d="M4-54Q17-50 23-28"/>
+     <path stroke="#a7f997" fill="#39b585" d="M23-31Q19-17 39-7L33-18 42-13Q37-26 23-31ZM-10-23Q-25-20-23-6Q-19-14-10-23Z"/>
+    </g>
+    <path fill="#fff9bf" d="M26 15L28 23 36 25 28 27 26 35 24 27 16 25 24 23ZM63 63L65 69 71 71 65 73 63 79 61 73 55 71 61 69Z"/>
+   </svg>`
+ }
+ function bamboo(){
+   return `<g class="bamboo39">
+    <path fill="#2a9273" stroke="#afffd6" stroke-width="2" d="M-24 45L-18 13-13 1-8-22 7-51 4-20-1 3-6 14-12 46Z"/>
+    <path stroke="#caffce" stroke-width="3" d="M-18 41L-13 14M-10 6L-3-17M0-25L6-45"/>
+    <path stroke="#ffde8b" stroke-width="4" d="M-20 9L-4 13M-10-22L6-19"/>
+    <g class="leaves39" stroke="#beffd4" stroke-width="1.7" fill="#56df9e">
+     <path d="M-6 9Q21-24 54-12Q32-10-6 9M4 6Q34 0 43 25Q27 11 4 6"/>
+     <path d="M-4-14Q-35-14-42-42Q-30-30-4-14M-9-12Q-29-18-48 3Q-28-5-9-12"/>
+     <path fill="#cbffc0" d="M7-21Q14-43 36-45Q16-30 7-21"/>
+    </g>
+    <path fill="#ffdc88" d="M-55 20Q-36 41 27 31L6 38Q35 39 55 20Q42 51-22 44L-4 41Q-47 40-55 20"/>
+   </g>`
+ }
+ function badge(id){
+   return TechniqueArt.tile(ink(id)[0],motif(id))
+ }
+ function border(){
+   return `<g class="rim39" fill="none">
+    <circle r="64" stroke="currentColor" opacity=".45" stroke-width="1.5"/>
+    <circle r="69" stroke="#e6bf77" stroke-width="2.2" stroke-dasharray="68 14 9 17.39" transform="rotate(-28)"/>
+    <path fill="#ffe299" d="M0-76L5-68 0-61-5-68ZM0 76L5 68 0 61-5 68ZM-74 0L-68-4-62 0-68 4ZM74 0L68-4 62 0 68 4Z"/>
+   </g><g class="gust39" fill="currentColor">
+    <path d="M-52 24Q-69-20-18-54Q-61-16-52 24M52-24Q69 20 18 54Q61 16 52-24"/>
+   </g>`
+ }
  function ink(id){
    if(designs[id])return designs[id];
    if(Companions.isNew(id))return Companions.ink(id);
-   if(id>=88){
-     const [,,grade,,main,,element]=Gear.items[id];
-     const tint=[fire,ice,jade][element]||hues[main];
-     const petal=ornaments[6+(id-88)%20]||ornaments[6];
-     return [tint,['fan','turn','rise','ring','dash'][Math.floor((id-88)/20)],petal,'',3+grade]
-   }
+   if(id>=88)return TechniqueArt.effect(Heirlooms.effect(id));
    return [hues[id%6],'turn',ornaments[id],'',3+id%4]
  }
  function motif(id,heal=false){
-   const [color,motion,path,fill,n=1]=ink(id);
-   const inked='<path d="'+path+'" stroke="'+color+'" stroke-width="3.6" fill="none"/>'+(fill?'<path d="'+fill+'" fill="'+color+'" fill-opacity=".85" stroke="#fff5d8" stroke-width="1.5"/>':'');
+   const design=ink(id),[color,motion,path,fill,n=1]=design;
+   const inked=id===0?bamboo():id>=88&&!Companions.isNew(id)?TechniqueArt.paint(design):'<path d="'+path+'" stroke="'+color+'" stroke-width="4.5" fill="none"/>'+(fill?'<path d="'+fill+'" fill="'+color+'" stroke="#fff5d8" stroke-width="2"/>':'');
    const circle=n>1?'<circle r="12" fill="#171a31" stroke="'+color+'" stroke-width="2"/><circle r="6" fill="'+color+'"/>':'';
    return `<g class="insignia39 ${motion}39" fill="none" stroke-linejoin="round" stroke-linecap="round">
      ${Array.from({length:n},(_,k)=>'<g transform="rotate('+k*360/n+')">'+inked+'</g>').join('')}${circle}
@@ -124,10 +162,7 @@ const Signature=(()=>{
    const face=id>=83?Gear.gem(0,id):isBound?Avatar24.emblem(id):'';
    return `<button type="button" data-do="gearShow:${id}" class="show39" aria-label="${title} · ${it[0]}" style="--tint39:${color}">
       <span class="art39" aria-hidden="true"><svg class="glyph39" viewBox="-76 -76 152 152">
-       ${FxQuality.tier()==='high'?FxQuality.halo():''}
-       <circle r="68" stroke="currentColor" fill="none" stroke-dasharray="1 6" stroke-width="2"/>
-       <circle r="62" stroke="currentColor" fill="none" stroke-width=".8"/>
-       ${motif(id)}
+       ${border()}${motif(id)}
       </svg>${face?'<span class="figure39">'+face+'</span>':''}</span>
       <span>${title} ↻</span></button>`
  }
@@ -152,19 +187,20 @@ const Signature=(()=>{
    const effect=document.createElementNS('http://www.w3.org/2000/svg','g');
    effect.setAttribute('class','cast39');
    effect.dataset.art=id;
-   effect.setAttribute('transform','translate('+x+' '+y+')');
+   const pet=moving.classList.contains('a28-pet');
+   effect.setAttribute('transform','translate('+(pet&&!heal?389:x)+' '+y+')'+(pet?' scale(.65)':''));
    effect.style.color=color;
    const mark=companionMark(branch,heal);
    effect.innerHTML=`<g class="flash39">
     <circle class="wave39" r="54" stroke="currentColor" stroke-width="1.6" fill="none" stroke-dasharray="56 9 14 6"/>
     ${Array.from({length:9},(_,i)=>'<g transform="rotate('+(40*i+9)+')"><path class="ray39" d="M-2-52L0-'+(i%2?63:76)+' 2-52Z" fill="currentColor"/></g>').join('')}
     ${mark?'<g transform="scale(.7)">'+motif(id,heal)+'</g>'+mark:motif(id,heal)}</g>`;
-   moving.append(effect);
+   if(pet)moving.prepend(effect);else moving.append(effect);
    if(target)moving.style.setProperty('--tint39',color);
    effect.addEventListener('animationend',e=>{if(e.target.classList.contains('flash39'))effect.remove()})
  }
  function icon(id){
    return designs[id]||id>=88&&Gear.items[id]?'<g transform="scale(.68)">'+motif(id)+'</g>':''
  }
- return {cast,card,replay,icon}
+ return {cast,card,replay,icon,bambooBlade,badge}
 })();

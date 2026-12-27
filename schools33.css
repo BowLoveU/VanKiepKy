@@ -10,8 +10,6 @@
 .admission33 section b{display:flex;align-items:center;gap:7px;color:#683411}
 .admission33 svg{width:19px;height:19px}
 .admission33 .gate33{color:#812811;font-weight:bold}
-.ways33{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.ways33 button{flex:1 1 215px;font-size:.88rem;line-height:1.4}
 .desk.d-guild .paper .schoolText .rule33{color:#f4c67c;font-size:.84rem}
 .facts25 .eventFact33{position:relative;padding-right:30px}
 .destination25 .facts25 .eventFact33 button{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;width:100%;height:100%;border:none;background:transparent;color:#fbce7e;box-shadow:none;padding:0}
@@ -201,3 +199,14 @@ body.play #dlg .event33 button:is(:hover,:focus-visible){border-color:#ffda92}
 @keyframes smFxDome{22%{transform:scale(.67,.42)}52%{transform:scale(1)}100%{transform:scale(1.1,1.04)}}
 
 .schoolText .gain37,.schoolText .loss37{display:inline-block;white-space:nowrap;font:inherit}.schoolText .gain37{color:#a2dec5}.schoolText .loss37{color:#ffb39e}
+
+.desk .paper .deeds{border-block:1px solid #a489534d;margin:10px 0;color:#ebddbf;font:400 .91rem/1.5 system-ui}
+.desk .paper .deeds summary{padding:11px 0;cursor:pointer;color:#ffdb92;font:700 1.05rem/1.35 var(--serif)}
+.desk .paper .deeds small{display:block;color:#a2dec9;font:500 .82rem/1.45 system-ui}
+.desk .paper .deeds summary small{display:inline-block;margin-inline-start:8px}
+.desk .paper .deeds p{margin:0 0 10px;color:inherit;font:inherit}
+.deeds>div{margin-top:6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,198px),1fr));gap:8px;margin-bottom:10px}
+body .desk .paper details.deeds button{display:grid;justify-content:start;gap:4px;text-align:left;padding:10px 12px;color:#ffe4ad;white-space:normal;border:1px solid #4c8979;background:#102e2c;border-radius:6px}
+body .desk .paper details.deeds button+button{border-color:#a36a50;background:#35211e}
+body .desk .paper details.deeds button+button small{color:#ffb798}
+body .desk .paper details.deeds button:hover{border-color:#ffd686}

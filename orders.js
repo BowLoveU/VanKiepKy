@@ -1,7 +1,15 @@
 'use strict';
+function reputationDelta(delta){
+ const current=s.reputation??0;
+ return Math.max(-100,Math.min(100,current+delta))-current
+}
+function reputationText(delta){
+ const n=reputationDelta(delta);
+ return ' · Thanh danh '+(n>0?'+':'')+n+(n===0?' (đã chạm giới hạn)':'')
+}
 function changeReputation(delta){
  const before=s.reputation??0;
- s.reputation=Math.max(-100,Math.min(100,before+delta));
+ s.reputation=before+reputationDelta(delta);
  return s.reputation-before
 }
 const Admission=(()=>{
@@ -29,7 +37,7 @@ const Admission=(()=>{
  const score=i=>Stats.names[stat(i)]+' '+Stats.values()[stat(i)];
  const boostText=i=>bonus(i)?' (đã cộng '+bonus(i)+' điểm % nhờ thanh danh)':'';
  const exam=i=>trials[stat(i)]+' · '+Stats.names[stat(i)]+' '+Stats.values()[stat(i)]+' · '+chance(i)+'% đỗ'+boostText(i)+'. Trượt mất 50 máu, giữ lại ít nhất 1. Mỗi lần thi tốn 1 năm.';
- const info=i=>label(i)+' · '+status()+'. Bí kíp '+Dao.names[book(i)]+' ('+Dao.preview(book(i))+'). Đổi tại Thông tin với '+Orders.bookFee+' '+(wMode()?'công trạng':'cống hiến')+'. '+(lock(i)?trials[stat(i)]+' · '+score(i)+'. '+lock(i):exam(i));
+ const info=i=>label(i)+' · '+status()+'. Bí kíp '+Dao.names[book(i)]+' ('+Dao.preview(book(i))+'). Đổi thưởng với '+Orders.bookFee+' '+(wMode()?'công trạng':'cống hiến')+'. '+(lock(i)?trials[stat(i)]+' · '+score(i)+'. '+lock(i):exam(i));
  function test(i){
    if(lock(i))return null;
    const roll=Ritual.test(chance(i)),loss=roll.win?0:Math.min(50,Math.max(0,s.hp-1));
@@ -42,12 +50,12 @@ const Admission=(()=>{
     ${story?'<p class="legend33">'+esc(story)+'</p>':''}
     ${description?'<p>'+esc(description)+'</p>':''}
     <section><b>${icon('book')} ${esc(Dao.names[id])}</b>
-     <span>${esc(Dao.preview(id))}</span><small>Đổi tại Thông tin · ${Orders.bookFee} ${wMode()?'công trạng':'cống hiến'}</small></section>
+     <span>${esc(Dao.preview(id))}</span><small>Đổi thưởng · ${Orders.bookFee} ${wMode()?'công trạng':'cống hiến'}</small></section>
     <section><b>${icon('hall')} Khảo hạch nhập môn</b>
      <span>${trials[j]}</span><small>${score(i)} · ${blocked?'Chưa đủ điều kiện':chance(i)+'% đỗ'+boostText(i)} · 1 năm</small>
      ${rule(i)?'<small>Mỗi 10 điểm thanh danh cùng đạo tăng 1 điểm % cơ hội đỗ, tối đa 95%.</small>':''}
      <small>Đỗ sẽ vào ngoại môn. Trượt mất tối đa 50 máu, còn ít nhất 1 máu.</small></section>
-    ${blocked?'<p class="gate33">'+blocked+' '+(rule(i)>0?'Hộ tống dân làng (+5)':'Đòi nợ thuê (−5)')+' để đổi thanh danh.</p>':''}
+    ${blocked?'<p class="gate33">'+blocked+' '+(rule(i)>0?'Giúp người khi tu hành':'Trục lợi lúc mưu sinh')+' để chuyển hướng.</p>':''}
    </div>`
  }
  function bar(){
@@ -56,8 +64,8 @@ const Admission=(()=>{
  }
  function ways(){
    const freedom=wMode()?'Ngươi có thể xem thế lực từng vùng trước khi quyết định đứng về một phái.':'Ngươi giữ nguyên các chỉ số, không chịu mức giảm của phái.';
-   const solo='<section class="solo33"><h3>Tán Tu</h3><p>'+freedom+' Cứ tự tu luyện, khi nào thuận ý hãy dự thi.'+(!s.campaign&&s.sect===3?' Du ngoạn được cộng 15 tu vi cơ bản khi nhận thưởng.':'')+'</p></section>';
-   return Valley.invite()+solo+bar()+'<div class="ways33">'+btn('oPath:1','Hộ tống dân làng · +5 thanh danh','hall','',s.reputation>=100)+btn('oPath:0','Đòi nợ thuê · −5 thanh danh','coin','',s.reputation<=-100)+'</div>'
+   const solo='<details class="solo33"><summary>Tán tu · '+status()+' <span>Xem thanh danh</span></summary><p>'+freedom+(!s.campaign&&s.sect===3?' Du ngoạn được cộng 15 tu vi cơ bản khi nhận thưởng.':'')+'</p>';
+   return Valley.invite()+solo+bar()+'<p>Chia sẻ linh khí khi Tu hành, giữ lời lúc Mưu sinh hoặc giúp người trên đường Du ngoạn để tăng thanh danh. Chiếm đoạt hay trục lợi sẽ làm giảm điểm. Khi nhập phái, cách xử lý ủy thác cũng được tính.</p></details>'
  }
  return {label,status,lock,book,info,test,card,ways,badge,faction,readiness,score}
 })();
@@ -250,15 +258,31 @@ const Orders=(()=>{
  function card(id,name,detail,ic,label,lock=false){
    return btn(id,icon(ic)+'<div><b>'+name+'</b><small>'+detail+'</small></div><em>'+label+'</em>','','orderTask',lock)
  }
+ const schoolCount=n=>n?n+' môn phái · Chọn thẻ để xem điều kiện dự thi.':'0 môn phái · Chọn Tất cả để xem các phái khác.';
+ function filterSchools(attr){
+   const filters=app.querySelector('.filterSchools'),grid=app.querySelector('.schools21');
+   if(!filters||!grid)return;
+   const paper=grid.closest('.paper');
+   // Keep room under the controls even if the new results fit in a single row.
+   const remaining=paper.getBoundingClientRect().bottom-grid.getBoundingClientRect().top;
+   grid.style.minHeight=Math.max(0,Math.ceil(remaining))+'px';
+   schoolFilter=attr;
+   for(const button of filters.querySelectorAll('button'))button.setAttribute('aria-pressed',button.dataset.do==='oFilter:'+attr);
+   let count=0;
+   for(const card of grid.children){
+     card.hidden=attr!==-1&&Number(card.dataset.stat)!==attr;
+     if(!card.hidden)count++
+   }
+   filters.nextElementSibling.textContent=schoolCount(count);
+ }
  function panel(){
    const g=get(),a=list()[g.id],towns=Road.all();
-   const head='<div class="sectionHead"><h2>Tông môn</h2><small>'+Road.at()+' · '+s.age+' tuổi</small></div>';
    if(!a){
-    const choices=list().map((data,i)=>({data,i})).filter(({data})=>schoolFilter<0||data[2]===schoolFilter);
-    return head+Admission.ways()+`<div class="filterSchools">${['Tất cả',...Stats.names].map((v,j)=>'<button data-do="oFilter:'+(j-1)+'" aria-pressed="'+(schoolFilter===j-1)+'">'+v+'</button>').join('')}</div>
-    <p class="orderHint">${choices.length} môn phái · Lọc theo chỉ số chính. Mỗi lần thăng chức, chỉ số này tăng thêm 1.</p>
-    <div class="schools21">${choices.map(({data:[name,site,,,,,,ic],i})=>
-     `<button data-do="oJoin:${i}" aria-haspopup="dialog">
+    const choices=list(),matches=data=>schoolFilter<0||data[2]===schoolFilter;
+    return Admission.ways()+`<div class="filterSchools" role="group" aria-label="Chỉ số chính của môn phái">${['Tất cả',...Stats.names].map((v,j)=>'<button data-do="oFilter:'+(j-1)+'" aria-pressed="'+(schoolFilter===j-1)+'">'+v+'</button>').join('')}</div>
+    <p class="orderHint" role="status">${schoolCount(choices.filter(matches).length)}</p>
+    <div class="schools21">${choices.map(([name,site,stat,,,,,ic],i)=>
+     `<button data-do="oJoin:${i}" data-stat="${stat}" ${matches(choices[i])?'':'hidden'} aria-haspopup="dialog">
        <div class="schoolPic ${['atlas','tidePic','rooms','atlas'][Math.floor(i/4)]} l${(i+Math.floor(i/4))%4}">
         <small>${towns[site]}</small><b>${icon(ic)}${name}</b>
        </div>
@@ -266,12 +290,11 @@ const Orders=(()=>{
         <div>${Admission.badge(i)} ${Dao.names[Admission.book(i)]}</div>
         <strong>${bonuses(i,1,'card')}</strong>
         <span class="rule33 ${Admission.lock(i)?'missing33':''}">${Admission.readiness(i)}</span>
-        <span class="open33">Xem phái và khảo hạch ›</span>
+        <span class="open33">Xem phái ›</span>
        </div></button>`).join('')}</div>`
    }
    const q=g.parcel||route(),ready=q.to===Road.here(),n=thresholds[g.rank],eligible=promotion();
-   return `<small class="sectHome21">Đại điện · ${towns[a[1]]}　·　${g.jobs} nhiệm vụ đã xong</small><div class="orderTasks">
-    ${card('oWork',a[4],'+8 cống hiến · '+gains({coin:20,xp:10}),'hall','1 năm')}
+   return `<small class="sectHome21">${ranks[g.rank]} · ${g.jobs} việc đã xong</small><div class="orderTasks">
     ${card('oStudy','Thỉnh giáo sư phụ','+4 cống hiến · '+gains({xp:28,hp:10}),'book','1 năm')}
     ${card(!g.parcel?'oTake':ready?'oDeliver':'tab-map','Đưa thư · '+towns[q.to],(g.parcel?'Hạn '+q.due+' tuổi':'Có '+(q.due-s.age)+' năm')+' · +18 cống hiến · '+gains({coin:44}),'map',!g.parcel?'Nhận thư':ready?'Giao thư':'Mở bản đồ')}
     ${n?card('oRank','Khảo hạch · '+ranks[g.rank+1],eligible?'Nộp '+fees[g.rank]+' cống hiến · '+Stats.names[a[2]]+' +1':'Cần '+n+' công trạng · '+fees[g.rank]+' cống hiến · '+Birth.realm(s.path,g.rank-1),'crown','1 năm',!eligible):
@@ -279,15 +302,6 @@ const Orders=(()=>{
    </div><div class="orderLine">${btn('oLeave','Rời phái','back','plain')}</div>`
  }
  function go(id,i,ask){
-   if(id==='oPath'){
-     if(!Desk.is('guild')||dlg.open||Road.compulsory()||s.outcome16||s.victory18||s.battle||!alive()||(wMode()?s.w.guild.rank:get().rank)||![0,1].includes(i))return true;
-     const run=s,title=i?'Hộ tống dân làng':'Đòi nợ thuê',body=i?'Đưa người già và trẻ nhỏ qua đường núi có sơn tặc.':'Đứng về phía chủ nợ, ép dân nghèo giao thóc.';
-     ask(title,body+' Thanh danh '+(i?'+5':'−5')+'. '+Admission.status()+'.','Nhận việc · 1 năm',()=>{
-       if(run!==s||!Desk.is('guild')||Road.compulsory())return;
-       const delta=changeReputation(i?5:-5);
-       Life.year(title,body+' Thanh danh '+(delta>0?'+':'')+delta+' · '+Admission.status()+'.',{});Desk.refresh(true)
-     });return true
-   }
    if(!id.startsWith('o')||!['oFilter','oJoin','oLeave','oWork','oStudy','oRank','oPill','oTake','oDeliver','oBuild'].includes(id))return false;
    if(wMode()||!Desk.is('guild')||Road.compulsory()||s.victory18||dlg.open)return true;
    const g=get(),a=list()[g.id];
@@ -295,7 +309,7 @@ const Orders=(()=>{
    const quick=(t,m)=>{log(t,m);save();render();notify(m)};
    const confirm=(t,m,b,fn)=>ask(t,m,b,()=>{if(g===get()&&!Road.compulsory()&&Desk.is('guild'))fn()});
    if(!a){
-     if(id==='oFilter'&&sane(i+1,7)){schoolFilter=i;render();return true}
+     if(id==='oFilter'&&sane(i+1,7)){filterSchools(i);return true}
      if(id==='oJoin'&&list()[i]){
        const [name,place,j,,duty,,motto]=list()[i];
        const desc=motto+' Đại điện ở '+Road.all()[place]+'. Nhập môn hưởng '+bonuses(i)+'. Mỗi lần thăng chức chỉ tăng thêm 1 điểm '+Stats.names[j]+'. Rời phái sẽ mất cả mức tăng lẫn mức giảm. Nhiệm vụ “'+duty+'”.';

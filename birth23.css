@@ -20,6 +20,14 @@
 .birthSheet .birthPair{display:block;margin:8px 0;color:#ddd2b9;line-height:1.45}
 .birthPair b{color:#9fe1ca}
 .birthSheet .bShelf{align-content:start;padding-bottom:5px}
+.birthOption{position:relative;display:grid;min-width:0}
+.birthSheet .birthOption .bTile>span{padding-right:62px;min-height:25px}
+.birthSheet .birthPin{position:absolute;right:6px;top:5px;min-height:34px;min-width:56px;padding:3px 7px;border-radius:7px;font-size:.84rem;background:#28272d;color:#ebcd90;border:1px solid #786348}
+.birthSheet .birthPin[aria-pressed=true]{background:#493d27;color:#ffe7ab;border-color:#d2a44d}
+.birthSheet .birthPin:focus-visible{outline:2px solid #f0c67a}
+.birthSheet .pinnedTrait{grid-column:1/-1;line-height:1.4;color:#e6ddca;overflow-wrap:anywhere}
+.birthSheet .pinnedTrait summary{color:#f5d490;cursor:pointer;padding:6px 0;font-weight:700}
+@media(max-width:610px){.birthSheet .bShelf.b-tal{grid-template-columns:minmax(0,1fr)}}
 .birthSheet .bTile small.birthTrait{font-size:.97rem}
 .birthSheet .bTile[aria-pressed=true],.birthSheet .bPick[aria-pressed=true]{background:linear-gradient(100deg,#58402b55,#3b3325);border:1px solid #d2a44d;box-shadow:inset 3px 0 #ebbd63;color:#ffe2a2}
 .birthSheet .bTile[aria-pressed=true] b,.birthSheet .bTile[aria-pressed=true] small,.birthSheet .filter19 strong{color:#e3bd72}

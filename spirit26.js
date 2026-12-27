@@ -130,7 +130,7 @@ const Spirit26=(()=>{
     '<div class="detail26"><h3>'+names[l]+'</h3><p>'+feats[l]+'</p>'+
     (here?'<p><b>Linh tức</b> là năng lượng dự trữ để vận công. Thổ nạp tốn 2 linh tức, nhận tu vi ngay trong năm. Bế quan tốn thời gian, tăng tu vi và hồi linh tức. Khí tích trong giao đấu là nguồn riêng.</p>':'')+
     '<div class="facts26"><span>Trữ '+(here?cap():caps[l])+' linh tức · hồi '+regen[l]+'/năm</span>'+((here?gain():study[l])?'<span>Bế quan +'+(here?gain():study[l])+' tu vi/năm</span>':'')+(l>=2?'<span>'+air[l]+'</span>':'')+'</div>'+
-    (art?'<p class="war26">'+icon('atk')+'<b>'+art.name+'</b> · '+art.text+' · '+Arts26.limit(l)+' lượt thần thông/trận</p>':'')+'</div>'+
+    (art?'<p class="war26">'+TechniqueArt.art(l,s.path)+'<b>'+art.name+'</b> · '+art.text+' · '+Arts26.limit(l)+' lượt thần thông/trận</p>':'')+'</div>'+
     (here?'<div class="res26"><div><b>Linh tức　'+energy()+' / '+cap()+'</b><small>Hồi '+recover()+'/năm · Bế quan thêm 1</small></div><div class="bar26" aria-hidden="true"><i style="width:'+100*energy()/cap()+'%"></i></div><small>'+s.hp+'/'+s.max+' sinh lực　·　'+(Stage27.title()+' · '+s.xp+'/'+Stage27.need()+' tu vi')+(active.length?'<br>'+active.join(' · '):'')+'</small></div>'+
      (note?'<div role="status" class="note26">'+esc(note)+'</div>':'')+'<div class="powers26">'+groups+'</div>':
      '<div class="preview26">'+(unlocked?'Năng lực bậc này được kế thừa hoặc tiến hóa theo đạo đồ.':'Cần '+need[l-1].toLocaleString('vi-VN')+' tu vi qua ba kỳ của '+label(l-1)+(l>=3?' và vượt lôi kiếp':'')+'.')+btn('view26:'+real,'Về '+label(real),'back')+'</div>')+

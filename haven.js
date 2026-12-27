@@ -26,7 +26,7 @@ const Haven=(()=>{
     Array.isArray(h.ticks)&&h.ticks.length===2&&sane(h.ticks[0],crops[h.crop][1])&&sane(h.ticks[1],beasts[h.animal][1])&&
     sane(h.ward,4)&&sane(h.hurt,11)&&typeof h.unread==='boolean'&&Array.isArray(h.history)&&h.history.length<=6&&h.history.every(t=>typeof t==='string'&&t.length<360)
  }
- const cost=()=>[12+grade()*6,0,0,2+grade()*2];
+ const cost=(n=grade())=>[12+n*6,0,0,2+n*2];
  const describe=items=>items.map((n,i)=>n?labels[i]+' '+n:'').filter(Boolean).join(' · ');
  const enough=items=>items.every((n,i)=>init().store[i]>=n);
  const consume=items=>items.forEach((n,i)=>{init().store[i]-=n});

@@ -16,6 +16,24 @@ body .homepage .homeFoot{color:#f6dfad;text-shadow:0 1px 5px #000}
 .gate .gateCard form input{background:#08090e9e;border-color:#b791514a;color:#ffeac2}
 .gate input::placeholder{color:#a69985}.gate #authError{color:#ff9482}
 .gate .gateCard>small{color:#c7b99f;line-height:1.6}.gate .plain{color:#f1c678}
+/* Only the public profile chooser has a site footer. */
+#webInfo{display:none}
+body.auth:has(#webInfo){display:flex;flex-direction:column;min-height:100dvh}
+body.auth:has(#webInfo) #app{display:flex;flex:1}
+body.auth:has(#webInfo) .gate{flex:1;min-height:0;min-width:0}
+body.auth #webInfo,body:has(#app:empty) #webInfo{
+ display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+ gap:0 clamp(20px,4vw,72px);border-top:1px solid var(--brass23);
+ background:#100f13f7;padding:8px 4vw;font:700 .9375rem/1.5 var(--serif)
+}
+#webInfo span{display:flex;flex-wrap:wrap;justify-content:center;column-gap:inherit}
+#webInfo a{display:flex;align-items:center;min-height:44px;color:#f8d593;text-decoration:none}
+#webInfo a:hover{text-decoration:underline;text-underline-offset:.3em;color:#fff5d8}
+#webInfo a:focus-visible{outline:2px solid #90d4be;outline-offset:2px}
+@media(max-width:600px){
+ body.auth:has(#webInfo) .gate{padding-bottom:14px}
+ body.auth #webInfo,body:has(#app:empty) #webInfo{font-size:14px;padding:4px 3vw;column-gap:5vw}
+}
 .gate .primary:hover,.homepage .menu button:hover{filter:brightness(1.2)}
 .gate .seal,.homepage .seal,.hud .seal{background:linear-gradient(145deg,#a33116,#630d06);color:#ffdf99;border-color:#ce8b3c}
 body.play .desk{background:radial-gradient(ellipse at 52% 55%,#241d17,#08090c 86%);--line:#91613565}
@@ -40,6 +58,11 @@ body .desk .hud .tools svg{width:19px;height:19px}
 body .desk .dock{box-shadow:0 -2px 14px #0005;border-top:1px solid #a77b3c4d;gap:0}
 body .desk .dock button{font:500 calc(clamp(12px,1vw,15px) * var(--text-scale))/1.45 system-ui;border-radius:0;color:#b8a27e;gap:5px;padding:9px 1px 8px}
 body .desk .dock button svg{width:22px;height:22px;stroke-width:1.45}
+html[data-fx=high] .desk .dock button:enabled svg{stroke-width:1.85;color:#e3c596;filter:drop-shadow(0 1px 1px #000)}
+html[data-fx=high] .desk .dock button[aria-current] svg{color:#ffdf87;fill:#e9ac422b;filter:drop-shadow(0 0 3px #f9ba4770)}
+@media(prefers-reduced-motion:no-preference){
+ html[data-fx=high] .desk .dock button:enabled:is(:focus-visible,:hover) svg{transform:translateY(-1px) scale(1.1);transition:transform .15s ease-out}
+}
 body .desk .dock button[aria-current=page]{color:#ffcb60;background:linear-gradient(#ba853421,transparent);border-top-color:#dcab53;text-shadow:0 0 12px #b5894666}
 body .desk :is(.hud,.artTools,.dock) button:enabled:hover{background:#aa79301c;border-color:#b8924a55;color:#ffe19a}
 body .desk .dock button:disabled{opacity:.55}

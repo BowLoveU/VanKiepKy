@@ -67,7 +67,6 @@ const Opportunities=(()=>{
      })
    }
    if(hall?.task)mark('hallPage:1','Có ủy thác đang chờ');
-   if(hall?.report)mark('hallRead','Có tin mới');
    if(hall?.due<=s.age){
      mark('hallPage:3','Chờ nghị sự');
      if(hall.page===3)for(const i of [10,11])mark('hallDo:'+i,'Quyết định nội vụ')

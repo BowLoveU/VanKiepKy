@@ -1,0 +1,8 @@
+.vanityStage{position:relative;width:100%;height:100%;aspect-ratio:480/280;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 24%,#719198,#334b60 56%,#192335)}
+.vanityStage .a28-moon{position:absolute;left:44%;top:9%;width:12%;aspect-ratio:1;background:#fff2ce;border-radius:50%;box-shadow:0 0 25px #ffedbe}
+.vanityStage>svg:is(.a28-land,.vanityFloor){position:absolute;inset:0;display:block;width:100%;height:100%;fill:none;stroke:none}
+.vanityStage>svg.avatar24{position:absolute;display:block;left:33%;top:3%;height:87%;width:34%;filter:drop-shadow(0 3px 4px #07132599)}
+html :is(.arena28,.vanityStage)[data-scene="1"]{background:linear-gradient(#9b304d,#ff7946 32%,#ffc575 51%,#47203d 80%)}
+html :is(.arena28,.vanityStage)[data-scene="2"]{background:radial-gradient(ellipse at 50% 22%,#fff9c9,#a3dfa4 31%,#24817a 70%)}
+html :is(.arena28,.vanityStage)[data-scene="3"]{background:linear-gradient(150deg,#080f2f,#443578 40%,#b690cf 64%,#252b4d)}
+html[data-fx="high"] .arena28 .vanityLand{opacity:1}

@@ -1,7 +1,7 @@
 'use strict';
 // The expansion lives on the current membership. Original promotion rules and faction IDs stay intact.
 const Cloister=(()=>{
- const tabs=['Đại điện','Ủy thác','Sư đồ','Nội vụ','Luận kiếm','Thông tin'];
+ const tabs=['Đại điện','Ủy thác','Sư đồ','Nội vụ','Luận kiếm','Đổi thưởng'];
  const halls=['Dược viên','Tàng thư lâu','Diễn võ đường'];
  const benefits=['Hồi 3 sinh lực mỗi năm mỗi cấp','Thêm 4 điểm phần trăm khi nhận việc mỗi cấp','Giảm 5% công lực đối thủ luận kiếm mỗi cấp'];
  const duties=[
@@ -14,26 +14,26 @@ const Cloister=(()=>{
    ['Linh San','Linh San vẽ đường tắt trên mặt sau những trận đồ đã chép xong. Góc nào chưa tự đi qua, San để trắng.'],
    ['Diệp Tranh','Diệp Tranh từng dùng kiếm gỗ dò bậc đá để đưa dân chạy lũ qua ngầm. Vết nước trên vỏ kiếm vẫn còn.']
  ];
- // Two resolutions per commission, each associated with a discipline.
+ // Each approach has its own discipline, outcome and reputation, independent of difficulty.
  const jobs=[
   ['Sương độc dưới thung','Bên suối còn mấy giỏ thuốc úp vội. Trong sương có tiếng người ho, rồi có tiếng khác đáp lại từ phía giếng.',0,
-    ['Lần theo dòng nước',0,'Ngươi tìm ra giếng nhiễm độc, buộc vải lên gàu để người đến sau khỏi múc rồi dẫn đoàn hái thuốc về trạm.'],
-    ['Dựng trận đổi chiều gió',1,'Gió đổi hướng. Từng bờ dược điền hiện ra, cùng những người hái thuốc đang dìu nhau men theo luống.']],
+    ['Cảnh báo dân làng về giếng độc',0,'Ngươi buộc vải đỏ lên gàu nước. Dân làng lần theo những dải vải ngươi để lại mà đưa cả đoàn hái thuốc về trạm.',2],
+    ['Đẩy sương độc về xóm dưới',1,'Trận gió mở lối cho đoàn hái thuốc. Dưới chân đồi, từng nhà vội đóng cửa, tiếng ho vọng lên qua màn sương.',-2]],
   ['Trận đồ không cửa','Bảy đệ tử mắc kẹt trong tháp. Trên bản vẽ tìm được dưới chân tháp, lối ra đã bị cạo đến thủng giấy.',1,
-    ['Giải từng nét bút ngược',1,'Ngươi nhìn bản vẽ qua mặt nước. Nét bị cạo hiện lên thành cánh cửa thứ tám, đúng chỗ bảy người đang gõ từ bên kia.'],
-    ['Chém đứt khóa trận',2,'Khóa trận bật ngược vào lưỡi kiếm. Ngươi ghì tay giữ khe cửa cho đến khi người thứ bảy bước qua.']],
+    ['Truyền cách phá trận cho cả phái',1,'Ngươi dạy đệ tử soi bản vẽ trên mặt nước. Bảy người bước ra từ cánh cửa thứ tám. Trên vách tháp, lũ trẻ khắc lại đường về.',2],
+    ['Ép thân nhân trả vàng mới phá khóa',2,'Đợi túi vàng đặt dưới chân, ngươi mới vung kiếm chém đứt khóa trận. Bảy người chạy ra, một bà mẹ vẫn quỳ đếm nợ.',-2]],
   ['Chuyến xe qua khe sói','Đàn yêu lang bám cỗ xe đã hai ngày. Mỗi lần bánh sa ổ đá, trong hòm hàng lại có tiếng con non kêu.',2,
-    ['Đứng chắn trước đàn sói',2,'Ngươi giữ đầu đàn ở mép đường cho đến khi người đánh xe bật được nắp hòm. Nghe tiếng con non, nó lùi một bước.'],
-    ['Chữa thương cho sói con',0,'Ngươi gỡ mảnh dằm khỏi chân sói non rồi đặt nó xuống. Sói mẹ đợi đoàn đánh xe theo kịp mới khuất vào lối tránh gió.']],
+    ['Giữ sói con làm con tin',2,'Ngươi kề kiếm bên cổ sói con cho đến khi xe qua khe. Đàn sói lùi dần, chỉ còn sói mẹ chạy theo tận cổng thành.',-2],
+    ['Chữa thương rồi thả sói con',0,'Ngươi gỡ mảnh dằm khỏi chân sói non rồi đặt nó xuống. Sói mẹ đợi đoàn đánh xe theo kịp mới khuất vào lối tránh gió.',2]],
   ['Kho sách ngập nước','Lũ cuốn cửa kho xuống tận chân núi. Sách còn trên giá đã ngấm nước, mép giấy dính vào nhau như một tấm ván.',0,
-    ['Tách giấy bằng nước lá',0,'Ngươi tách được từng trang bằng nước lá. Trong bút ký đầu tiên có một bản kê những cuốn dân làng từng góp vào kho.'],
-    ['Dẫn nước ra sau núi',1,'Nước rút qua rãnh sau núi, để lộ bậc xuống hầm. Tên người góp sách vẫn đọc được trên mấy tấm bia dưới đó.']],
+    ['Tẩy tên người góp sách để nhận công',0,'Nước lá tách rời từng trang, cũng rửa sạch tên người hiến sách. Cụ đồ nhìn nét chữ của mình dưới tên ngươi, lặng lẽ gấp sách lại.',-2],
+    ['Dẫn nước cứu cả kho sách của làng',1,'Ngươi mở thêm một nhánh trận dẫn nước sang sườn núi. Sách của sơn môn và cả tủ sách nhỏ trong lớp học dưới làng đều được hong khô.',2]],
   ['Bóng người trên vách','Bóng những người đang ngủ trong phòng lần lượt hiện lên vách núi. Có một cái bóng vẫn bước đi sau khi các bóng khác đã đứng yên.',1,
-    ['Xoay gương đồng trấn yểm',1,'Ngươi xoay gương hứng bóng cuối. Trên mặt đồng chỉ còn một giọt sương, trong đó thoáng thấy đuôi chồn.'],
-    ['Chặn yêu vật lúc rạng đông',2,'Chồn bạc nhả viên ngọc ra trước mũi kiếm rồi lẩn về rừng. Trên vách núi, bóng đầu tiên tan cùng ánh đèn trong phòng.']],
+    ['Dùng người đang ngủ làm mồi',1,'Ngươi đặt gương trấn yểm ngay bên gối một đứa trẻ. Bóng chồn mắc trong gương. Đứa trẻ choàng dậy, gọi mẹ đến khản giọng.',-2],
+    ['Đứng ra làm mồi thay dân làng',2,'Ngươi nằm xuống trước hiên, tay nắm chuôi kiếm. Chồn bạc vồ hụt, nhả viên ngọc rồi lẩn về rừng. Những cái bóng tan dần.',2]],
   ['Thuyền buôn mất tích','Thuyền chở thuốc mắc cạn ở doi cát. Người cầm lái bị thương vẫn dùng mái chèo gõ mạn để gọi người trên bờ.',2,
-    ['Mở đường qua bãi đá',2,'Ngươi mở được một khe qua đá rồi đứng dưới nước giữ dây, chờ chiếc thuyền lọt qua trước khi triều dâng kín doi.'],
-    ['Cứu người lái thuyền',0,'Vừa tỉnh lại, người cầm lái vẽ dòng xoáy lên tấm ván ướt. Ngươi theo ngón tay ông chỉ mà đưa cả thuyền về bến.']]
+    ['Lội ra cứu người trước khi vớt hàng',2,'Ngươi chém đứt dây chằng hàng, cõng người cầm lái lên bờ. Khi thuyền về bến, ông đã ngồi đợi bên đống lửa.',2],
+    ['Đòi nửa thuyền thuốc mới cứu người',0,'Người cầm lái điểm chỉ bằng ngón tay đẫm máu. Ngươi băng bó cho ông rồi đưa thuyền về. Nửa số thuốc được chuyển thẳng lên núi.',-2]]
  ];
  const petitions=[
    ['Mất mùa dưới núi','Người coi kho mang lên hai tờ kê, một của đệ tử, một của các xóm. Lương trong kho chỉ đủ cho một bên qua rét.','Mở kho cứu dân','Đệ tử gạch phần mình trên sổ rồi xuống núi cùng những gánh gạo đầu tiên.',{good:2},'Nhận việc vận lương','Đệ tử thay nhau gánh thuê trên đường núi. Có người đi qua cửa nhà mình mà vẫn phải kịp chuyến lên kho.',{coin:22}],
@@ -53,12 +53,13 @@ const Cloister=(()=>{
  }
  function valid(r){
    const g=r.campaign===2?r.w?.guild:r.order20,x=g?.hall29;
+   if(r.spring41!==undefined&&(!Number.isSafeInteger(r.spring41)||r.spring41<1||r.spring41>=r.max))return false;
    if(r.battle?.contest29!==undefined&&(!x||r.battle.tag!=='exercise'||r.battle.contest29!==true))return false;
    if(x===undefined)return true;
    const person=i=>i===-1||sane(i,3);
    return !!x&&g.rank>0&&sane(x.page,tabs.length+2)&&Peers.valid(x.peers)&&(x.page!==7||!!x.peers)&&Valley.valid(x.valley)&&(x.page!==6||!!x.valley)&&person(x.mentor)&&sane(x.lessons,4)&&sane(x.stock,100000)&&sane(x.spirit,101)&&
      Array.isArray(x.build)&&x.build.length===3&&x.build.every(i=>sane(i,4))&&sane(x.jobs,2000)&&
-     (x.task===null||x.task&&sane(x.task.job,jobs.length)&&sane(x.task.prep,4)&&(x.task.prep!==3||r.fate?.active?.step===4)&&sane(x.task.due,2100))&&
+     (x.task===null||x.task&&sane(x.task.job,jobs.length)&&sane(x.task.prep,4)&&(x.task.prep!==3||r.fate?.active?.step===4&&r.fate.active.fallen===undefined)&&sane(x.task.due,2100))&&
      person(x.apprentice)&&sane(x.skill,101)&&typeof x.passed==='boolean'&&(!x.passed||x.skill>=80)&&
      (x.trip===null||x.trip&&x.apprentice>=0&&sane(x.trip.job,3)&&sane(x.trip.due,2100))&&
      sane(x.council,2000)&&sane(x.due,2100)&&sane(x.round,3)&&sane(x.cups,1000)&&sane(x.rest,2100)&&sane(x.policy,3)&&sane(x.changed,2100)&&
@@ -171,16 +172,16 @@ const Cloister=(()=>{
       (t.prep?'<p class="threadNote">'+(t.prep===1?'Đã mua vật tư · +14':t.prep===2?'Đã mời đồng môn · +20':'Đạo lữ đi cùng · +'+boost(x))+' điểm phần trăm</p>':
       cards(action(10,'Mua vật tư','−15 linh thạch · +14 điểm %',()=>{s.coin-=15;t.prep=1;save();render()},s.coin<15)+
        action(11,'Mời đồng môn','−8 vật tư trong kho · +20 điểm %',()=>{x.stock-=8;t.prep=2;save();render()},x.stock<8)+invite))+
-      heading('Chọn phương án · 1 năm','Thất bại vẫn nhận 2 '+unit()+', lòng người giảm 4. Nếu để quá hạn, lòng người giảm 6.')+
+      heading('Chọn phương án · 1 năm','Thanh danh đổi theo cách ngươi chọn, kể cả khi thất bại. Thất bại vẫn nhận 2 '+unit()+', lòng người giảm 4. Nếu để quá hạn, lòng người giảm 6.')+
       cards([0,1].map(k=>{
-       const [title,type,body]=job[k+3],chance=odds(x,j,k),n=k?22:14,m=k?18:12;
-       const risk=Ritual.risk(k?100:50);
-       return action(k,title+' · '+chance+'%',Ritual.hint(chance)+' · '+duties[type][0]+' · +'+n+' '+unit()+' · Kho +'+m+' · '+gains(reward(k))+risk.warning,()=>{
+       const [title,type,body,delta]=job[k+3],chance=odds(x,j,k),n=k?22:14,m=k?18:12;
+       const risk=Ritual.risk(k?100:50),fame=reputationText(delta);
+       return action(k,title+' · '+chance+'%'+fame,Ritual.hint(chance)+' · '+duties[type][0]+' · +'+n+' '+unit()+' · Kho +'+m+' · '+gains(reward(k))+risk.warning,()=>{
          const die=Ritual.test(chance),win=die.win;
          const together=t.prep===3&&ally?Fate.assist(win):'';
-         x.task=null;x.report='';credit(win?n:2,win);adjust(x,win?6:-4);
+         x.task=null;x.report='';changeReputation(delta);credit(win?n:2,win);adjust(x,win?6:-4);
          if(win){x.stock+=m;x.jobs++;if(wMode())s.w.region[s.land]+=3}
-         year(title,die.text+' '+(win?body+' +'+n+' '+unit()+' · Kho +'+m+' · Lòng người +6.':'Đội rút về trước khi trời tối. +2 '+unit()+' · Lòng người −4.')+together,win?reward(k):{xp:12,hp:-risk.damage})
+         year(title,die.text+' '+(win?body+' +'+n+' '+unit()+' · Kho +'+m+' · Lòng người +6':'Đội rút về trước khi trời tối. +2 '+unit()+' · Lòng người −4')+fame+'.'+together,win?reward(k):{xp:12,hp:-risk.damage})
        })
       }).join(''))
    }
@@ -279,23 +280,23 @@ const Cloister=(()=>{
  function panel(original){
    const x=init();
    if(!x||wMode()&&member().view!=='hall')return original();
-   const nav=`<div class="threadTabs">${tabs.map((t,i)=>'<button data-do="hallPage:'+i+'" aria-pressed="'+(x.page===i)+'">'+t+(i===1&&x.task||i===3&&x.due<=s.age?' •':'')+'</button>').join('')}</div>`;
+   const nav=`<div class="threadTabs">${tabs.map((t,i)=>'<button data-do="hallPage:'+i+'" aria-pressed="'+(x.page===i)+'">'+t+'</button>').join('')}</div>`;
    const map=x.page===0||x.page===6?Valley.board(x,school):'';
    const peers=x.page===7?Peers.panel(x):x.page===0?Peers.entry(x):'';
    const support=x.page>=1&&x.page<=4&&x.peers?.ally>=0?'<div class="peerSupport">'+Peers.summary(x)+'</div>':'';
-   const note=x.report?'<div class="threadNote">'+Ritual.report(x.report,'Đệ tử xuất hành')+btn('hallRead','Đã đọc')+'</div>':'';
-   const head='<section class="hall29">'+nav+note;
+   const note=x.report?'<details class="hallNews"><summary>Tin tông môn</summary><div class="threadNote">'+Ritual.report(x.report,'Đệ tử xuất hành')+btn('hallRead','Đã đọc')+'</div></details>':'';
+   const head='<section class="hall29">'+nav+note+(x.page===1?'<p class="threadNote">'+Admission.status()+'</p>':'');
    if(!x.page){
-     const job=duty();
-     const work='<div class="batch34"><span>'+esc(job.title)+' · +'+job.rate+' '+unit()+'/năm</span>'+[1,3,5].map(n=>btn('hallWork:'+n,n+' năm')).join('')+'</div>';
-     return head+'<div class="hallHome">'+map+'<div class="hallActions">'+GuildRewards.wallet(member())+
-       btn('hallPage:5','Đổi thưởng tại Thông tin','store','hallExchange')+work+peers+'</div></div></section>'+original()
+     const job=duty(),available=points(),urgent=x.valley?.blocked;
+     const work='<div class="batch34"><span><b>'+esc(job.title)+'</b> · +'+job.rate+' '+unit()+'/năm</span>'+[1,3,5].map(n=>btn('hallWork:'+n,n+' năm','',n===1&&!urgent?'hallPrimary':'')).join('')+'</div>';
+     const purse='<div class="hallBalance"><b>'+available+' '+unit()+'</b>'+(wMode()?'':'<span>'+member().total+' công trạng</span>')+'</div>';
+     return head+'<div class="hallHome">'+map+'<div class="hallActions">'+purse+work+peers+'</div></div></section>'+original()
    }
    const body=x.page===7?peers:x.page===6?map+Valley.chapter(x,unit):'<article'+(x.page===5?' class="rewardShop"':'')+'>'+section(x,new Map())+'</article>';
    return head+support+body+'</section>'
  }
  function go(id,key,tab,ask){
-   if(!['hallPage','hallDo','hallRead','hallWork','peerOpen','peerView','peerInvite','peerAct','valleySite','valleyAct','valleyPost'].includes(id))return false;
+   if(!['hallPage','hallDo','hallRead','hallWork','peerOpen','peerView','peerInvite','peerAct','valleySite','valleyAct','valleyPost','valleyListen'].includes(id))return false;
    if(tab!=='guild'||!alive()||s.battle||s.victory18||s.outcome16||dlg.open||Road.compulsory()||wMode()&&member().view!=='hall')return true;
    const x=init();if(!x)return true;
    if(id.startsWith('peer')){

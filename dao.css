@@ -125,15 +125,22 @@ dialog:has(.daoBox){width:min(820px,94vw);padding:20px 25px}
  .levels17 strong{grid-column:2}
 }
 
-.daoBook.gearIcon{color:var(--glow28);width:54px;height:64px;flex:none;background:none;box-shadow:none}
+.shelfAway .daoBook *{animation-play-state:paused!important}
+.daoBook.gearIcon{color:var(--glow28);width:54px;height:64px;flex:none;background:none;box-shadow:none;border:0}
 .daoBook svg,.daoPlate svg{display:block;width:100%;height:100%;overflow:visible}
-.daoBookEdge{fill:#151712;stroke:#0b1613;stroke-width:2}
-.daoPaperEdge{fill:#cfb487;stroke:#402e24;stroke-width:1.5}
-.daoBookFront{fill:color-mix(in srgb,var(--glow28) 17%,#142928);stroke:currentColor;stroke-opacity:.72;stroke-width:1.6}
-.daoBinding,.daoBrush,.daoFigure,.daoPageFrame{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.daoBinding{stroke-width:1.4;opacity:.65}
-.daoFigure{stroke-width:4}
-.daoBrush{stroke-width:2.2;opacity:.53}
+.daoBrush,.daoFigure,.daoPageFrame{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.daoFigure{stroke-width:5;fill:currentColor;fill-opacity:.15;fill-rule:evenodd}
+.daoBook .daoFigure{stroke-width:6.5;stroke:color-mix(in srgb,currentColor 70%,#fff);fill-opacity:.48}
+.daoBrush{stroke-width:2.8;opacity:.64}
+.daoBook .daoBrush{stroke-width:3.4}
+.daoCover .daoFigure{filter:drop-shadow(0 2px 2px var(--ink28))}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-fx="low"]) :is(.daoCover,.daoPlate) .daoBrush{
+  transform-origin:center;transform-box:fill-box;animation:var(--dao-flourish) 3.6s ease-in-out infinite;
+ }
+ html[data-fx="high"] .daoCover .daoFigure{animation:daoFoil 3.6s ease-in-out infinite}
+}
+@keyframes daoFoil{0%,75%,100%{fill-opacity:.48}34%{fill-opacity:.85}}
 .daoStamp rect{fill:#872f23;stroke:#edb38c;stroke-width:1}
 .daoStamp path{stroke:#ffdfb1;stroke-width:7}
 .daoBox .bookTile17:has(>.daoBook){
@@ -151,7 +158,7 @@ dialog:has(.daoBox){width:min(820px,94vw);padding:20px 25px}
 .daoPlate{
  display:grid;place-items:center;aspect-ratio:1;width:100%;max-width:150px;border:1px solid #b59766;border-radius:4px;
  background:radial-gradient(ellipse at 45% 42%,#fff5d6,#ead2a7);
- color:color-mix(in srgb,var(--glow28) 38%,#26342c);
+ color:var(--silk28);
 }
 .daoPageFrame{stroke-width:1;opacity:.55}
 .daoPageText{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -162,3 +169,29 @@ dialog:has(.daoBox){width:min(820px,94vw);padding:20px 25px}
  .bookTile17:has(>.daoBook) strong{grid-column:2;justify-self:start;margin:0;white-space:normal}
  .daoPage{grid-template-columns:clamp(66px,26vw,108px) minmax(0,1fr);gap:9px}
 }
+
+/* Keep the cover and its progress together, with one row for choosing a duration. */
+.d-manual .paper .manualExtras{color:#dfd5bc;font:0.875rem/1.5 system-ui,sans-serif}
+.d-manual .paper .manualExtras>summary{padding:10px 0;cursor:pointer;color:#ecc981;font-weight:600}
+.d-manual .paper .manualExtras>summary:focus-visible{outline:2px solid #ffdc94;outline-offset:2px}
+.d-manual .paper .manualExtras>p{margin:0 0 8px}
+.d-manual .paper .storyManual{border-top:1px solid #8a6d3a66}
+.d-manual .paper .storyManual:has([data-do="storyLearn"]:enabled)>summary::after{content:" · Có thể lĩnh hội";color:#9ce1bd}
+.d-manual .library28 .upgradeLine .manualExtras>summary{padding:4px 0}
+.d-manual .paper .folio28{gap:0;background:#1b1d1b;border:1px solid #645639;border-radius:9px}
+.d-manual .paper .folio28>div{border:none;background:none;box-shadow:none}
+.d-manual .paper .folio28 .study28{border-radius:0;border-top:1px solid #645639}
+.d-manual .paper .folio28 .seal28{background:linear-gradient(160deg,#201f1a,#101319)}
+.d-manual .paper .folio28:not(:has(.study28)) .seal28{grid-row:auto}
+@container (max-width:610px){
+ .d-manual .paper .folio28 .seal28{grid-template-columns:54px minmax(0,1fr);gap:2px 10px;padding:8px 10px}
+ .d-manual .paper .library28 .folio28 .facts28{padding:5px 10px 9px;gap:4px}
+ .d-manual .paper .library28 .folio28 .study28{padding:8px 10px}
+ .d-manual .paper .durations28{gap:5px}
+ .d-manual .paper .durations28 button{flex:1 1 0}
+ .desk.d-manual .paper .library28 .durations28 button small{white-space:normal;font-size:.8125rem}
+}
+body .desk.d-manual .paper .library28 .upgradeLine button:disabled{opacity:1;color:#dfd5bc;background:#28261f;border-color:#776548}
+.desk.d-manual .paper .empty17{margin-top:0}
+.d-manual .paper .manualStatus:empty{display:none}
+.d-manual .paper .manualStatus{color:#a9e8cf;font-size:max(13px,.9rem)}

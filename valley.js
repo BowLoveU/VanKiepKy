@@ -43,10 +43,14 @@ const Valley=(()=>{
   return ValleyTales[v.active].name+' · '+(v.blocked?'Cần tiếp viện':'Chuyến tới lúc '+v.due+' tuổi')
  }
  function invite(){
-  return '<aside class="invite41"><div><strong>Sơn hà · Ba miền chung một dòng nước</strong><span>Gia nhập một môn phái dưới đây để mở bản đồ trong Đại điện. Từ Dược Cốc, hãy lần theo dòng nước đắng lên mỏ.</span></div>'+ValleyMap(-1,[0,0,0],-1)+'</aside>'
+  return '<aside class="invite41"><div><strong>Chọn môn phái</strong><span>'+(wMode()?'Xem từng thế lực rồi chọn nơi dự thi.':'Lọc theo chỉ số muốn tăng.')+'</span></div>'+ValleyMap(-1,[0,0,0],-1)+'</aside>'
  }
  function board(x,school){
   const v=x.valley||fresh(),i=x.page===6?v.focus:-1;
+  const open=canListen(v),target=v.blocked?v.active:open?0:v.active;
+  const next=v.blocked?'Tiếp viện':open?'Tới giếng':'Về trạm';
+  const hint=v.blocked?ValleyTales[v.active].name+' cần người giúp':open?'Giữa trưa, giếng Dược Cốc vọng tiếng sóng.':v.active>=0?summary(v):
+    i>=0?ValleyTales[i].title:count(v)?'Chọn vùng đã giúp để đặt trạm.':'Chọn một nơi trên bản đồ để bắt đầu.';
   return `<div class="valley41">
    <header><div><small>Sơn hà · ${count(v)}/3 địa bàn</small><h3>${esc(school())}</h3></div>
     <div class="stores41"><span>${icon('bag')} Kho <b>${x.stock}</b></span><span>${icon('pair')} Lòng người <b>${x.spirit}</b></span></div></header>
@@ -57,7 +61,7 @@ const Valley=(()=>{
       return '<button data-do="valleySite:'+j+'" aria-pressed="'+(j===i)+'"><span>'+name+'</span><small>'+hint+'</small></button>'
     }).join('')}
    </div>
-   <div class="status41"><span>${v.active<0?(i<0?'Chọn một địa bàn để gặp người trong vùng.':ValleyTales[i].title):summary(v)}</span>${v.active>=0&&i!==v.active?btn('valleySite:'+v.active,'Về trạm','next'):''}</div>
+   <div class="status41"><span>${hint}</span>${target>=0&&i!==target?btn('valleySite:'+target,next,'next',v.blocked?'hallPrimary':''):''}</div>
   </div>`
  }
  function cost(x,i,k,rescue){
@@ -76,6 +80,24 @@ const Valley=(()=>{
    const c=t.chapters[n];return '<h4>'+esc(c.title+' · '+c.choices[k][0])+'</h4><p>'+esc(c.choices[k][1])+'</p>'
   }).join('')+'</details>'
  }
+ // The first rescue restores the current. The blessing belongs to a life, even after leaving a school.
+ function canListen(v){
+   return !s.spring41&&v.active>=0&&!v.blocked&&v.deliveries>=2&&count(v)===3
+ }
+ function listen(x,v,ask){
+   const owner=s;
+   if(v.focus!==0||!canListen(v))return;
+   ask('Tiếng nước ngược dòng','Mùi thuốc, tiếng búa và nhịp chèo cùng dội lên từ đáy giếng. Ngươi cúi xuống. Mặt nước in bóng ba vầng trăng.','Chạm mặt nước',()=>{
+     if(s!==owner||!alive()||!Desk.is('guild')||x.valley!==v||x.page!==6||v.focus!==0||!canListen(v)||s.battle||s.outcome16||s.victory18||Road.compulsory())return;
+     const bonus=Math.ceil(s.max/4);
+     s.spring41=bonus;
+     const gain=apply({max:bonus,hp:s.max+bonus});
+     const title='Mạch Hợp Lưu',body='Ba bóng trăng nhập làm một. Lần đầu tiên, ngươi nghe được cả dòng sông chảy qua mạch máu của mình. • '+gain;
+     log(title,body);
+     s.outcome16={t:title,body,story:true};
+     save();render()
+   })
+ }
  function reunion(v){
   if(count(v)!==3)return '';
   const voices=[
@@ -83,7 +105,7 @@ const Valley=(()=>{
    ['Sầm đặt búa vào tay đứa bé nhất trong đám thợ. Nó gõ lên thành máng ba cái, người trong cốc cùng gõ ba cái đáp lời.','Sầm kéo chiếc ghế thấp lại gần bếp lửa. “Ngồi đi. Ta nghe vách thay ngươi một đêm.”','Sầm đem tới một thỏi sắt đã cân đủ phần của môn phái. Ông xin lại một mẩu nhỏ để đúc thêm chuông cho những xóm xa.'],
    ['Ngoài bến, Mến giật dây chuông. Từ đầu đê đến cuối bãi lần lượt sáng đèn, nhà nào cũng có người thức canh con nước.','Mến cài then cống rồi nhét chìa khóa vào tay ngươi. Lần này nàng giữ lại một chiếc. “Ta gác đến canh ba. Ngươi cứ ngủ.”','Dưới bến, người đợi qua sông đứng ngoài rào. Mến ngước nhìn ngươi, tay vẫn giữ then cửa. “Họ cũng góp công đào con nước này. Hôm nay cho họ vào được chứ?”']
   ];
-  return '<details class="journal41" open><summary>Đêm hợp lưu · Ba miền chung một dòng nước</summary><p>Đêm đầu tiên nước từ cửa mỏ xuôi trọn một mạch ra sông, ba người hẹn gặp ở bến cũ.</p>'+voices.map((lines,i)=>'<p>'+lines[route(v.roads[i])]+'</p>').join('')+'</details>'
+  return '<details class="journal41"><summary>Đêm hợp lưu · Ba miền chung một dòng nước</summary><p>Đêm đầu tiên nước từ cửa mỏ xuôi trọn một mạch ra sông, ba người hẹn gặp ở bến cũ.</p>'+voices.map((lines,i)=>'<p>'+lines[route(v.roads[i])]+'</p>').join('')+'</details>'
  }
  function chapter(x,unit){
   const v=x.valley,i=v.focus,t=ValleyTales[i],a=v.roads[i],n=a.length,crisis=v.active===i&&v.blocked;
@@ -107,16 +129,19 @@ const Valley=(()=>{
    actions=v.active===i?'<b class="pledge41">Trạm đang hoạt động · Đã nhận '+v.deliveries+' chuyến trên các tuyến</b>':
      v.blocked?'<p>Tiếp viện cho '+ValleyTales[v.active].name+' trước khi chuyển trạm.</p>':btn('valleyPost:'+i,v.active===-1?'Đặt trạm':'Chuyển trạm đến đây','hall','primary')
   }
-  const text=n<3?'Mỗi hồi nhận 4 '+unit()+'. Hai lần cùng chọn một hướng sẽ quyết định kết cục. Nếu cả ba khác nhau, hồi cuối quyết định.':
+  if(i===0&&canListen(v))actions=btn('valleyListen','Ghé tai bên giếng','leaf','well41')+actions;
+  const text=n<3?'Chọn cách giúp · +4 '+unit()+'.':
    crisis?'Trạm ngừng gửi hàng cho tới khi được tiếp viện.':'Mỗi ba năm · '+resources(unit)[i]+' · '+benefits(unit)[route(a)]+'.';
   return `<article class="tale41">
     <div class="byline41">${icon(sigils[i])} <strong>${t.person}</strong> · ${t.role}</div>
     <h3>${title}</h3><div class="copy storyCopy">${Reading.html(copy)}</div>
     <div data-reading-frame><p class="guide41">${text}</p>${s.age+1>=Stats.life()&&(n<3||crisis)?'<p>Không còn đủ thọ nguyên cho việc kéo dài một năm.</p>':''}</div>
-    ${n===3?'<div data-reading-frame>'+actions+'</div>':actions}
+    ${n===3&&!crisis?'<div data-reading-frame>'+actions+'</div>':actions}
     <div data-reading-frame>
+    ${i===0&&s.spring41?'<p class="guide41">Mạch Hợp Lưu · Đã tăng '+s.spring41+' sinh lực tối đa.</p>':''}
     ${crisis?'':reunion(v)}
     <details class="journal41"><summary>Quyền lợi và cách trấn giữ</summary>
+    <p>Hai lần chọn cùng một hướng sẽ định kết cục. Nếu ba lần khác nhau, hồi cuối quyết định.</p>
     <p>Hoàn tất ba hồi để mở trạm. ${t.name} mang về ${resources(unit)[i].toLowerCase()} sau mỗi ba năm. Chỉ một trạm hoạt động. Cứ hai chuyến cần một lần tiếp viện. Chuyển trạm phải chờ lại ba năm, vẫn tính các chuyến trước.</p>
     <p>Giúp dân · Đồng minh · Lòng người +3. Đích thân gánh việc · Hộ địa · Thêm 3 ${unit()}. Ưu tiên tông môn · Trực quản · Kho +5 và lòng người −2. Các hiệu ứng áp dụng khi nhận hàng.</p>
     <p>Học ít nhất một bài với ${['Dược sư','Trận sư','Kiếm sư'][i]} để bớt 3 vật tư. Đệ tử cùng nghề có học lực từ 40 và đang ở nhà giúp giảm hao tổn từ 10% xuống 5% sinh lực tối đa.</p></details>
@@ -130,6 +155,7 @@ const Valley=(()=>{
    document.querySelector('.tale41')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return
   }
   if(x.page!==6)return;
+  if(id==='valleyListen'){listen(x,v,ask);return}
   const i=v.focus,a=v.roads[i],n=a.length,t=ValleyTales[i];
   if(id==='valleyPost'&&key===i&&n===3&&!v.blocked&&v.active!==i){
    ask('Đặt trạm tại '+t.name+'?',(v.active>=0?'Trạm cũ ngừng hoạt động. ':'')+'Chuyến đầu về khi ngươi '+(s.age+3)+' tuổi. Mỗi hai chuyến cần một lần tiếp viện.', 'Đặt trạm',()=>{

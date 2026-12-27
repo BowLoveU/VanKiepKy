@@ -154,7 +154,7 @@ const Life=(()=>{
     c.oath=4;details.push('Lạc Ninh rời đài sau ba mùa mưa. Trong lá thư cuối, người ấy chúc ngươi đi hết con đường mình đã chọn.');
   }
   if(details.length)s.log[0].body+=' • '+details.join(' ');
-  Orders.annual();Cloister.annual();SonMon.annual();Fate.annual();Haven.annual();Dao.year(healingYear);Kin37.annual();if(s.age>=c.limit)finish(outcome());
+  RiverJobs.annual();Orders.annual();Cloister.annual();SonMon.annual();Fate.annual();Haven.annual();Dao.year(healingYear);Kin37.annual();if(s.age>=c.limit)finish(outcome());
  }
  function outcome(){
    if(Free.active()&&Free.count()===Free.sites.length)return offset+6;
@@ -237,16 +237,17 @@ const Life=(()=>{
  function confirmTraining(count,run,manual=null){
    if(count<5){run();return}
    const owner=s,start=s.age,c=s.chron,limit=Stage27.need()-s.xp,notes=[],rates=[];
+   const lifespan=Stats.life(),annual=manual?xpGain(annualPractice()):0;
+   const base=manual?18+(s.w?(wBonus().xp||0)+7*art(4)+3*s.w.estate[2]:s.sea?5+art(4)*7:0):0;
    let gain=0,years=0,stop='';
    const hall=(s.w?.guild||s.order20)?.hall29,q=s.dao.sys;
    for(let k=0;k<count;k++){
      const rate=trainingRate(k);
-     const raw=18+(s.w?(wBonus().xp||0)+7*art(4)+3*s.w.estate[2]:s.sea?5+art(4)*7:0);
-     const xp=manual?xpGain(Math.round(raw*rate/100))+xpGain(annualPractice())+(k?0:s.insight27||0):retreatGain(true,k);
+     const xp=manual?xpGain(Math.round(base*rate/100))+annual+(k?0:s.insight27||0):retreatGain(true,k);
      if(manual)rates.push(rate+'%');
      gain=Math.min(limit,gain+xp);
      const age=start+(++years);
-     if(age>=Stats.life()-1)stop='sắp hết thọ nguyên';
+     if(age>=lifespan-1)stop='sắp hết thọ nguyên';
      else if(upcoming(age))stop='có biến cố cốt truyện';
      else if(c.oath===1&&age===c.due)stop='đến hẹn với Lạc Ninh';
      else if(Haven.imminent(age))stop='còn một năm trước kiếp nạn';
@@ -264,7 +265,7 @@ const Life=(()=>{
    if(q.busy)notes.push('Nhiệm vụ Hệ thống đến hạn năm '+q.due+' tuổi, có thể bị phạt nếu chưa xong.');
    if(Haven.imminent())notes.push('Qua năm sẽ gặp kiếp nạn Phúc địa. Có thể dựng trận trước.');
    if(Fate.notice()||Fate.otherNotice())notes.push('Lời mời tình duyên vẫn chờ ngươi hồi đáp.');
-   if(end>=Stats.life())notes.push('Hết thọ nguyên trong năm tới. Kiếp này sẽ kết thúc.');
+   if(end>=lifespan)notes.push('Hết thọ nguyên trong năm tới. Kiếp này sẽ kết thúc.');
    const description='Dự kiến +'+gain+' tu vi sau '+years+' năm ('+start+' → '+end+' tuổi).'+
     (stop?' Dừng khi '+stop+'.':'')+
     (manual?'\n\nHiệu suất tu vi chuyên tu từng năm: '+rates.join(' → ')+'. Bế quan và chuyên tu nối tiếp làm giảm phần tu vi từ chuyên tu 15 điểm phần trăm mỗi năm, tối thiểu 40%. Tu vi qua năm và kinh nghiệm công pháp giữ mức riêng. Làm việc khác một năm để về 100%.'+

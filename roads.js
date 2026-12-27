@@ -42,7 +42,7 @@ const Free=(()=>{
  const bonus=a=>['Hộ tống thêm 8 linh thạch','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm)','Thắng thú thêm '+xpGain(12)+' tu vi','Thắng thú thêm '+xpGain(24)+' tu vi'][a];
  const count=()=>s.free.marks.length;
  const stamped=i=>s.free.marks.includes(i);
- const region=i=>[sites[i][3],sites[i][2]+' · '+bonus(sites[i][1])+' · '+(stamped(i)?'Đã ghi địa chí':sites[i][4])];
+ const region=i=>[RouteMark.scene(i)||sites[i][3],sites[i][2]+' · '+bonus(sites[i][1])+' · '+(stamped(i)?'Đã ghi địa chí':sites[i][4])];
  const gather=()=>({ore:2+3*(s.land===3)+3*(s.job===2),herb:2+3*(s.land===2)+2*(s.job===1),pill:Number(s.job===1)});
  const encounter=()=>{
    const n=s.free.site,scale=[.8,1,1.32][s.diff]*(1+n*.065);
@@ -50,6 +50,8 @@ const Free=(()=>{
  };
  const gift=()=>({...sites[s.free.site][6],coin:(sites[s.free.site][6].coin||0)+18*(s.job===4)+12*has(28)});
  function act(i){
+   if(i===9)return Seasons.travel();
+   if(i===10||i===11)return Seasons.travel(i-10);
    const n=s.free.site,site=sites[n];
    if(i===6&&!stamped(n)){
      s.free.marks.push(n);
@@ -66,7 +68,7 @@ const Free=(()=>{
  }
  function explore(row){
    const i=s.free.site,site=sites[i];
-   return row('tab-map','Địa đồ','Mười sáu miền tự do qua lại','map','Lên đường')+
+   return Seasons.markAction(row)+row('tab-map','Địa đồ','Mười sáu miền tự do qua lại','map','Lên đường')+
       row('act:6',site[4],stamped(i)?'Đã ghi vào địa chí':gains(gift()),'book',stamped(i)?'Đã xong':'1 năm',stamped(i))
  }
  return {active,init,sites,move,valid,distance,next,layout,jobs,gather,encounter,count,stamped,region,act,explore,tip}

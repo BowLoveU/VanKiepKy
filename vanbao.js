@@ -226,7 +226,7 @@ const VanBao=(()=>{
  }
  function entry(){
    const v=init();
-   return `<section class="vbEntry"><div><h3>Thương Hội Vạn Bảo</h3><small>${power()} · ${fmt(s.coin)} linh thạch</small><small>Hội chủ mở sàn cổ phiếu ngay cạnh quầy Đổ thạch.</small></div>
+   return `<section class="vbEntry"><div><h3>Thương Hội Vạn Bảo</h3><small>${power()} · ${fmt(s.coin)} linh thạch</small></div>
     ${btn('vbStone','Đổ thạch<small>'+(v.pending>=0?'Chờ định đoạt':fee+' linh thạch / lần')+'</small>','shard')}
     ${btn('vbStock:0','Sàn cổ phiếu<small>'+companies.length+' thương đoàn · Giá theo năm</small>','coin')}
     ${btn('vbSurvey','Sổ giám thạch<small>'+recorded(v).length+'/'+samples.length+' mẫu</small>','book')}

@@ -206,3 +206,64 @@ body .desk .hud27 .who {
   .desk .hud27 .spirit23 .hudStat { justify-content: flex-start; font-size: max(12px, .875rem) }
   .desk .hud27 .spirit23 .hudStat .termHelp { width: 24px; height: 24px; min-width: 24px; min-height: 24px; font-size: 13px }
 }
+
+.hudStatsToggle { display: none }
+
+/* Use the compact header on reading and activity screens. Keep attributes in place
+   when requested so a reader can check them without leaving a decision. */
+.desk:is(.d-guild,.d-manual,.d-heart,.d-work,.d-bag,.d-market,.d-journal,:has(.sheet.folio23 :is(.storyCopy,.wandering))) .hud27 {
+  grid-template-columns: auto minmax(0,max-content) auto minmax(220px,576px) auto auto;
+  grid-template-areas: "crest who toggle vitals purse tools" "crest stage stage vitals purse tools" "stats stats stats stats stats stats";
+  column-gap: clamp(8px,1.2vw,20px);
+  row-gap: 0;
+  padding-block: 3px;
+}
+.desk:is(.d-guild,.d-manual,.d-heart,.d-work,.d-bag,.d-market,.d-journal,:has(.sheet.folio23 :is(.storyCopy,.wandering))) .hudStatsToggle {
+  grid-area: toggle;
+  display: inline-flex;
+  gap: 6px;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding-inline: 4px;
+  border: 1px solid #518a76;
+  border-radius: 8px;
+  background: #10241f;
+  cursor: pointer;
+  color: #a8e1c6;
+  font: 600 max(12px,.8125rem)/1.4 system-ui,sans-serif;
+  white-space: nowrap;
+}
+.hudStatsToggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+.hudStatsToggle::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.desk:is(.d-guild,.d-manual,.d-heart,.d-work,.d-bag,.d-market,.d-journal,:has(.sheet.folio23 :is(.storyCopy,.wandering))) .hudStatsToggle:has(:checked) { color: #d4ffed; background: #195543; border-color: #78cbaa }
+.hudStatsToggle:has(:checked)::after { transform: translateY(2px) rotate(225deg) }
+.hudStatsToggle:focus-within { outline: 2px solid #f1d08e; outline-offset: 1px }
+.desk:is(.d-guild,.d-manual,.d-heart,.d-work,.d-bag,.d-market,.d-journal,:has(.sheet.folio23 :is(.storyCopy,.wandering))) .hud27 .spirit23 { justify-self: center }
+.desk:is(.d-guild,.d-manual,.d-heart,.d-work,.d-bag,.d-market,.d-journal,:has(.sheet.folio23 :is(.storyCopy,.wandering))) .hudStatsToggle:has(input:not(:checked)) ~ .spirit23 { display: none }
+.desk:is(.d-guild,.d-manual,.d-heart,.d-work,.d-bag,.d-market,.d-journal,:has(.sheet.folio23 :is(.storyCopy,.wandering))) .hud27 :is(.who,.hud27-vitals) { align-self: center }
+@media (min-width: 761px) {
+  .desk:is(.d-guild,.d-manual,.d-heart,.d-work,.d-bag,.d-market,.d-journal,:has(.sheet.folio23 :is(.storyCopy,.wandering))) .hud27-stage { display: flex; flex-wrap: wrap; column-gap: 10px }
+}
+@media (max-width: 900px) {
+  .desk:is(.d-guild,.d-manual,.d-heart,.d-work,.d-bag,.d-market,.d-journal,:has(.sheet.folio23 :is(.storyCopy,.wandering))) .hud27 {
+    grid-template-columns: minmax(0,max-content) auto minmax(220px,1fr) auto auto;
+    grid-template-areas: "who toggle vitals purse tools" "stage stage vitals purse tools" "stats stats stats stats stats";
+  }
+}
+@media (max-width: 760px) {
+  .desk:is(.d-guild,.d-manual,.d-heart,.d-work,.d-bag,.d-market,.d-journal,:has(.sheet.folio23 :is(.storyCopy,.wandering))) .hud27 {
+    grid-template-columns: minmax(0,1fr) auto auto auto;
+    grid-template-areas: "who toggle tools tools" "stage stage stage purse" "vitals vitals vitals vitals" "stats stats stats stats";
+    gap: 1px 6px;
+    padding-block: 1px;
+  }
+}

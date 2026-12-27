@@ -1,7 +1,13 @@
 'use strict';
-// Each browser stores its own game. This public page never asks for a password.
+// Existing named profiles remain accessible until their owner sets a local password.
 const Accounts=(()=>{
- let user=null;
+ let user=null,busy=false;
+ const lockKey=id=>'vankiepky.pages.v1.'+id+'.password';
+ function credentials(){
+   if(!user||user.guest)return null;
+   const key=lockKey(user.id);
+   return {key,exists:localStorage.getItem(key)!==null}
+ }
  function scope(){
   if(!user)throw Error('Chưa chọn hồ sơ');
   return 'vankiepky.pages.v1.'+user.id+'.life'
@@ -18,12 +24,32 @@ const Accounts=(()=>{
    </form>
    <button class="plain" data-do="guest">Chơi khách ${icon('next')}</button>
      ${releaseButton()}
-   <small>Tiến trình lưu riêng trong trình duyệt này. Người dùng chung máy có thể mở hồ sơ theo tên. Để chuyển từ bản ngoại tuyến, chọn Bản lưu → Nhập bản lưu sau khi vào game.</small>
+   <small>Tiến trình lưu riêng trong trình duyệt này. Hồ sơ chưa đặt mật khẩu mở được bằng tên. Vào Bản lưu để đặt mật khẩu hoặc khôi phục tệp .vkk.</small>
   </section></div>`;
-  el('profileForm').onsubmit=e=>{
+  const form=el('profileForm');
+  el('profileName').oninput=()=>{form.querySelector('label[data-lock]')?.remove();el('authError').textContent=''};
+  form.onsubmit=async e=>{
    e.preventDefault();const name=el('profileName').value.trim().normalize('NFC');
    if(!/^[\p{L}\p{M}\p{N}_. -]{1,32}$/u.test(name)){el('authError').textContent='Nhập tên hồ sơ hoặc chọn Chơi khách.';return}
-   enter({id:'local.'+encodeURIComponent(name.toLocaleLowerCase('vi')),name})
+   if(busy)return;
+   const id='local.'+encodeURIComponent(name.toLocaleLowerCase('vi'));
+   try{
+     const raw=localStorage.getItem(lockKey(id));
+     if(raw!==null){
+       const pass=el('profilePass');
+       if(!pass){
+         el('authError').insertAdjacentHTML('beforebegin','<label data-lock>Mật khẩu hồ sơ<input id="profilePass" type="password" autocomplete="current-password" required maxlength="128"></label>');
+         el('profilePass').focus();return
+       }
+       busy=true;
+       const lock=JSON.parse(raw);
+       const proof=await ProfileVault.verifier(pass.value,lock.salt);
+       if(!pass.isConnected||mode!=='auth')return;
+       if(lock.proof!==proof||raw!==localStorage.getItem(lockKey(id))){el('authError').textContent='Sai mật khẩu hồ sơ.';return}
+     }
+     enter({id,name})
+   }catch{el('authError').textContent='Không mở được hồ sơ. Kiểm tra quyền lưu trên trình duyệt.'}
+   finally{busy=false}
   }
  }
  function enter(person){
@@ -53,5 +79,5 @@ const Accounts=(()=>{
   user=null;s=null;draft=null;meta=fresh();screen();Auto.tick();return true
  }
  screen();
- return {handle,read,scope,label:()=>esc(user.name),session:()=>user}
+ return {credentials,handle,read,scope,label:()=>esc(user.name),session:()=>user}
 })();

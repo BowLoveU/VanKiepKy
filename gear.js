@@ -288,6 +288,7 @@ const Gear=(()=>{
    return `<span class="itemArt painted treasures${Math.floor(index/20)}" style="background-position:${cell%5*25}% ${Math.floor(cell/5)*100/3}%" aria-hidden="true"></span>`
  }
  function gem(t,id){
+   if(id===0)return Signature.bambooBlade();
    if(Companions.isNew(id))return Avatar24.emblem(id);
    if(validId(id)&&id>=68)return painted(id);
    if(jewels.includes(id))return VanBao.jewel(items[id][2]);
@@ -363,6 +364,7 @@ const Gear=(()=>{
     ${Chronicle.identity()}
     <div class="mobileMeters19">${meter('Sinh lực',s.hp,s.max,'hp')}${n?meter('Tu vi',s.xp,n):'<b>Viên mãn</b>'}</div>
     <div class="goal19"><span>${icon('next')}${next}</span>${action}</div>
+    ${Vow.panel()}
     ${attributeChart(v,m,false)}
     <div class="row wrap gearControls">${Stage27.pointButton()}${btn('heal','Uống đan · +'+healing()+' máu','pill','',lock||!s.pill||s.hp>=s.max)}${btn('battleSettings','Tự động chiến đấu','atk')}${wMode()?btn('ledger','Gia phả & sổ đời','book'):''}${s.carry>=0?btn('echo','Tín vật','leaf'):''}${btn('files','Bản lưu','save')}</div>
     <div class="gearPassive">${icon('shard')}Trang bị · +${b.attack} công · +${b.defense} thủ · +${b.heal} máu/lượt địch</div>
@@ -499,8 +501,8 @@ const Gear=(()=>{
      const a=from[k],b=to[k],delta=b-a;
      return delta?`<div class="statDiff ${delta>0?'up':'down'}"><span>${k<6?Glossary.stat(k):n}</span><b>${a} → ${b}</b><strong>${delta>0?'+':''}${delta}</strong></div>`:''
    }).join('');
-   const skill=gain?`<div class="ability ${on||prev>=0?'':'up'}"><b>${on?'Đang dùng':prev>=0?'Giữ lại':'＋'} · ${gain[0]}</b><small>${gain[1]}</small></div>`:'';
-   const loss=lost&&!on?`<div class="ability down"><b>− Mất · <s>${lost[0]}</s></b><small>${lost[1]}</small></div>`:'';
+   const skill=gain?`<div class="ability skill39 ${on||prev>=0?'':'up'}">${Signature.badge(id)}<b>${on?'Đang dùng':prev>=0?'Giữ lại':'＋'} · ${gain[0]}</b><small>${gain[1]}</small></div>`:'';
+   const loss=lost&&!on?`<div class="ability skill39 down">${Signature.badge(old)}<b>− Mất · <s>${lost[0]}</s></b><small>${lost[1]}</small></div>`:'';
    const dir=j>=7?(on?'Nếu gỡ khế ước':make?'Nếu chế tác và kết khế':'Nếu kết khế'):on?'Nếu tháo xuống':prev>=0?'Chuyển từ '+slotsList[prev]:make?'Nếu chế tác và trang bị':'Nếu trang bị';
    const contract=j<7?'':on?'Phí gỡ '+it[0]+' · '+charge(id).label+'.':
      (old===undefined?'Ô này đang trống. Kết khế miễn phí.':'Phí gỡ '+items[old][0]+' khi đổi món · '+charge(old).label+'.')+' Phí gỡ '+it[0]+' sau khi kết khế · '+charge(id).label+'.';

@@ -1,0 +1,30 @@
+#dlg:has(.vanityStore){width:min(920px,96vw);max-width:96vw;max-height:94dvh;padding:clamp(12px,2.2vw,24px);border:1px solid #ac8358;background:radial-gradient(ellipse at top left,#243738,transparent 65%),#111519;color:#fff2d8}
+.vanityStore header,.vanityWallet{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vanityStore h2{font:700 clamp(21px,2.6vw,30px)/1.3 var(--serif);color:#ffe2a8}
+.vanityStore header small{font:650 .8rem/1.4 system-ui;color:#9fe5d0;letter-spacing:.05em}
+.vanityStore>small,.vanityWallet span{font:400 .9rem/1.45 system-ui;color:#d6cbb8}
+.vanityWallet{justify-content:start;flex-wrap:wrap;padding:10px 0;margin-bottom:14px;border-bottom:1px solid #a984575c}
+.vanityWallet b{font:700 1.08rem/1.4 var(--serif);color:#ffdf9e}
+.vanityBody{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:20px;margin-bottom:14px;align-items:start}
+.vanityPreview{position:relative;overflow:hidden;aspect-ratio:480/280;border-radius:9px;background:#131a25;box-shadow:0 0 0 1px #b48c56}
+.vanityCaption{text-align:center;font:600 1.1rem/1.4 var(--serif);color:#ffdfa2;padding-top:8px}
+.vanityTabs,.vanityList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.vanityList{margin:10px 0}
+#dlg .vanityStore :is(.vanityTabs,header) button:not(.primary){background:#292d32;color:#fff1da;border:1px solid #917959}
+#dlg .vanityStore button{font-size:.95rem;line-height:1.35;min-height:44px;white-space:normal;padding:8px 10px;min-width:0}
+#dlg .vanityList button{display:grid;text-align:left;justify-content:stretch;gap:5px;padding:13px 10px;background:#25262a;border:1px solid #696052;color:#fff1da}
+#dlg .vanityList small{font:550 .88rem/1.3 system-ui;color:#efc985}
+#dlg .vanityStore :is(.vanityList,.vanityTabs) button[aria-pressed=true]:not(.primary){border-color:#83dbbf;background:#163e3b;color:#c2ffeb;box-shadow:inset 0 -3px #71c8ac}
+#dlg .vanityStore button:focus-visible{outline:2px solid #f4ca88;outline-offset:2px}
+#dlg .vanityStore footer p{font-size:1rem;line-height:1.4;margin:6px 0}
+#dlg .vanityStore footer>button{width:100%}
+@media(max-width:720px){
+ .vanityBody{grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:8px}
+ .vanityWallet{gap:2px;margin-bottom:9px;padding:6px 0}
+ .vanityStore header small{letter-spacing:0;font-size:.74rem}
+ #dlg .vanityStore button{padding:6px;font-size:.91rem}
+ #dlg .vanityList button{gap:3px;padding:7px}
+ .vanityList{margin:6px 0}
+ .vanityPreview{width:min(100%,39dvh);margin:auto}
+ .vanityCaption{padding-top:4px;font-size:1rem}
+}

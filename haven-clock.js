@@ -50,7 +50,7 @@ const HavenClock=(()=>{
  function brew(h){h.clock.brewed=Math.min(brews.at(-1),h.clock.brewed+1)}
  function manual(){
    const {count,book}=quality();
-   return '<p><b>Đan điển · '+names[book]+' phẩm</b>　'+(book===3?'Đã viên mãn.':'Đã luyện '+count+'/'+brews[book]+' mẻ. Luyện thêm '+(brews[book]-count)+' mẻ linh đan tại đây để lên '+names[book+1]+' phẩm.')+'</p>'
+   return RiverJobs.manual()+'<p><b>Đan điển · '+names[book]+' phẩm</b>　'+(book===3?'Đã viên mãn.':'Đã luyện '+count+'/'+brews[book]+' mẻ. Luyện thêm '+(brews[book]-count)+' mẻ linh đan tại đây để lên '+names[book+1]+' phẩm.')+'</p>'
  }
  function panel(h){
    const {art,talent,book,rank,rate,score}=quality();

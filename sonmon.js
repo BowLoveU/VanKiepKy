@@ -493,7 +493,17 @@ function bonds(x){
 }
 function panel(original){
  const v=view(),x=s.sonMon;v.actions=[];
- if(v.page<0)return '<div class="smEntry">'+control('<b>'+(x?esc(x.name):'Mở Sơn Môn')+'</b><span>'+(x?(x.path==='member'?ranks[x.rank]:'Chưởng môn')+' · '+x.books.length+' công pháp':'Nhập môn hoặc tự lập phái')+' ›</span>',()=>openPage(0),false,'smGate')+'</div>'+original();
+ if(v.page<0){
+  const member=wMode()?s.w.guild:s.order20;
+  const label=x?esc(x.name):'Mở Sơn Môn';
+  const entry=control('<b>'+label+'</b><span>'+(x?(x.path==='member'?ranks[x.rank]:'Chưởng môn'):'Tự lập phái')+' ›</span>',()=>openPage(0),false,'smGate');
+  const body=original();
+  if(member?.rank){
+   if(member.hall29?.page)return body;
+   return body+'<div class="smEntry secondaryGate">'+entry+'</div>'
+  }
+  return '<div class="smEntry"><h2>Tông môn</h2>'+entry+'</div>'+body
+ }
  const nav=control('‹ Tông môn',()=>openPage(-1),false,'smReturn')+(x?['Sơn môn','Phân đường & công pháp','Tình duyên'].map((n,j)=>control(n,()=>openPage(j),false,'smTabItem'+(v.page===j?' smSelected':''))).join(''):'');
  let head='';
  if(x){

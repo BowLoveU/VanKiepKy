@@ -1,0 +1,6 @@
+.lifeVow{color:var(--ink-copy);font-size:.9375rem;line-height:1.45}
+.lifeVow summary{cursor:pointer;padding:10px 4px}
+.lifeVow summary::marker,.lifeVow summary b{color:var(--jade)}
+.lifeVow p{margin:0 4px 8px;color:var(--ink-hint)}
+.lifeVow .row{gap:6px;margin-bottom:10px}
+.lifeVow .row button{flex:1 1 10rem;white-space:normal;min-height:44px}

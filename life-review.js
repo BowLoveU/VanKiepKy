@@ -19,11 +19,12 @@ const LifeReview=(()=>{
  function memories(){
    // Journals are newest first and capped at 180 entries. A missing year is never inferred.
    const rows=s.log.filter(x=>x.age>=16&&x.age<=s.age&&x.title&&x.title!=='Nhập thế'&&x.title!==ends[s.ending][0]).reverse();
-   const chosen=[];
+   const mark=RouteMark.memory();
+   const chosen=mark?[mark]:[];
    const unseen=row=>!chosen.some(x=>x.age===row.age||x.title===row.title);
    for(const match of [/^(Đột phá|Thăng Phúc địa|Ngộ đạo)/i,/thư|hẹn|duyên|đạo lữ|bái sư|trứng nở|Lạc Ninh/i,/^(Thắng|Danh hiệu|Đèn không tắt|Phượng sinh)/i]){
      const row=rows.find(x=>match.test(x.title)&&unseen(x));
-     if(row)chosen.push(row)
+     if(row&&chosen.length<3)chosen.push(row)
    }
    for(const row of rows.reverse()){
      if(chosen.length===3)break;
@@ -48,6 +49,7 @@ const LifeReview=(()=>{
      <p>${s.age} tuổi${s.fatalTrial32?', ngươi không qua khỏi lôi kiếp':s.ending===0?', ngọn đèn của ngươi vụt tắt':s.age>=Stats.life()?', thọ nguyên đã tận':''}. Ngươi khép sổ.</p>
      <p>Đứa trẻ bảy tuổi trên lưng hạc chìa tay. “Lần này, người có về nhà không?”</p>
      <p>Ngươi đặt tay vào bàn tay bé xíu ấy. “Ừ. Ta về.”</p>
+     ${Vow.review()}${SnowPass.review()}
      <p class="reviewPath">Kiếp thứ ${meta.lives} · Đã nhận ${s.reward} mảnh ký ức</p>`]
  }
  function paint(){

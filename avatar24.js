@@ -239,7 +239,7 @@ const Avatar24=(()=>{
    const art=details[i]||disc;
    return `<g transform="translate(${x} ${y})" stroke="${gold}" fill="${c}" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><circle r="24" opacity=".14"/>${art}</g>`
  }
- function draw(w,r,items,sitting=false,petOnly=false){
+ function draw(w,r,items,sitting=false,petOnly=false,costume=VanityShop.equipped(1)){
   const [weapon,robe,left,right,relic,pet,halo,bao,khi]=w;
   const color=i=>colors[items[i]?.[2]]||gold;
   const layer=(j,shape)=>!items[w[j]]?'':'<g data-worn="'+j+'" data-item="'+w[j]+'"><title>'+items[w[j]][0]+'</title>'+shape+'</g>';
@@ -247,7 +247,7 @@ const Avatar24=(()=>{
   const trim=[9,11,45,47,75,77].includes(robe);
   const hair=['#222337','#503d62','#713a32','#e3e9f0'][r];
   const skin=['#f9d1ac','#e2c9eb','#f5c095','#ffe1c0'][r];
-  const sigil=['#78ebc3','#ca82fa','#ff7752','#7dd9ff','#ffe78b'][Gear.aura()]||gold;
+  const sigil=halo>=0&&['#78ebc3','#ca82fa','#ff7752','#7dd9ff','#ffe78b'][Gear.aura()]||gold;
   function hand(i){
    if(i>=68)return held(i);
    if(i===5)return '<g transform="translate(65 193)"><path d="M0 32V-30" stroke="'+gold+'" stroke-width="6"/><path d="M0 -28Q42 -90 -34 -102Q4 -116 23 -84Q43 -49 0 -28Z" fill="#c695ef"/></g>';
@@ -282,7 +282,7 @@ const Avatar24=(()=>{
   ${sitting?'':`<path d="M108 351L105 392Q81 393 79 407H125L144 359M157 351L173 409H222Q218 396 194 389L190 347" fill="#292333"/>
   <path d="M113 173Q102 266 58 361L132 393 153 370 184 397 253 370Q202 310 190 176Z" fill="#293645"/>
   `}<path d="M107 130L146 108 195 130 179 209 121 210Z" fill="#f8ebd3"/>
-  <g ${robe>=0?'data-worn="1" data-item="'+robe+'"':''} fill="url(#silk24)">
+  <g ${robe>=0?'data-worn="1" data-item="'+robe+'"':''} fill="${VanityArt.fabrics[costume]||'url(#silk24)'}">
     ${sitting?'':`<path d="M105 129L130 116 155 160 176 116 203 135 183 211Q219 321 240 361L177 386 146 243 123 379 62 355Q101 278 115 207Z"/>
     <path d="M113 125Q91 127 82 166L50 216 69 283 104 235 121 158M187 123Q220 133 214 181L237 239 200 288 185 211 175 154"/>
     `}${sitting?`<path d="M105 129L130 116 155 160 176 116 203 135 183 211 193 255 103 255 115 207Z"/>
@@ -298,6 +298,7 @@ const Avatar24=(()=>{
     ${sitting?'':`<path d="M115 220L75 351 115 367M178 216Q194 290 222 357L183 373M58 216L75 260 97 225M195 241L201 266 228 237" fill="none" stroke="${robe<0?'#607787':gold}" stroke-width="3"/>
     `}${trim?'<path d="M84 151L100 123 127 131 117 158ZM176 130L204 123 222 151 185 160ZM115 154L151 177 186 154 181 201H117Z" fill="#394053" stroke="'+gold+'"/><path d="M123 171L150 187 179 171M121 182L150 198 179 182" fill="none" stroke="'+gold+'"/>':''}
   </g>
+  ${VanityArt.costume(costume,sitting)}
   <path d="M116 200L184 196 188 214 112 218Z" fill="#243043" stroke="${gold}"/><path d="M150 196L161 206 150 217 139 206Z" fill="#78cbb4" stroke="${gold}"/>
   ${sitting?'':`<path d="M136 211Q135 294 113 338L133 331 152 216M155 216L169 303 184 317 170 211" fill="#793b37"/>
   `}<path d="M136 98L136 124 153 146 167 122 164 98Z" fill="${skin}"/>

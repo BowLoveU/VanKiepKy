@@ -203,6 +203,9 @@ body .desk.d-duel.wide21 .paper.sheet {
   .score28 .confirmFight18 {grid-area:confirm;justify-self:center}
 }
 
+.score28 .duelNotes select.battleMarks{display:block;width:100%;min-width:0;max-width:100%;min-height:37px;padding:5px 8px;margin-top:4px;border:1px solid #48867e;border-radius:6px;background:#12312f;color:#b0f3de;font:600 .875rem/1.45 var(--sans,sans-serif);cursor:pointer}
+.score28 .battleMarks:focus-visible{outline:2px solid #f6c76b;outline-offset:-3px}
+.duelNotes .markedTurn{box-shadow:inset 0 0 0 2px #edbe60;background:#603b18!important}
 .d-duel .duelBox .score28 .duelNotes>div.pending38{display:none}
 @media(prefers-reduced-motion:no-preference){
  .duelNotes>div.enter38{animation:entry38 .21s ease-out both}
