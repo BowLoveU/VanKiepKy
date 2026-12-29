@@ -13,24 +13,24 @@ const Fate=(()=>{
  ];
  // Each answer returns later, when the two decide what to make of their shared memory.
  const tales=[
-  ['Hộp thuốc của mẹ','“Mẹ mất, ta mới dám mở ngăn dưới. Đây là phương thuốc người còn thử dở. Chữ này… ta càng nhìn càng giống tên hai vị khác nhau.”',
+  ['Hộp thuốc của mẹ','“Mẹ mất, ta mới dám mở ngăn dưới. Đây là bài thuốc mẹ còn thử dở. Chữ này… ta càng nhìn càng giống tên hai vị khác nhau.”',
    ['Đi tìm người từng bốc thuốc','Ông lang già xoay nghiêng hộp, ấn bật lớp đáy. “Mẹ con biết thế nào con cũng đoán mò.” Lá thư bên dưới mở đầu đúng bốn chữ ấy.','Mở quán thuốc bên đường','Bên quầy treo lời mẹ dặn, giấy đã ám khói. Mỗi khi có người ngập ngừng kể bệnh, chủ quán lại rót trà, kéo ghế ngồi nghe.'],
-   ['Cùng ghi lại điều còn nghi ngại','Ngươi khoanh son chỗ ấy. Bên lề, hai nét bút chen nhau ghi cả điều đã thấy lẫn điều còn ngờ.','In sách gửi các y quán','Các y quán gửi thư về kín một hòm. Hai người thức suốt đêm đối chiếu. Đến sáng, chữ đã điền đủ mà trên mũi ngươi vẫn còn một chấm son.']],
+   ['Ghi lại chỗ còn chưa rõ','Ngươi lấy bút đỏ khoanh chỗ ấy. Bên lề, hai nét bút chen nhau ghi cả điều đã thấy lẫn điều còn ngờ.','In sách gửi các hiệu thuốc','Thư từ các hiệu thuốc gửi về đầy một hòm. Hai người thức suốt đêm đối chiếu. Đến sáng, chữ đã điền đủ mà trên mũi ngươi vẫn còn một chấm son.']],
   ['Đường về bị xóa','“Thuở nhỏ ta đi chân đất từ bến về nhà, thuộc cả chỗ nào phải nhảy lò cò. Giờ họ quét một đường mực kín cả lối. Ta biết hỏi ai đây?”',
-   ['Lần theo cột mốc gãy','Đào đến chân mốc, lưỡi cuốc chạm bia. Dưới tên từng người mở lối còn khắc cả biệt hiệu. Một ngón tay dừng mãi ở hai chữ “Sóc con”.','Dựng đình bên lối cũ','Mưa rào đuổi khách vào đình. Một đứa bé đánh vần tên trên bia, đến “Sóc con” thì người ngồi sát bên ngươi lên tiếng “Có!”'],
+   ['Lần theo cột mốc gãy','Đào đến chân mốc, lưỡi cuốc chạm bia. Dưới tên từng người mở lối còn khắc cả tên gọi ở nhà. Một ngón tay dừng mãi ở hai chữ “Sóc con”.','Dựng đình bên lối cũ','Mưa rào đuổi khách vào đình. Một đứa bé đánh vần tên trên bia, đến “Sóc con” thì người ngồi sát bên ngươi lên tiếng “Có!”'],
    ['Hỏi chuyện khách qua đò','Bà hàng trầu nhớ dốc, bác lái nhớ cầu. Ngươi đọc lại, cả đò đồng thanh sửa “Qua cầu rồi mới rẽ!”','Vẽ lối đi bằng lời hát','Tiếng sáo chăn trâu đưa câu hát qua đồi. Đến chỗ phải rẽ, cả bọn nhảy lò cò qua một vạt gai, thuần thục như đã đi lối này từ bé.']],
   ['Khúc nhạc khuyết','“Cứ đến đây là thầy gõ lên thành đàn, bảo mai dạy tiếp. Rồi một sớm ta phải đem đàn đi tiễn thầy. Ngươi nghe thử, sau tiếng gõ ấy nên là gì?”',
    ['Để tiếng mưa nối khúc','Một giọt rơi trên ngói, hai giọt vỡ trên tàu chuối. Bàn tay cầm bút chờ đến tạnh rồi đặt xuống, để trắng cả dòng.','Mở hội đàn đêm mưa','Khách quen hội đàn bao giờ cũng ngồi tràn ra hiên. Có đêm mưa bụi, phải ghé tai sát vai nhau mới nghe trọn câu cuối.'],
-   ['Đáp lại bằng một câu sáo','Ngươi vào chậm mất nửa phách. Khoé môi nhạc sư cong lên, tiếng tơ cũng nấn ná chờ hơi sáo.','Chép thành bản song tấu','Giữa hai cái tên có một nốt nằm xiên. Ngươi định sửa, đầu bút kia vội chặn lại. “Thế thì ta còn đợi ngươi ở đâu?”']],
+   ['Đáp lại bằng một câu sáo','Ngươi vào chậm mất nửa nhịp. Nhạc sư mỉm cười, tiếng đàn cũng nấn ná chờ hơi sáo.','Chép lại khúc nhạc cho đàn và sáo','Giữa hai cái tên có một nốt nằm xiên. Ngươi định sửa, đầu bút kia vội chặn lại. “Thế thì ta còn đợi ngươi ở đâu?”']],
   ['Cánh diều mắc cạn','“Ta vớt được con diều này sau lũ. Người ta gửi cả một điều ước lên trời, ông trời lại đem thả xuống sông. Giờ đến lượt ta lo đây.”',
    ['Mang trả cho người viết','Ông lão lấy kính ra đọc ước nguyện thuở nhỏ. “Chữ ta xấu quá. Chỗ này viết là biển. Cả đời ta chưa thấy biển.”','Đưa ông lão ra khơi','Ra khỏi cửa vịnh, ông cứ nheo mắt tìm bờ bên kia. Lúc trả diều, ông đã buộc thêm một mẩu vỏ sò vào đuôi. “Để nó nghe cùng.”'],
    ['Vá diều trước lễ xuân','Ngươi chuốt nan, người kia phết hồ. Lúc đôi cánh mới căng lên, lá thư cũ vẫn nằm gọn trong nếp gấp ban đầu.','Lập hội thả diều','Đầu xuân, sân hội đầy những bàn tay lem hồ. Giữa trăm điều ước bay lên, ngươi nhận ra cánh diều của mình nhờ tiếng người bên cạnh reo to nhất.']],
   ['Tiếng chuông giữa đèo','“Ngày mai họ đem chuông đi nấu lấy đồng rèn kiếm. Quê ta chìm dưới lòng hồ rồi. Đến tiếng ong này mà cũng mất thì…”',
-   ['Rèn lại chỗ nứt','Ba đêm ngươi giữ than hồng. Sang ngày thứ tư, từ chỗ rạn vừa liền ngân ra một tiếng trầm làm rung cả bát nước cạnh lò.','Treo chuông ở cửa ải','Một đoàn người tha hương dừng chân giữa đèo. Chuông vừa ngân, họ đã gọi nhau bằng thổ âm của ngôi làng dưới đáy hồ.'],
+   ['Rèn lại chỗ nứt','Ba đêm ngươi giữ than hồng. Sang ngày thứ tư, từ chỗ rạn vừa liền ngân ra một tiếng trầm làm rung cả bát nước cạnh lò.','Treo chuông ở cửa ải','Một đoàn người xa quê dừng chân giữa đèo. Chuông vừa ngân, họ đã gọi nhau bằng giọng quê của ngôi làng dưới đáy hồ.'],
    ['Lấy khuôn giữ hoa văn','Đất sét ôm lấy từng cánh sen trên vành đồng. Khi bóc khuôn, ngươi thấy giữa lòng sen còn nguyên vân tay người thợ trước.','Đúc đôi chuông nhỏ','Hai đoá sen úp thành đôi chuông. Một treo bên nghiên, một buộc vào tay nải. Sáng ngươi đi, từ trong nhà có tiếng đáp theo từng bước.']],
   ['Vết chân trong tuyết','“Gót trái khuyết một miếng hình trăng non. Ta tự tay vá cho sư huynh đấy. Tính đến trận tuyết hôm qua, huynh ấy mất vừa tròn bảy năm.”',
    ['Đi theo đến cuối đèo','Dấu chân dẫn đến túp lều cuối đèo. Một đứa trẻ đang nhồi rơm vào mũi giày. “Giày của cha đấy. Sang năm chắc vừa.”','Đưa đứa trẻ về làng','Cỏ dưới làng đã xanh. Người giữ ải cất đôi giày lên gác, xắn quần chạy chân đất cùng đứa nhỏ, lần đầu ngươi thấy người ấy chạy hết sức.'],
-   ['Châm đèn làm hiệu','Một đốm, rồi ba đốm lửa đáp từ rừng sâu. Đoàn khách lạc đường đem theo di thư của sư huynh, bọc trong mấy lượt áo.','Đọc thư dưới chân đèo','“Nhớ về khi còn nắng.” Đọc hết vỏn vẹn một dòng, người giữ ải kéo tay ngươi xuống núi. Hai chiếc bóng dài chạy trước trên đường.']],
+   ['Châm đèn làm hiệu','Một đốm, rồi ba đốm lửa đáp từ rừng sâu. Đoàn khách lạc đường đem theo lá thư cuối cùng của sư huynh, bọc trong mấy lớp áo.','Đọc thư dưới chân đèo','“Nhớ về khi còn nắng.” Đọc hết vỏn vẹn một dòng, người giữ ải kéo tay ngươi xuống núi. Hai chiếc bóng dài chạy trước trên đường.']],
   ['Chuyến đò không khách','“Có khách gọi đò cứ gọi đến nửa câu là hụt hơi. Đêm nào ta cũng sang. Kẻ đợi ta bên ấy chỉ có cái bóng dưới nước.”',
    ['Cùng chèo qua bến','Mũi chèo khua trúng hốc đá. Gió lùa qua ống trúc kẹt bên trong, bật thành tiếng gọi. Rút nút ra, thư cuộn chật lòng ống.','Tìm người nhận thư','Người nhận lần từng chữ dưới đèn. Đò về đã khuất sau doi cát, ngươi vẫn thấy bên kia sông một ô cửa sáng cho đến rạng đông.'],
    ['Ở lại nghe hết câu','Gió đổi chiều, đưa nốt câu ru qua bãi sậy. Người lái đò buông chèo. “Mẹ ta hay đổi chữ cuối thành tên ta.”','Hát đáp bên bờ','Đến chữ cuối, ngươi cũng đổi lời. Người bên cạnh cúi đầu rất lâu. Dưới mạn, tiếng một con cá quẫy nghe rõ mồn một.']],
@@ -48,7 +48,7 @@ const Fate=(()=>{
  const gifts=[
   ['Trang sách chép tay','Dưới đèn có tập giấy mới khâu. Mở ra toàn những đoạn ngươi từng gấp góc, cả câu mình đọc sai hôm ấy cũng được chép vào lề.',{xp:18}],
   ['Đan từ vườn nhà','Luống thuốc đầu mùa vừa đủ một viên đan. Lúc thắt tay nải, ngươi sờ thấy lọ nhỏ bọc trong chiếc khăn người ấy vẫn đội ra vườn.',{pill:1}],
-  ['Túi lời của quán','Đếm lời phiên chợ đầu năm, ngươi thấy thiếu một phần. Người ấy cười, lật ve áo ngươi ra. Một túi tiền vừa khâu kín ở mặt trong.',{coin:15}]
+  ['Túi lời của quán','Đếm tiền lãi phiên chợ đầu năm, ngươi thấy thiếu một phần. Người ấy cười, lật ve áo ngươi ra. Một túi tiền vừa khâu kín ở mặt trong.',{coin:15}]
  ];
  const homeTrust=40,giftTrust=70,giftInterval=5;
  const openings=[
@@ -110,8 +110,7 @@ const Fate=(()=>{
    const fallen=s.fate?.active;
    if(fallen?.fallen!==undefined){
      if(HeartAlly.expired(fallen)){
-       finish(fallen,'');
-       s.log[0].body+=' • Hồn đăng của '+name(fallen)+' đã tắt. Duyên này khép lại.'
+       s.log[0].body+=' • '+finish(fallen,'Hồn đăng của '+name(fallen)+' đã tắt. Duyên này khép lại.')
      }
      return
    }
@@ -147,7 +146,7 @@ const Fate=(()=>{
  }
  function notice(){
    const a=s.fate?.active;
-   if(a?.fallen!==undefined)return 'Hồi sinh '+name(a)+' trước tuổi '+(a.fallen+4);
+   if(a?.fallen!==undefined)return 'Hồi sinh '+name(a)+' chậm nhất năm '+(a.fallen+3)+' tuổi';
    return a?.ready?(a.step===0?'Tình cờ gặp ':a.step===4?'Thư nhà từ ':'Gặp lại ')+name(a):''
  }
  function otherNotice(){
@@ -156,11 +155,16 @@ const Fate=(()=>{
    const ready=f?.contacts?.filter(c=>c.person.ready).length||0;
    return ready?ready+' người đang chờ hồi đáp':''
  }
+ // Only a new parting produces a notice. Saved history remains available for rereading.
+ const partings=new WeakMap();
  function finish(a,why){
-   const f=state();f.past.unshift({id:a.id,gender:a.gender,age:s.age,step:a.step,letters:a.letters});
+   const f=state(),past={id:a.id,gender:a.gender,age:s.age,step:a.step,letters:a.letters};
+   const message=a.fallen!==undefined?why:why+' '+name(a)+' rời đi. Hai người sẽ không gặp lại trong kiếp này.';
+   f.past.unshift(past);
+   partings.set(past,message);
    f.active=null;f.next=s.age+2;
    if(s.order20?.hall29?.task?.prep===3)s.order20.hall29.task.prep=0;
-   return why+' '+name(a)+' rời đi. Dẫu còn chung một cõi, hai người đã hết duyên trong kiếp này.'
+   return message
  }
  // A hard failure closes the story. A setback only costs trust and another wait.
  function scene(a){
@@ -216,14 +220,13 @@ const Fate=(()=>{
      body+=finish(a,hard?losses[a.step]:'Đến lần thứ ba lỡ hẹn, chỗ ngồi quen đã có người khác.')
    }else{
      a.frays++;a.trust=Math.max(0,a.trust-12);
-     body+='“Để hôm khác nhé. Lúc này ta sợ mình nói lời khó nghe.” Tin cậy giảm '+(trust-a.trust)+' ('+trust+' → '+a.trust+'). Hãy đợi một lần gặp khác.'
+     body+='“Để hôm khác nhé. Lúc này ta sợ mình nói lời khó nghe.” Tin cậy giảm '+(trust-a.trust)+' ('+trust+' → '+a.trust+'). Hãy chờ lần gặp sau.'
    }
    a.note=body;
    HeartChat.write(a,question,title,Ritual.unpack(body).rest);
    if(!state().active)state().past[0].letters=a.letters;
    log(title,body);save();render();
    if(die)showCast(die.text);
-   if(!state().active)notify('Duyên đã đoạn · Xem kết quả trong Tình duyên')
  }
  function showCast(text){
    const verse=app.querySelector('.d-heart .verse32');
@@ -252,19 +255,19 @@ const Fate=(()=>{
    if(id==='fateVisit'){HeartChat.visit(a,i,name(a),ask);return true}
    if(id==='fateCalm'&&a.ready&&sane(i,2)&&!(a.step===3&&s.sonMon?.partner)){
      if(a.step===3&&i===0){
-       if(a.trust>=40)ask('Kết đạo lữ với '+name(a)+'?','Hai người sẽ chung nhà và khép những cuộc hẹn khác. Không cần gieo duyên.','Kết đạo lữ',()=>{
+       if(a.trust>=40)ask('Kết đạo lữ với '+name(a)+'?','Hai người sẽ chung nhà. Khi đã có đạo lữ, ngươi không thể tiếp tục những cuộc hẹn khác.','Kết đạo lữ',()=>{
          if(state().active===a&&a.ready&&a.step===3&&!s.sonMon?.partner)decide(a,i,true)
        })
      }else decide(a,i,true);
      return true
    }
    if(id==='fateReply'&&a.ready&&sane(i,2)){
-     if(a.step===3&&s.sonMon?.partner){notify('Hãy giải ước ở Sơn môn trước khi kết duyên.');return true}
+     if(a.step===3&&s.sonMon?.partner){notify('Hãy hủy hẹn ước ở Sơn môn trước khi kết duyên.');return true}
      const [label,,,,hard]=scene(a)[2][i];
      if(hard||a.frays===2)ask(label+'?',odds(a,i)+'% thành công. '+Ritual.hint(odds(a,i))+'. Nếu thất bại, ngươi sẽ không thể gặp lại '+name(a)+' trong kiếp này.','Gieo duyên',()=>{if(state().active===a&&a.ready)decide(a,i)});
      else decide(a,i)
    }else if(id==='fatePart'){
-     ask('Dừng bước ở đây?','Duyên với '+name(a)+' sẽ khép lại vĩnh viễn trong kiếp này.','Từ biệt',()=>{
+     ask('Chia tay '+name(a)+'?','Nếu chia tay '+name(a)+', hai người sẽ vĩnh viễn mất liên lạc trong kiếp này.','Từ biệt',()=>{
        if(state().active!==a)return;
        const body=finish(a,'Hai người chắp tay. Lần này chẳng ai hỏi bao giờ gặp lại.');log('Đường ai nấy đi',body);save();render()
      })
@@ -284,7 +287,7 @@ const Fate=(()=>{
    return '<div class="verse32">'+verse+'</div><div>'+esc(rest)+'</div>'
  }
  function nextMeeting(a,n,age){
-   if(a.step===3&&s.sonMon?.partner)return '<div class="fateNext"><h3>Cần giải ước ở Sơn môn</h3><p>Đã có hẹn ước. Hãy giải ước trước khi kết duyên.</p>'+btn('tab-guild','Tông môn','hall','primary')+'</div>';
+   if(a.step===3&&s.sonMon?.partner)return '<div class="fateNext"><h3>Ngươi đã có hẹn ước ở Sơn môn</h3><p>Muốn kết duyên với '+n+', hãy vào Tông môn để hủy hẹn ước trước.</p>'+btn('tab-guild','Tông môn','hall','primary')+'</div>';
    if(!a.ready)return '<div class="fateNext"><h3>'+(a.step===4?'Chờ thư nhà':'Chờ gặp lại '+n)+'</h3><p>Từ '+age+' tuổi · '+chance(a)+'% cơ hội mỗi năm.</p>'+
      '<div class="fateActions">'+btn('tab-train','Tiếp tục tu hành','leaf','primary')+btn('tab-roam','Du ngoạn','','fateSecondary')+'</div></div>';
    const [title,line,opts]=scene(a);
@@ -293,7 +296,7 @@ const Fate=(()=>{
      return btn('fateCalm:'+i,esc(choice)+(locked?'<small>Cần 40 tin cậy</small>':''),'','calmReply',locked)
    }).join('');
    return `<h3>${title}</h3><p class="fateStory33">${line}</p>
-     <section class="calmChoices"><small data-reading-frame>Hồi âm · +${Math.min(10,100-a.trust)} tin cậy · Không gieo</small>${replies}</section>
+     <section class="calmChoices"><small data-reading-frame>Trả lời trực tiếp · ${a.trust===100?'Tin cậy đã đạt tối đa.':'Chắc chắn tăng '+Math.min(10,100-a.trust)+' tin cậy.'}</small>${replies}</section>
      <div class="threadChoices">${opts.map(([choice,,trust,,hard,e],i)=>{
      const risk=hard||a.frays===2,probability=odds(a,i);
      return btn('fateReply:'+i,'<b>'+choice+'</b><strong>Gieo duyên · '+probability+'%</strong><small>'+Ritual.hint(probability)+'</small><small>Thành công · Tin cậy +'+Math.min(trust,100-a.trust)+(e?' · '+replyRewards(e):'')+'</small><small class="'+(risk?'risk':'')+'">'+(risk?'Thất bại sẽ đoạn duyên':'Thất bại · Tin cậy −'+Math.min(12,a.trust)+' và chờ gặp lại')+'</small>','','threadChoice')
@@ -302,10 +305,10 @@ const Fate=(()=>{
  function homePanel(a){
    const years=s.age-a.since,nextGift=s.age+giftInterval-(years%giftInterval);
    return `<article class="fateHome" data-reading-frame><h3>Nếp sống đạo lữ</h3>
-     <p>${years} năm đồng hành · ${a.shared} chuyện đã cùng vượt qua</p>
+     <p>Hai người đã cùng nhau trải qua ${years} năm và vượt qua ${a.shared} chuyện.</p>
      <ul>
-       <li>Từ ${homeTrust} tin cậy, nhận lợi ích hằng năm và có thể mời đạo lữ giúp việc tại Tông môn → Ủy thác.</li>
-       <li>Từ ${giftTrust} tin cậy, nhận quà mỗi dịp tròn ${giftInterval} năm kết duyên.${nextGift<Stats.life()?' Lần tới vào năm '+nextGift+' tuổi.':''}</li>
+       <li>Khi có ít nhất ${homeTrust} tin cậy, ngươi nhận thưởng mỗi năm theo nếp sống đã chọn. Ngươi cũng có thể mời đạo lữ giúp việc ở mục Ủy thác trong Tông môn.</li>
+       <li>Từ ${giftTrust} tin cậy, đạo lữ tặng quà mỗi ${giftInterval} năm kể từ ngày kết duyên.${nextGift<Stats.life()?' Lần tới là khi ngươi '+nextGift+' tuổi.':''}</li>
      </ul>
      <small>${a.last===s.age?'Qua năm mới được đổi nếp sống tiếp.':'Có thể đổi nếp sống mỗi năm một lần.'}</small>
      <div class="fateHomePaths">${paths.map((v,i)=>
@@ -320,34 +323,35 @@ const Fate=(()=>{
      return btn((a===f.active?'fateChat:':'fateMeet:')+a.id,portrait(a)+'<span><b>'+name(a)+'</b><small>'+esc(last)+'</small></span><em>'+(a.fallen!==undefined?'Hồi sinh':a.ready?'Hồi đáp':'Trò chuyện')+'</em>')
    }).join('')+'</section>'
  }
+ function waiting(f,contacts){
+   const last=f.past[0],message=partings.get(last);
+   const allMet=f.past.length+(f.contacts?.length||0)===travellers.length;
+   const next=f.next>s.age?'Từ năm '+f.next+' tuổi':'Từ năm sau';
+   const forecast=allMet?(contacts?'Ngươi đã gặp cả tám người. Hãy chọn một người để trò chuyện.':'Cả tám mối duyên đã khép lại. Hẹn gặp ở kiếp sau.'):
+     next+', mỗi năm ngươi có '+chance(null)+'% cơ hội gặp người mới.';
+   const rule=allMet?'':'<details class="fateGuide"><summary>Cách gặp người mới</summary><p class="threadHint">Bế quan, du ngoạn, làm nhiệm vụ hoặc đi đường để qua năm. Khí vận càng cao, cơ hội gặp gỡ càng lớn. Trước khi kết đạo lữ, ngươi vẫn có thể trò chuyện với những người đã gặp.</p></details>';
+   const actions=contacts?'':btn('tab-train','Tiếp tục tu hành','leaf','primary')+btn('tab-roam','Du ngoạn','compass');
+   if(last&&!message)return contacts+'<p>'+forecast+'</p>'+rule+(actions?'<div class="fateActions">'+actions+'</div>':'');
+   if(message)partings.delete(last);
+   return '<article class="fateEmpty"><div>'+icon('pair')+'<h2>'+(message?'Duyên cũ đã khép':'Duyên chưa tới')+'</h2>'+
+     (message?letter(message,true):'')+'<b>'+forecast+'</b>'+rule+actions+'</div></article>'+contacts
+ }
  function panel(){
-   const f=state(),a=f.active,wait=Math.max(0,f.next-s.age);
+   const f=state(),a=f.active;
    const back=a&&!inbox.has(f)?btn('fateInbox','Trò chuyện · '+(a.step===4?1:1+(f.contacts?.length||0)),'back','chatBack'):'';
    const head='<div class="threadHead"><h2>'+icon('pair')+' Tình duyên</h2><span>'+Road.at()+' · '+s.age+' tuổi · Khí vận '+Stats.values()[4]+'</span>'+back+'</div>';
-   const past=f.past.map(p=>'<div class="fatePast">'+portrait(p)+'<div><b>'+name(p)+'</b> · '+stages[p.step]+'<small>Đoạn duyên năm '+p.age+' tuổi · Không thể gặp lại</small>'+HeartChat.history(p,name(p))+'</div></div>').join('');
+   const past=f.past.map(p=>'<div class="fatePast">'+portrait(p)+'<div><b>'+name(p)+'</b> · '+stages[p.step]+'<small>Chia tay khi ngươi '+p.age+' tuổi. Hai người sẽ không gặp lại.</small>'+HeartChat.history(p,name(p))+'</div></div>').join('');
    const history=past?'<details class="threadPast"><summary>Những người đã đi qua · '+f.past.length+'</summary>'+past+'</details>':'';
-   const contacts=f.contacts?.length?conversations(f):'';
    if(a&&inbox.has(f))return head+conversations(f)+history;
-   const next=wait?'Từ năm '+f.next+' tuổi, ':'Qua năm mới, ';
-   const rule='<details class="fateGuide"><summary>Cách gặp người hữu duyên</summary><p class="threadHint">Bế quan, du ngoạn, làm nhiệm vụ hoặc đi đường để qua năm. Khí vận cao giúp tăng cơ hội gặp gỡ.</p><p class="threadHint">Trước khi kết đạo lữ, ngươi có thể quay lại những cuộc hẹn còn dang dở.</p></details>';
-   if(!a){
-     const last=f.past[0],entry=last&&s.log.find(l=>l.age===last.age&&l.body.includes(name(last))&&l.body.includes('rời đi'));
-     const allMet=f.past.length+(f.contacts?.length||0)===travellers.length;
-     const forecast=f.past.length===travellers.length?'Cả tám mối duyên đã khép lại. Hẹn gặp ở kiếp sau.':
-       allMet?'Ngươi có thể hồi đáp những người đã gặp.':next+'cơ hội gặp người hữu duyên là '+chance(null)+'% mỗi năm.';
-     return head+contacts+'<article class="fateEmpty"><div>'+icon('pair')+'<h2>'+(last?'Duyên cũ đã khép':'Duyên chưa tới')+'</h2>'+
-       (last?letter(entry?.body||name(last)+' đã rời đi. Người ấy sẽ không trở lại trong kiếp này.',true):'')+
-       '<b>'+forecast+'</b>'+(f.past.length===travellers.length?'':rule)+
-       btn('tab-train','Tiếp tục tu hành','leaf','primary')+btn('tab-roam','Du ngoạn','compass')+'</div></article>'+history
-   }
+   if(!a)return head+waiting(f,f.contacts?.length?conversations(f):'')+history;
    const n=name(a),t=travellers[a.id],partner=a.step===4;
    const info=`<div class="fateHero">${portrait(a)}<div><small>${stages[a.step]} · ${match()} · ${t[1]}</small><h2>${n}</h2>
     <span>${t[3]+s.age-a.year} tuổi · Gặp tại ${Free.sites[a.site][0]} năm ${a.year} tuổi</span></div>
     <div class="threadMeter"><span>Tin cậy · ${a.trust}/100</span><progress max="100" value="${a.trust}"></progress></div></div>
     <div class="fateStages">${stages.map((v,i)=>'<span class="'+(i<=a.step?'lit':'')+'"'+(i===a.step?' aria-current="step"':'')+'>'+v+'</span>').join('')}</div>`;
-   const prep=a.step>0&&a.ready?'<div class="threadTools" data-reading-frame>'+btn('fateGift',a.prep?'Đã gửi quà · +9 điểm %':'Gửi quà · 24 linh thạch','shard','',!!a.prep||s.coin<24)+'<small>+9 điểm phần trăm, tối đa 97% · Một lần mỗi lượt.</small></div>':'';
+   const prep=a.step>0&&a.ready?'<div class="threadTools" data-reading-frame>'+btn('fateGift',a.prep?'Đã gửi quà':'Gửi quà · 24 linh thạch','shard','',!!a.prep||s.coin<24)+'<small>Mỗi lần gặp, có thể gửi một món quà để tăng 9 điểm phần trăm cơ hội gieo duyên thành công, tối đa 97%.</small></div>':'';
    const warning=a.frays===2?'Thất bại thêm một lần sẽ đoạn duyên.':
-     a.frays?'1/3 lần thua liên tiếp · Ba lần sẽ đoạn duyên.':'Ba lần thất bại liên tiếp sẽ đoạn duyên.';
+     a.frays?'Đã thất bại 1/3 lần. Nếu thất bại thêm hai lần liên tiếp, hai người sẽ đoạn duyên.':'Ba lần thất bại liên tiếp sẽ đoạn duyên.';
    const sent=a.letters?.at(-1);
    const reply=sent&&sent[3]===Ritual.unpack(a.note).rest?'<p class="sent">'+esc(sent[2])+'</p>':'';
    const note=a.note?'<div class="heartReply" data-reading-frame>'+reply+'<div class="threadNote">'+letter(a.note)+'</div></div>':'';

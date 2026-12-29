@@ -47,10 +47,10 @@ function wWork(area){
   c('Tuần sơn','Giao đấu · Nhận quặng và linh thạch',()=>wDuel(['Yêu đèn','Trúc tinh','Hỏa thử','Thủy quỷ'][a],75+s.level*43,10+s.level*3,'patrol'));
   go('Tìm trứng Bạch Lộc','Ngươi tìm thấy một quả trứng ấm dưới tán cây. Mở Túi đồ → Linh thú để ấp.',{herb:-6,coin:-40,xp:40},()=>Gear.giveEgg(28),Gear.hasPet(28)?'Đã có Bạch Lộc hoặc trứng trong ổ':'');
  }else if(area==='craft'){
-  p.title='Mưu sinh';p.body='Phồn thịnh '+n+'/100. '+(w.cargo?'Đơn hàng tới '+wTitles[w.cargo.to]+'. Còn '+w.cargo.left+' năm. '+(a===w.cargo.to?'Chọn Giao hàng tại '+wTitles[a]+'.':'Mở Địa đồ để di chuyển.'):'Chuyển hàng lấy lãi theo vùng. Nhận đơn và giao hàng mỗi việc mất một năm.');
+  p.title='Mưu sinh';p.body='Phồn thịnh '+n+'/100. '+(w.cargo?'Đơn hàng tới '+wTitles[w.cargo.to]+'. Còn '+w.cargo.left+' năm. '+(a===w.cargo.to?'Chọn Giao hàng tại '+wTitles[a]+'.':'Mở Địa đồ để di chuyển.'):'Tiền lãi tùy vùng. Nhận đơn mất một năm, giao hàng mất thêm một năm.');
   const pay=34+Math.floor(n/5)+18*(s.job===0)+22*(a===0)+25*(h===3)+22*has(22);
   go('Hộ tống','Thuyền đến chợ khi trời vừa sáng.',{coin:realmPay(pay),xp:17,atk:1},()=>w.region[a]+=2);
-  const more=Number(n>=65);
+  const more=Number(n>=65)+gatheringBonus();
   go('Thu hái và khai khoáng','Trước khi xuống núi, ngươi vẽ lại thế núi và đánh dấu từng mạch đá mới tìm được.',{herb:2+more+4*(a===1)+3*(h===2)+2*(s.job===1),ore:2+more+4*(a===2)+3*(h===4)+2*(s.job===2),xp:16});
   if(w.cargo){
     const {to,pay}=w.cargo;
@@ -79,11 +79,11 @@ function wWork(area){
  }return p;
 }
 function wValid(r){
- const w=r.w;if(!w||r.age<18||r.age>w.limit||!sane(w.limit,2000)||w.limit<78||!sane(r.diff,3)||!sane(r.job,6)||!sane(r.herb,1e6)||!sane(r.ore,1e6)||!sane(w.seed,4294967296)||!sane(w.weather,6)||!sane(w.tower,10)||!sane(w.plus,4)||!sane(w.marks,r.level+1)||!sane(w.gear+1,7)||!sane(w.missions,2000)||!sane(w.renown,1e6))return false;
+ const w=r.w;if(!w||r.age<18||r.age>w.limit||!sane(w.limit,2000)||w.limit<78||!sane(r.diff,diffNames.length)||!sane(r.job,6)||!sane(r.herb,1e6)||!sane(r.ore,1e6)||!sane(w.seed,4294967296)||!sane(w.weather,6)||!sane(w.tower,10)||!sane(w.plus,4)||!sane(w.marks,r.level+1)||!sane(w.gear+1,7)||!sane(w.missions,2000)||!sane(w.renown,1e6))return false;
  const vector=(v,n,cap)=>Array.isArray(v)&&v.length===n&&v.every(x=>sane(x,cap));
  if(!['main','guild','folk','tales','node','train','craft','close'].includes(w.area)||!vector(w.region,4,101)||!vector(w.estate,3,4)||!vector(w.sites,4,2)||!vector(w.arts,r.level-w.marks,12)||!Array.isArray(w.inv)||w.inv.length>6||!w.inv.every(i=>sane(i,6))||!Array.isArray(w.flags)||!w.flags.every(k=>typeof k==='string'))return false;
  if(w.sales!==undefined&&!sane(w.sales,3))return false;
  if(w.cargo&&(!sane(w.cargo.to,4)||!sane(w.cargo.left,7)||!sane(w.cargo.pay,1000)))return false;
- if(r.battle&&(!sane(r.battle.pattern,5)||!(/^(exercise|promise30|road24|sky|node|climb|patrol|guild:trial[12])$/).test(r.battle.tag)))return false;
+ if(r.battle&&(!sane(r.battle.pattern,5)||!(/^(exercise|promise30|skyRival|bookTrial|havenTrial|realmKeeper|road24|sky|node|climb|patrol|guild:trial[12])$/).test(r.battle.tag)))return false;
  return Folk.valid(w)&&Guild.valid(w)&&Tales.valid(w);
 }

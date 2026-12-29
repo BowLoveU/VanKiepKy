@@ -289,3 +289,10 @@ body #dlg .ferry .ferryActions button[data-do] svg[xmlns]{width:clamp(44px,9vw,6
  .ferry,.ferryActions,.ferry .ferryNote,.ferryGate{animation:ferryIn .27s ease-out both}
  @keyframes ferryIn{from{opacity:0;translate:0 7px}}
 }
+.vbPanel .gemSelect{display:grid;gap:5px;margin:9px 0;color:#e7cf9c;font:600 .85rem/1.4 system-ui}
+.vbPanel .gemSelect select{min-width:0;width:100%;max-width:100%;font:inherit;padding:7px 4px;border-radius:5px;color:#fff2cd;background:#172627;border:1px solid #947c51;min-height:44px}
+.vbPanel .gemSkill{font:500 .9rem/1.45 system-ui;color:#9ee3d3;margin:6px 0}
+.vbPanel .gemAction{min-width:0;overflow-wrap:anywhere}
+.vbPanel .gemAction .vbActions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.vbPanel .gemAction .vbActions button{white-space:normal;min-width:0;min-height:44px}
+.vbGrades article{min-width:0}

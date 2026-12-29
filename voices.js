@@ -45,7 +45,7 @@ const Voices=(()=>{
    if(g.view==='trial')return ['Trưởng lão khảo hạch','Ta nhớ mặt con hồi đứng ngoài cổng. Hôm nay đến lượt con mở sổ công trạng. Lật chậm thôi, hội đồng còn muốn nghe chuyện con làm lúc chẳng có ai ghi sổ.'];
    if(g.view==='council'||g.view==='envoy')return ['Sứ giả các phái','Hôm qua người bên kia bàn còn chặn xe ta. Hôm nay họ mang ấn đến. Ngươi xem kỹ ai giữ đường rồi hãy hứa, phu xe sẽ phải đi theo lời ấy.'];
    if(g.view==='leave')return ['Người giữ sổ','Lệnh bài ta cất hộ. Công cũ vẫn còn người nhắc, nhưng ngày trở lại phải đi từ ngoại môn. Cho ngươi đọc lại một lượt rồi ta khép sổ.'];
-   if(g.rank)return ['Chấp sự trực đường',['','Tên đã vào sổ. Theo sư huynh đi nhận việc hay vào thư phòng học nghề đều được. Lúc khảo hạch ta hỏi cả hai đấy.','Nội môn được thay thầy nhận việc khó. Trước khi lên đường nhớ qua nghị đường, kẻo vừa hứa giao hàng thì đường bị khóa.','Tin chọn người kế nhiệm đến tận bốn châu rồi. Đi gặp người từng chung hoạn nạn đi. Phiếu trong tay họ quyết định ai nhận ấn.','Bẩm chưởng môn, bên trái xin dựng công trình cho dân. Bên phải xin tranh quyền ở châu bên. Người đưa cả hai thư vẫn đang đợi ngoài sân.'][g.rank]];
+   if(g.rank)return ['Chấp sự trực đường',['','Tên đã vào sổ. Theo sư huynh đi nhận việc hay vào thư phòng học nghề đều được. Đến kỳ khảo hạch, ta sẽ hỏi cả hai việc đấy.','Nội môn được thay thầy nhận việc khó. Trước khi lên đường nhớ ghé nơi bàn việc, kẻo vừa hứa giao hàng thì đường bị khóa.','Tin chọn người kế nhiệm đến tận bốn châu rồi. Đi gặp người từng chung hoạn nạn đi. Phiếu trong tay họ quyết định ai nhận ấn.','Bẩm chưởng môn, bên trái xin dựng công trình cho dân. Bên phải xin tranh quyền ở châu bên. Người mang hai lá thư vẫn đang đợi ngoài sân.'][g.rank]];
    return ['Lão quản sự','Giấy còn trắng, đừng vội chấm son. Hôm nay cả bốn phái nhận người. Cứ đi nghe từng nhà giao việc gì, dâng lễ rồi ta mới ghi tên.']
   }
   if(tab==='folk'){
@@ -61,15 +61,15 @@ const Voices=(()=>{
    const time=Bazaar.town().next-s.age;
    return ['Chủ tiệm Từ',sub==='sell'?'Cứ đặt lên cân. Ta trả ngay, nhưng kho chật, mỗi năm chỉ nhận hai lô của ngươi. Còn chuyến xa thì chừa thuốc lại đấy.':sub==='buy'?'Phải đợi thêm '+time+' năm nữa đoàn hàng mới về. Hết lượt này thì chịu, dưới gầm quầy cũng hết. Xem kỹ giá với công dụng rồi hãy trả tiền.':'Vật liệu ngươi đem, công thợ ta tính sẵn vào giá rồi. Nhận đồ nhớ mở hành trang xem ngay tại quầy, có gì còn gọi thợ ra sửa.']
   }
-  if(tab==='train')return ['Sư phụ bên suối',s.xp>=Stage27.need()?'Khí tụ đủ rồi. Con nghe thác đổ thành từng giọt chứ? Thử phá cảnh được đấy. Xem lại sinh lực trước, đang yếu mà cố thì tổn thương kinh mạch.':'Hồi bằng tuổi con, ta ngồi đếm hơi thở đến quên cả thở. Nào, ngồi đây. Cứ nghe thác chảy, trăng lên ta gọi.'];
+  if(tab==='train')return ['Sư phụ bên suối',s.xp>=Stage27.need()?'Khí tụ đủ rồi. Con nghe thác đổ thành từng giọt chứ? Con có thể thử đột phá rồi đấy. Xem lại sinh lực trước đã. Đang yếu mà cố thì dễ tổn thương kinh mạch.':'Hồi bằng tuổi con, ta ngồi đếm hơi thở đến quên cả thở. Nào, ngồi đây. Cứ nghe thác chảy, trăng lên ta gọi.'];
   if(tab==='work'&&wMode()&&s.w.cargo){
     const {left,to}=s.w.cargo,d=Math.abs(to-z);
-    return ['Trưởng đoàn buôn',d?'Khách đợi ở '+wTitles[to]+'. Hạn còn '+left+' năm, đi đường mất '+d+' năm. '+(left<=d?'Ta e trễ rồi. Chuyến sau chừa cả thời gian xuống hàng nhé.':'Liệu việc dọc đường mà nhận. Ta đã hứa với nhà ngươi chuyến này mang đủ tiền công về.'):'Cờ khách kia rồi. Tới vùng mới được nửa việc. Vào kho giao hàng lấy biên nhận đi, ta giữ cơm nóng cho.']
+    return ['Trưởng đoàn buôn',d?'Khách đợi ở '+wTitles[to]+'. Hạn còn '+left+' năm, đi đường mất '+d+' năm. '+(left<=d?'Ta e trễ rồi. Chuyến sau chừa cả thời gian xuống hàng nhé.':'Nhớ chừa thời gian lo việc dọc đường. Ta đã hứa với nhà ngươi chuyến này mang đủ tiền công về.'):'Cờ của khách kia rồi. Tới nơi mới xong nửa việc thôi. Mau vào kho giao hàng rồi lấy giấy nhận, ta giữ cơm nóng cho.']
    }
    if(tab==='work')return ['Trưởng đoàn buôn',wMode()?work[z]:'Hồi trẻ ta tính lãi giỏi lắm. Đến lúc về, con đã cao quá vai mới biết mình quên tính năm. Có hẹn với ai thì nhớ liệu trước.'];
   if(tab==='journal')return ['Người chép sử','Ta đóng sổ ngược. Mở ra là thấy ngay chuyện hôm nay. Lật thêm vài tờ, ngươi sẽ biết đã hứa với ai điều gì.'];
   if(tab==='node')return ['Lão địa sư','Áp tai xuống đất. Chỗ mạch đứt nghe như gàu va đáy giếng. Rủ người cùng vá hay tự đi gặp kẻ canh mạch, tùy ngươi.'];
-  if(tab==='map')return ['Người dẫn đường','Một chặng hết một năm. Xem ngày tới nơi rồi hãy chất hàng. Dọc đường gặp việc cần ngươi quyết, ta ghé trạm gần nhất.'];
+  if(tab==='map')return ['Người dẫn đường','Một chặng hết một năm. Xem ngày tới nơi rồi hãy chất hàng. Nếu dọc đường có việc cần ngươi quyết định, ta sẽ ghé trạm gần nhất.'];
   if(tab==='roam'&&wMode())return guides[z];
   if(tab==='roam'&&seaMode())return [isles[z][1],letters[z][Math.min(2,Math.floor(s.sea.friends[z]/3))]+' Gió trở rồi. Trước khi nhổ neo, đếm lại xem còn mấy mùa nước nữa là tới đại triều.'];
   if(tab==='roam')return ['Người lữ khách','Vết chân đi xuống thì nhiều, đi lên chỉ có một hàng. Ngươi cứ xem cho kỹ. Ta còn ngồi đây vá lưới, quay lại cứ gọi.'];

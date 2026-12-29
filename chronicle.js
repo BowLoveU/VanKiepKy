@@ -7,13 +7,17 @@ const Chronicle=(()=>{
    ['Biển Vong Triều','Hải Ấn Quy Tức','hải ấn',4,'Khách Qua Vong Triều','Hải Ấn Tĩnh Triều','boat',
     'Mỗi hải ấn giữ một nhịp nước của hòn đảo nơi ngươi tìm thấy nó. Đặt cả bốn lên mạn thuyền, ngươi nghe được quãng biển lặng giữa hai lần triều đổi.'],
    ['Tứ Châu','Địa Mạch Tứ Phương','địa mạch đã vá',4,'Kẻ Khai Mạch Tứ Châu','Địa Đồ Linh Mạch','mountain',
-    'Ngươi đặt bốn tờ địa đồ lên cùng một bàn. Nét mạch ở Vân Kinh chạy qua mép giấy rách, nối đến rừng trúc, chân lò và bãi đèn trong đầm.'],
+    'Ngươi đặt bốn tấm bản đồ lên cùng một bàn. Nét mạch ở Vân Kinh chạy qua mép giấy rách, nối đến rừng trúc, chân lò và bãi đèn trong đầm.'],
    ['Tu tiên tự do','','miền đã ghi địa chí',16,'Lữ Khách Mười Sáu Miền']
  ];
  const honours=[
-   ...tales.map(([place,,unit,goal,title])=>({title,how:place+' · '+goal+' '+unit})),
-   {title:'Con nghiện cờ bạc',how:'Tách đủ 100 viên liên tiếp trong một lần mở quầy Đổ thạch.'},
-   {title:'Vua xui xẻo',how:'Mở một lô ×50 hoặc ×100 chỉ toàn đá thường.'}
+   ...tales.map(([place,,,goal,title],i)=>({title,how:place+' · '+[
+     'Tìm đủ '+goal+' mảnh chuông.', 'Thu thập đủ '+goal+' hải ấn.',
+     'Vá địa mạch ở cả '+goal+' vùng.', 'Ghi địa chí cho cả '+goal+' miền.'
+   ][i]})),
+   {title:'Con nghiện cờ bạc',how:'Tách 100 viên đá liên tiếp tại quầy Đổ thạch mà không đóng quầy.'},
+   {title:'Vua xui xẻo',how:'Mở một lô 50 hoặc 100 viên ở quầy Đổ thạch và chỉ nhận được đá thường.'},
+   ...['Liên Tâm','Xích Kiếm','Kim Phiến','Tịnh Quang','Tử Vi','Hàn Giáp','Trúc Ảnh','Phong Tiêu','Bạch Mai','Huyền Trận',...SkyRoster.rows.map(r=>r.title)].map(title=>({title:'Thiên kiêu · '+title,how:'Thắng trận tranh danh hiệu của Thiên kiêu '+title+'.'}))
  ];
  function progress(r){
    if(!r)return 0;
@@ -42,7 +46,7 @@ const Chronicle=(()=>{
    (meta.titles??=[]).push(i);
    if(meta.title===undefined)meta.title=i;
    // Preserve the latest event at log[0] for the action receipt.
-   const entry={age:s.age,title:'Danh hiệu · '+title,body:how+' · Chọn danh hiệu trong Nhân vật.'};
+   const entry={age:s.age,title:'Danh hiệu · '+title,body:how+' Chọn danh hiệu ở mục Nhân vật.'};
    s.log.splice(1,0,entry);
    if(s.log.length>180)s.log.pop();
    return title
@@ -59,9 +63,18 @@ const Chronicle=(()=>{
    if(n>=9&&n<=15||n===30)return 1;
    return n>=16&&n<=25?2:-1
  }
+ function hall(){
+   const ids=meta.titles||[],i=chapter(s),t=tales[i];
+   const current=alive()?`<p>${t[0]} · Kiếp này đã có ${progress(s)}/${t[3]} ${t[2]}.</p>`:'';
+   return `<p>Đã mở ${ids.length}/${honours.length} danh hiệu qua các kiếp. Vào Nhân vật để chọn danh hiệu.</p>${current}
+    <div class="shopGrid">${honours.map(({title,how},j)=>`
+      <div class="bTile ${ids.includes(j)?'':'bLocked'}"><b>${title}</b>
+        <small>${how}</small><strong>${ids.includes(j)?(j===meta.title?'✓ Đang dùng':'✓ Đã mở'):icon('lock')+' Chưa mở'}</strong>
+      </div>`).join('')}</div>`
+ }
  function collection(){
    const unlocked=new Set([...(meta.unlocked||[]),...meta.book.map(x=>x.n)].map(reward));
-   return '<h3>Kỷ vật thiên truyện</h3><p>Hoàn thành một kết cục riêng của từng thiên truyện. Kỷ vật theo hồ sơ qua các kiếp và không chiếm ô trang bị.</p><div class="shopGrid">'+
+   return '<h3>Kỷ vật thiên truyện</h3><p>Khám phá một đoạn kết riêng của mỗi thiên truyện để nhận kỷ vật. Kỷ vật được giữ qua các kiếp và không chiếm ô trang bị.</p><div class="shopGrid">'+
     tales.slice(0,3).map(([name,,,,,relic,glyph,story],i)=>`<div class="bTile"><span><b>${icon(unlocked.has(i)?glyph:'lock')} ${relic}</b></span><small>${name} · ${unlocked.has(i)?story:'Chưa hoàn thành'}</small></div>`).join('')+'</div>'
  }
  function earned(n){
@@ -69,32 +82,30 @@ const Chronicle=(()=>{
    return i<0?'':`<div class="chapterSeal">${icon(tales[i][6])}<div><b>Đã lưu kỷ vật · ${tales[i][5]}</b><p>${tales[i][7]}</p></div></div>`
  }
  function identity(){
-   const i=chapter(s),t=tales[i],ids=meta.titles||[];
+   const ids=meta.titles||[];
    const equipped=honours[meta.title]?.title;
    return `<details class="honours"><summary>${icon('crown')}
     <span><b>Danh hiệu</b>${equipped?`<small>${equipped}</small>`:''}</span>
-    <span class="honourCount">${ids.length}/${honours.length} đã mở</span></summary>
-    <p class="honourProgress">${t[0]} · ${progress(s)}/${t[3]} ${t[2]}</p>
-    <div class="honourList">${honours.map(({title,how},j)=>{
-      const unlocked=ids.includes(j),active=meta.title===j;
-      return `<button class="honourRow" data-do="wearTitle:${j}" aria-pressed="${active}" ${unlocked?'':'disabled'}>
-        <b class="honourName">${title}</b>
-        <span class="honourState">${unlocked?(active?'Đang dùng':'Chọn'):icon('lock')+' Chưa mở'}</span>
-        ${unlocked?'':`<small>${how}</small>`}
-      </button>`
-    }).join('')}</div>
-    ${equipped?btn('wearTitle:-1','Ẩn danh hiệu','','honourHide'):''}</details>`
+    <span class="honourCount">${ids.length?'Đã mở '+ids.length:'Chưa có'}</span></summary>
+    ${ids.length?'':'<p class="honourProgress">Xem cách nhận danh hiệu trong Sảnh danh vọng.</p>'}
+    <div class="honourList">${ids.map(j=>`
+      <button class="honourRow" data-do="wearTitle:${j}" aria-pressed="${meta.title===j}">
+        <b class="honourName">${honours[j].title}</b>
+        <span class="honourState">${meta.title===j?'Đang dùng':'Chọn'}</span>
+      </button>`).join('')}
+      ${equipped?btn('wearTitle:-1','Ẩn danh hiệu'):''}
+      ${btn('archive:3','Mở Sảnh danh vọng','crown')}</div></details>`
  }
  function manual(){
    if(chapter(s)===3)return '';
    const [name,art,unit,cap,,,,story]=tales[chapter(s)],n=s.storyRank||0,available=rank(s);
-   const effect=k=>['Đòn đầu mỗi trận gây thêm '+k*9+' sát thương.',
-     'Sau mỗi ba lượt địch, hồi '+k*4+' sinh lực nếu còn sống.',
-     'Tại vùng đã vá mạch, '+['gây thêm '+k*3+' sát thương mỗi đòn.','hồi '+k*2+' sinh lực mỗi lượt địch.','gây thêm '+k*9+' sát thương khi dùng tuyệt kỹ.','giảm '+k*3+'% sát thương nhận vào.'][s.land]][chapter(s)];
+   const effect=k=>['Đòn đánh đầu tiên mỗi trận gây thêm '+k*9+' sát thương.',
+     'Sau mỗi ba lượt của địch, ngươi hồi '+k*4+' sinh lực nếu còn sống.',
+     'Tại vùng đã vá mạch, '+['gây thêm '+k*3+' sát thương mỗi đòn.','hồi '+k*2+' sinh lực sau mỗi lượt của địch.','gây thêm '+k*9+' sát thương khi dùng tuyệt kỹ.','giảm '+k*3+'% sát thương phải chịu.'][s.land]][chapter(s)];
    return `<article class="storyArt"><div><small>${name} · Tâm pháp bổ trợ · ${available}/${cap} ${unit}</small>
     <h3>${art} · Tầng ${n}/${cap}</h3><p>${n?effect(n):'Tầng đầu · '+effect(1)}</p>
     ${n<available&&n?'<p>Tầng tiếp · '+effect(n+1)+'</p>':''}
-    <details><summary>Nguồn gốc và cách học</summary><p>${story} Mỗi dấu mốc mở một tầng. Tâm pháp chỉ dùng trong kiếp này, có thể đi cùng công pháp chính.</p>${chapter(s)===2?'<p>Vân Kinh tăng lực đánh, Trúc Hải hồi máu, Lò Thiên Sơn tăng sức tuyệt kỹ, Đầm Mộng giảm sát thương nhận.</p>':''}</details></div>
+    <details><summary>Nguồn gốc và cách học</summary><p>${story} Mỗi lần đạt một mốc mới, ngươi có thể học thêm một tầng. Tâm pháp chỉ dùng trong kiếp này và có thể dùng cùng công pháp chính.</p>${chapter(s)===2?'<p>Ở Vân Kinh, đòn đánh mạnh hơn. Trúc Hải giúp hồi máu, Lò Thiên Sơn tăng sức mạnh tuyệt kỹ, còn Đầm Mộng giúp giảm sát thương phải chịu.</p>':''}</details></div>
     ${btn('storyLearn',n===cap?'Viên mãn':n<available?'Lĩnh hội tầng '+(n+1):'Chưa đủ điều kiện','book','primary',n>=available)}</article>`
  }
  function go(id,i,tab){
@@ -119,5 +130,5 @@ const Chronicle=(()=>{
    return extra
  }
  const heal=turn=>seaMode()&&(turn+1)%3===0?4*(s.storyRank||0):2*local(1);
- return {claim,stoneTitles,valid,manual,identity,earned,collection,go,attack,heal,guard:()=>1-.03*local(3)}
+ return {rivalTitle:i=>honours[i+6].title,winRival:i=>unlock(i+6),claim,stoneTitles,valid,manual,identity,earned,hall,collection,go,attack,heal,guard:()=>1-.03*local(3)}
 })();

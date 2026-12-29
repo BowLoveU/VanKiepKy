@@ -1,0 +1,39 @@
+#dlg:has(.villageVisits){width:min(660px,calc(100vw - 26px));padding:0;max-height:90dvh;overflow:auto}
+.villageVisits{padding:clamp(12px,2vw,22px);font-size:1rem;background:radial-gradient(ellipse at 14% 24%,#21342f 0,transparent 55%),#111820;color:#e8e0cf}
+.villageVisits .modalHead{margin:0 0 14px;gap:10px;padding:0 0 10px}
+.villageVisits :is(h2,h3){margin:2px 0 0;color:#ffda8e}
+.villageVisits small{display:block;color:#dcc5a0;line-height:1.45}
+.villageVisits :is(button,b,small,span,div){min-width:0;overflow-wrap:anywhere}
+.villageVisits .villageFace,.villageUnknown{display:block;width:46px;height:auto;aspect-ratio:1;flex:none;border-radius:50%;border:1px solid #d2a756;background:#24333b}
+.villagePortrait{display:flex;align-items:center;gap:16px;margin:12px 0}
+.villageVisits .villagePortrait .villageFace{width:clamp(82px,16vw,114px);border:2px solid #e3bb77;box-shadow:0 0 0 4px #15211f,0 0 0 5px #a5946559;margin:5px}
+.villagePortrait h3{font:700 clamp(21px,4vw,28px)/1.4 var(--serif)}
+.villagePortrait b,.villageLocals em{color:#9be0c4;font-size:.88em;font-style:normal}
+.villagePortrait small::first-letter,.villageLocals small::first-letter,.villageBook small::first-letter{text-transform:uppercase}
+.villageVisits blockquote{margin:14px 0;padding:14px;border-left:3px solid #d8a354;background:#ffffff09;line-height:1.7;font-family:var(--serif);text-wrap:pretty;outline:none}
+.villageChoices,.villageBookHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.villageChoices button{flex:auto;min-height:44px}
+.villageBookHead{justify-content:space-between;color:#ffda8e}
+.villageLocals,.villageBook{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0;padding:0}
+.villageLocals button,.villageBook li{display:flex;align-items:center;gap:9px;padding:8px;text-align:left;justify-content:flex-start;line-height:1.35}
+.villageLocals button[aria-pressed=true]{background:#1e403a;border-color:#9be0c4}
+.villageLocals em{margin-left:auto}
+.villageUnknown{display:grid;place-items:center;background:#1a232c;border-color:#526165;color:#b6c4c9}
+.villageUnknown svg{width:23px;height:23px}
+.villageBook li{border-top:1px solid #e3bc6e33}
+.villageVisits button:focus-visible{outline:2px solid #9be0c4;outline-offset:2px}
+@media(max-width:530px){
+ .villageLocals button{gap:5px;font-size:.88em;padding:6px}
+ .villageLocals .villageFace{width:30px}
+ .villageLocals em{display:none}
+ .villageBook{grid-template-columns:1fr}
+ .villageChoices button:first-child{flex:1 1 100%}
+ .villageChoices button{padding-inline:8px}
+ .villageVisits blockquote{margin:10px 0;padding:10px}
+ .villagePortrait{gap:10px}
+}
+#dlg .villageVisits button:not(.primary){background:#232f37;color:#ffe5b1;border-color:#a18965}
+#dlg .villageVisits button[aria-pressed=true]{background:#1e403a;color:#efffdc;border-color:#9be0c4}
+#dlg .villageVisits button:enabled:hover{border-color:#ffe5b1}
+#dlg .villageVisits .villageBookHead+p{line-height:1.5;margin:12px 0}
+#dlg .villageVisits .villageChoices button{min-height:44px}

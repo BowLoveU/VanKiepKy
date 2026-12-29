@@ -15,17 +15,23 @@ const Accounts=(()=>{
  const read=(suffix='')=>localStorage.getItem(scope()+suffix);
  function screen(){
   mode='auth';document.body.className='home auth';
-  app.innerHTML=`<div class="gate"><section class="gateCard">
-   <div class="row">${seal}<div><small class="eyebrow">Vạn lối nhân sinh</small><h1>Vạn Kiếp Ký</h1></div></div>
-   <form id="profileForm">
-    <label>Hồ sơ trên máy này<input id="profileName" maxlength="32" autocomplete="off" placeholder="Tên hồ sơ đã có hoặc tên mới"></label>
-    <div role="alert" id="authError"></div>
-    <button type="submit" class="primary">Mở hồ sơ ${icon('next')}</button>
-   </form>
-   <button class="plain" data-do="guest">Chơi khách ${icon('next')}</button>
-     ${releaseButton()}
-   <small>Tiến trình lưu riêng trong trình duyệt này. Hồ sơ chưa đặt mật khẩu mở được bằng tên. Vào Bản lưu để đặt mật khẩu hoặc khôi phục tệp .vkk.</small>
-  </section></div>`;
+  app.innerHTML=`<div class="gate">
+   <header class="gateIdentity">
+     <h1>Vạn Kiếp Ký</h1>
+     <div class="gateMotto">${seal}<span>Vạn lối nhân sinh</span></div>
+    </header>
+   <section class="gateCard" aria-labelledby="gateProfile">
+    <h2 id="gateProfile">Hồ sơ trên máy này</h2>
+    <form id="profileForm">
+     <label>Tên hồ sơ<span class="gateEntry">${icon('person')}<input id="profileName" maxlength="32" autocomplete="off" placeholder="Tên đã có hoặc tên mới"></span></label>
+     <div role="alert" id="authError"></div>
+     <button type="submit" class="primary">Mở hồ sơ ${icon('next')}</button>
+    </form>
+    <button class="plain" data-do="guest">${icon('walk25')} Chơi khách</button>
+    <small>Tiến trình chỉ lưu trên trình duyệt này.<br>Hồ sơ chưa đặt mật khẩu có thể mở bằng tên.</small>
+    <details><summary>Cách bảo vệ và khôi phục hồ sơ</summary><p>Mở hồ sơ rồi vào <b>Bản lưu</b> để đặt mật khẩu, tạo bản sao hoặc khôi phục tệp .vkk.</p></details>
+    <footer>${releaseButton()}</footer>
+   </section></div>`;
   const form=el('profileForm');
   el('profileName').oninput=()=>{form.querySelector('label[data-lock]')?.remove();el('authError').textContent=''};
   form.onsubmit=async e=>{

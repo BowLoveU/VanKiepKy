@@ -5,7 +5,7 @@ const Thunder=(()=>{
  const limit=12;
  const vitality=a=>73+Math.floor(a.chance/2);
  const strength=(l,big)=>98+11*l+(big?22:0);
- const preview=a=>'<p><b>Đấu thiên kiếp</b> · Đạo tâm '+vitality(a)+' · Kiếp vân '+strength(s.level,a.big)+'<br>Đọc thế lôi, phá tan mây trước khi cạn đạo tâm hoặc hết 12 lượt. Vào trận phải đánh đến cùng.</p>';
+ const preview=a=>'<p><b>Đấu thiên kiếp</b> · Đạo tâm '+vitality(a)+' · Kiếp vân '+strength(s.level,a.big)+'<br>Xem đòn sắp tới rồi chọn cách ứng phó. Phá tan kiếp vân trong 12 lượt trước khi cạn đạo tâm. Đã vào trận thì không thể rút lui.</p>';
  // Replay a bounded list of choices so a reload cannot reroll an intent or reset health.
  function duel(l,big,run){
    const max=strength(l,big),cap=run.cap;
@@ -21,7 +21,7 @@ const Thunder=(()=>{
      const harm=move==='1'||!cloud?0:[0,14+l,42+l][intent];
      hp=Math.max(0,hp-harm);
      charged=move==='2'||charged&&move==='1';
-     note=['Phá vân −'+hit,intent===2?'Đỡ và phản lôi −12':'Đỡ đòn','Đã tụ lực'][move]+' · '+(harm?'Đạo tâm −'+harm:'Đạo tâm nguyên vẹn')+'.'
+     note=['Kiếp vân −'+hit,intent===2?'Đỡ đòn, kiếp vân −12':'Đỡ đòn','Đã tụ lực'][move]+' · '+(harm?'Đạo tâm −'+harm:'Không mất đạo tâm')+'.'
    }
    const turn=run.history.length;
    return {hp,cap,cloud,max,turn,note,charged,intent,done:!hp||!cloud||turn===limit}
@@ -52,7 +52,7 @@ const Thunder=(()=>{
    if(!d)return;
    if(!d.done){s.thunder27=next;save();resume();return}
    delete s.thunder27;
-   const reason=!d.cloud?'Đánh tan kiếp vân':!d.hp?'Đạo tâm tan vỡ':'Quá hạn';
+   const reason=!d.cloud?'Đánh tan kiếp vân':!d.hp?'Đạo tâm tan vỡ':'Hết lượt';
    finish(run.force,!d.cloud,d.hp>=Math.ceil(d.cap*.8),reason+' sau '+d.turn+' lượt · Đạo tâm '+d.hp+'/'+d.cap+'.')
  }
  function meter(name,hp,max){
@@ -71,8 +71,8 @@ const Thunder=(()=>{
      '<div aria-live="polite"><h3>'+intent+'</h3><p>'+d.note+'</p></div>'+
      '<div class="boltMoves">'+btn(moves[0],'<b>Tấn công</b><small>Đánh '+(d.charged?54:18)+'</small>','','primary')+
      btn(moves[1],'<b>Đỡ</b><small>'+(d.intent===2?'Phản 12':'Chặn hết')+'</small>')+
-     btn(moves[2],'<b>Tụ lực</b><small>'+(d.charged?'Đã tụ':'Đòn tới 54')+'</small>','','',d.charged)+'</div>'+
-     '<p>Đỡ chặn toàn bộ sát thương, giữ lực đã tụ và phản 12 khi gặp Trọng lôi. Thắng với ít nhất '+Math.ceil(d.cap*.8)+' đạo tâm sẽ đột phá hoàn mỹ.</p></section>';
+     btn(moves[2],'<b>Tụ lực</b><small>'+(d.charged?'Đã tụ lực':'Đòn kế gây 54')+'</small>','','',d.charged)+'</div>'+
+     '<p>Đỡ đòn giúp ngươi giữ lực đã tụ và không mất đạo tâm. Nếu đỡ Trọng lôi, kiếp vân mất thêm 12 điểm. Thắng với ít nhất '+Math.ceil(d.cap*.8)+' đạo tâm sẽ đột phá hoàn mỹ.</p></section>';
    if(!dlg.open)dlg.showModal();
    const active=moves.includes(focus)?dlg.querySelector('[data-do="'+focus+'"]'):null;
    (active&&!active.disabled?active:dlg.querySelector('button')).focus({preventScroll:true});

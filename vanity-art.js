@@ -1,6 +1,10 @@
 'use strict';
 const VanityArt=(()=>{
+ const {scenes,robes,halos}=SilkCollection;
  const names=[['Mặc định','Huyết Dương Các','Bích Trúc Lâm','Tinh Hà Cốc'],['Mặc định','Chu Tước','Thanh Liên','Tinh Vân']];
+ names[0].push(...scenes.map(item=>item.name));
+ names[1].push(...robes.map(item=>item.name));
+ names.push(['Không dùng',...halos.map(item=>item.name)]);
  const fabrics=['','#a51f39','#11665d','#35286f'];
  const mirror=part=>part+'<g transform="translate(300 0) scale(-1 1)">'+part+'</g>';
  const mantles=[
@@ -15,6 +19,13 @@ const VanityArt=(()=>{
   '<path fill="#3ca798" d="M124 219Q75 238 32 339Q112 324 124 219Z"/><path fill="#c8ffdc" d="M120 254Q62 324 92 391Q126 354 120 254Z"/><path fill="none" d="M121 234L51 321M115 282L96 371"/>',
   '<path fill="#211744" d="M117 218L43 347 102 390 133 219Z"/><path fill="none" d="M119 225L67 339 99 366 117 263"/><path fill="#fff9d4" d="M93 288L100 312 116 319 98 324 91 345 87 324 71 319 87 312Z"/>'
  ];
+ fabrics.push(...robes.map(item=>item.color));
+ mantles.push(...robes.map(item=>item.mantle));
+ hems.push(...robes.map(item=>item.hem));
+ function halo(i){
+  if(!i)return '';
+  return '<g data-halo="'+i+'" transform="translate(150 151) scale(1.55)" stroke="none" fill="none">'+halos[i-1].svg+'</g>'
+ }
  function costume(i,sitting){
   if(!i)return '';
   const hem=sitting?'<path d="M70 258L112 270 95 251M207 255L185 268 229 259" fill="'+fabrics[i]+'"/>':mirror(hems[i]);
@@ -48,17 +59,23 @@ const VanityArt=(()=>{
   <path fill="#171937" d="M0 74L105 143 187 159 230 175 383 128 480 99V280H0Z"/>
   <path fill="#453d71" stroke="#a5c8f9" d="M0 208L78 194H417L480 210V248L420 273H59L0 252Z"/>
   <path fill="none" stroke="#a5c8f9" d="M0 226L151 211 237 248 270 213 397 234 480 221M151 211L171 194M237 248L213 273M397 234L408 273"/>`;
- const landscapes=['',sunset,grove,stars];
+ const landscapes=['',sunset,grove,stars,...scenes.map(item=>item.svg)];
  function background(i){
   if(!i)return '<div class="a28-moon"></div>'+Arena28.landscape;
-  return '<svg class="a28-land vanityLand" viewBox="0 0 480 280" preserveAspectRatio="none">'+landscapes[i]+'</svg>'
+  const style=i>=4?' style="background:'+scenes[i-4].sky+'"':'';
+  return '<svg class="a28-land vanityLand"'+style+' viewBox="0 0 480 280" preserveAspectRatio="none">'+landscapes[i]+'</svg>'
  }
- function preview(bg,skin){
+ function thumb(k,i){
+   if(!i)return '<span class="silkThumb basicThumb" aria-hidden="true">◇</span>';
+   const art=k===0?background(i):k===1?'<svg viewBox="20 85 260 300">'+costume(i,false)+'<path d="M105 158L150 180L195 158L216 328L150 364L84 328Z" fill="'+fabrics[i]+'" stroke="#f4d2a0" stroke-width="6"/><path d="M107 162L183 219M193 162L117 224M101 255H199" stroke="#f4d2a0" stroke-width="11" fill="none"/></svg>':'<svg viewBox="-100 -100 200 200">'+halos[i-1].svg+'</svg>';
+   return '<span class="silkThumb" data-scene="'+(k===0?i:0)+'" aria-hidden="true">'+art+'</span>'
+ }
+ function preview(bg,skin,ring){
   const worn=Array(9).fill(-1);
-  const avatar=Avatar24.draw(worn,0,Gear.items,false,false,skin).replaceAll('silk24','shopSilk');
+  const avatar=Avatar24.draw(worn,0,Gear.items,false,false,skin,ring).replaceAll('silk24','shopSilk');
   return `<div class="vanityStage" data-scene="${bg}" aria-hidden="true">${background(bg)}
    <svg class="vanityFloor" viewBox="0 0 480 280">${Arena28.terrace.replaceAll('jadeStone28','shopStone')}</svg>${avatar}</div>`
  }
- return {names,fabrics,costume,background,preview}
+ return {names,fabrics,costume,halo,thumb,background,preview}
 })();
 

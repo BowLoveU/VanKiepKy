@@ -141,11 +141,11 @@ const Heirlooms=(()=>{
    rewind:[()=>'Rút ngắn hồi đan 1 lượt. Nếu đan đã sẵn sàng, hồi 2% sinh lực tối đa',c=>{
      if(c.b.flow22.pillWait)c.b.flow22.pillWait--;else apply({hp:Math.ceil(s.max*.02)})
    }],
-   sunlight:[()=>'Đốt thêm 22 sát thương nếu địch đang Cháy, nếu chưa thì gây Cháy trong 2 đòn',c=>{
+   sunlight:[()=>'Nếu địch đang Cháy, gây thêm 22 sát thương. Nếu chưa, gây Cháy trong 2 đòn',c=>{
      if(c.burning)c.extra+=22;else c.b.burn37=2
    }],
    plume:[()=>'Thêm 10 sát thương và 5 sát thương mỗi điểm khí đang có',c=>c.extra+=10+5*c.qi],
-   leap:[()=>'Thêm 12 sát thương nếu địch còn hơn nửa máu, nếu không thì nhận 1 khí',c=>{
+   leap:[()=>'Địch còn hơn nửa máu thì gây thêm 12 sát thương. Nếu không, nhận 1 khí',c=>{
      if(c.b.hp*2>c.b.max)c.extra+=12;else c.b.qi=Math.min(5,c.b.qi+1)
    }],
    slash:[n=>'Tăng '+(9+n*4)+'% sát thương đòn này',(c,n)=>c.extra+=Math.ceil(c.hit*(9+n*4)/100)],

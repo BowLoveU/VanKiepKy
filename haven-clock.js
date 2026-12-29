@@ -19,11 +19,11 @@ const HavenClock=(()=>{
     c.progress<=c.elapsed&&typeof c.passed==='boolean'&&(!c.passed||c.elapsed>=4*span(r))&&
     sane(c.miss,7)&&sane(c.brewed,19)
  }
- function quality(){
+ function quality(extraStudy=0){
    const art=s.dao.books[s.dao.main]?.g??0;
    const count=s.haven.clock.brewed,book=brews.filter(n=>count>=n).length;
    const base=Stats.base(s);
-   const score=[2,3,5].reduce((n,i)=>n+base[i]+s.chron.study[i]+(s.points27?.[i]||0),0);
+   const score=extraStudy+[2,3,5].reduce((n,i)=>n+base[i]+s.chron.study[i]+(s.points27?.[i]||0),0);
    const talent=[30,45,60].filter(n=>score>=n).length;
    const rank=Math.floor((art+book+talent)/3);
    return {art,book,count,talent,score,rank,rate:rates[rank]}
@@ -38,10 +38,14 @@ const HavenClock=(()=>{
      if(c.progress===4*span()){
        c.progress=0;
        const won=strike(h,major());
-       c.miss=won?0:Math.min(6,c.miss+1);
-       if(won&&s.level<6)c.passed=true
+       if(won!==undefined)settle(h,won)
      }
    }
+ }
+ function settle(h,won){
+   const c=h.clock;
+   c.miss=won?0:Math.min(6,c.miss+1);
+   if(won&&s.level<6)c.passed=true
  }
  function reset(h){
    const c=h.clock;
@@ -52,13 +56,14 @@ const HavenClock=(()=>{
    const {count,book}=quality();
    return RiverJobs.manual()+'<p><b>Đan điển · '+names[book]+' phẩm</b>　'+(book===3?'Đã viên mãn.':'Đã luyện '+count+'/'+brews[book]+' mẻ. Luyện thêm '+(brews[book]-count)+' mẻ linh đan tại đây để lên '+names[book+1]+' phẩm.')+'</p>'
  }
- function panel(h){
+ function panel(h,progress){
    const {art,talent,book,rank,rate,score}=quality();
-   return `<details class="hvClock"><summary>${names[rank]} phẩm · Thời gian ×${fmt(rate/4)} · Đã qua ${fmt(h.clock.elapsed/4)} năm trong giới</summary>
-    <p>Mỗi năm bên ngoài trôi qua ${fmt(rate/4)} năm trong giới. Mùa vụ, đàn thú, dân cư, tu sửa và kiếp nạn theo lịch trong giới. Tuổi thọ, thương đoàn, pháp tắc và trận Tam tài theo lịch bên ngoài.</p>
+   return `<details class="hvClock"><summary>${names[rank]} phẩm · ×${fmt(rate/4)} · ${fmt(h.clock.elapsed/4)} năm trong giới</summary>
+    <p>Khai mở ${s.age-h.born} năm bên ngoài · Cảnh giới ${s.level+1}/7</p>${progress}
+    <p>Mỗi khi ngươi thêm 1 tuổi, trong giới đã qua ${fmt(rate/4)} năm. Mùa vụ, đàn thú, dân cư, tu sửa và kiếp nạn theo lịch trong giới. Thời gian đi buôn, hiệu lực pháp tắc và trận Tam tài tính theo năm bên ngoài.</p>
     <p>Tu chính · ${s.dao.main<0?'Chưa chọn':names[art]} (+${art})　Đan điển · ${names[book]} (+${book})　Tư chất · ${names[talent]} (+${talent})</p>
-    <p>Căn cơ, Ngộ tính và Thần thức đạt ${score} điểm từ chỉ số gốc, rèn luyện và điểm tự do. Các mốc 30, 45, 60 nâng tư chất. Luyện 3, 9, 18 mẻ linh đan ở Công phòng để nâng Đan điển.</p>
+    <p>Tổng Căn cơ, Ngộ tính và Thần thức là ${score} điểm, gồm điểm gốc, rèn luyện và điểm tự do. Tư chất tăng ở các mốc 30, 45 và 60 điểm. Luyện 3, 9, 18 mẻ linh đan ở Công phòng để nâng Đan điển.</p>
     <p>Tổng ${art+book+talent}/9. Mốc 0, 3, 6, 9 lần lượt cho tốc độ ×1, ×1,25, ×2, ×2,5. Đổi tốc độ chỉ ảnh hưởng các năm sau.</p></details>`
  }
- return {init,valid,quality,remaining,left,advance,reset,major,event,span,fmt,panel,manual,brew}
+ return {init,valid,quality,remaining,left,advance,settle,reset,major,event,span,fmt,panel,manual,brew}
 })();

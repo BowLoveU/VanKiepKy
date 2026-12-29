@@ -55,7 +55,7 @@ const Folk = (() => {
       name: 'Chu Tầm', age: 38, home: 2, road: 0, work: 'thợ rèn chuông báo tuyết',
       intro: 'Chu Tầm thử tiếng chuông bằng lưng áp vào vách đá. “Tai thợ mỏ nào còn thính. Phải để xương sườn họ nghe được.”',
       visit: ['Thử chuông ở đèo băng', 'Ngươi đổi chỗ đứng trên đèo, Tầm lần theo tiếng vọng. Ở yên núi khuất gió, một tiếng chuông xuống tận chân dốc vẫn rõ.', { ore: 5, xp: 18, hp: -3 }],
-      issue: 'Đội cứu hộ cần đồng đúc chuông báo sập. Chiếc chuông cũ đủ cân, nhưng trên vành còn dấu tay những người chưa ra khỏi hầm. Thân nhân họ đang ngồi quanh lò.',
+      issue: 'Đội cứu hộ cần đồng đúc chuông báo sập. Chiếc chuông cũ đủ cân, nhưng trên vành còn dấu tay những người chưa ra khỏi hầm. Người nhà của họ đang ngồi quanh lò.',
       choices: [
         ['Góp 5 quặng đúc một chuông mới', 'Quặng góp vừa đủ. Tầm treo hai chuông cách nhau một sải. “Cái trầm để nhớ. Nghe cái thanh thì chạy.”', { ore: -5, good: 2, xp: 42 }, 4],
         ['Đục bia từ khuôn chuông cũ', 'Tầm ép khuôn lên bia, đục từng tên theo dấu cũ. Người nhà sờ thử mặt đá rồi mới chịu cho nhóm lò.', { xp: 31, coin: 35, good: 1 }, 2]
@@ -252,12 +252,12 @@ const Folk = (() => {
     const visitLock = local ? resourceLock(npc.visit[2]) : '';
     const storyLock = threshold(p.bond, 36, 'Cần hảo cảm') || (!local ? 'Hẹn gặp ở ' + regions[beside(i)] + '.' : '');
     const pledgeLock = f.partner !== -1 ? 'Ngươi đã có đạo lữ.'
-      : !p.story ? 'Cùng giải quyết tâm sự của người ấy trước.'
+      : !p.story ? 'Hãy cùng người ấy giải quyết chuyện riêng trước.'
       : threshold(p.bond, partnerAt, 'Cần hảo cảm') || (!local ? 'Hẹn gặp ở ' + regions[beside(i)] + '.' : '');
     const options = [
       local
-        ? option(npc.visit[0], 'Một năm cùng làm việc · tăng hảo cảm', () => visit(i), visitLock)
-        : option('Viết thư cho ' + npc.name, 'Một năm thư từ · tăng hảo cảm', () => visit(i))
+        ? option(npc.visit[0], 'Cùng làm việc một năm để tăng hảo cảm', () => visit(i), visitLock)
+        : option('Viết thư cho ' + npc.name, 'Viết thư qua lại trong một năm để tăng hảo cảm', () => visit(i))
     ];
     if (!p.story) {
       npc.choices.forEach(([title, , effects, prosperity], choice) => {
@@ -289,7 +289,7 @@ const Folk = (() => {
     if (h) {
       body.push(h.name + ' · ' + (h.age + f.heir.years) + ' tuổi, ' + h.work + '. ' + h.intro);
       if (f.heir.taught) body.push(h.name + ' đã nhận sổ nghề và đang nhận người tới học.');
-      else options.push(option('Truyền sổ nghề', 'Truyền lại kinh nghiệm và mở cửa nhận học trò', () => homeWork(true), homeLock || threshold(f.heir.years, 2, 'Số năm đã học cùng nhau')));
+      else options.push(option('Truyền sổ nghề', 'Truyền lại kinh nghiệm rồi nhận học trò', () => homeWork(true), homeLock || threshold(f.heir.years, 2, 'Số năm đã học cùng nhau')));
     } else {
       body.push('Những người học nghề dưới đây đều đã trưởng thành và đang tìm một nhà để nối nghề. Mỗi người có một hướng đi riêng.');
       const adoptLock = homeLock || threshold(s.age, 25, 'Tuổi của ngươi')
@@ -303,7 +303,7 @@ const Folk = (() => {
     }
     if (family()) options.push(option(
       'Họp mặt trong nhà', 'Hồi sinh lực và giúp người trong vùng', () => homeWork(false),
-      homeLock || (s.age - f.lastHome < 3 ? 'Hẹn sau năm ' + (f.lastHome + 3) + ' tuổi.' : '')
+      homeLock || (s.age - f.lastHome < 3 ? 'Có thể họp mặt lại từ năm ' + (f.lastHome + 3) + ' tuổi.' : '')
     ));
     options.push(back());
     return { title: 'Gia phả', body: body.join('\n\n'), options };
@@ -315,7 +315,7 @@ const Folk = (() => {
     if (f.view >= 0) return personPage(f.view);
     return {
       title: 'Nhân duyên',
-      body: 'Gặp người đang ở cùng vùng hoặc gửi thư khi họ đi xa. Hảo cảm từ ' + friendsAt + ' trở lên thành tri kỷ. Chuyện riêng của mỗi người có thể đổi vận một vùng. Sau khi gỡ chuyện ấy, hảo cảm ' + partnerAt + ' cho phép ngỏ lời kết đạo lữ.',
+      body: 'Gặp người ở cùng vùng hoặc gửi thư cho người ở xa. Đạt ' + friendsAt + ' hảo cảm, hai người trở thành tri kỷ. Giúp họ giải quyết chuyện riêng có thể thay đổi cuộc sống trong vùng. Sau đó, khi đạt ' + partnerAt + ' hảo cảm, ngươi có thể ngỏ lời kết đạo lữ.',
       options: cast.map((npc, i) => option(
         npc.name + ' · ' + regions[beside(i)],
         npc.work + ' · ' + f.people[i].bond + '/100 · ' + (beside(i) === s.land ? 'có thể gặp' : 'gửi thư'),

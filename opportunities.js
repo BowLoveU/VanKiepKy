@@ -6,6 +6,15 @@ const Opportunities=(()=>{
    function mark(id,why){ids.set(id,why)}
    if(!alive()||s.battle||s.victory18||s.outcome16||Road.compulsory()||s.wander?.scene24)return ids;
    if(Stage27.pointsLeft())mark('points27','Còn điểm tự do');
+   const gear=[];
+   Gear.slotsList.forEach((slot,j)=>{
+     const id=Gear.spare(j);
+     if(id===undefined)return;
+     const note=slot+' · Có thể trang bị '+Gear.items[id][0];
+     gear.push(note);
+     mark('gearSlot:'+j,note)
+   });
+   if(gear.length)mark('tab-hero',gear.join(' · '));
    if(!Stage27.lock()){
      mark('level','Đủ điều kiện đột phá');
      mark('roll27','Có thể thử đột phá');
@@ -27,13 +36,13 @@ const Opportunities=(()=>{
      const choices=PetCare.ready(key);
      if(!choices.length)continue;
      const note=choices.includes('careAwake')?'Có thể thức tỉnh linh thú':'Có thể chọn kỹ năng linh thú';
-     for(const action of ['tab-bag','bagFilter:7','gearSlot:5'])mark(action,note);
+     for(const action of ['tab-pets','tab-bag','bagFilter:7','gearSlot:5'])mark(action,note);
      for(const action of ['bagView','inspect','petCare',...choices])mark(action+':'+key,note)
    }
    if(s.pack&&s.storage&&!Stock.full()){
      for(const egg of s.pack.eggs||[]){
-       if(egg.since===null||s.age<=egg.since)continue;
-       for(const id of ['tab-bag','bagFilter:7','openEgg:'+egg.id,'eggClaim:'+egg.id])mark(id,'Có linh thú đã nở')
+       if(!Gear.eggReady(egg))continue;
+       for(const id of ['tab-pets','tab-bag','bagFilter:7','openEgg:'+egg.id,'eggClaim:'+egg.id])mark(id,'Có linh thú đã nở')
      }
      for(const item of s.pack.reserve||[]){
        mark('tab-bag','Có trang bị đang giữ hộ');
@@ -72,8 +81,11 @@ const Opportunities=(()=>{
      if(hall.page===3)for(const i of [10,11])mark('hallDo:'+i,'Quyết định nội vụ')
    }
    const buffs=Spirit26.available();
-   if(buffs.length){
-     mark('spirit26','Đạo đồ · '+buffs.map(a=>a.title).join(', '));
+   const points=DaoTree.balance();
+   if(points>0||buffs.length){
+     const notes=buffs.map(a=>a.title);
+     if(points>0)notes.unshift('Còn '+points+' điểm chưa phân bổ');
+     mark('spirit26','Đạo đồ · '+notes.join(', '));
      mark('tab-train','Đạo đồ có lựa chọn mới');
      for(const a of buffs)mark('cast26:'+a.id,a.title)
    }
@@ -92,7 +104,7 @@ const Opportunities=(()=>{
    const ids=list();
    const canChoose=alive()&&!s.battle&&!s.victory18&&!s.outcome16&&!Road.compulsory();
    for(const button of document.querySelectorAll('#dlg[open] button[data-do],.desk button[data-do]')){
-     if(button.closest('.dock'))continue;
+     if(button.closest('.dock,.hud'))continue;
      const note=!button.disabled&&(ids.get(button.dataset.do)||canChoose&&button.classList.contains('pendingChoice')&&'Đã đủ điều kiện');
      if(note){
        if(button.classList.contains('opReady'))continue;

@@ -215,7 +215,7 @@ const Birth=(()=>{
   const vals=typeof Stats==='undefined'?mods(d):Stats.base(d);
   const o=origins[d.origin],p=paths[d.path];
   let extra=step===0?`<button class="originBio20" data-do="originBio">${icon('book')}<b>${o[1]}</b><span>Chi tiết ›</span></button>`:step===1?`<b>Thiên phú · ${d.talents.length}/3</b><div class="bTags">${d.talents.map(i=>btn('tal:'+i,talents[i][0]+' ×')).join('')||'Chọn ba thiên phú từ các nhóm bất kỳ.'}</div><small>Bấm lại vào thiên phú đã chọn để bỏ.</small>`:`<b>${p[0]} · ${p[2]}</b><p>${tiers[d.path].join(' → ')}</p><small>${d.talents.map(i=>talents[i][0]).join(' · ')}</small>`;
-  return `<aside class="bPreview"><small>${books[d.campaign][0]}　/　${races[d.race]} tộc</small><h3 id="bName">${esc(d.name||'Vô danh')}</h3><div>${originName(d)} · ${p[0]} · ${d.root>=0?roots[d.root][0]+' linh căn':'Chưa trắc linh căn'}</div>${birthRadar(vals)}<div class="bStats">${stat.map((n,j)=>'<span class="'+(filters[step]?.attr===j?'selectedStat19':'')+'">'+Glossary.mark('stat'+j,n)+' <b>'+vals[j]+'</b></span>').join('')}</div>${extra}${step<2?pairing(d):''}</aside>`
+  return `<aside class="bPreview"><small>${books[d.campaign][0]}　/　${races[d.race]} tộc</small><h3 id="bName">${esc(d.name||'Vô danh')}</h3><div>${originName(d)} · ${p[0]} · ${d.root>=0?roots[d.root][0]+' linh căn':'Chưa xem linh căn'}</div>${birthRadar(vals)}<div class="bStats">${stat.map((n,j)=>'<span class="'+(filters[step]?.attr===j?'selectedStat19':'')+'">'+Glossary.mark('stat'+j,n)+' <b>'+vals[j]+'</b></span>').join('')}</div>${extra}${step<2?pairing(d):''}</aside>`
  }
  const genders=['Nam','Nữ'];
  function identity(d){
@@ -251,9 +251,10 @@ const Birth=(()=>{
   const items=labels.length?matching(k,d):prices[k].map((v,i)=>i);
   return `<div class="shell birthShell">${header(books[d.campaign][0])}<section class="sheet birthSheet"><div class="bHead"><div><div class="eyebrow">Bước ${step+2} / ${d.campaign?5:4} · ${available(k,d).length}/${catalog(k,d).length} đã mở</div><h2>${heading}</h2></div><div class="row wrap">${btn('birthShop','Luân hồi các · '+meta.points+' ◇','book')}${btn('random',step===2?'Ngẫu nhiên đường tu':'Gieo ngẫu nhiên','dice')}</div></div>
    <div class="bBody"><div class="bChoices">${top}${labels.length?filterRow(labels,items):""}${shelf(k,items,d)}${k==='origin'&&filters[0].group===2&&items.includes(48)?`<div class="originPerks"><div><b>${icon('shard')} Người xuyên không · Ủy thác</b><small>Nhận hoặc bỏ qua. Chọn Nghịch mệnh để nhân đôi thưởng, đổi lại trễ hạn có thể mất mạng.</small></div><div><b>${icon('book')} Ba thiên phú riêng</b><small>Đọc trước thiên cơ nới hạn, Nhân đôi dữ liệu tăng thưởng và Tường lửa giảm phạt.</small></div><div><b>${icon('crown')} Hào quang Đảo thời</b><small>${Dao.haloGoal} Mỗi ba lượt tăng sát thương, hồi máu và chặn đòn.</small></div></div>`:''}</div>${step===2?Ritual.orb(d):aside(d)}</div>
+   ${step===2&&!d.campaign?difficultyPick(true):''}
    <div class="bHead bBottom">${btn('back','Quay lại','back')}<small>◇ Giá mở vĩnh viễn bằng mảnh ký ức</small>${btn('forward',step===2&&!d.campaign?'Nhập thế':'Tiếp theo','next','primary',(step===1&&d.talents.length!==3||step===2&&!Ritual.ready()))}</div></section></div>`
  }
- const sections=['Nâng cấp','Mở khóa','Tín vật','Kết cục','Lịch sử'];
+ const sections=['Nâng cấp','Mở khóa','Tín vật','Sảnh danh vọng','Lịch sử'];
  let page=0,direct=false;
  const priced=k=>catalog(k).filter(i=>prices[k][i]);
  function lock(cost){return `<em aria-label="Khóa, ${cost} mảnh ký ức">${icon('lock')} ${cost} ◇</em>`}
@@ -278,7 +279,7 @@ const Birth=(()=>{
  function archive(){
    const found=ends.map((_,i)=>meta.unlocked?.includes(i)||meta.book.some(x=>x.n===i));
    let body='';
-   if(page===0)body='<p>Năm bậc lần lượt tốn 4, 6, 8, 10 và 12 mảnh ký ức. Hiệu ứng áp dụng khi nhập thế.</p>'+gifts.map(([t,v],i)=>{
+   if(page===0)body='<p>Năm bậc lần lượt tốn 4, 6, 8, 10 và 12 mảnh ký ức. Bạn nhận phần tăng thêm khi bắt đầu kiếp mới.</p>'+gifts.map(([t,v],i)=>{
      const rank=meta.gift[i],max=rank>=5,fee=4+rank*2,short=meta.points<fee;
      return `<div class="rankRow"><div><b>${t}</b> · Bậc ${rank}/5<small>${v}</small><div class="ranks">${[1,2,3,4,5].map(k=>'<i class="'+(k<=rank?'filled':'')+'"></i>').join('')}</div></div>${btn('gift:'+i,max?'✓ Tối đa':short?'Thiếu '+(fee-meta.points)+' mảnh':'Nâng bậc · '+fee+' ◇',short&&!max?'lock':'',max||short?'':'primary',max||short)}</div>`
    }).join('');
@@ -289,9 +290,9 @@ const Birth=(()=>{
    }).join('')+'</div>';
    if(page===3){
      const hints=['Khi sinh lực cạn','Đi theo đường sông','Đạt cảnh giới thứ 6','Một cái tên đổi lấy nhiều người','Lời hứa với Miên','Cuốn sổ của Kha','Quyền lực và cấm thuật','Ký ức từ kiếp trước','Thất thủ trước triều','Đưa người đi sơ tán','Thương hội','Bốn người bạn','Kiến thiết thành nổi','Thắng thần triều','Độc chiếm hải ấn','Biển gọi tên làng',...worldEnd.map(x=>x[2]),...Life.lines.map(x=>x[2])];
-     body=Chronicle.collection()+`<h3>Các đoạn kết</h3><p>Đã khám phá ${found.filter(Boolean).length} / ${ends.length} đoạn kết</p><div class="shopGrid">${ends.map(([name,desc],i)=>`<div class="bTile"><span><b>${String(i+1).padStart(2,'0')} · ${found[i]?name:'Chưa khám phá'}</b>${found[i]?'✓':icon('lock')}</span><small>${found[i]?desc:hints[i]}</small></div>`).join('')}</div>`
+     body=Chronicle.hall()+Chronicle.collection()+`<h3>Các đoạn kết</h3><p>Đã khám phá ${found.filter(Boolean).length} / ${ends.length} đoạn kết</p><div class="shopGrid">${ends.map(([name,desc],i)=>`<div class="bTile"><span><b>${String(i+1).padStart(2,'0')} · ${found[i]?name:'Chưa khám phá'}</b>${found[i]?'✓':icon('lock')}</span><small>${found[i]?desc:hints[i]}</small></div>`).join('')}</div>`
    }
-   if(page===4)body=meta.book.map(x=>`<div class="rankRow"><b>${esc(x.name)} · ${x.age} tuổi</b><span>${ends[x.n][0]}</span></div>`).join('')||'<p>Chưa có kiếp nào khép lại. Khi kết kiếp, tên và đoạn kết của nhân vật sẽ được ghi ở đây.</p>';
+   if(page===4)body=meta.book.map(x=>`<div class="rankRow"><b>${esc(x.name)} · ${x.age} tuổi${x.immortal?' · '+['','Tán Tiên','Địa Tiên','Thiên Tiên'][x.immortal]:''}</b><span>${ends[x.n][0]}</span></div>`).join('')||'<p>Chưa có kiếp nào khép lại. Khi kết kiếp, tên và đoạn kết của nhân vật sẽ được ghi ở đây.</p>';
    return `<div class="archiveBox"><header><div class="spread"><h2>Luân hồi các</h2>${btn('close',mode==='setup'?'Về tạo nhân vật':'Quay lại','back')}</div>
    <div class="archiveInfo"><b>◇ ${meta.points} mảnh ký ức</b><span>${meta.lives} kiếp đã qua</span></div>
    <nav aria-label="Luân hồi các">${sections.map((n,i)=>pickButton('archiveTab:'+i,icon(['mountain','lock','leaf','crown','book'][i])+n,page===i)).join('')}</nav></header>
@@ -314,13 +315,13 @@ const Birth=(()=>{
      if(before.join()!==meta.keys.join()&&save())notify(refund?'Đã hoàn '+refund+' mảnh ký ức từ những lựa chọn đã gộp.':'Đã chuyển quyền mở khóa sang lựa chọn tương ứng.')
    }
    if(id==='originBio'&&mode==='setup'&&step===0){
-     const o=origins[draft.origin],note=draft.origin===49?'Vào Du ngoạn để đọc và hồi âm. Thư đến cách nhau nhiều năm. Lá thư thứ hai tặng bí kíp nếu còn bộ chưa học. Những thư sau có 40% cơ hội kèm quà, cách nhau ít nhất 8 năm, tối đa ba phần quà mỗi kiếp.':draft.origin===48?Dao.haloGoal+' Vòng này nhận chủ theo xuất thân, dùng được với cả bốn tộc.':'Cùng tộc mới dùng được kỹ năng hào quang. Khác tộc vẫn nhận hiệu ứng thường trực.';
+     const o=origins[draft.origin],note=draft.origin===49?'Vào Du ngoạn để đọc và hồi âm. Thư đến cách nhau nhiều năm. Lá thư thứ hai tặng bí kíp nếu còn bộ chưa học. Những thư sau có 40% cơ hội kèm quà, cách nhau ít nhất 8 năm, tối đa ba phần quà mỗi kiếp.':draft.origin===48?Dao.haloGoal+' Vòng này nhận chủ theo xuất thân, dùng được với cả bốn tộc.':'Cùng tộc mới dùng được kỹ năng hào quang. Khác tộc vẫn được tăng chỉ số.';
      modal='originBio';
      dlg.innerHTML=`<div class="modalHead spread"><h2>${o[1]}</h2>${ib('close','close','Đóng')}</div><h3>${originName(draft)}</h3><p class="askText">${o[2]}</p><p class="perk16">${desc('origin',draft.origin,draft)}</p><p>${note}</p>`;
      dlg.showModal();return true
    }
    if(id==='archive'||id==='birthShop'){
-     page=id==='archive'?0:1;group=mode==='setup'?Object.keys(kind)[step]||'origin':'origin';
+     page=id==='birthShop'?1:i===3?3:0;group=mode==='setup'?Object.keys(kind)[step]||'origin':'origin';
      direct=false;pending=-1;index=0;pop('archive');return true
    }
    if(id==='archiveTab'||id==='keyBack'||id==='keyGroup'||id==='keyPage'){

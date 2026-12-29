@@ -53,6 +53,44 @@ body .desk.d-duel.wide21 .paper.sheet {
 .score28 .qiTrack i {width:7px;height:7px}
 .score28 .duelHead26 .diaryHead18 {font-size:1rem}
 .score28 .duelHead26 svg {width:17px}
+.d-duel .score28 .duelHead26 .starOpen {
+  background:#202e38;color:#e1f5fd;border-color:#86adbe;white-space:normal;
+}
+.d-duel .score28 .duelHead26 .starOpen.armed26 {
+  background:#183c37;color:#b8ffe7;border-color:#8acfb6;
+}
+.starOptions,.starActions {
+  display:flex;flex-wrap:wrap;gap:6px;margin:.8rem 0;
+}
+.starOptions button,.starActions button {min-height:42px;white-space:normal}
+.starOptions [aria-pressed=true] {
+  background:#204946;color:#dcfff2;border-color:#91d3bf;
+}
+.starPick {
+  min-width:0;padding:10px 12px;background:#1a2a31;border:1px solid #577986;
+  border-radius:8px;overflow-wrap:anywhere;
+}
+#dlg .starPick :is(h3,p) {margin:0 0 6px;color:#eaf5f6}
+.starPick .starOn {display:block;color:#c4e0e2;margin-top:4px}
+.d-duel .score28 .duelHead26 .rareCast:disabled {
+  background:#22262b;color:#d0bd9e;border-color:#625848;opacity:1;
+}
+@media(max-width:380px) {
+  .duelHead26:has(.rareCast) .diaryHead18 {display:none}
+}
+@media(max-width:480px) {
+  .duelHead26:has(.rareCast):has([data-do="openCharms"],.sealUsed) {
+    display:grid;grid-template-columns:3fr 5fr 4fr;gap:4px;
+  }
+  .duelHead26:has(.rareCast):has([data-do="openCharms"],.sealUsed) .diaryHead18 {display:none}
+  .d-duel .score28 .duelHead26:has(.rareCast) .artOpen26 {
+    padding-inline:4px;white-space:normal;min-width:0;
+  }
+  .duelHead26:has(.starOpen):has(.rareCast):has([data-do="openCharms"],.sealUsed) {
+    display:flex;justify-content:flex-start;
+  }
+  .d-duel .score28 .duelHead26 .starOpen {min-height:42px}
+}
 .score28 .duelNotes {min-height:112px;scrollbar-width:thin}
 .d-duel .score28 .duelNotes>div,.score28 .duelNotes>p {
   font-size:0.875rem;line-height:1.48;gap:10px;padding:9px 12px;
@@ -210,4 +248,105 @@ body .desk.d-duel.wide21 .paper.sheet {
 @media(prefers-reduced-motion:no-preference){
  .duelNotes>div.enter38{animation:entry38 .21s ease-out both}
  @keyframes entry38{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+
+.d-duel .field28 .manualTurn {
+  position:absolute;top:6px;right:6px;touch-action:manipulation;
+  min-height:40px;min-width:max-content;padding:7px 12px;gap:5px;
+  background:#4f2b11;border:1px solid #ffcb78;color:#ffe4a9;
+  font:600 13px/1.3 "Segoe UI",sans-serif;box-shadow:0 2px 10px #07091188;
+}
+.d-duel .manualTurn svg{width:16px;height:16px}
+#dlg:has(.turnMoves){width:min(96vw,490px);padding:0;background:#11191e;border-color:#977346}
+#dlg:has(.turnMoves) .artHint26{margin:10px 14px 0;color:#e4d7b8}
+.turnMoves{display:grid;gap:8px;padding:14px}
+#dlg .turnMoves button {
+  min-height:55px;padding:8px 12px;display:grid;justify-items:start;justify-content:stretch;gap:3px;touch-action:manipulation;
+  white-space:normal;text-align:left;font:14px/1.4 "Segoe UI",sans-serif;
+  color:#dedbd3;background:#1a262d;border-color:#42545c;
+}
+#dlg .turnMoves button b{color:#ffdfa1}
+#dlg .turnMoves button.counterMove{background:#153d35;border-color:#86c5ad}
+#dlg .turnMoves button:hover:not(:disabled),#dlg .turnMoves button:focus-visible{border-color:#ffcd6b}
+#dlg .turnMoves button small{font-size:13px;color:inherit}
+#dlg .turnMoves button:disabled{opacity:1;color:#aba9a2;background:#1a1d20;border-color:#3d4143}
+#dlg .turnMoves button:disabled b{color:#bdb8a8}
+.d-duel .field28 .manualTurn.queued{background:#163f37;border-color:#85e6ce;color:#c6ffeb}
+.manualTurn.queued::before{content:"✓"}
+.manualTurn.queued svg{display:none}
+#dlg .clearOrder{display:flex;margin:0 auto 12px;min-height:40px}
+.score28 .duelSide .meter .spread{gap:3px 6px;font-variant-numeric:tabular-nums}
+.score28 .meter .spread>b{margin-right:auto}
+.duelSide .wardValue{display:inline-flex;align-items:center;gap:3px;color:#c4eeff;font:inherit;font-weight:700}
+.duelSide .wardValue::before{
+ content:"";width:10px;height:12px;background:linear-gradient(90deg,#9ccae3 50%,#e3f7ff 50%);
+ clip-path:polygon(50% 0,100% 17%,90% 70%,50% 100%,10% 70%,0 17%)
+}
+.score28 .duelSide .bar{display:flex;height:8px}
+.duelSide .bar>i{
+ min-width:2px;box-shadow:inset 1px 0 #24465c;
+ background:repeating-linear-gradient(120deg,#e3f6ff 0 4px,#a6d5ee 4px 8px)
+}
+.d-duel .score28 .effectStrip{
+ display:flex;align-items:stretch;justify-content:start;min-height:36px;max-width:100%;gap:6px;
+ padding:0;background:transparent;border:none;box-shadow:none;font:600 .875rem/1.35 "Segoe UI",sans-serif;
+}
+.d-duel .effectStrip button{
+ display:flex;align-items:center;min-width:0;min-height:36px;white-space:normal;padding:4px 9px;color:#e4d8ff;
+ background:#252033;border:1px solid #675378;border-radius:7px;text-align:left;font:inherit
+}
+.effectStrip.urgent .stanceBrief:first-child{background:#522527;border-color:#cd775f;color:#ffe2c4}
+.d-duel .effectStrip .showEffects{margin-left:auto;flex:none;color:#ffdfa6;background:#24201c;border-color:#83623d}
+.effectStrip button:is(:hover,:focus-visible){border-color:#ffdc91}
+.d-duel .duelSide .sigilRail{
+ display:flex;align-items:center;justify-content:start;gap:6px;min-height:32px;
+ background:none;border:none;box-shadow:none;padding:1px 4px 1px 0;margin:2px 0 0;width:100%;
+}
+.d-duel .other .sigilRail{justify-content:end}
+.d-duel .duelSide:has(.sigilRail) .trait18{display:none}
+.battleSigil{
+ display:inline-grid;place-items:center;width:25px;height:25px;position:relative;flex:none;
+ border:1px solid currentColor;background:radial-gradient(ellipse at bottom,#214744,#0e282b);
+}
+.battleSigil.boon{color:#8fead4;border-radius:9px 9px 4px 4px}
+.battleSigil.bane{color:#ffab90;background:radial-gradient(ellipse at top,#552929,#2c151b);border-radius:4px 4px 9px 9px}
+.battleSigil svg{
+ width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round
+}
+.battleSigil sub{
+ position:absolute;right:-4px;bottom:-3px;background:#101319;color:#fff;border-radius:4px;
+ font:700 11px/1.2 "Segoe UI",sans-serif;padding-inline:2px
+}
+.sigilRail:hover .battleSigil,.sigilRail:focus-visible .battleSigil{box-shadow:0 0 0 1px currentColor}
+.sigilMore{color:#ffde96;font:600 12px/1 "Segoe UI",sans-serif}
+.sigilMore.at3{display:none}
+#dlg:has(.effectSheet){width:min(94vw,780px);padding:0;background:#11191e;color:#f5e4ca;border-color:#977346}
+#dlg:has(.effectSheet,.turnMoves) .modalHead{
+ position:sticky;top:0;z-index:1;background:#201f1a;color:#ffd88c;padding:10px 14px;margin:0
+}
+#dlg:has(.effectSheet,.turnMoves) .modalHead h2{color:#ffd88c;font-size:1.3rem}
+#dlg:has(.effectSheet,.turnMoves) .modalHead button{background:#30291f;color:#ffe1a2}
+.effectSheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;overflow-wrap:anywhere}
+.effectSheet section{min-width:0}
+#dlg .effectSheet h3{margin:0 0 6px;color:#ffe2a2;font-size:1.15rem}
+#dlg .effectSheet h4{font:600 .875rem/1.5 "Segoe UI",sans-serif;margin:6px 0}
+#dlg .effectSheet .boon{color:#8fead4}
+#dlg .effectSheet .bane{color:#ffab90}
+.effectSheet ul{padding:0;list-style:none;margin:0}
+.effectSheet li{display:flex;gap:10px;align-items:start;padding:9px 0;border-top:1px solid #8b8c7547;font:600 .95rem/1.45 "Segoe UI",sans-serif}
+#dlg .effectSheet p{margin:2px 0 0;font:400 .9rem/1.45 "Segoe UI",sans-serif;color:#d7dbd4}
+.effectSheet em{font:600 .85rem "Segoe UI",sans-serif;color:#f6c67a}
+@media(max-width:840px){
+ .desk.d-duel .duelBox:has(.effectStrip){grid-template-rows:clamp(95px,17dvh,155px) auto}
+ .score28:has(.effectStrip){gap:4px}
+ .d-duel .field28 .manualTurn{top:4px;right:4px;min-height:34px;padding:5px 7px;font-size:12px}
+ .d-duel .field28 .manualTurn svg{display:none}
+ .duelSide.other .spread{justify-content:flex-end}
+}
+@media(max-width:620px){
+ .effectSheet{grid-template-columns:1fr}
+ .sigilRail .battleSigil:nth-child(n+4),.sigilMore.at6{display:none}
+ .sigilMore.at3{display:inline}
+ .effectStrip .stanceBrief:nth-child(2){display:none}
+ .d-duel .effectStrip button{font-size:max(11px,.86rem);padding:4px 6px}
 }

@@ -141,10 +141,10 @@ const Valley=(()=>{
     ${i===0&&s.spring41?'<p class="guide41">Mạch Hợp Lưu · Đã tăng '+s.spring41+' sinh lực tối đa.</p>':''}
     ${crisis?'':reunion(v)}
     <details class="journal41"><summary>Quyền lợi và cách trấn giữ</summary>
-    <p>Hai lần chọn cùng một hướng sẽ định kết cục. Nếu ba lần khác nhau, hồi cuối quyết định.</p>
-    <p>Hoàn tất ba hồi để mở trạm. ${t.name} mang về ${resources(unit)[i].toLowerCase()} sau mỗi ba năm. Chỉ một trạm hoạt động. Cứ hai chuyến cần một lần tiếp viện. Chuyển trạm phải chờ lại ba năm, vẫn tính các chuyến trước.</p>
+    <p>Nếu chọn cùng một hướng hai lần, kết cục sẽ theo hướng đó. Nếu cả ba lần khác nhau, lần cuối quyết định.</p>
+    <p>Hoàn tất ba hồi để mở trạm. ${t.name} mang về ${resources(unit)[i].toLowerCase()} sau mỗi ba năm. Chỉ mở được một trạm cùng lúc. Cứ hai chuyến lại cần tiếp viện. Đổi trạm phải chờ lại ba năm, số chuyến đã đi vẫn giữ nguyên.</p>
     <p>Giúp dân · Đồng minh · Lòng người +3. Đích thân gánh việc · Hộ địa · Thêm 3 ${unit()}. Ưu tiên tông môn · Trực quản · Kho +5 và lòng người −2. Các hiệu ứng áp dụng khi nhận hàng.</p>
-    <p>Học ít nhất một bài với ${['Dược sư','Trận sư','Kiếm sư'][i]} để bớt 3 vật tư. Đệ tử cùng nghề có học lực từ 40 và đang ở nhà giúp giảm hao tổn từ 10% xuống 5% sinh lực tối đa.</p></details>
+    <p>Học ít nhất một bài với ${['Dược sư','Trận sư','Kiếm sư'][i]} để bớt 3 vật tư. Nếu có đệ tử cùng nghề ở nhà và học lực từ 40, ngươi chỉ mất 5% sinh lực tối đa thay vì 10%.</p></details>
     ${chronicle(t,a)}</div>
    </article>`
  }

@@ -1,8 +1,14 @@
-const diffNames=['Ngắm cảnh','Hành đạo','Nghịch thiên'];
+const diffNames=['Ngắm cảnh','Hành đạo','Nghịch thiên','Địa ngục tu tiên'];
+function difficultyPick(village=false){
+ const text=['Địch giảm 20% máu và công. Hợp để tìm hiểu truyện.','Sức mạnh địch ở mức tiêu chuẩn. Có thể đi hết truyện bằng con đường hòa bình.','Địch tăng 32% máu và công. Thêm 1 mảnh ký ức khi kết kiếp.',
+   'Máu và công cơ bản của địch gấp 2–5 lần ngươi theo cảnh giới, Thiên kiêu gấp 10. Mỗi đòn thứ ba của Thiên kiêu mạnh gấp đôi. Thủ thế đúng lúc để chặn đòn và trả lại 8% máu tối đa của địch.'];
+ const choices=village?[1,3]:[0,1,2,3];
+ return '<h3>Độ khó giao đấu</h3><div class="picks">'+choices.map(i=>btn('diff:'+i,diffNames[i],'',i===draft.diff?'picked':'')).join('')+'</div><p class="preview">'+text[draft.diff]+'</p>'
+}
 function validSea(r){
  if(r.campaign===3)return Free.valid(r);if(r.campaign===2)return !r.sea&&wValid(r);if(r.w)return false;if(!r.campaign)return !r.sea&&r.age<2000;
  const z=r.sea,arr=(v,n,h)=>Array.isArray(v)&&v.length===n&&v.every(x=>sane(x,h));
- return r.campaign===1&&z&&sane(r.job,6)&&sane(r.diff,3)&&sane(r.ore,10000)&&sane(r.herb,10000)&&arr(z.steps,4,4)&&arr(z.friends,4,5000)&&arr(z.base,3,3)&&sane(z.abyss,7)&&sane(z.marks,r.level+1)&&sane(z.comp+1,5)&&sane(z.gear+1,7)&&sane(z.trade,2000)&&sane(z.loot,2000)&&Array.isArray(z.flags)&&z.flags.every(x=>typeof x==='string')&&Array.isArray(z.arts)&&z.arts.every(i=>sane(i,12))&&Array.isArray(z.inv)&&z.inv.every(i=>sane(i,6))&&['port','life','plot','deep','last'].includes(z.route)&&!(z.route==='plot'&&z.steps[r.land]===3)&&(!r.battle||sane(r.battle.pattern,5)&&(r.battle.tag==='exercise'||r.battle.tag==='road24'||r.battle.tag==='promise30'||['seal','tower','last'].includes(r.battle.type)))
+ return r.campaign===1&&z&&sane(r.job,6)&&sane(r.diff,diffNames.length)&&sane(r.ore,10000)&&sane(r.herb,10000)&&arr(z.steps,4,4)&&arr(z.friends,4,5000)&&arr(z.base,3,3)&&sane(z.abyss,7)&&sane(z.marks,r.level+1)&&sane(z.comp+1,5)&&sane(z.gear+1,7)&&sane(z.trade,2000)&&sane(z.loot,2000)&&Array.isArray(z.flags)&&z.flags.every(x=>typeof x==='string')&&Array.isArray(z.arts)&&z.arts.every(i=>sane(i,12))&&Array.isArray(z.inv)&&z.inv.every(i=>sane(i,6))&&['port','life','plot','deep','last'].includes(z.route)&&!(z.route==='plot'&&z.steps[r.land]===3)&&(!r.battle||sane(r.battle.pattern,5)&&(['exercise','road24','promise30','realmKeeper','skyRival','bookTrial','havenTrial'].includes(r.battle.tag)||['seal','tower','last'].includes(r.battle.type)))
 }
 function campaignPick(){
  return `<div class="shell">${header('Chọn thiên truyện')}<section class="sheet chooser"><div class="spread"><div><div class="eyebrow">Khởi đầu · Kiếp ${meta.lives+1}</div><h2>Kiếp này, ngươi đi đâu?</h2></div>${btn('back','Quay lại','back')}</div>
@@ -13,8 +19,7 @@ function professionPick(){
  return `<div class="shell">${header(draft.campaign===3?'Tu tiên tự do':draft.campaign===2?'Tứ Châu':'Biển Vong Triều')}<section class="sheet setup"><div class="spread"><div><div class="eyebrow">Bước 05 / 05</div><h2>Nghề mưu sinh</h2></div>${btn('random','Gieo ngẫu nhiên','dice')}</div>
  <div class="cards career">${(draft.campaign===3?Free.jobs():draft.campaign===2?wJobs():professions).map(([t,v],i)=>card('job:'+i,t,v,draft.job===i)).join('')}</div>
  ${Seasons.picker(draft)}
- <h3>Độ khó giao đấu</h3><div class="picks">${diffNames.map((t,i)=>btn('diff:'+i,t,'',i===draft.diff?'picked':'')).join('')}</div>
- <p class="preview">${['Địch giảm 20% máu và công. Hợp để tìm hiểu truyện.','Sức mạnh địch ở mức tiêu chuẩn. Có thể đi hết truyện bằng con đường hòa bình.','Địch tăng 32% máu và công. Thêm 1 mảnh ký ức khi kết kiếp.'][draft.diff]}</p>
+ ${difficultyPick()}
  <div class="spread bottom">${btn('back','Quay lại','back')}<small>${esc(draft.name)} · ${paths[draft.path][0]} · ${professions[draft.job][0]}</small>${btn('forward','Nhập thế','next','primary')}</div></section></div>`
 }
 function talentText(i,v,d){if(BirthCatalog.current(d)&&BirthCatalog.talent(i))return BirthCatalog.talent(i)[1]+' · '+Stats.names[BirthCatalog.talent(i)[0]]+' +2';if(d.campaign===3)return ({25:'Người quen ở bến tặng thêm 16 linh thạch',26:'Bạn cũ tặng thêm 16 linh thạch',28:'Ghi địa chí thêm 9 linh thạch',17:'Thắng thú thêm '+xpGain(20)+' tu vi',30:'Thắng thú thêm 12 linh thạch'}[i]||v);if(d.campaign===2)return ({17:'Thắng trận thêm 10 tu vi',22:'Hộ tống thêm 17 linh thạch',23:'Tĩnh dưỡng tăng 5 sinh lực tối đa',25:'+25 hảo cảm với Mộc Miên',26:'+25 hảo cảm với Đỗ Khả',28:'Thăm và gửi thư thêm 4 hảo cảm',30:'Thắng trận thêm 12 linh thạch'}[i]||v);return !d.campaign?v:({17:'Thắng trận nhận thêm 10 tu vi',22:'Chở hàng thu thêm 17 linh thạch',25:'+2 tình nghĩa với Hải Đường',26:'+2 tình nghĩa với Nghi',30:'Thắng trận nhận thêm 12 linh thạch'}[i]||v)}
@@ -70,7 +75,10 @@ function oceanDialog(type){
 }
 function navAction(id,i){
  if(id==='campaign'){draft.campaign=i;step=0;tab=0;render();return true}
- if(id==='job'||id==='diff'){draft[id]=i;render();return true}
+ if(id==='job'||id==='diff'){
+   if(mode==='setup'&&sane(i,id==='job'?6:diffNames.length)){draft[id]=i;render()}
+   return true
+ }
  if(id==='goals'){pop('goals');return true}
  if(id==='make'){transact(i);save();render();pop('shop');return true}
  if(id==='comp'||id==='gear'){island()[id]=island()[id]===i?-1:i;save();render();pop('profile');return true}
@@ -90,22 +98,22 @@ function bookmarks(){
  for(let i=1;i<=3;i++){
  const b=slotRead(i),r=b?.run;
  const info=r?esc(r.name)+' · '+r.age+' tuổi · '+(r.campaign===3?'Tu tiên tự do':r.campaign===2?'Tứ Châu':r.campaign?'Biển Vong Triều':'Làng Dâu'):'Chưa dùng';
- rows+='<div class="spread wrap product"><div><b>Ô '+i+'</b>　'+info+'</div><div class="row">'+btn('mark:'+i,'Ghi','','',!s||!storage)+btn('restore:'+i,'Mở','','',!r)+'</div></div>';
+ rows+='<div class="spread wrap product"><div><b>Mốc '+i+'</b>　'+info+'</div><div class="row">'+btn('mark:'+i,'Ghi','','',!s||!storage)+btn('restore:'+i,'Mở','','',!r)+'</div></div>';
  }
- return '<div class="col"><h3>Ba mốc lưu thủ công</h3>'+rows+'<small>Mỗi mốc giữ cả lượt chơi và ký ức tại thời điểm ghi. Mở mốc sẽ thay bản tự lưu. Xuất JSON chỉ sao lưu tiến trình đang mở.</small><h3>Bản tự lưu</h3></div>';
+ return '<div class="col"><h3>Ba mốc lưu thủ công</h3>'+rows+'<small>Mở mốc sẽ thay nhân vật trong ô hiện tại. Xuất JSON lưu cả 5 ô hành trình và ký ức chung.</small><h3>Bản tự lưu</h3></div>';
 }
 function slotAction(id,i){
  if(id==='mark'){
  if(!s)return true;
  const write=()=>{
-   try{localStorage.setItem(Accounts.scope()+'.slot.'+i,JSON.stringify(meta));pop('files')}catch{askGame('Không thể ghi mốc','Hãy xuất bản lưu để giữ tiến trình.')}
+   try{localStorage.setItem(Accounts.scope()+'.slot.'+i,JSON.stringify({...meta,run:Journeys.snapshot(s,meta.book),journeys:undefined}));pop('files')}catch{askGame('Không thể ghi mốc','Hãy xuất bản lưu để giữ tiến trình.')}
  };
- if(slotRead(i))askGame('Ghi đè ô '+i+'?','Kiếp hiện tại sẽ thay thế lượt chơi và ký ức đã lưu trong ô này.','Ghi đè',write);
+ if(slotRead(i))askGame('Ghi đè mốc '+i+'?','Kiếp hiện tại sẽ thay thế nhân vật đã lưu ở mốc này.','Ghi đè',write);
  else write();
  return true;
  }
  if(id==='restore'){
- const copy=slotRead(i);if(copy)askGame('Quay về ô '+i+'?','Tiến trình sau mốc này sẽ không còn trong bản tự lưu.','Mở mốc',()=>restore26(copy,'Đã trở về ô '+i));
+ const copy=slotRead(i);if(copy?.run)askGame('Quay về mốc '+i+'?',meta.journeys?'Thay nhân vật trong ô '+(Journeys.index()+1)+' bằng '+copy.run.name+'. Các ô khác và ký ức chung vẫn được giữ.':'Thay tiến trình và ký ức bằng bản đã ghi.','Mở mốc',()=>restore26(meta.journeys?{...meta,run:Journeys.snapshot(copy.run,copy.book)}:copy,'Đã trở về mốc '+i));
  return true;
  }
  return false;

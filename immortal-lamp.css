@@ -1,0 +1,62 @@
+.lampTools{display:flex;flex-wrap:wrap;gap:7px}
+#dlg:has(.lampRoad){width:min(620px,96vw);max-height:90dvh;overscroll-behavior:contain}
+.lampRoad{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.lampRoad :is(header,.lampMeter,.lampEntry>div){display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lampRoad header,.lampMeter{justify-content:space-between}
+.lampRoad :is(h2,h3){margin:0}
+.lampRoad .lampMeter{background:linear-gradient(100deg,#133331,#16201e);border:1px solid #8d8053;border-radius:8px;margin:12px 0;padding:12px 10px;color:#f8dfa7;font-size:.9rem}
+.lampMeter span{display:flex;gap:5px}
+.lampMeter i{width:10px;height:14px;border-radius:80% 15% 60% 45%;transform:rotate(-15deg);border:1px solid #a3ae96}
+.lampMeter .lit{background:#ffda7a;border-color:#ffecaf;box-shadow:0 0 6px #ffab4290}
+.lampRoad nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.lampRoad button{white-space:normal;min-width:0;max-width:100%;min-height:40px;line-height:1.35}
+.lampRoad nav button{padding:7px 2px}
+.lampRoad nav [aria-pressed=true]{color:#ffecbd;background:#165148;border-color:#9cc9a9}
+.lampRoad output{display:block;padding:12px 0;font-size:.925rem;line-height:1.5;font-weight:600}
+.lampEntry{padding:13px 0;border-top:1px solid #a88b565e}
+.lampEntry p{margin:5px 0 10px;line-height:1.5;font-size:.925rem}
+.lampRoad .lampEntry>.starBridge{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:76px;margin-top:8px;gap:0;justify-items:center;color:#eee5c1;border-radius:8px;background:radial-gradient(ellipse at 48% 112%,#286061,transparent 68%),linear-gradient(160deg,#171e2d,#0c3134)}
+.starBridge svg{position:absolute;inset:0;width:100%;height:100%;stroke:#e6c783;stroke-width:1;fill:none;z-index:-1}
+.starBridge span{display:grid;place-items:center;min-width:30px;aspect-ratio:1;border:1px solid #baae8b;background:#1b3037;border-radius:50%;font:700 .95rem system-ui}
+.starBridge span:is(:first-of-type,:last-of-type){transform:translateY(9px)}
+.starBridge span:nth-of-type(3){transform:translateY(-17px)}
+.starBridge span:is(:nth-of-type(2),:nth-of-type(4)){transform:translateY(-12px)}
+.starBridge span.next{border-color:#ffe5a4;box-shadow:0 0 10px #ffcf7790;outline:2px dotted #ebcc7b;outline-offset:2px}
+.starBridge span.yin{color:#092e2b;background:#9fe4db}
+.starBridge span.yang{color:#442908;background:#ffe0a0}
+.lampEntry[data-lamp=progress] p{font-weight:700}
+.haven30 .skyGate{display:flex;align-items:center;justify-content:space-between;gap:6px 15px;flex-wrap:wrap;margin:9px 0}
+body .desk.d-haven .skyGate button{margin:0;min-height:42px;color:#ffedb8;border-color:#c69952;background:#31281b}
+.haven30 .skyGate small{color:#eed9aa}
+.lampRoad .lampEntry>.skyRiver{
+ position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+ margin-top:9px;padding:0 3% 6px;overflow:hidden;border-radius:8px;border:1px solid #536b66;
+ background:radial-gradient(circle at 66% 24%,#ffecc3 0 10px,#edc88430 11px,transparent 52px),linear-gradient(180deg,#142636,#366264 66%,#101f26 68%)
+}
+.skyRiver svg{position:absolute;inset:0;width:100%;height:82%;z-index:-1}
+.skyRiver span{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:120px;justify-self:center;align-items:end;justify-items:center;padding:0 6%;color:#cdcfbf}
+.skyRiver b{grid-column:1/-1;padding-top:4px;font:600 .82rem/1.5 system-ui}
+.skyRiver .awake b{color:#ffe1a0}
+.skyRiver i{width:clamp(9px,2.4vw,14px);height:24px;border-radius:2px;position:relative;background:linear-gradient(90deg,#756555,#cfbca2,#7c6b59);border-bottom:3px solid #ba9f74;box-shadow:0 4px 10px #0b151e}
+.skyRiver i:nth-child(2){height:33px;margin-top:38px}
+.skyRiver i:before{content:"";position:absolute;width:2px;height:6px;bottom:100%;left:calc(50% - 1px);background:#ded1ac}
+.skyRiver .alight{background:linear-gradient(90deg,#b65529,#ffbb69,#b34321);border-color:#ffc66c}
+.skyRiver .alight:after{content:"";width:10px;height:16px;position:absolute;bottom:calc(100% + 1px);left:calc(50% - 5px);border-radius:80% 12% 64% 45%;transform:rotate(-18deg);transform-origin:bottom center;background:radial-gradient(ellipse at 54% 85%,white 0,#ffe675 41%,#ff8728 78%);box-shadow:0 0 14px 3px #fdb13cc7}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-fx="low"]) .skyRiver .alight:after{animation:skyFlame 1.8s ease-in-out infinite alternate}
+ html:not([data-fx="low"]) .skyRiver .alight:nth-child(2):after{animation-delay:-1.2s}
+ html:not([data-fx="low"]) .skyRiver .alight:nth-child(3):after{animation-delay:-2.4s}
+}
+@keyframes skyFlame{to{transform:scale(.91,1.14) rotate(-4deg)}}
+.skyTale{margin-top:10px;font-size:.92rem}
+.skyTale summary{cursor:pointer;min-height:34px;line-height:1.5;padding-block:6px;font-weight:600}
+@media(max-width:520px){
+ .lampRoad nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lampMeter span{order:1;flex-basis:100%;justify-content:space-between}
+ .lampMeter i{width:13px;height:17px}
+ .lampRoad .lampEntry button{flex:1 1 auto}
+ body .desk.d-train .paper .lampTools button.grimoire27{padding:7px 8px;font-size:.875rem;white-space:normal}
+ .haven30 .skyGate{display:grid;grid-template-columns:1fr;text-align:center}
+ .lampRoad .lampEntry[data-lamp=candles] button{flex:1 1 105px;padding:7px 4px;font-size:.865rem}
+ .lampRoad .lampMeter{gap:5px;font-size:.85rem}
+}

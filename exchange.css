@@ -74,3 +74,9 @@ body .desk .paper #rewardList button.threadChoice:disabled b{color:#e1d8c4}
  .marketFunds .walletItem,#dlg :is(.ferryPurse,.vbBalance) .walletItem{flex-direction:column;gap:0}
  .rewardTools :is(select,input[type=search]){padding-inline:4px}
 }
+@media(max-width:380px) and (max-height:670px){
+ .rewardShop>.guildFunds{margin-block:2px 5px;padding-block:3px}
+ .rewardShop .rewardTools{margin-block:3px}
+ .rewardShop .rewardHead summary{padding-block:3px}
+ .rewardShop #rewardList .threadChoices{margin-top:2px}
+}

@@ -7,6 +7,9 @@ const PetCare=(()=>{
    191:'Măng đá',192:'Táo lửa',193:'Tảo ánh sao'
  };
  const branches={fang:'Liệt Nha',guard:'Hộ Tâm'};
+ const needs=[3,5,7];
+ const next=c=>needs[c.blood||0]||0;
+ const full=c=>c.bond>=100&&(c.nutrition||0)>=next(c);
  const read=id=>s?.pack?.care?.[id]??{bond:0,fed:-1,trained:-1,trip:-1,branch:'',awake:false};
  function valid(r){
    const care=r.pack.care;
@@ -17,15 +20,20 @@ const PetCare=(()=>{
      return String(id)===key&&Gear.isPet(id)&&r.pack.bag.includes(id)&&!!c&&sane(c.bond,101)&&
        ['fed','trained','trip'].every(k=>c[k]===-1||sane(c[k],r.age+1))&&
        (c.branch===''||c.bond===100&&['fang','guard'].includes(c.branch))&&
+       (c.auto===undefined||typeof c.auto==='boolean')&&(c.stock===undefined||sane(c.stock,31))&&
+       (c.played===undefined||sane(c.played,r.age+1))&&
+       (c.blood===undefined||sane(c.blood,4))&&(c.nutrition===undefined||sane(c.nutrition,next(c)+1))&&
        typeof c.awake==='boolean'&&(!c.awake||!!c.branch&&r.level>=4)
    })
  }
- function gain(id,field,n,activity){
+ function gain(id,field,n,activity,quiet=false){
    const c=read(id),amount=Math.min(n,100-c.bond);
    c[field]=s.age;c.bond+=amount;
    (s.pack.care??={})[id]=c;
-   const note=activity+' · Thân thiết +'+amount+' ('+c.bond+'/100)'+(c.bond===100?' · Có thể chọn kỹ năng':'');
-   log(Gear.items[id][0],note);
+   const points=field==='fed'?Math.min(n/10,next(c)-(c.nutrition||0)):0;
+   if(points)c.nutrition=(c.nutrition||0)+points;
+   const note=activity+' · Thân thiết +'+amount+' ('+c.bond+'/100)'+(points?' · Dinh dưỡng +'+points:'')+(c.bond===100&&!c.branch?' · Có thể chọn kỹ năng':'');
+   if(!quiet)log(Gear.items[id][0],note);
    return note
  }
  function travel(){
@@ -44,20 +52,53 @@ const PetCare=(()=>{
    return c.branch?branches[c.branch]+(c.awake?' thức tỉnh':'')+' · '+effect(c.branch,c.awake):'Thân thiết '+c.bond+'/100'
  }
  function strike(id,atk){
-   const {branch,awake}=read(id);
-   if(!branch)return {damage:0,heal:0,name:''};
+   const {branch,awake,blood=0}=read(id);
+   const bonus=Math.floor(atk*blood*5/100),name=[branches[branch],blood?'Tinh huyết '+blood:''].filter(Boolean).join(' · ');
+   if(!branch)return {damage:bonus,heal:0,name};
    const fang=branch==='fang',amount=Math.floor((fang?atk:s.max)*rate(branch,awake)/100);
-   return {damage:fang?amount:0,heal:fang?0:Math.min(s.max-s.hp,amount),name:branches[branch]}
+   return {damage:bonus+(fang?amount:0),heal:fang?0:Math.min(s.max-s.hp,amount),name}
  }
  function options(id){
    const c=read(id),rice=Haven.active()?s.haven?.store[1]||0:0;
    const fed=c.fed===s.age,trained=c.trained===s.age,on=s.pack.worn[5]===id;
    return [
-     ['careRice','Linh mễ','1 linh mễ · Có '+rice,10,fed||rice<1,()=>s.haven.store[1]--],
+     ['careRice','Gạo linh','1 gạo linh · Có '+rice,10,fed||rice<1,()=>s.haven.store[1]--],
      ['careHerb','Sen','1 sen · Có '+(s.herb||0),10,fed||!s.herb,()=>s.herb--],
      ['careTreat',treats[id],'20 linh thạch · Ưa thích',20,fed||s.coin<20,()=>s.coin-=20],
      ['careTrain','Luyện phối hợp',!on?'Cần trang bị':trained?'Đã luyện năm nay':'Miễn phí',8,!on||trained,()=>{}]
    ]
+ }
+ function annual(){
+   for(const key of Object.keys(s.pack?.care||{})){
+     const id=Number(key),c=read(id);
+     if(c.auto&&c.stock&&c.fed!==s.age&&!full(c)){
+       c.stock--;gain(id,'fed',10,'Tự ăn',true)
+     }
+   }
+ }
+ function tend(id,action){
+   const c=read(id);
+   let text;
+   if(action==='gardenAuto'){
+     c.auto=!c.auto;text=c.auto?'Sẽ tự ăn từ năm sau.':'Đã tắt tự cho ăn.'
+   }else if(action==='gardenStock'&&s.coin>=45&&(c.stock||0)<=25&&!full(c)){
+     s.coin-=45;c.stock=(c.stock||0)+5;text='Mua 5 khẩu phần · −45 linh thạch'
+   }else if(action==='gardenRise'&&next(c)&&(c.nutrition||0)>=next(c)&&s.coin>=60*((c.blood||0)+1)){
+     c.blood=(c.blood||0)+1;c.nutrition=0;s.coin-=60*c.blood;
+     text='Tinh huyết bậc '+c.blood+' · −'+60*c.blood+' linh thạch'
+   }else if(action==='gardenPlay'&&c.bond<100&&c.played!==s.age){
+     return gain(id,'played',4,'Đùa với chuông gió')
+   }else if(action==='gardenFeed'&&c.stock&&c.fed!==s.age&&!full(c)){
+     c.stock--;return gain(id,'fed',10,'Dùng khẩu phần')
+   }else if(!full(c)){
+     const row=options(id).slice(0,3).find(a=>'garden'+a[0].slice(4)===action);
+     if(!row||row[4])return;
+     row[5]();return gain(id,'fed',row[3],row[1])
+   }
+   if(!text)return;
+   (s.pack.care??={})[id]=c;
+   log(Gear.items[id][0],text);
+   return text
  }
  function available(c){
    if(!c||c.bond!==100||c.awake)return [];
@@ -79,7 +120,7 @@ const PetCare=(()=>{
    return '<h3>Cho ăn <small>'+(c.fed===s.age?'Đã ăn năm nay':'Chọn một món mỗi năm')+'</small></h3>'+
      '<div class="careFood">'+list.slice(0,3).map(row).join('')+'</div>'+
      '<h3>Đồng hành <small>Mỗi việc một lần mỗi năm</small></h3>'+row(list[3])+
-     '<div class="careTrip"><b>Du ngoạn</b> · '+(went?'Đã đi cùng năm nay':s.pack.worn[5]===id?'Giải quyết cuộc gặp để nhận +'+Math.min(12,100-c.bond)+'.':'Trang bị để đi cùng và nhận +'+Math.min(12,100-c.bond)+'.')+'</div>'
+     '<div class="careTrip"><b>Du ngoạn</b> · '+(went?'Đã đi cùng năm nay':s.pack.worn[5]===id?'Cùng đi hết cuộc gặp để nhận +'+Math.min(12,100-c.bond)+'.':'Trang bị để đi cùng và nhận +'+Math.min(12,100-c.bond)+'.')+'</div>'
  }
  function skills(id,c,kind){
    if(kind){
@@ -90,7 +131,7 @@ const PetCare=(()=>{
    }
    if(!c.branch){
      const skill=(key,branch)=>btn(key+':'+id,'<span><b>'+branches[branch]+'</b><small>'+effect(branch,false)+'</small></span>','','careAction',!available(c).includes(branch));
-     return '<h3>Chọn một kỹ năng</h3><p>Giữ chiêu gốc, thêm một hiệu ứng cho đòn đánh tiếp. Chỉ chọn một lần trong kiếp này.</p>'+
+     return '<h3>Chọn một kỹ năng</h3><p>Linh thú giữ chiêu gốc. Chọn thêm một hiệu ứng cho đòn đánh tiếp. Mỗi kiếp chỉ chọn một lần.</p>'+
        skill('careFang','fang')+skill('careGuard','guard')+'<p>Phí 100 linh thạch'+(s.coin<100?' · Còn thiếu '+(100-s.coin):'')+'</p>'
    }
    const title=branches[c.branch]+(c.awake?' · Đã thức tỉnh':'');
@@ -102,7 +143,7 @@ const PetCare=(()=>{
    const heading='<header><span class="careArt">'+Gear.gem(4,id)+'</span><div><small>'+(on?'Đang đồng hành':'Trong túi')+' · '+s.age+' tuổi</small><h3>'+name+'</h3>'+
      '<div class="careScore">Thân thiết <b>'+c.bond+'/100</b></div><progress aria-label="Thân thiết" value="'+c.bond+'" max="100"></progress></div></header>';
    const wallet=s.coin.toLocaleString('vi-VN')+' linh thạch'+(Ferry.active()?' · '+Ferry.balance()+' Thiên ngọc':'');
-   const hint=c.bond<100?'Đủ 100 điểm để chọn Liệt Nha hoặc Hộ Tâm.':'Đã đạt mức thân thiết tối đa.';
+   const hint=c.bond<100?'Đạt 100 điểm để chọn Liệt Nha hoặc Hộ Tâm.':'Đã đạt mức thân thiết tối đa.';
    modal='petCare';
    draw('Chăm sóc','<section class="inventory15 petCare" data-confirm="'+kind+'">'+heading+'<p role="status">'+(note||hint)+'</p>'+
      (c.bond<100?actions(id,c):skills(id,c,kind))+'<footer>'+btn('careBack:'+id,'Linh thú','back')+'<small>'+wallet+'</small></footer></section>')
@@ -138,5 +179,5 @@ const PetCare=(()=>{
    const choices=available(s.pack?.care?.[id]);
    return Object.keys(prompts).filter(action=>choices.includes(prompts[action]))
  }
- return {read,valid,travel,summary,strike,go,ready}
+ return {read,valid,travel,summary,strike,go,ready,annual,tend,next,options,full}
 })();

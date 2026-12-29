@@ -2,7 +2,7 @@
 // Keep only the first outcome in a life. Reopening a chapter never changes the deck.
 const SnowPass=(()=>{
  const valid=x=>x===undefined||x==='lit'||x==='lost';
- const previous=()=>meta.book[0]?.snowPass;
+ const previous=()=>Journeys.previous()?.snowPass;
  const hints={
    lit:'Trên đèo có người để dành cho ngươi một ngọn đèn.',
    lost:'Dưới nền trạm cũ, một tiếng chuông vẫn đợi lời đáp.'
@@ -10,11 +10,11 @@ const SnowPass=(()=>{
  function stories(tryIt,steady){
    return {
      lit:['Người cho mượn lửa',
-       'Chân đèo có một quán nhỏ. Dưới mái hiên, mười hai ngọn đèn cùng cháy. Khách lên núi cứ lấy một ngọn, sang bên kia thì treo lại.\n\nBà lão giữ quán ngồi hong một đôi tất bên lò. Thấy ngươi, bà cười, dúi vào tay ngươi chiếc đèn thứ mười ba. “Ta là Tào Mễ. Ông nội ta dặn, nếu gặp người biết nghe tiếng chuông hụt nhịp thì trả lại tiền dầu.”\n\nMột đoàn người đưa thuốc đang đợi dưới chân đèo. Bấc đèn trong tay ngươi vừa chuyển đỏ.',
-       tryIt('Dẫn đoàn men theo doi tuyết',1,16,
+       'Chân đèo có một quán nhỏ. Dưới mái hiên, mười hai ngọn đèn cùng cháy. Mỗi khách lên núi lấy một ngọn đèn. Sang bên kia đèo, họ lại treo đèn lên.\n\nBà lão giữ quán ngồi hong một đôi tất bên lò. Thấy ngươi, bà cười, dúi vào tay ngươi chiếc đèn thứ mười ba. “Ta là Tào Mễ. Ông nội ta dặn, nếu gặp người biết nghe tiếng chuông hụt nhịp thì trả lại tiền dầu.”\n\nMột đoàn người đưa thuốc đang đợi dưới chân đèo. Bấc đèn trong tay ngươi vừa chuyển đỏ.',
+       tryIt('Dẫn đoàn men theo dải tuyết',1,16,
          'Ngươi ghì sợi dây cuối đoàn cho tới khi người gánh thuốc đặt được cả hai chân lên bậc cửa. Tào Mễ đếm đủ người rồi mới thổi đèn. Lần này bà không phải đếm lại.',{xp:42,good:2},
          'Tuyết sụt dưới gót. Người đi sau níu được đai áo ngươi, nhưng cả đoàn phải trú lại. Tào Mễ ngồi bên thềm, kiên nhẫn vá đôi tất rách của ngươi.',{hp:-5}),
-       steady('Đổi bấc đỏ ở từng cột trạm',
+       steady('Thay bấc đèn đỏ ở từng cột trạm',
          'Trong mỗi ống bấc đều cuộn một mảnh giấy ghi tên người đã qua đèo. Dòng cuối cùng là tên một đứa trẻ viết sai chữ Mễ. Bà lão vụng về gấp nó lại, lén nhét vào tay ngươi một viên đan giữ ấm.',{pill:1,good:1}),
        steady('Dạy bọn trẻ nghe hồi chuông',
          'Hai tiếng nhanh, một tiếng chậm. Đến lượt đứa bé nhất, tiếng cuối bỗng hụt đi. Từ bên kia đèo vọng về một tiếng thay nó. Cả bọn reo lên.',{xp:26,good:1})],

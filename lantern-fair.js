@@ -1,7 +1,7 @@
 'use strict';
 const Lanterns=(()=>{
  const names=['Cá chép ngậm trăng','Chuông đất, chuông đồng','Ba hồi gọi đò','Bếp cháo đêm rằm','Thư gửi tuổi mai sau','Ai cầm đèn đỏ','Đua thuyền ngược gió','Múa bóng qua màn','Đèn ghép của hai bờ','Một lời qua sông'];
- const old=()=>meta.book[0]?.blessing;
+ const old=()=>Journeys.previous()?.blessing;
  const count=q=>names.slice(0,8).filter((_,i)=>q.lit&(1<<i)).length;
  function valid(m){
    if(m.book.some(b=>b.blessing!==undefined&&![1,2].includes(b.blessing)))return false;
@@ -33,7 +33,7 @@ const Lanterns=(()=>{
    bell('Nặn chuông đất','Tiếng trầm vọng qua bãi lau.',{xp:24},{bell:1});
    bell('Đúc chuông đồng','Tiếng cao vượt cả hai bờ.',{coin:-15,xp:54},{bell:2});
    const tones=['Trầm','Vừa','Cao'],answer=q.bell===2?'201':'021',notes=q.notes||'';
-   const ring=stall(!q.bell?'Hãy làm chuông ở gian bên trước.':'Tiếng chuông ngươi làm đi đầu. Tiếng vừa đi cuối. Không lặp tiếng nào. Đã gõ '+(notes?Array.from(notes,n=>tones[n]).join(' · '):'0/3')+(notes.length===3&&notes!==answer?'. Nhịp chưa đúng, đò vẫn nằm im.':'.'),q.bell?'Đã gõ '+notes.length+'/3':'Cần một quả chuông');
+   const ring=stall(!q.bell?'Hãy làm chuông ở gian bên trước.':'Gõ tiếng chuông ngươi làm trước, tiếng vừa sau cùng. Mỗi tiếng chỉ gõ một lần. Đã gõ '+(notes?Array.from(notes,n=>tones[n]).join(' · '):'0/3')+(notes.length===3&&notes!==answer?'. Nhịp chưa đúng, đò vẫn nằm im.':'.'),q.bell?'Đã gõ '+notes.length+'/3':'Cần một quả chuông');
    if(q.bell){
      if(notes===answer)ring('Gọi đò sang','Ông lái đò cười, kéo cả chiếc cầu ván về phía ngươi.',{coin:realmPay(40),xp:16});
      else if(notes.length<3)tones.forEach((t,i)=>ring('Gõ tiếng '+t.toLowerCase(),'',{},{notes:notes+i},step));
@@ -59,7 +59,7 @@ const Lanterns=(()=>{
      race((fast?'Bứt tốc':'Dưỡng sức')+' · +'+(reach-score)+' sải',reach>=5?'Cả bến reo vang khi thuyền ngươi cán đích đầu tiên.':'Thuyền về bến giữa tiếng trống mừng.',last?{coin:realmPay(reach>=5?64:28)}:{},{stage:leg+1,force:fast?power-2:Math.min(4,power+1),lead:reach},{step:!last,instant:!last,lock:fast&&power<2?'Thiếu sức':''})
    }
    const stances=['Hạc','Xà','Hổ'],opponent=s.age%3;
-   const dance=stall('Bóng múa thế '+stances[opponent]+'. Hạc bắt Xà, Xà quấn Hổ, Hổ vồ Hạc. Đồng thế để hòa nhịp hoặc khắc thế để giành cờ.');
+   const dance=stall('Bóng múa thế '+stances[opponent]+'. Hạc bắt Xà, Xà quấn Hổ, Hổ vồ Hạc. Múa giống bóng để hòa nhịp, chọn thế thắng để giành cờ.');
    stances.forEach((t,i)=>{
      const same=i===opponent,win=(i+1)%3===opponent;
      dance('Múa thế '+t,same?'Hai bóng hóa thành một.':win?'Cờ lụa rơi vào tay ngươi.':'Ngươi hụt nhịp nhưng vẫn kịp cúi chào.',win?{coin:realmPay(45)}:{xp:same?44:18},{},{rep:same?1:0})

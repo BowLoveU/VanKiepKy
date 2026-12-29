@@ -1,0 +1,61 @@
+/* The awning and seal belong to the counter. Keep the catalogue text-only. */
+.desk.d-market .paper .sectionHead{margin-bottom:10px}
+.desk.d-market .tradeTabs{gap:8px}
+.desk.d-market .mt-buy{--stall:#9de6d0;--cloth:#18413a}
+.desk.d-market .mt-sell{--stall:#ffdc97;--cloth:#483419}
+.desk.d-market .mt-forge{--stall:#ffb19a;--cloth:#492c25}
+.desk.d-market .mt-house{--stall:#afd9ff;--cloth:#24384b}
+.desk.d-market .mt-relic{--stall:#d5c0ff;--cloth:#35294a}
+body .desk.d-market:not(.report21) .paper .tradeTabs button[aria-pressed]{
+ position:relative;min-height:52px;min-width:0;gap:9px;padding:15px 8px 8px;
+ background:linear-gradient(110deg,var(--cloth),#171d1b);border:1px solid var(--stall);
+ color:var(--stall);font:700 max(14px,1.15rem)/1.3 var(--serif)
+}
+.desk.d-market .tradeTabs button::before{
+ content:"";position:absolute;inset:0 0 auto;height:8px;pointer-events:none;
+ background:repeating-linear-gradient(90deg,var(--stall) 0 12px,transparent 12px 24px);
+ border-bottom:1px solid var(--stall);opacity:.45
+}
+.desk.d-market .tradeTabs button svg{flex:none;width:21px;height:21px}
+body .desk.d-market:not(.report21) .paper .tradeTabs button[aria-pressed=true]{
+ background:var(--stall);color:#14251f;box-shadow:inset 0 -3px #0003
+}
+.desk.d-market .tradeTabs button[aria-pressed=true]::before{background:repeating-linear-gradient(90deg,var(--cloth) 0 12px,transparent 12px 24px);border-color:var(--cloth)}
+.desk.d-market .marketGates{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:9px}
+body .desk.d-market .paper .marketGates button.ferryGate{
+ min-width:0;margin:0;white-space:normal;line-height:1.35;padding:7px 12px
+}
+.desk.d-market .shopReady{
+ display:flex;align-items:center;gap:8px;cursor:pointer;min-height:38px;color:#f2e5c8;
+ font:600 max(13px,.96rem)/1.4 system-ui
+}
+.desk.d-market .shopReady input{width:18px;height:18px;accent-color:var(--jade);cursor:pointer;margin:0}
+.desk.d-market .marketProduct{--band:#a5e6d3}
+.desk.d-market :is(.kind2,.kind7){--band:#d8e9a6}
+.desk.d-market :is(.kind3,.kind4){--band:#ffb19a}
+.desk.d-market :is(.kind5,.kind6,.kind8){--band:#d7c0ff}
+.desk.d-market .kind9{--band:#abd7ff}
+.desk.d-market .paper .marketProduct .productInfo .shopKind{color:var(--band)}
+.desk.d-market .paper .marketProduct button.productInfo:enabled{
+ border-inline-start:3px solid var(--band);padding:10px 12px;gap:5px
+}
+.desk.d-market .paper .marketProduct .productInfo>span strong{font-size:max(13px,.95rem)}
+.desk.d-market .paper .marketProduct[data-locked] .productInfo>span small{color:#ffc3ad}
+.desk.d-market .paper .shopWorkshop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+.desk.d-market .paper .shopWorkshop button{justify-content:start;min-height:54px;line-height:1.4}
+@media(max-width:680px){
+ .desk.d-market .tradeTabs{gap:5px}
+ body .desk.d-market:not(.report21) .paper .tradeTabs button[aria-pressed]{
+  flex:1 1 27%;flex-direction:column;gap:3px;padding:12px 2px 6px;font-size:14px
+ }
+ .desk.d-market .tradeTabs button svg{width:18px;height:18px}
+ .desk.d-market .marketGates{gap:5px;margin-top:6px}
+ body .desk.d-market .paper .marketGates button.ferryGate{display:block;text-align:left;padding:6px 8px;font-size:12px}
+ .desk.d-market .marketGates button.ferryGate svg,.desk.d-market .marketGates button.ferryGate strong{display:none}
+ .desk.d-market .marketGates button.ferryGate small{font-size:12px;margin-top:2px}
+ .desk.d-market .paper .shopWorkshop{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .desk.d-market .paper .shopWorkshop button{padding:7px;gap:5px;font-size:13px}
+ .desk.d-market .paper .shopSearch{justify-content:space-between;gap:2px 8px}
+ .desk.d-market .paper .types16{gap:4px}
+ .desk.d-market .paper .types16 button{padding:6px 8px}
+}

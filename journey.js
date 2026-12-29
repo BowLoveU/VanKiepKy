@@ -15,7 +15,8 @@ const Stock=(()=>{
   ['Ngũ vị đan','pill',46,{hp:46,xp:54}],['Tráng cốt đan','pill',78,{atk:2,max:7,hp:7}],['Minh tâm đan','pill',92,{mind:2,xp:60}],['Huyết liên đan','pill',105,{max:16,hp:95}],
   ['Rượu hạt dẻ','good',32,{hp:18,xp:52}],['Mật ong tuyết','leaf',52,{hp:122}],['Thẻ tre khắc trận','book',49,{mind:1,xp:38}],['Canh giao cốt','good',84,{atk:2,hp:82}],
   ['Nguyên Thọ Đan','pill',2400],
-   ['Ngọc Tủy Đan','pill',600],['Huyết Phách Đan','pill',1500]
+   ['Ngọc Tủy Đan','pill',600],['Huyết Phách Đan','pill',1500],
+   ['Hồi Tức Đan','pill',110],['Tỉnh Tâm Đan','pill',195],['Hộ Kiếp Đan','pill',310]
  ];
  // Stable inventory IDs. Earlier saves end just after Nguyên Thọ Đan.
  const restorative=new Map([[25,30],[26,50]]);
@@ -42,7 +43,25 @@ const Stock=(()=>{
  }
  const wareCat=i=>wares[i][1]==='pill'?2:1;
  const wareArt=i=>restorative.has(i)?pillArt(i):painted(12+i%12);
+ function elixirLock(i){
+   const z=s.spirit26;
+   if(i===27)return z.q>=Spirit26.cap()?'Linh tức đã đầy':'';
+   if(i===28)return z.used!==s.age?'Chưa vận công năm nay':'';
+   if(i===29)return s.level<3||s.level>=6?'Chỉ dùng ở bậc 4–6':z.bless?'Đã kết ấn':'';
+   return ''
+ }
+ function elixir(i){
+   if(!s.storage.count[i]||elixirLock(i))return;
+   const z=s.spirit26;
+   if(i===27)z.q=Spirit26.cap();
+   if(i===28)z.used=-1;
+   if(i===29)z.bless=true;
+   s.storage.count[i]--;
+   const text=wareDetail(i);
+   log('Dùng '+wares[i][0],text);notify(text)
+ }
  function wareDetail(i){
+   if(i>=27)return ['Hồi đầy linh tức','Cho phép vận công thêm một lần trong năm','Kết ấn hộ kiếp cho lần vượt lôi kiếp tới, dùng ở bậc 4–6'][i-27];
    if(i===longevityId)return longevityDetail;
    if(!restorative.has(i))return gains(wares[i][3]);
    const {percent,amount}=medicine(i);
@@ -92,7 +111,7 @@ const Stock=(()=>{
    if(kept!==undefined&&(!Array.isArray(kept)||kept.length>wares.length+Gear.items.length||new Set(kept).size!==kept.length||
      !kept.every(key=>Number.isInteger(key)&&(key<0?sane(-1-key,wares.length):r.pack?.bag?.includes?.(key)))))return false;
    const x=r.storage;
-   if(x!==undefined&&(!x||!sane(x.ring,5)||!Array.isArray(x.count)||![12,longevityId,25,wares.length].includes(x.count.length)||!x.count.every(n=>sane(n,100000))))return false;
+   if(x!==undefined&&(!x||!sane(x.ring,5)||!Array.isArray(x.count)||![12,longevityId,25,27,wares.length].includes(x.count.length)||!x.count.every(n=>sane(n,100000))))return false;
    const q=r.pack?.reserve;
    if(q!==undefined&&(!Array.isArray(q)||new Set(q).size!==q.length||!q.every(i=>[28,34,35,36,37,63].includes(i)&&Array.isArray(r.pack.bag)&&!r.pack.bag.includes(i))))return false;
    const pending=r.pack?.pendingHalos;
@@ -153,9 +172,12 @@ const Stock=(()=>{
        const [name,k]=Gear.items[id];if(p.worn.includes(id)||k===5||id===28&&s.pet)continue;
        const price=VanBao.local(Math.floor(gearCost(id)*.31));
        const cared=Gear.isPet(id)&&p.care?.[id];
-       out.push({name,key:id,gear:id,price:income(price),lock:x.kept?.includes(id)?'Đã giữ lại':lock,tag:'',cat:group[k],art:art(id),desc:info(id)+(cared?' · Bán sẽ mất thân thiết và kỹ năng đã chọn.':''),e:{coin:price},run:()=>{
+       const loss=cared?' · Bán sẽ mất thân thiết, tinh huyết, thức ăn dự trữ và kỹ năng đã chọn.':p.temper?.[id]!==undefined?' · Bán sẽ mất điểm cộng khi rèn tay.':'';
+       out.push({name,key:id,gear:id,price:income(price),lock:x.kept?.includes(id)?'Đã giữ lại':lock,tag:'',cat:group[k],art:art(id),desc:info(id)+loss,e:{coin:price},run:()=>{
          p.bag.splice(p.bag.indexOf(id),1);
+         GemArts.remove(id);
          if(cared)delete p.care[id];
+         if(p.temper)delete p.temper[id];
          sold()
        }})
      }
@@ -171,7 +193,7 @@ const Stock=(()=>{
      const pet=key>=0?Gear.planItem(key):j;
      if(Gear.isPet(pet)){
        gear=pet;name=Gear.eggName(pet);base=gearCost(pet);cat=7;pic=Gear.eggArt();
-       desc='Linh thú · Ấp 1 năm · '+info(pet);
+       desc='Linh thú · Ấp '+Gear.eggYears(pet)+' năm · '+info(pet);
        lock=p.eggs.some(e=>e.id===pet)?'Đã có trong ổ ấp':Gear.hasPet(pet)?'Đã sở hữu':'';
        run=()=>Gear.giveEgg(pet)
      }else if(key>=0){
@@ -211,11 +233,11 @@ const Stock=(()=>{
    if(s.campaign)for(const k of ['herb','ore'])row(1,painted(k==='ore'?2:1),labels[k]+' ×'+s[k],'Nguyên liệu · Ngăn riêng',btn('forge:0','Chế tác'));
    x.count.forEach((qty,i)=>{
      if(!qty)return;
-     const [name,,,gain]=wares[i],lock=i===longevityId?longevityLock():'';
-     row(wareCat(i),wareArt(i),name+' ×'+qty,[wareDetail(i),lock].filter(Boolean).join(' · '),btn('consume:'+i,'Dùng','','primary',i===longevityId?!!lock:restorative.has(i)?s.hp>=s.max:!useful(gain)))
+     const [name,,,gain]=wares[i],lock=i===longevityId?longevityLock():elixirLock(i);
+     row(wareCat(i),wareArt(i),name+' ×'+qty,[wareDetail(i),lock].filter(Boolean).join(' · '),btn('consume:'+i,'Dùng','','primary',i===longevityId||i>=27?!!lock:restorative.has(i)?s.hp>=s.max:!useful(gain)))
    });
    for(const egg of p.eggs){
-     const ready=egg.since!==null&&s.age>egg.since;
+     const ready=Gear.eggReady(egg);
      row(7,Gear.eggArt(ready),ready?Gear.items[egg.id][0]:Gear.eggName(egg.id),Gear.eggState(egg),btn('openEgg:'+egg.id,ready?'Đến nhận':'Ổ ấp','',ready?'primary':''))
    }
    p.bag.forEach(id=>{
@@ -226,7 +248,7 @@ const Stock=(()=>{
    return `<div class="sectionHead"><h2>Túi đồ</h2><small>${used()} / ${cap()} ô</small></div>
     <div class="bagTop">${ringIcon(x.ring)}<div><b>${x.ring?'Nhẫn trữ vật · '+grades[x.ring]:'Túi vải bố'}</b><small>Linh đan, sen và quặng có ngăn riêng.</small></div>${btn('rings','Mua nhẫn','store','',x.ring===4)}</div>
     ${p.reserve.map(i=>btn('claimGear:'+i,'Nhận '+Gear.items[i][0]+' · Đang giữ hộ','bag','',full())).join('')}
-    ${full()?'<p class="blocked">Túi đã đầy. Bán đồ hoặc mua nhẫn trước khi nhận thêm. Đồ thường nhặt được sẽ đổi lấy 32 linh thạch.</p>':''}
+    ${full()?'<p class="blocked">Túi đã đầy. Bán bớt đồ hoặc mua nhẫn để có thêm chỗ. Đồ thường nhặt được sẽ đổi lấy 32 linh thạch.</p>':''}
     <div class="shelfOpen17">${btn('bagSort','Giữ lại · Bán theo lô ('+(2-s.fair.sales)+' lượt còn lại)','bag','owned17')}</div>
     ${VanBao.bag()}
     <div class="shelfOpen17">${Dao.bag()}</div>
@@ -303,7 +325,8 @@ const Stock=(()=>{
      const t=Gear.items[i][1],j=p.worn.indexOf(i);
      Gear.open(j>=0?j:t===2&&p.worn[2]>=0&&p.worn[3]<0?3:Gear.category.indexOf(t),i);return true
    }
-   if(id==='consume'&&restorative.has(i)){
+   if(id==='consume'&&i>=27&&sane(i,wares.length))elixir(i);
+   else if(id==='consume'&&restorative.has(i)){
      const delta=drink(i);
      if(!delta)return true;
      notify(wares[i][0]+' · '+delta)
@@ -323,7 +346,7 @@ const Stock=(()=>{
  function reward(i){
    const [name]=wares[i],items=s.storage.count;
    const lock=items[i]>=99999?'Đã đủ số lượng':!items[i]&&full()?'Túi đầy':'';
-   return {name,lock,detail:wareDetail(i),add(){items[i]++;return 'Đã cất '+name+' vào Túi đồ.'}}
+   return {name,lock,price:wares[i][2],detail:wareDetail(i),add(){items[i]++;return 'Đã cất '+name+' vào Túi đồ.'}}
  }
  return {longevityId,remedies,medicine,drink,reward,bookArt,supply,init,valid,full,storeRare,goods,shop,panel,go,categoryName:i=>cats[i]||'',filter:()=>shopTab,accept:x=>!shopTab||x.cat===shopTab,reset:()=>shopTab=0}
 })();

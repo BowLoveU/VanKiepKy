@@ -9,6 +9,7 @@ const FirstSteps=(()=>{
  coach.setAttribute('aria-label','Hạc giấy dẫn đường');
  const mark='<svg class="firstCrane" viewBox="0 0 84 64" aria-hidden="true"><path d="M2 19 35 28 67 2 54 36 80 21 52 51 28 45Z" fill="#efce88"/><path d="m35 28 19 8-2 15-13-10L20 12 5 17l17-13Z" fill="#fff3cf"/><path d="m35 28 32-26-21 32-18 11Z" fill="#d69953"/><path d="m5 17 17-13 1 7Z" fill="#d95c3b"/></svg>';
  const visited=new Set();
+ let guidedRun=null;
  let run=null,step=0,focusOn=null,frame=0,route=[];
  const ready=()=>mode==='play'&&alive()&&!s.battle&&!s.outcome16&&!s.victory18&&!s.pendingStory&&!s.excursion&&!Road.compulsory();
  let topic='',owner=null,inspecting=false;
@@ -27,6 +28,7 @@ const FirstSteps=(()=>{
    return ids
  }
  function attach(){
+   guidedRun=null;
    if(!s)return;
    owner=s;
    if(!s.guidance)s.guidance={known:milestones(),pending:[],seen:[]}
@@ -37,7 +39,7 @@ const FirstSteps=(()=>{
    return data===undefined||!!data&&['known','pending','seen'].every(k=>Array.isArray(data[k])&&data[k].length<=32&&data[k].every(knownId)&&new Set(data[k]).size===data[k].length)
  }
  function track(){
-   if(!s||s!==owner||!alive())return;
+   if(!s||s!==guidedRun||s!==owner||!alive())return;
    const {known,pending,seen}=s.guidance;
    for(const id of milestones())if(!known.includes(id)){
      known.push(id);
@@ -45,7 +47,7 @@ const FirstSteps=(()=>{
    }
  }
  function suggest(){
-   if(run||welcome.open||owner!==s||!available())return;
+   if(!guidedRun||guidedRun!==s||run||welcome.open||owner!==s||!available())return;
    if(document.querySelector('dialog[open]:not(#dlg),.fortune'))return;
    const data=s.guidance;
    let id='';
@@ -113,19 +115,20 @@ const FirstSteps=(()=>{
  }
  function offer(){
    attach();
-   if(!ready()||!Accounts.session()||meta.beta26||meta.lives||dlg.open)return;
+   if(!ready()||!Accounts.session()||meta.beta26||meta.lives||meta.guideSeen||dlg.open)return;
    const key=Accounts.scope()+'.firstSteps';
    if(visited.has(key))return;
    try{if(localStorage.getItem(key))return}catch{}
+   meta.guideSeen=true;visited.add(key);
+   try{localStorage.setItem(key,'seen')}catch{}
+   save();
    welcome.innerHTML=`<div class="firstSky">${mark}<div><small>HẠC GIẤY TRUYỀN THƯ</small>
-      <h2 id="firstQuestion" tabindex="-1" autofocus>Đạo hữu mới nhập môn?</h2></div></div>
+      <h2 id="firstQuestion" tabindex="-1" autofocus>Lần đầu bạn tu tiên?</h2></div></div>
      <p>“Dạo trước có vị tự tìm chỗ bế quan, ngồi nhầm kho củi suốt ba năm. Thiếu hiệp đã biết dẫn khí, hay để ta dẫn đường trước?”</p>
      <button type="button" data-lesson="start">${icon('leaf')}<span><b>Ta còn chưa biết dẫn khí</b><small>Nhờ hạc chỉ từng bước</small></span>${icon('next')}</button>
      <button type="button" data-lesson="pass">${icon('compass')}<span><b>ta đã quen tu luyện</b><small>Tự mình khám phá</small></span>${icon('next')}</button>`;
    present(learn=>{
-     visited.add(key);
-     try{localStorage.setItem(key,'seen')}catch{}
-     if(learn)begin()
+     if(learn){guidedRun=s;begin()}
    })
  }
  function lessons(){
@@ -137,12 +140,12 @@ const FirstSteps=(()=>{
      ['#dlg .show39','Thử một chiêu','Bấm Xem chiêu để xem trước hiệu ứng. Cứ thử đi, ta đã né sẵn rồi!'],
      ['#dlg .modalHead [data-do="close"]','Đóng bằng dấu ×','Khi đổi đồ, nhìn các dòng tăng và giảm trước khi quyết định. Giờ cứ giữ nguyên món đang đeo.'],
      dock('bag','Mở Túi đồ','Ở đây có cả đan dược và vật liệu. Khi thiếu sinh lực, hãy xem còn bao nhiêu linh đan.'),
-     dock('manual','Tìm Công pháp','Bí kíp cần được lĩnh hội. Vào Công pháp để xem những bộ đã học và chọn bộ tu chính.'),
-     dock('guild','Ghé Tông môn','Muốn tìm thêm bí kíp, hãy xem điều kiện nhập môn. Vào xem trước, chưa cần bái sư.'),
+     dock('manual','Tìm Công pháp','Mở Công pháp để xem bí kíp đã học và chọn bộ chính muốn luyện.'),
+     dock('guild','Ghé Tông môn','Muốn tìm thêm bí kíp, hãy xem điều kiện gia nhập từng phái. Bạn có thể xem trước rồi quyết định sau.'),
      ['.filterSchools [data-do="oFilter:3"]','Tìm phái trọng Ngộ tính','Thử lọc theo Ngộ tính. Đọc cả chỉ số bị trừ, kẻo học một đường lại hụt một nẻo.'],
-     ['.filterSchools [data-do="oFilter:-1"]','Xem lại Tất cả','Bấm Tất cả để so sánh các phái. Sau khi nhập môn, làm nhiệm vụ sẽ có cống hiến để đổi vật phẩm.'],
+     ['.filterSchools [data-do="oFilter:-1"]','Xem lại Tất cả','Bấm Tất cả để so sánh các phái. Sau khi gia nhập, bạn có thể làm nhiệm vụ để lấy điểm cống hiến đổi đồ.'],
      dock('roam','Trở về Du ngoạn','Mỗi lựa chọn ghi rõ thời gian cần dùng. Mở Du ngoạn để xem hôm nay có thể đi đâu.'),
-     ['.day25 [data-do="tab-train"]','Mở Tu hành','Bế quan giúp tích lũy tu vi. Mở Tu hành để xem các mốc thời gian, chưa cần chọn số năm.'],
+     ['.day25 [data-do="tab-train"]','Mở Tu hành','Bế quan giúp tăng tu vi. Mở Tu hành để xem các mốc thời gian, chưa cần chọn số năm.'],
      [null,'Đường xa, cứ thong thả','Khi tu vi đầy, xem điều kiện đột phá. Gặp chữ lạ, bấm dấu ? bên cạnh. Muốn gặp lại ta, mở Cài đặt → Hạc giấy dẫn đường.']
    ]
  }

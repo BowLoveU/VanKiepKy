@@ -1,0 +1,78 @@
+#dlg .inventory15 .forgeTabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 1.42fr}
+#dlg .inventory15 .forgeTabs .bPick[aria-pressed],#dlg .forgeTabs .pill{white-space:normal;min-width:0;padding:4px 2px;font-size:max(12px,.88rem)}
+#dlg .forgeTabs .pill{color:#aee4d2;border-color:#659785;background:#19342e}
+#dlg .forgeTabs .pill:hover{background:#225747}
+body #dlg:has(.handcraft){width:min(575px,94vw);height:fit-content;max-height:92dvh;overflow:auto}
+#dlg .handcraft{color:#eadfc6;font-size:max(14px,1rem);line-height:1.45;overflow-wrap:anywhere}
+#dlg .handcraft header{display:grid;grid-template-columns:5rem 1fr;align-items:center;gap:14px;padding:12px;margin-bottom:14px;border-bottom:1px solid #806141;background:radial-gradient(ellipse at left,#62381c,transparent 90%)}
+#dlg .brood header{border-color:#467568;background:radial-gradient(ellipse at left,#204d47,transparent 90%)}
+#dlg .handcraft header>:first-child{width:100%;height:auto;aspect-ratio:1}
+#dlg .handcraft h3{color:#ffda8f;font:700 1.45rem/1.3 var(--serif);margin:0 0 4px}
+#dlg .handcraft h4{font:700 1.1rem/1.4 var(--serif);margin:12px 0 6px;color:#ffda8f}
+#dlg .handcraft p{font-size:inherit;line-height:inherit;margin:10px 0}
+#dlg .handcraft [role=status]{color:#aee4d2}
+#dlg .handcraft .handClue{padding:9px 12px;border-left:3px solid #659785;background:#142827}
+#dlg .handRow,#dlg .smithy footer{display:flex;gap:6px}
+#dlg .handcraft button{min-width:0;min-height:44px;padding:8px 4px;white-space:normal;font-size:max(13px,.95rem);margin:0}
+#dlg .handRow button,#dlg .smithy footer button{flex:1 1 0}
+#dlg .handRow .ingot{display:flex;flex-direction:column;gap:2px;align-items:center;padding:12px 2px;min-height:64px;border-radius:5px;color:#fff1d4;border:1px solid #dcac6b;background:linear-gradient(#ffffff15,transparent 26%,#0004 85%,#ffdb971a),var(--steel,#293238)}
+#dlg .handRow .ingot:first-child{border-radius:32px 5px 5px 32px}
+#dlg .handRow .ingot:last-child{border-radius:5px 22px 22px 5px}
+#dlg .ingot b{font:700 1.6rem/1.2 var(--serif);color:#ffe7aa}
+#dlg .handRow .ingot:hover:enabled{outline:2px solid #ffdf99}
+#dlg .handRow .ingot:disabled{opacity:1;filter:none}
+.handRow .glow1{--steel:#502f26}
+.handRow .glow2{--steel:#693324}
+.handRow .glow3{--steel:#803a1f}
+.handRow .glow4{--steel:#973f1b}
+.handRow .glow5{--steel:#a3440d}
+#dlg .handcraft ul{margin:0;padding:0}
+#dlg .handcraft li{display:grid;grid-template-columns:1fr 2fr;gap:8px;align-items:baseline;border-bottom:1px solid #584d38;padding:6px}
+#dlg .handcraft li b{font-variant-numeric:tabular-nums}
+#dlg .handcraft .reached{background:#164337;color:#c3ffda;border-color:#7cc2a7}
+#dlg .handcraft footer button{padding-inline:9px}
+#dlg .blueprint{padding:10px;border:1px solid #806141;border-radius:9px;background:#1d2c25;color:#f5e4c6}
+#dlg .blueprint header{grid-template-columns:3.5rem minmax(0,1fr);background:linear-gradient(95deg,#523723,#25352c)}
+#dlg .blueprint header small{color:#f2e4c6}
+#dlg .blueprint .gearIcon{display:grid;place-items:center;color:#f9d897}
+#dlg .blueprint .gearIcon svg{width:2.25rem;height:2.25rem}
+#dlg .blueprintCosts,#dlg .blueprintActions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+#dlg .blueprintCosts>div{flex:1 1 120px;padding:7px 10px;border:1px solid #806141;border-radius:7px;background:#2b221c}
+#dlg .blueprintCosts dd{color:#ffe0a3;margin:2px 0 0}
+#dlg .blueprintMarks,#dlg .blueprintChoices{display:grid;gap:7px;margin:8px 0;padding:0}
+#dlg .blueprintMarks{grid-template-columns:repeat(3,minmax(0,1fr))}
+#dlg .blueprintChoices{grid-template-columns:repeat(4,minmax(0,1fr))}
+#dlg .blueprintMarks:has(li:nth-child(2):last-child),
+#dlg .blueprintMarks:has(li:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+#dlg .blueprintChoices:has(button:nth-child(3):last-child),
+#dlg .blueprintChoices:has(button:nth-child(5)):not(:has(button:nth-child(7))){grid-template-columns:repeat(3,minmax(0,1fr))}
+#dlg .blueprintMarks li,#dlg .blueprintPick{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;
+ min-height:62px;border:1px solid #a48756;border-radius:6px;background:#182e2b;color:#eaffeb
+}
+#dlg .blueprintMarks b,#dlg .blueprintPick b{font-size:1.35rem;line-height:1.1;color:#ffda8f}
+#dlg .blueprintPick:focus-visible,#dlg .blueprintActions button:focus-visible{outline:2px solid #ffdd92;outline-offset:2px}
+#dlg .blueprintActions button{flex:1 1 90px}
+#dlg .blueprintActions button:not(.primary){background:#263c35;color:#f6e9ca;border-color:#85734e}
+#dlg .blueprintResult{border-left:3px solid #a48756;background:#152622;padding:8px 12px}
+@media(max-width:760px){
+ #dlg .inventory15 .forgeTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #dlg .forgeTabs .pill{grid-column:span 2}
+ #dlg .inventory15:has(.forgeTabs) .columns15{height:clamp(160px,calc(91dvh - 378px),460px)}
+ #dlg .inventory15:has(.forgeTabs) .details15 .identity39{gap:4px;padding-bottom:6px}
+ #dlg .inventory15 footer:has([data-do^="gearSmith:"]) button{flex:1 1 0;min-width:0;white-space:normal;padding:7px 2px;min-height:42px}
+ #dlg .handcraft header{grid-template-columns:4rem 1fr;padding:8px 4px;gap:8px;margin-bottom:10px}
+ #dlg .handcraft footer button{padding-inline:3px}
+ #dlg .handcraft p{margin:8px 0}
+ #dlg .handcraft li{padding:4px}
+}
+@media(max-width:480px){
+ #dlg .forgeTabs .pill{font-size:max(12px,.85rem)}
+ #dlg .handcraft footer button svg,#dlg .inventory15 footer:has([data-do^="gearSmith:"]) button svg{display:none}
+ #dlg .nursery .eggNest{grid-template-columns:64px 1fr;gap:5px;padding:12px}
+ #dlg .nursery .eggNest>.eggArt,#dlg .nursery .eggNest>.hatchedPet{width:60px;grid-column:1;grid-row:1/3}
+ #dlg .nursery .eggCopy{display:contents}
+ #dlg .nursery .eggCopy>:is(h3,small){grid-column:2}
+ #dlg .nursery .eggCopy>:is(p,.eggActions){grid-column:1/-1}
+ #dlg .nursery .eggCopy>p{margin:4px 0}
+}

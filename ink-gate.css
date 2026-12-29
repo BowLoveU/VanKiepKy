@@ -1,0 +1,121 @@
+/* Tranh sơn thủy và cổng hồ sơ dùng chung trên máy và web. */
+body.auth{background:#0a1518}
+body.auth .gate{
+ --gate-gold:#ffdb95;--gate-ink:#111c20;--gate-rule:#c6995869;
+ position:relative;isolation:isolate;display:grid;align-items:center;
+ grid-template-columns:minmax(0,1fr) minmax(362px,440px);gap:5vw;
+ min-height:100dvh;padding:clamp(18px,4vh,48px) clamp(28px,7.5vw,160px) clamp(18px,4vh,48px) 4vw;
+ color:#f8ecd4;background:#091317;overflow-wrap:anywhere
+}
+.gate:before,.gate:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.gate:before{background:url(art.png) 69% 51% / cover no-repeat;transform:scaleX(-1)}
+.gate:after{background:linear-gradient(270deg,#071417ed 0%,#05121799 30%,transparent 58%),linear-gradient(0deg,#050e13fa,#071319de 12%,transparent 44%)}
+.gateIdentity{align-self:end;justify-self:center;text-align:center;margin-bottom:clamp(12px,2.5vh,42px)}
+.gateIdentity h1{
+ font:700 clamp(42px,6.6vw,118px)/1.23 var(--serif);letter-spacing:-.045em;color:#ffe3ab;
+ text-shadow:0 2px 1px #492b15,0 4px 12px #0b1214;margin:0
+}
+.gateMotto{
+ color:#ffeac1;font:600 clamp(12px,1.06vw,18px)/1.4 'Segoe UI',sans-serif;
+ text-transform:uppercase;letter-spacing:.28em;display:flex;align-items:center;
+ justify-content:center;gap:14px;margin-top:clamp(8px,1.6vh,20px);text-shadow:0 2px 5px #080a0d
+}
+.gateMotto:before,.gateMotto:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gate-gold))}
+.gateMotto:after{transform:scaleX(-1)}
+.gateMotto .seal{width:30px;height:34px;box-shadow:inset 0 0 0 2px #951e0b,inset 0 0 0 3px var(--gate-gold)}
+.gateMotto .seal svg{width:20px;height:20px}
+.gate .gateCard{
+ position:relative;min-width:0;width:100%;padding:clamp(20px,3vw,36px);border:1px solid #ad8855;
+ border-radius:12px 3px;background:linear-gradient(159deg,#192c2efc,#0d161bf7 65%);
+ box-shadow:inset 0 0 0 5px #111b1e,inset 0 0 0 6px var(--gate-rule),0 14px 48px #030d1177;
+ font:500 max(14px,1rem)/1.5 'Segoe UI',Arial,sans-serif
+}
+.gateCard:before,.gateCard:after{
+ content:"";position:absolute;width:18px;height:18px;border:3px double #e1ba76;pointer-events:none
+}
+.gateCard:before{top:5px;left:5px;border-right:none;border-bottom:none;border-top-left-radius:6px}
+.gateCard:after{bottom:5px;right:5px;border-left:none;border-top:none;border-bottom-right-radius:6px}
+.gateCard button,.gate summary,.gate input{min-height:44px}
+.gateCard :is(button,summary,input):focus-visible{outline:2px solid #f7ce85;outline-offset:3px}
+.gateCard h2,.gate .gateTabs{
+ border-bottom:1px solid var(--gate-rule);text-align:center;margin:0 0 20px;color:var(--gate-gold)
+}
+.gateCard h2{font:700 max(22px,1.55rem)/1.4 var(--serif);padding:0 0 14px}
+.gate .gateTabs{display:grid;grid-template-columns:1fr 1fr}
+.gate .gateTabs button{
+ padding:7px 2px 14px;border:0;border-radius:0;background:none;color:#d2c7b1;
+ font:700 clamp(16px,1.65vw,21px)/1.4 var(--serif)
+}
+.gateTabs button:is([aria-pressed=true],:enabled:hover){color:var(--gate-gold);box-shadow:0 2px var(--gold);transform:none}
+.gateTabs button[aria-pressed=true]:after{
+ content:"";position:absolute;bottom:-5px;left:calc(50% - 4px);width:9px;height:9px;
+ border:2px solid var(--gate-ink);box-sizing:border-box;background:var(--gate-gold);transform:rotate(45deg)
+}
+.gate .gateCard form,.gate label{display:grid;min-width:0;gap:15px}
+.gate label{gap:6px;color:#f0e5ce;font-weight:600}
+.gateEntry{display:flex;position:relative;align-items:center;min-width:0}
+.gateEntry svg{position:absolute;left:14px;width:19px;height:19px;color:#dab276;pointer-events:none}
+.gate input{
+ width:100%;min-width:0;font:400 max(16px,1rem)/1.45 'Segoe UI',Arial,sans-serif;
+ border:1px solid #727963;background:#081316cf;color:#fff4e0;border-radius:6px;padding:10px 12px;
+ color-scheme:dark
+}
+.gate .gateEntry input{padding-left:43px}
+.gate input::placeholder{color:#abb4ae}
+.gate #authError{color:#ffb5a2}
+.gate #authError:empty{display:none}
+.gate .primary,.gate .plain{width:100%;font:700 max(16px,1.15rem)/1.45 var(--serif);border-radius:6px;padding:11px}
+.gate .primary{margin-top:4px;background:linear-gradient(#9d311a,#781809)}
+.gate .plain{margin-top:10px;border:1px solid #b3915a;color:var(--gate-gold);background:#25312d88}
+.gate .plain:enabled:hover{background:#423421;color:#ffe9b5}
+.gateCard>small,.gate details{display:block;text-align:center;font:400 max(13px,.92rem)/1.5 'Segoe UI',Arial,sans-serif;color:#c7cfc7}
+.gateCard>small{margin-top:14px}
+.gateCard>small+small{margin-top:5px}
+.gate summary{line-height:1.5;padding:11px 0;color:#f0ca83;font-weight:600;cursor:pointer}
+.gate summary:hover{color:#fff1c5}
+.gate details p{margin:0 0 12px}
+.gateCard footer{margin-top:10px;border-top:1px solid var(--gate-rule);padding-top:12px;display:grid;gap:6px}
+.gateCard details+footer{margin-top:0}
+.gateCard .releaseButton{font-size:max(14px,.95rem);background:none;border:none;box-shadow:none;min-height:44px;gap:6px}
+.gateCard .releaseButton span{font-size:max(12px,.86rem)}
+@media(max-width:850px){
+ body.auth .gate{
+  padding:0 max(10px,3vw) 14px;grid-template-columns:minmax(0,460px);justify-content:center;
+  align-content:end;grid-template-rows:minmax(158px,1fr) auto;gap:0
+ }
+ .gate:before{bottom:auto;height:max(320px,60dvh);background-position:72% 32%;transform:none;
+  mask-image:linear-gradient(#000 55%,transparent)
+ }
+ .gate:after{grid-row:1 / 2;top:auto;bottom:-72px;height:clamp(220px,35dvh,310px);
+  background:linear-gradient(0deg,transparent,#071517d6 32%,#09131996 57%,transparent 84%)
+ }
+ .gateIdentity{justify-self:stretch;margin:0 0 10px}
+ .gateIdentity h1{font-size:clamp(34px,10.5vw,58px);text-shadow:0 2px 2px #151113,0 0 12px #311805}
+ .gateMotto{margin-top:4px;font-size:12px;letter-spacing:.18em;gap:8px}
+ .gateMotto .seal{width:23px;height:26px}
+ .gateMotto .seal svg{width:16px;height:16px}
+ .gate .gateCard{padding:20px}
+ .gate .gateTabs,.gateCard h2{margin-bottom:15px}
+ .gate .gateTabs button{font-size:clamp(15px,4.55vw,19px);padding-bottom:10px}
+ .gate .gateCard form{gap:11px}
+ .gateCard footer{padding-top:5px}
+ .gate .gateCard .releaseButton{padding:5px 0}
+}
+@media(max-width:850px) and (max-height:720px){
+ body.auth .gate{grid-template-rows:minmax(115px,1fr) auto}
+ .gate .gateCard{padding:15px 18px}
+ .gate .gateCard form{gap:9px}
+ .gate .gateTabs{margin-bottom:10px}
+ .gate .primary,.gate .plain{padding:8px}
+ .gateCard>small{margin-top:9px}
+ .gate .gateCard footer{gap:2px}
+ .gate label{gap:3px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body.auth .gate{align-content:start;grid-template-rows:auto auto;padding-block:15px}
+ .gateIdentity h1{font-size:32px}
+ .gateMotto{display:none}
+}
+@media(forced-colors:active){
+ .gateTabs button[aria-pressed=true]{border-bottom:3px solid Highlight}
+}

@@ -34,7 +34,10 @@ const GuildRewards=(()=>{
      const {name,type,grade,detail}=Gear.plan(id);
      if(types.includes(type))add(100+id,Gear.isPet(Gear.planItem(id))?4:3,name,[6,12,22,36][Math.min(grade,3)],0,()=>Gear.learn(id),'',detail)
    }
-   add(10+book,5,Dao.names[book]+' · Bản môn',Orders.bookFee,0,()=>Dao.findBook(book),Dao.owned().includes(book)?'Đã có trong tàng thư':'',Dao.preview(book));
+   for(const {id,cost,grade,rank} of SchoolLibrary.list(book)){
+     const lock=Dao.owned().includes(id)?'Đã có trong tàng thư':g.rank<rank?'Cần đạt '+Orders.ranks[rank]:'';
+     add(grade?1000+id:10+id,5,Dao.names[id]+' · '+Dao.grades[grade]+' phẩm · Bản môn',cost,0,()=>Dao.findBook(id,grade),lock,Dao.preview(id,grade))
+   }
    return list
  }
  const amount=(points,coin,unit)=>[points&&points+' '+unit,coin&&coin+' linh thạch'].filter(Boolean).join(' và ');
@@ -43,7 +46,7 @@ const GuildRewards=(()=>{
    return item.lock||(missing?'Thiếu '+missing:'')
  }
  // Search only fields the player can read in this state.
- const searchKey=(item,blocked)=>Desk.folded([item.name,groups[item.type],blocked?'':item.detail].join(' '));
+ const searchKey=(item,blocked)=>Desk.folded([item.name,groups[item.type],blocked&&item.type!==5?'':item.detail].join(' '));
  function matches(f,type,search,blocked){
    return (!f.type||type===f.type)&&(!f.ready||!blocked)&&Desk.matchesShop(search,Desk.folded(f.query))
  }
@@ -78,7 +81,7 @@ const GuildRewards=(()=>{
      const group=lock?unavailable:available;
      if(visible)group.count++;
      if(visible&&!lock)register(item);
-     const detail=lock||item.detail,price=amount(item.cost,item.coin,unit);
+     const detail=item.type===5?[item.detail,lock].filter(Boolean).join(' · '):lock||item.detail,price=amount(item.cost,item.coin,unit);
      group.rows.push('<div data-kind="'+item.type+'" data-search="'+esc(search)+'"'+(visible?'':' hidden')+'>'+
        btn('hallDo:'+item.key,'<b>'+esc(item.name)+'</b>'+(detail?'<small'+(lock?' class="rewardLock"':'')+'>'+esc(detail)+'</small>':'')+
          '<span class="rewardPrice"><span>'+price+'</span>'+(lock?'':' <span class="rewardAction">Đổi</span>')+'</span>','','threadChoice',!!lock)+'</div>')
@@ -86,11 +89,11 @@ const GuildRewards=(()=>{
    const count=available.count+unavailable.count;
    return `<div class="rewardHead"><h3>Đổi thưởng</h3><details><summary>${esc(title)}</summary>${info}
       <div class="orderLine"><b>Kho phái ${x.stock} · Lòng người ${x.spirit}/100</b><span>${x.jobs} ủy thác · ${x.cups} lần đoạt khôi</span></div>
-      <p>Phái chuyên về ${spec} và chỉ truyền một bí kíp. Rời phái vẫn giữ bản vẽ và công pháp đã học.</p>
+      <p>Phái chuyên về ${spec}. Mỗi lần thăng chức mở thêm một bí kíp, từ Linh đến Thiên phẩm. Rời phái vẫn giữ bản vẽ và công pháp đã học.</p>
       <small class="rewardHint">Đổi không tốn năm. ${wMode()?'Dành công trạng để thăng chức.':'Tiêu cống hiến vẫn giữ nguyên công trạng.'}</small>
     </details></div>
     ${wallet(g)}${controls(f,count,list)}
-    <p id="rewardEmpty"${count?' hidden':''}>Không có món phù hợp. Hãy thử xóa lọc.</p>
+    <p id="rewardEmpty"${count?' hidden':''}>Không có món phù hợp. Thử bỏ bộ lọc.</p>
     <div id="rewardList">
       ${resultGroup('rewardAvailable','Đổi được',available)}
       ${resultGroup('rewardUnavailable','Chưa đổi được',unavailable)}

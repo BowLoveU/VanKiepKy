@@ -1,12 +1,12 @@
 const memoriesOfLife=[
- ['Đèn không tắt',[0,8],'Tự cứu khi sinh lực cạn, hồi 60% máu.'],
+ ['Đèn không tắt',[0,8],'Khi cạn sinh lực, ngươi được cứu và hồi 60% máu.'],
  ['Bát trà bên hiên',[1,4,9,16,24],'Hồi đầy sinh lực và nhận 2 linh đan.'],
  ['Ngọc bội phi thăng',[2,13,21],'Nhận 43 tu vi và 4 ngộ tính.'],
- ['Ấn cũ của người thầy',[5,17,19],'Tăng 3 ngộ tính và 4 công lực. Khi ở Tứ Châu, nhận thêm 25 công trạng nếu đã nhập môn.'],
+ ['Ấn cũ của người thầy',[5,17,19],'Tăng 3 ngộ tính và 4 công lực. Ở Tứ Châu, nếu đã gia nhập tông môn, ngươi nhận thêm 25 công trạng.'],
  ['Cánh buồm gấm',[10,12,20,25],'Nhận 104 linh thạch, thêm 5 sen và 5 quặng nếu ở Tứ Châu hoặc trên biển.'],
  ['Mặt gương vỡ',[6,14,22],'Đổi 25 sinh lực và 3 công đức lấy 16 công lực.'],
  ['Sợi tơ đồng tâm',[3,7,11,15,18,23],'Tăng 3 công đức và thắt chặt tình nghĩa với mọi người.'],
- ['Mảnh trăng đầu tiên',null,'Nhận 13 tu vi và 20 linh thạch sau khi đã sống trọn một kiếp.']
+ ['Mảnh trăng đầu tiên',null,'Mở sau khi hoàn thành một kiếp. Khi dùng, nhận 13 tu vi và 20 linh thạch.']
 ];
 function echoesOpen(i){
  const ids=memoriesOfLife[i][1];return ids?ids.some(n=>meta.unlocked?.includes(n)||meta.book.some(x=>x.n===n)):meta.lives>0

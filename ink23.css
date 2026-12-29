@@ -2,22 +2,21 @@
 :root{--serif:"VKK Noto Serif",Cambria,"Times New Roman",serif;--gold:#ebbd63;--metal23:#b28a4e;--brass23:#a4773961;--wine23:#741e12;--red23:linear-gradient(#861e10,#5e0f08);--black23:#0a0a0e}
 body.play,body.setup{background:#0c0c11}
 body:is(.play,.setup)::before{background:radial-gradient(ellipse at 50% 15%,#35281850,transparent 76%),#0b0b0f}
-body.home .homepage,.gate{background:linear-gradient(90deg,#07070dF2,#12121ac4 36%,#1b17263d 71%,#08080826),linear-gradient(0deg,#0a080ec2,transparent 46%)}
-body.home .homepage .intro :is(h1,p,.eyebrow),.gate .gateCard :is(h1,.eyebrow){color:#ffdf98;text-shadow:0 3px 25px #241002}
+body.home .homepage{background:linear-gradient(90deg,#07070dF2,#12121ac4 36%,#1b17263d 71%,#08080826),linear-gradient(0deg,#0a080ec2,transparent 46%)}
+body.home .homepage .intro :is(h1,p,.eyebrow){color:#ffdf98;text-shadow:0 3px 25px #241002}
 .homepage .intro h1{font:700 calc(clamp(52px,6.05vw,120px) * var(--text-scale))/1.28 var(--serif);letter-spacing:-.035em}
 .homepage .intro p{font:italic 1.125rem/1.6 var(--serif)}
 .homepage .menu button,.homepage .tools button,.homepage .homeFoot button{border:1px solid #98764c85;background:#121216dd;color:#ebd1a2;box-shadow:none}
 .homepage .menu button:is(:hover,.primary),.gate .primary,dialog .primary{background:var(--red23);color:#ffeabe;border:1px solid #dcac56;box-shadow:inset 0 0 0 2px #521308}
 body .homepage .homeFoot{color:#f6dfad;text-shadow:0 1px 5px #000}
-.gate .gateCard{border-radius:12px;color:#e9d6b4;background:linear-gradient(120deg,#19171bf7,#0d0d11f7);border-color:#ad844a91;box-shadow:0 20px 60px #06050970,inset 0 0 0 5px #100e10, inset 0 0 0 6px #8b673653}
-.gate .gateCard h1{font-size:calc(clamp(24px,3.1vw,36px) * var(--text-scale));letter-spacing:-.025em}
-.gate .gateTabs button{color:#c0aa87}.gate .gateTabs button[aria-pressed=true]{color:#ffda8e;box-shadow:0 2px var(--gold)}
-.gate .gateTabs button:hover,.gate .plain:hover{background:#332a1e;color:#ffdf94}
-.gate .gateCard form input{background:#08090e9e;border-color:#b791514a;color:#ffeac2}
-.gate input::placeholder{color:#a69985}.gate #authError{color:#ff9482}
-.gate .gateCard>small{color:#c7b99f;line-height:1.6}.gate .plain{color:#f1c678}
 /* Only the public profile chooser has a site footer. */
 #webInfo{display:none}
+#dlg .helpBook{font-size:max(15px,1rem);line-height:1.6;overflow-wrap:anywhere}
+#dlg .helpBook details{border-top:1px solid #9b703d77}
+#dlg .helpBook summary{padding:12px 0;min-height:44px;font:bold 1.08em/1.4 var(--serif);cursor:pointer}
+#dlg .helpBook summary:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#dlg .helpBook details[open]>summary{text-decoration:underline;text-underline-offset:.27em}
+#dlg .helpBook details p{margin-block:5px 16px}
 body.auth:has(#webInfo){display:flex;flex-direction:column;min-height:100dvh}
 body.auth:has(#webInfo) #app{display:flex;flex:1}
 body.auth:has(#webInfo) .gate{flex:1;min-height:0;min-width:0}
@@ -317,18 +316,14 @@ button.readingSkip{min-height:44px;margin:.35rem 0;padding:4px 12px;font-size:.8
  .homepage .menu button{font-size:1.125rem;min-height:44px;gap:12px;padding:9px 16px}
  body .homepage .homeFoot{grid-row:3;position:static;background:none;padding:0;margin-top:clamp(12px,3dvh,32px);font-size:.8125rem;max-width:94vw}
  .homepage .homeFoot button{font-size:.875rem;min-height:38px;flex:none}
- .gate .gateCard input,body.setup #hero{font-size:16px}
- .gate{align-items:flex-end;padding:22dvh 4vw max(5dvh,16px);
-  background:linear-gradient(transparent 15%,#0d0c10 65%),url(art.png) 73% top/auto 65% no-repeat}
- .gate .gateCard{margin-inline:auto}
- .gate .gateCard .eyebrow{letter-spacing:.09em}
+ body.setup #hero{font-size:16px}
 }
 @media(orientation:portrait) and (max-height:600px){
+ body.home .homepage{grid-template-rows:minmax(104px,1fr) auto auto}
  .homepage .menu{gap:5px;margin-top:10px}
  body .homepage .homeFoot{margin-top:7px}
  .homepage .intro h1{font-size:2.375rem;margin:0}
  .homepage .intro .seal{width:21px;height:25px}
- .gate{padding-block:16dvh 12px}
 }
 @media(max-width:350px){
  .homepage .homeTools button{width:35px}
@@ -354,7 +349,7 @@ button.readingSkip{min-height:44px;margin:.35rem 0;padding:4px 12px;font-size:.8
  body .homepage .homeFoot{position:absolute;bottom:5px;left:5vw;margin:0;background:none}
 }
 @media(orientation:landscape) and (max-height:365px){
- body.home .homepage{padding-block:46px 6px}
+ body.home .homepage{padding-block:6px}
  body .homepage .homeFoot{left:auto;right:2vw;bottom:8px;padding-right:8px;background:#100f14cc}
  .homepage .intro .eyebrow{letter-spacing:.04em}
 }
@@ -369,7 +364,7 @@ body button.releaseButton{
 .releaseButton span,.releaseStamp b{font:600 max(12px,.85rem)/1.4 monospace;color:#a6ebd4}
 body button.releaseButton:hover{border-color:#f6ca80;background:#2a2722}
 .homepage .releaseButton{margin-top:14px}
-.gateCard .releaseButton,.betaPanel26 .releaseButton{width:100%;margin:6px 0 10px}
+.betaPanel26 .releaseButton{width:100%;margin:6px 0 10px}
 @media(max-width:700px){.homepage .releaseButton{width:100%;margin-top:8px}}
 @media(max-height:540px) and (orientation:landscape){
  .homepage .releaseButton{position:absolute;right:2vw;top:52px;width:auto;max-width:44vw;margin:0;font-size:.85rem;padding:4px 8px}

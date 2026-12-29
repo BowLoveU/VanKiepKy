@@ -1,0 +1,66 @@
+:is(.skyProfile,.skyScroll,.skyMedal,.skyFighter).p0{--rivalAccent:#98f3df;--silk:#25877f;--skyInk:#10353d;--strand:#405a71}
+:is(.skyProfile,.skyScroll,.skyMedal,.skyFighter).p1{--rivalAccent:#ffb37c;--silk:#ae3430;--skyInk:#42181a;--strand:#6f2b2c}
+:is(.skyProfile,.skyScroll,.skyMedal,.skyFighter).p2{--rivalAccent:#ffe28e;--silk:#925424;--skyInk:#362420;--strand:#654638}
+:is(.skyProfile,.skyScroll,.skyMedal,.skyFighter).p3{--rivalAccent:#ffcc8a;--silk:#d87820;--skyInk:#442119}
+:is(.skyProfile,.skyScroll,.skyMedal,.skyFighter).p4{--rivalAccent:#f4c1ff;--silk:#8e569e;--skyInk:#321f46;--tress:#391f48;--strand:#814584}
+:is(.skyProfile,.skyScroll,.skyMedal,.skyFighter).p5{--rivalAccent:#ade5ff;--silk:#32678c;--skyInk:#1d3046;--tress:#bdcfdd;--strand:#fcffff}
+:is(.skyProfile,.skyScroll,.skyMedal,.skyFighter).p6{--rivalAccent:#daf0a1;--silk:#638542;--skyInk:#243b32;--tress:#2d3324;--strand:#596343}
+:is(.skyProfile,.skyScroll,.skyMedal,.skyFighter).p7{--rivalAccent:#ffdfab;--silk:#97473b;--skyInk:#382830;--tress:#422d25;--strand:#905333}
+:is(.skyProfile,.skyScroll,.skyMedal,.skyFighter).p8{--rivalAccent:#ffcddc;--silk:#c14765;--skyInk:#502338;--tress:#fff5e5;--strand:#e3beae}
+:is(.skyProfile,.skyScroll,.skyMedal,.skyFighter).p9{--rivalAccent:#c3d5ff;--silk:#354269;--skyInk:#141934;--strand:#5d6382}
+.skyFighter{--tress:#191b28;--strand:#403749}
+.skyScroll,.skyMedal{
+ --tress:#191b28;--strand:#403749;--spot:24%;
+ background:radial-gradient(ellipse 170px 125px at var(--spot) 40%,var(--silk),transparent),var(--skyInk);
+ border:1px solid var(--silk);isolation:isolate;overflow:hidden;box-sizing:border-box
+}
+.skyScroll{
+ display:flex;align-items:center;position:relative;min-height:182px;
+ border-radius:10px;container-type:inline-size
+}
+.skyScroll::before{
+ content:"";position:absolute;inset:0;z-index:-1;opacity:.13;
+ background:repeating-radial-gradient(ellipse at var(--spot) 110%,transparent 0 15px,var(--rivalAccent) 16px,transparent 17px 25px)
+}
+.skyScroll svg{
+ display:block;width:48%;height:188px;flex:none;align-self:flex-end;
+ overflow:visible;object-fit:contain
+}
+.skyScroll .skyInscription{
+ position:relative;flex:1;min-width:0;margin:12px 6% 12px 0;color:#fff3dc;
+ text-shadow:0 2px 4px #090d18;text-align:center;overflow-wrap:anywhere
+}
+.skyInscription strong{
+ display:block;font:bold clamp(19px,6.1cqi,32px)/1.24 var(--serif);
+ color:var(--rivalAccent);text-wrap:balance
+}
+.skyInscription span{
+ display:block;margin-top:6px;font:500 clamp(13px,3.3cqi,16px)/1.45 system-ui,sans-serif;
+ color:#fff5e0;text-wrap:balance
+}
+.skyScroll:is(.p1,.p4,.p7,.p9){flex-direction:row-reverse;--spot:76%}
+.skyScroll:is(.p1,.p4,.p7,.p9) .skyInscription{margin:12px 0 12px 6%}
+.skyScroll.p0 .skyInscription{text-align:left;padding-bottom:14px;border-bottom:3px double var(--silk)}
+.skyScroll.p1 .skyInscription{text-align:right;border-right:3px solid var(--silk);padding:2px 9px 2px 0;transform:skewY(-5deg)}
+.skyScroll.p2 .skyInscription{border-block:3px double var(--silk);padding-block:11px}
+.skyScroll.p3 .skyInscription::before{content:"❖";display:block;color:var(--rivalAccent);margin-bottom:7px}
+.skyScroll.p4 .skyInscription::after{content:"✦　✧　✦";display:block;color:var(--rivalAccent);margin-top:10px}
+.skyScroll.p5 .skyInscription{padding:10px 4px;background:#09142699;border-inline:3px double var(--silk)}
+.skyScroll.p6 .skyInscription{border-left:2px solid var(--silk);padding-left:10px;text-align:left;align-self:flex-start;margin-top:35px}
+.skyScroll.p7 .skyInscription{padding-top:10px;border-top:1px solid var(--rivalAccent);text-align:left}
+.skyScroll.p8 .skyInscription{border-radius:50%;background:#32112a75;padding:21px 2px;box-shadow:0 0 0 1px var(--silk)}
+.skyScroll.p9 .skyInscription{border:1px solid var(--silk);outline:1px solid var(--silk);outline-offset:4px;padding:10px 6px;background:#111327bb}
+.skyMedal{display:inline-block;width:50px;height:50px;flex:0 0 50px;border-radius:50%;border-color:var(--rivalAccent);vertical-align:middle}
+.skyMedal svg{display:block;width:100%;height:100%}
+@container (width < 374px){
+ .skyScroll svg{width:178px;margin-inline:calc(24cqi - 89px)}
+ .skyScroll .skyInscription{background:var(--skyInk);box-shadow:0 0 12px 3px var(--skyInk)}
+}
+
+
+.arena28 .skyAssist{
+ position:absolute;z-index:3;pointer-events:none;left:50%;bottom:2%;transform:translateX(-50%);
+ display:flex;align-items:center;gap:4px;border:1px solid #e9b875;border-radius:25px;
+ background:#12252cf2;color:#ffdf8e;padding:2px 9px 2px 2px;font:bold 13px/1.2 system-ui,sans-serif
+}
+.arena28 .skyAssist .skyMedal{width:32px;height:32px;flex-basis:32px}

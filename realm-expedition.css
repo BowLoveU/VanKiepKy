@@ -1,0 +1,48 @@
+/* A travel ledger with the current site and its reachable doors first. */
+.d-realms .paper:has(.gateDesk){--focus-ring:#8c3c20}
+.d-realms .gateDesk{max-width:1040px;margin:auto;color:var(--leaf-ink);font:500 1rem/1.55 system-ui}
+.d-realms .gateDesk header{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:clamp(14px,2vw,24px);margin-bottom:10px;border-radius:9px;border:1px solid #8a774e;
+ background:linear-gradient(90deg,#0d1b20ef,#112829ba 60%,#142b3161),url(night.png) center 52%/cover
+}
+.d-realms .gateDesk h2{font:700 clamp(1.6rem,3vw,2.2rem)/1.3 var(--serif);color:var(--ink-strong);margin:4px 0}
+.d-realms .gateDesk p{font:inherit;color:inherit;margin:4px 0 8px}
+.d-realms .gateDesk header p{color:#fff5d7;margin:0}
+.d-realms .gateDesk :is(button,summary){min-height:44px;white-space:normal;font-size:max(.95rem,14px);font-weight:650;line-height:1.35}
+.d-realms .gateDesk button{padding:9px 15px;color:var(--jade);border:1px solid var(--jade-line);background:var(--jade-panel);border-radius:7px}
+.d-realms .gateDesk button.primary:enabled{background:var(--jade-on);color:var(--jade-ink);text-shadow:none}
+.d-realms .gateDesk button:enabled:hover{color:#fff6df;background:#315851}
+.d-realms .gateDesk header button{flex:none}
+.d-realms .gateDesk :is(strong,small){display:block}
+.d-realms .gateDesk strong{font:700 1.34rem/1.45 var(--serif);color:var(--leaf-ink)}
+.d-realms .gateDesk small{font:500 max(.9rem,13px)/1.5 system-ui;color:var(--leaf-ink)}
+.d-realms .gateDesk header small{display:flex;align-items:center;gap:5px;color:#b9f4e6}
+.d-realms .gateEntries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}
+.d-realms .gateEntries article{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 8px 6px;border-bottom:1px solid #b88c58b0}
+.d-realms .gateEntries article details{grid-column:1/-1}
+.d-realms .gateEntries article summary{color:var(--leaf-green);padding-block:10px}
+.d-realms .gateEmpty,.d-realms .sealLock{padding:14px 12px}
+.d-realms .sealLock>div{display:flex;gap:8px;flex-wrap:wrap}
+.realmTerms .realmTools{margin:3px 0 7px}
+.realmTerms .realmTools summary{min-height:44px;padding:10px 0}
+.realmTerms .realmTools>div{display:grid;gap:6px;padding-bottom:5px}
+.realmTerms .realmTools button{font-size:max(.88rem,13px);background:#fff7e4;color:#27453d;border-color:#907750;text-align:left}
+.realmTerms .realmTools button:disabled{opacity:.76;color:#5b4033}
+.realmTerms .gateEffects{color:#005841;font-weight:700}
+@media(max-width:860px){
+ .d-realms .gateEntries{grid-template-columns:minmax(0,1fr)}
+ .d-realms .gateEntries article{padding-inline:2px}
+}
+@media(max-width:540px){
+ .d-realms .gateDesk header{align-items:flex-start;display:grid;grid-template-columns:minmax(0,1fr) auto;padding:12px;gap:6px}
+ .d-realms .gateDesk header>div{display:contents}
+ .d-realms .gateDesk header :is(small,p){grid-column:1/-1}
+ .d-realms .gateDesk header button{grid-area:2/2}
+ .d-realms .gateDesk button{padding:7px 10px}
+ .d-realms .gateDesk strong{font-size:1.14rem}
+ .d-realms .gateEntries article{gap:2px 7px}
+ .d-realms .gateDesk article>button{max-width:105px}
+ .d-realms .gateDesk article>button svg{display:none}
+ .d-realms .gateDesk .sealLock>div{display:grid;grid-template-columns:1fr 1fr}
+}

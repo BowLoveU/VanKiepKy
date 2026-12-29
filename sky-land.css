@@ -1,0 +1,113 @@
+/* The estate and its miniature landscapes share the ink-and-gold palette. */
+.skyWays{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+body .desk .skyIntro,.skyWays .skyGate{margin:0;display:flex;gap:9px;align-items:center;justify-content:space-between;min-width:0;padding:8px 13px;border:1px solid #a29159;border-radius:9px;background:linear-gradient(112deg,#112d2b,#123a39 46%,#102421);color:#ffdc96;text-align:left}
+.skyIntro span{flex:1}.skyIntro small,.skyGate small{display:block;color:#edecd5;margin:2px 0;line-height:1.45}
+.skyWays .skyGate{background:linear-gradient(119deg,#372326,#211b20);flex-wrap:wrap}
+body .desk .skyWays .skyGate button{color:#ffe2a4;background:#57312a;border-color:#ad7f52;margin:0}
+.skyLand,.skyGallery{--glow:#efcc87;color:#eee8d8;border-radius:11px;border:1px solid #947447;padding:clamp(9px,1.6vw,20px);background:radial-gradient(ellipse at 16% 0%,#194749,transparent 62%),#0e2225;box-shadow:inset 0 0 36px #07171055}
+.skyLand header,.skyGallery header,.skyTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body .desk .skyLand :is(h2,h3,b),.skyGallery header b,.skyIntro b{color:var(--glow,#ffd58d);margin:0}
+body .desk .skyLand small,.skyLand p,.skyLand summary{color:#d3dfd8;line-height:1.52}
+.skyLand h2{font-size:clamp(17px,2vw,23px)}
+.skyLand header small{white-space:nowrap}
+.skyLand .skyGift{color:#a1f3d2}
+.skyLand p{font-size:14px;margin:10px 0}
+.skyLand .skyTitle b{font-size:13px;font-weight:500}
+.skyWork{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:10px 0;min-width:0}
+.skyWork>*,.skyTitle>*{min-width:0}
+.skyMap{max-width:440px;margin:auto;background:radial-gradient(ellipse,#52604950,transparent 70%)}
+.scDome{width:100%;height:auto;display:block;filter:drop-shadow(0 7px 7px #051314a3)}
+.scSeal{width:48px;height:46px;flex:none;display:block}
+.skyGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 auto 7px;max-width:406px}
+body .desk .skyLand button,body .desk .skyGallery button{color:#f3dfb1;background:#1b3937;border:1px solid #547770;border-radius:7px;min-height:39px;margin:0;padding:6px 9px;line-height:1.35;font-size:14px}
+body .desk .skyGrid .skyCell{position:relative;width:100%;aspect-ratio:1;min-width:0;min-height:0;display:grid;place-items:center;padding:1px;background:radial-gradient(circle,#214d49,#132f31);font-size:25px;font-weight:400;color:#9ccebc}
+body .desk .skyGrid .locked{background:repeating-linear-gradient(125deg,#281f2159 0 6px,#73473647 6px 8px),#171b1f;border-color:#63433d;color:#db957b}
+.skyGrid .skyCell .scSeal{width:94%;height:auto;max-height:66px}
+.skyCell i{background:#ebcd83;position:absolute;bottom:1px;right:1px;color:#132928;font-weight:700;font-size:11px;padding:0 3px;border-radius:5px;font-style:normal}
+body .desk .skyLand button:is([aria-pressed=true],:hover):not(:disabled){border-color:#ffdb88;background:#345340;color:#ffe5a0;box-shadow:inset 0 0 0 1px #f5cf74}
+body .desk .skyLand button.primary{background:#eed49a;color:#202b21;border-color:#fbd681;font-weight:bold;width:100%}
+body .desk .skyLand button:disabled{opacity:.6}
+.skyArticle{display:flex;flex-direction:column;justify-content:center;background:#0a1c20a8;border:1px solid #516b60;border-radius:9px;padding:14px;align-self:stretch}
+.skyArticle>small{display:block;margin-top:5px}
+.skyTitle{justify-content:flex-start}
+.skyTitle .scSeal{width:64px;height:64px}
+.skyChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.skyShelf{max-height:154px;overflow-y:auto;padding-right:4px;margin-bottom:12px;scrollbar-color:#979369 #1d3535}
+.skyLedger{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid #84765866;text-align:center;margin:10px 0;padding:7px 0}
+.skyLedger small{display:block;font-size:12px}.skyLedger em{font-size:12px;font-style:normal;color:#8fe0b3}
+.skyLand summary{cursor:pointer;padding-block:6px}
+.skyGallery{padding:11px 14px;margin:10px 0}
+.skyGallery>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.skyGallery figure{margin:0;display:grid;justify-items:center;align-content:start;flex:0 0 96px;max-width:100%;background:#051c1e73;border-radius:8px;padding:4px 1px}
+.skyGallery figcaption{font-size:12px;line-height:1.25;text-align:center;color:#f6e4bf}
+.skyGallery .scSeal{width:63px;height:58px}
+.scMist{animation:sc-drift 5s ease-in-out infinite alternate}
+.scDust{animation:sc-gleam 2.2s ease-in-out infinite alternate}
+.scLeaf{transform-box:fill-box;transform-origin:50% 100%;animation:sc-shiver 3.1s ease-in-out infinite alternate}
+.scWater{animation:sc-gleam 3.4s infinite alternate}
+.scCounter{position:absolute;left:6%;bottom:18%;z-index:25;pointer-events:none;text-align:center;color:#ffdf91;font-weight:bold;text-shadow:0 1px 4px #000;animation:sc-bounce var(--sc-time) both;filter:drop-shadow(0 0 12px #84ffd3)}
+.scCounter .scSeal{width:clamp(70px,12vw,148px);height:auto;margin:auto}
+@keyframes sc-bounce{0%{opacity:0;transform:translateY(24%) scale(.6)}28%,48%{opacity:1;transform:translate(0) scale(1.15)}89%{opacity:1;transform:translate(var(--sc-cross),-16%) scale(.84)}100%{opacity:0;transform:translate(var(--sc-cross),-20%) scale(.6)}}
+@keyframes sc-shiver{to{transform:rotate(5deg)}}
+@keyframes sc-drift{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+@keyframes sc-gleam{from{opacity:.32}to{opacity:1}}
+@media(max-width:960px){.skyWays{grid-template-columns:1fr}.skyWork{gap:10px}.skyArticle{padding:10px}}
+@media(max-width:720px){.skyWork{grid-template-columns:1fr}.skyMap{max-width:288px}.skyGrid{max-width:328px}.skyLedger{grid-template-columns:1fr 1fr;row-gap:5px}.skyGallery figure{flex-basis:calc((100% - 16px)/3)}.skyGallery{padding:8px}.skyLand .skyShelf{max-height:119px}.skyLand .skyTitle .scSeal{width:51px;height:54px}.skyLand header{gap:4px}body .desk .skyLand header button{padding:5px;font-size:12px}.skyLand h2{font-size:16px}.skyLand header small{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.scMist,.scDust,.scLeaf,.scWater,.scCounter{animation:none}}
+
+/* The scene list is anchored independently of the varying legend beneath it. */
+.skyGallery small{display:block;font-size:.76rem}
+.skyPreview button,.skyRanks button{white-space:normal;overflow-wrap:anywhere}
+.skyArticle{justify-content:flex-start;overflow-anchor:none;min-width:0}
+.skyPreview{min-width:0}
+.skyPreview button{width:100%}
+.skyLore{margin-bottom:6px}
+.skyLore summary{font-size:.85rem}
+.skyShelf{flex:none;overscroll-behavior:contain}
+.skyLand .skyShelf button{white-space:normal;min-width:0}
+#dlg:has(.skyRanks){width:min(680px,96vw)}
+.skyRanks{padding:clamp(10px,2vw,24px);color:#e5dfc9;background:radial-gradient(ellipse at top,#214744,#0b2126 55%);font:.94rem/1.55 'Segoe UI',sans-serif}
+.skyRanks :is(header,section>div){display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.skyRanks :is(h2,h3,b){color:#f5d796;margin:0;font-family:var(--serif)}
+.skyRanks h2{font-size:clamp(1.12rem,4vw,1.65rem)}
+.skyRanks h3{margin-top:12px}
+.skyRanks p{margin:5px 0 8px}
+.skyRanks small{display:block;color:#ace3cb}
+.skyRanks summary{cursor:pointer}
+.skyRanks section>div,.skyRanks article{padding:10px 0;border-bottom:1px solid #f1ce8d40}
+.skyRanks section span{flex:1;min-width:110px}
+#dlg .skyRanks button{background:#234b46;color:#ffe5a6;border:1px solid #739386;padding:7px 11px;margin:2px;min-height:39px;font-size:.9rem}
+#dlg .skyRanks article button{background:#49332c;border-color:#ab8059}
+.area21 .skyMarker{position:absolute;top:-23px;left:-8px;pointer-events:none;filter:drop-shadow(0 2px 4px #0d2320)}
+.area21 .skyMarker .scSeal{height:38px;width:40px}
+.skyTrack{color:#a7eccb}
+.scPortrait{position:absolute;inset:4% var(--side) 1%;z-index:-2;pointer-events:none;isolation:isolate;background:radial-gradient(ellipse,#49737361 10%,transparent 73%)}
+.scPortrait:before,.scPortrait:after{content:"";position:absolute;inset:14% 3%;border:1px solid #d3bd8145;border-radius:50%;transform:rotate(-24deg);box-shadow:0 0 18px #75d4b211,inset 0 0 24px #75d4b219}
+.scPortrait:after{transform:rotate(24deg);border-style:dashed}
+.scOrbit{display:block;position:absolute;left:var(--x);top:var(--y);width:var(--sc-size);transform:translate(-50%,-50%);filter:drop-shadow(0 4px 9px #92f0c860)}
+.scOrbit .scSeal{width:100%;height:auto}
+.scOrbit:after{content:"";position:absolute;inset:72% 0 0;border-radius:50%;border:1px solid #ffdf93ad;box-shadow:0 1px 9px #6fdec58f}
+.scBattle{position:absolute;z-index:2;right:3%;top:4%;display:flex;align-items:center;justify-content:flex-end;gap:4px;max-width:65%;pointer-events:none}
+.scBattle .scOrbit{position:relative;inset:auto;width:clamp(25px,4.4vw,57px);transform:none}
+.scBattle b{background:#0e242cd9;padding:4px 7px;border-radius:6px;color:#ffdf92;font:600 clamp(11px,1vw,15px)/1.4 var(--serif);text-align:center}
+.scBattle .scLit{filter:drop-shadow(0 0 10px #ffe7a1)}
+.paperDoll .avatar24 [data-worn="5"]>g{transform:translate(250px,378px) scale(.88)}
+@media(prefers-reduced-motion:no-preference){
+ .skyGallery .scSeal,.scOrbit .scSeal{animation:scFloat 3.6s ease-in-out var(--delay,0s) infinite}
+ .scOrbit:after{animation:scRing 2.8s ease-out var(--delay,0s) infinite}
+ .scBattle .scLit .scSeal{animation:scBurst .85s ease-out}
+ .scPortrait:after{animation:scArc 12s ease-in-out infinite alternate}
+ .paperDoll .avatar24 [data-worn="5"]{animation:scPet 2.8s ease-in-out infinite;transform-origin:250px 415px}
+}
+@keyframes scFloat{0%,100%{translate:0 -4%}50%{translate:0 7%}}
+@keyframes scRing{from{scale:.65;opacity:1}to{scale:1.32;opacity:0}}
+@keyframes scBurst{0%{scale:.6}35%{scale:1.45;filter:brightness(1.6)}100%{scale:1}}
+@keyframes scArc{to{transform:rotate(55deg)}}
+@keyframes scPet{35%{scale:1.02 .93}48%{translate:0 -6px;scale:.98 1.02}62%{translate:0 0}}
+body .desk.d-map .legend21 button[data-do="skyRace"]{background:#193839;color:#ffe1a0;border:1px solid #a78b52;margin:0;min-height:34px;padding:4px 8px}
+.skyPortrait:empty{display:none}
+#dlg:has(.skyRanks){padding:0;border:1px solid #ad905c}
+#dlg .skyRanks{padding:clamp(14px,3vw,24px)}
+.skyRanks header{flex-wrap:nowrap}
+.skyRanks section>div>span{min-width:94px}
+.skyRanks section>div{gap:6px}

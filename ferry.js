@@ -62,7 +62,7 @@ const Ferry=(()=>{
      btn('ferryTrip','<b>Chèo đò · +1 Thiên ngọc</b><small>Đi 1 năm · '+(trip||'Mỗi '+(8-s.level)+' năm một chuyến')+'</small>','boat','',!!trip)+
      btn('ferryTrade','<b>Đổi 1.000 linh thạch lấy 1 viên</b><small>'+(trade||'Mỗi 6 năm một lần · Đổi ngay')+'</small>','coin','',!!trade)+
      '</div><p class="ferryNote">'+survey()+' · Kỳ mới sau '+Atlas.left()+' năm.</p>'+
-     '<details><summary>Dùng Thiên ngọc ở đâu?</summary><p>Chọn Chuyện bến để vào bí cảnh, hoặc Đổi hàng để lấy trứng linh thú và tiếp tế Phúc địa. Phường thị thu ngọc khi bán ba loại đan quý, nhẫn trữ vật Thiên phẩm, trang bị, trứng và bản vẽ từ Thiên phẩm.</p></details>'
+     '<details><summary>Dùng Thiên ngọc ở đâu?</summary><p>Vào Chuyện bến để khám phá bí cảnh. Chọn Đổi hàng để lấy trứng linh thú và tiếp tế Phúc địa. Ở Phường thị, dùng ngọc mua ba loại đan quý, nhẫn trữ vật Thiên phẩm và các món từ Thiên phẩm trở lên như trang bị, trứng, bản vẽ.</p></details>'
  }
  const rewards=[[60,8],[100,12],[160,18]];
  function tint(text){
@@ -94,7 +94,7 @@ const Ferry=(()=>{
    ]
  }
  function shop(){
-   return '<p>Đổi trứng bằng Thiên ngọc. Vào Túi đồ → Linh thú để ấp trong một năm. Mỗi loài chỉ giữ một con.</p><div class="ferryActions">'+goods().map(([name,cost,desc,reason,,level,pet],i)=>{
+   return '<p>Dùng Thiên ngọc đổi trứng. Vào Nuôi thú để ấp từ 10 đến 50 năm. Mỗi loài chỉ giữ một con.</p><div class="ferryActions">'+goods().map(([name,cost,desc,reason,,level,pet],i)=>{
      const why=s.level<level?'Mở ở bậc '+(level+1)+'/7':reason||(balance()<cost?'Thiếu '+(cost-balance())+' viên':'');
      return btn('ferryBuy:'+i,(pet?Gear.gem(4,pet):'')+'<b>'+name+' · '+cost+' Thiên ngọc</b><small>'+desc+(why?' · '+why:'')+'</small>',['bag','leaf','shard','mountain'][i],'',!!why)
    }).join('')+'</div>'

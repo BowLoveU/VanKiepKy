@@ -1,0 +1,69 @@
+.realmScreen header small{color:#fff1c7;text-shadow:0 1px 3px #000,0 0 6px #111}
+/* A contiguous landscape on the left, a reading column on the right. */
+body.play #dlg:has(.realmJourney){width:min(790px,94vw)}
+.realmScreen:has(.realmJourney) header:is(.atlas,.tidePic){min-height:88px;padding:12px 18px}
+.realmJourney{display:grid;grid-template-columns:minmax(268px,.9fr) minmax(0,1.1fr);column-gap:20px;align-items:start;grid-template-rows:1fr repeat(4,auto) 1fr}
+.realmJourney .realmLights{grid-area:2/2}
+.realmJourney .storyCopy{grid-area:3/2}
+.realmJourney .realmChoices{grid-area:4/2;grid-template-columns:1fr;margin:3px 0 12px}
+.realmJourney button{font-size:max(13px,.96rem)}
+.realmJourney .realmChoices button{width:100%}
+.realmTerms{grid-area:5/2}
+.realmTerms p{font-size:max(13px,.96em)}
+.realmTerms small{display:block;font-size:max(12px,.88em);margin-top:8px;line-height:1.45;color:#6e4b34}
+.realmJourney .realmBoard{
+ position:relative;grid-area:1/1/7/2;align-self:stretch;min-height:calc(var(--layers)*max(74px,4.7rem));
+}
+.realmTrail{
+ position:absolute;inset:0;border-radius:9px;
+ background:linear-gradient(#122632ac,#102a29cc),url(night.png) center/cover;
+ box-shadow:inset 0 0 0 1px #a38552,inset 0 0 34px #041d1cb0;isolation:isolate
+}
+.realmTrail>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.realmTrail>svg path{stroke:#b2b9ab;stroke-width:1.7;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.realmTrail>svg .used,.realmTrail>svg .open{stroke-dasharray:none;stroke-width:3;stroke:#80e6bf}
+.realmTrail>svg .open{stroke:#ffdc80}
+.realmStop,.realmStop.open>button{
+ display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;
+ color:#f6e9cf;background:#243838;border:1px solid #a39474;border-radius:7px;font:650 .94rem/1.15 var(--serif);text-align:center
+}
+.realmStop{position:absolute;left:calc(var(--x)*100%/6);top:calc(var(--y)*50%/var(--layers));width:31%;transform:translate(-50%,-50%);padding:3px}
+.realmStop:has(small){width:40%}
+.realmStop small{display:block;color:#f8d188;font:600 max(12px,.78rem)/1.2 system-ui;margin-top:2px}
+.realmStop.offered{border-color:#ffda81;box-shadow:0 0 0 1px #ffda81}
+.realmStop.elite:not(.used,.here){background:#432520;color:#ffe2c4}
+.terrain0 .realmTrail{background-image:linear-gradient(#10293b88,#102b34bf),url(sea.png)}
+.terrain1 .realmTrail{background-image:linear-gradient(#11352f96,#04271cbd),url(romance.png)}
+.terrain2 .realmTrail{background-image:linear-gradient(#24394f6e,#0c273ab0),url(atlas.png)}
+.terrain3 .realmTrail{background-image:radial-gradient(ellipse at 60% 15%,#2a134842,#100e2acd 95%),url(night.png)}
+.passPuzzle{grid-column:1/-1;border:1px solid #90704a;background:#173535;color:#fff0c8;border-radius:8px;padding:10px;line-height:1.5}
+.passPuzzle>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+#dlg .passPuzzle button{min-height:44px;margin:0;white-space:normal;padding:4px;background:#284749;color:#e0fffc;border-color:#79b4b1}
+#dlg .passPuzzle button.lit{background:#ffe29d;color:#46290b;border-color:#fff4dc}
+#dlg .passPuzzle button:disabled{opacity:1;border-style:dashed;box-shadow:inset 0 0 0 2px #122728}
+#dlg .passPuzzle button:disabled:before{content:'✓ '}
+#dlg .passPuzzle small{color:#beebdb;font:500 max(13px,.9rem)/1.4 system-ui}
+.realmStop.used{color:#b9f1dc;border-color:#70d0b1}
+.realmStop.here{background:#145349;border:2px solid #94f1cf;box-shadow:0 0 0 3px #153e37,0 0 12px #72f8c5a1;color:#fff}
+.realmStop.here:before{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:#b0ffdd;bottom:-5px;box-shadow:0 0 0 2px #153e37}
+.realmStop.open{padding:0;border:0;background:none}
+.realmStop.open>button{width:100%;background:#ffde91;color:#432819;border-color:#fff3bd;padding:4px;box-shadow:0 0 0 2px #6c4f2f,0 0 12px #ffd26480}
+.realmStop.open>button:enabled:is(:hover,:focus-visible){background:#fff6da;color:#472211;outline:2px solid #ffda81}
+.realmStop:has(>button:disabled){opacity:.72}
+@media(max-width:720px){
+ .realmScreen:has(.realmJourney) header:is(.atlas,.tidePic){min-height:0;padding:8px 12px}
+ .realmScreen:has(.realmJourney) header h2{font-size:1.35rem;margin:0}
+ .realmJourney{display:flex;flex-direction:column;align-items:stretch;padding:10px 12px}
+ .realmJourney .realmBoard{min-height:calc(var(--layers)*max(60px,4.2rem));margin-bottom:9px}
+ .realmJourney:has(.realmChoices) .realmBoard{order:1;margin-top:10px}
+ .realmJourney.atCrossing .realmChoices{grid-template-columns:1fr}
+ .realmJourney .realmChoices{grid-template-columns:1fr 1fr;margin:0 0 8px}
+ .realmJourney .realmChoices:has(button:only-child),.realmJourney .realmChoices:has([data-do^="realmEnd"]){grid-template-columns:1fr}
+ .realmJourney p.storyCopy{line-height:1.4;margin-bottom:8px}
+ .realmJourney .realmLights{margin-bottom:4px}
+ .realmJourney .realmChoices button{padding:6px;font-size:max(13px,.92rem)}
+}
+@media(max-width:380px),(min-width:721px) and (max-width:820px){
+ .realmStop svg{display:none}
+}
+

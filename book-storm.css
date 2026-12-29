@@ -1,0 +1,26 @@
+/* The visible circle and the hit target share the same border box. */
+.bookStorm h2,.bookStorm h3{overflow-wrap:anywhere}
+.bookStorm .spread{gap:8px;flex-wrap:wrap}
+.bookStorm .spread button{min-height:44px;flex:1 0 auto}
+.bookStorm .stormTally{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;margin-top:14px;font-variant-numeric:tabular-nums}
+.stormField{display:grid;place-items:center;height:clamp(196px,34dvh,270px);background:radial-gradient(circle,#d4bfe533,transparent 60%)}
+.stormField button.stormSeal{
+ position:relative;display:grid;place-items:center;isolation:isolate;
+ font-size:1.125rem;font-weight:700;border-radius:50%;padding:0;width:88px;height:88px;min-width:0;
+ border:3px solid #ffda8f;color:#ffebc6;background:radial-gradient(circle,#634873,#242645);
+ box-shadow:0 0 22px #ffda8f42,inset 0 0 0 4px #242645,inset 0 0 0 5px #ffda8f75;
+ touch-action:manipulation;user-select:none;transition:none;transform:none
+}
+.stormField button.stormSeal:focus-visible{outline:2px dashed #ffdfad;outline-offset:7px}
+.stormSeal i{position:absolute;inset:-3px;border-radius:50%;border:2px solid #bbeaff;box-shadow:0 0 10px #96e1ff88;pointer-events:none;z-index:-1}
+.stormField button.stormSeal[data-state="ready"]{color:#321c2e;background:#ffda8f;box-shadow:0 0 38px #ffdfad99}
+.stormSeal[data-state="rest"] i{display:none}
+.bookStorm [role="status"],.bookStorm .stormField+p{text-align:center}
+.bookStorm [role="status"]{font-size:1.125rem;font-weight:700;color:#ffdfad}
+.bookStorm [role="status"]+p{text-align:center;font-size:.9375rem;color:#e2dff3}
+@media(max-width:480px),(max-height:600px){
+ .thunderAsk.bookStorm>div,.thunderAsk.bookStorm article{padding:14px 16px}
+ .bookStorm h2{font-size:1.25rem}
+ .bookStorm p{font-size:.9375rem;margin-top:7px}
+ .bookStorm .spread button{padding-inline:9px}
+}

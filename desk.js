@@ -1,7 +1,7 @@
 'use strict';
 const Desk=(()=>{
- const titles={haven:'Phúc địa',heart:'Tình duyên',bag:'Túi đồ',manual:'Công pháp',wander:'Du ngoạn giang hồ',study:'Rèn căn cốt',oath:'Thư dưới gốc mai',hero:'Nhân vật',roam:'Du ngoạn',train:'Tu hành',guild:'Tông môn',folk:'Nhân duyên',work:'Mưu sinh',market:'Phường thị',journal:'Nhật ký',event:'Biến cố',map:'Địa đồ',node:'Địa mạch',tales:'Kỳ ngộ',deep:'Tháp Chìm',plot:'Hải ấn',last:'Kết kiếp',duel:'Giao đấu',end:'Kết cục'};
- const symbols={haven:'mountain',heart:'pair',bag:'bag',manual:'book',hero:'person',roam:'compass',train:'leaf',guild:'hall',folk:'pair',work:'coin',market:'store',journal:'book',map:'map',tales:'book',node:'mountain',plot:'crown',deep:'mountain',last:'crown',event:'crown',end:'book',duel:'atk'};
+ const titles={pets:'Nuôi thú',realms:'Bí cảnh',haven:'Phúc địa',heart:'Tình duyên',bag:'Túi đồ',get manual(){return RareArts.label()},wander:'Du ngoạn giang hồ',study:'Rèn căn cốt',oath:'Thư dưới gốc mai',hero:'Nhân vật',roam:'Du ngoạn',train:'Tu hành',guild:'Tông môn',folk:'Nhân duyên',work:'Mưu sinh',market:'Phường thị',journal:'Nhật ký',event:'Biến cố',map:'Địa đồ',node:'Địa mạch',tales:'Kỳ ngộ',deep:'Tháp Chìm',plot:'Hải ấn',last:'Kết kiếp',duel:'Giao đấu',end:'Kết cục'};
+ const symbols={pets:'leaf',realms:'moon',haven:'mountain',heart:'pair',bag:'bag',manual:'book',hero:'person',roam:'compass',train:'leaf',guild:'hall',folk:'pair',work:'coin',market:'store',journal:'book',map:'map',tales:'book',node:'mountain',plot:'crown',deep:'mountain',last:'crown',event:'crown',end:'book',duel:'atk'};
  const routes={guild:'guild',folk:'folk',train:'train',work:'craft',roam:'main',node:'node',tales:'tales',last:'close'};
  const goodsTabs={buy:'Mua hàng',sell:'Bán đồ',forge:'Chế tác',house:'Công trình',relic:'Pháp khí'};
  let owner=null,tab='roam',sub='buy',result=null,ask=null,screenKey='',previous='roam';
@@ -29,7 +29,7 @@ const Desk=(()=>{
  }
  function sync(){
   if(owner!==s){owner=s;tab=auto();sub='buy';result=null;previous='roam';ask=null;
-   if(alive()&&!s.battle&&!s.victory18&&(Free.active()&&s.screen==='heart'||['haven','hero','bag','manual','journal','market','map','wander','oath','study'].includes(s.screen)||(!wMode()&&!Road.compulsory()&&['work','train','guild'].includes(s.screen))))tab=s.screen;
+   if(alive()&&!s.battle&&!s.victory18&&(Free.active()&&s.screen==='heart'||['realms','haven','pets','hero','bag','manual','journal','market','map','wander','oath','study'].includes(s.screen)||(!wMode()&&!Road.compulsory()&&['work','train','guild'].includes(s.screen))))tab=s.screen;
    if(!Road.compulsory()&&!s.outcome16&&!s.victory18){
      if(s.wander?.scene24)tab=s.wander.scene24==='letter'?'oath':'wander';
      else if(tab==='wander'){Wander.begin(true)}
@@ -41,7 +41,7 @@ const Desk=(()=>{
   if(!alive()||s.battle||s.victory18)tab=auto();
   Bazaar.init();Stock.init();
  }
- const navs=()=>['hero','bag','roam','haven','manual','guild',...(wMode()?['folk']:Free.active()?['heart']:[]),'work','market','journal'];
+ const navs=()=>['hero','bag','roam','realms','haven','pets','manual','guild',...(wMode()?['folk']:Free.active()?['heart']:[]),'work','market','journal'];
  function active(){
   if(tab==='study'||tab==='train'||tab==='map')return 'roam';return ['wander','oath','event','tales','node','deep','plot','last','duel','end'].includes(tab)?'roam':tab
  }
@@ -54,7 +54,7 @@ const Desk=(()=>{
   if(to==='oath'&&!s.chron.oath&&s.wander?.scene24!=='letter')to='roam';
   if(to==='roam')s.excursion=null;
   if(to==='map'&&tab!=='map'){previous=tab;Road.setLayer(0)}
-  if(to==='manual')Dao.focus();if(to==='market'&&tab!==to){sub='buy';shopQuery='';Stock.reset()}
+  if(to==='manual'){Dao.focus();RareLibrary.select(false)}if(to==='market'&&tab!==to){sub='buy';searchShop('');Stock.reset()}
   if(wMode()&&routes[to]){
    if(to==='guild'&&tab!=='guild')s.w.guild.view='hall';
    if(to==='folk'&&tab!=='folk')s.w.folk.view=-1;
@@ -107,6 +107,7 @@ const Desk=(()=>{
   return 'vista '+pack+' l'+index;
  }
  function guildStatus(){
+  if(SonMon.active())return SonMon.status();
   if(!wMode())return Orders.status();
   const g=s.w.guild;return g.rank?Guild.summary().split(' • ')[0]+' · '+g.merit+' công trạng':'Tán tu · Chưa gia nhập môn phái'
  }
@@ -138,17 +139,18 @@ const Desk=(()=>{
  function product(x,i,attr){
    const skill=Gear.ability(x.gear);
    const kind=x.gear!=null?Gear.groups[Gear.items[x.gear][1]]:'';
-   const badge=x.cat===7?'<small class="shopKind">Trứng linh thú · 1 năm</small>':x.cat===9&&kind?'<small class="shopKind">'+esc(kind)+'</small>':'';
+   const group=x.cat===7?'Trứng linh thú · '+Gear.eggYears(x.gear)+' năm':x.cat===9&&kind?'Bản vẽ · '+kind:Stock.categoryName(x.cat);
+   const badge='<small class="shopKind">'+esc(group)+'</small>';
    const body=`${badge}<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${skill?'<small class="productSkill">'+esc(skill.join(' · '))+'</small>':''}
     <span><strong>${Ferry.costText(x.price,x.jade)}</strong><small>${esc(x.lock||x.tag)}</small></span>`;
-   return '<article class="marketProduct" '+attr+'>'+btn('counter:'+i,body,'','productInfo')+(x.limit>1?btn('bulk:'+i,'Mua sỉ','','productBulk'):'')+'</article>'
+   return '<article class="marketProduct kind'+x.cat+'" '+attr+'>'+btn('counter:'+i,body,'','productInfo')+(x.limit>1?btn('bulk:'+i,'Mua sỉ','','productBulk'):'')+'</article>'
  }
  function purchase(i,bulk){
    const x=Bazaar.goods('buy')[i];if(!x||bulk&&x.limit<2)return;
    modal='purchase';order={stock:x.stock,i};
    const quantity=bulk?'<label>Số lượng <select id="orderCount">'+Array.from({length:x.limit-1},(_,j)=>'<option>'+(j+2)+'</option>').join('')+'</select></label>':'';
    const details=x.gear!=null?Gear.preview(x.gear):'<div class="gearName">'+(x.art||Stock.supply(x.name)||icon(x.icon))+'<b>'+esc(x.desc)+'</b></div>';
-   const plan=x.cat===7?'<p>Trứng được giữ tại ổ ấp. Bắt đầu ấp trong Túi đồ → Linh thú. Sau một năm, nhận vào túi rồi trang bị.</p>':x.cat===9?'<p>Học một lần, dùng suốt kiếp.'+(x.gear!=null?' Tại xưởng cần thêm '+Gear.plan(Gear.planKey(x.gear)).cost+'.':'')+'</p>':'';
+   const plan=x.cat===7?'<p>Trứng được giữ tại ổ ấp. Vào Nuôi thú để ấp '+Gear.eggYears(x.gear)+' năm tuổi rồi nhận vào túi và trang bị.</p>':x.cat===9?'<p>Học một lần, dùng suốt kiếp.'+(x.gear!=null?' Tại xưởng cần thêm '+Gear.plan(Gear.planKey(x.gear)).cost+'.':'')+'</p>':'';
    dlg.innerHTML=`<div class="spread modalHead"><h2>${esc(x.name)}</h2>${ib('close','close','Đóng')}</div>
     <section class="inventory15 purchase"><div class="productDetails">${plan}${details}</div>
     <div class="orderLine"><span>Đơn giá ${Ferry.costText(x.price,x.jade)} · ${x.tag}</span>${quantity}</div>
@@ -173,9 +175,9 @@ const Desk=(()=>{
    update();if(!dlg.open)dlg.showModal();dlg.scrollTop=0
  }
  // The query belongs to this view only. Product IDs always refer to the original stock.
- let shopQuery='',shopOwner=null;
+ let shopQuery='',shopOwner=null,availableOnly=false;
  const folded=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/đ/g,'d').trim().replace(/\s+/g,' ');
- function searchShop(value){shopOwner=s;shopQuery=value}
+ function searchShop(value){shopOwner=s;shopQuery=value;availableOnly=false}
  function searchKey(x){
    const it=Gear.items[x.gear];
    const kind=it?Gear.groups[it[1]]:'';
@@ -195,19 +197,21 @@ const Desk=(()=>{
        <input id="shopQuery" type="search" maxlength="80" inputmode="search" autocomplete="off" spellcheck="false" aria-label="Tìm theo tên vật phẩm" aria-controls="shopGoods" placeholder="Tìm tên, loại hoặc phẩm…" value="${esc(shopQuery)}">
        <button type="button" id="shopClear" aria-label="Xóa tìm kiếm" ${shopQuery?'':'hidden'}>×</button>
      </div>
+     <label class="shopReady"><input type="checkbox" id="shopReady" aria-controls="shopGoods" ${availableOnly?'checked':''}> ${sub==='buy'?'Mua được':sub==='sell'?'Bán được':'Đủ điều kiện'}</label>
      <span role="status" aria-live="polite" aria-atomic="true">${shopCount(total,matches)}</span>
      ${Stock.filter()&&['buy','sell'].includes(sub)?'<button type="button" class="allGoods" data-do="shopFilter:0" '+(matches?'hidden':'')+'>Tìm trong tất cả</button>':''}
    </div>`
  }
  function shopCount(total,n){
-   return !n?(total?'Không tìm thấy. Thử tên khác hoặc đổi loại.':'Chưa có vật phẩm.'):(n===total?n:n+'/'+total)+' vật phẩm'
+   return !n?(total?'Không tìm thấy. Thử tên khác hoặc bỏ bộ lọc.':'Chưa có vật phẩm.'):(n===total?n:n+'/'+total)+' vật phẩm'
  }
  function updateSearch(input){
    const box=input.closest('.shopSearch'),rows=app.querySelectorAll('#shopGoods > [data-shop-name]');
    shopQuery=input.value;
+   availableOnly=box.querySelector('#shopReady').checked;
    const q=folded(shopQuery);let matches=0;
    for(const row of rows){
-     row.hidden=!matchesShop(row.dataset.shopName,q);
+     row.hidden=(availableOnly&&row.hasAttribute('data-locked'))||!matchesShop(row.dataset.shopName,q);
      if(!row.hidden)matches++
    }
    box.querySelector('#shopClear').hidden=!shopQuery;
@@ -216,31 +220,39 @@ const Desk=(()=>{
  }
  document.addEventListener('input',e=>{
    if(e.target.id==='shopQuery')updateSearch(e.target)
+   if(e.target.id==='shopReady')updateSearch(el('shopQuery'))
  });
  document.addEventListener('click',e=>{
    if(e.target.id!=='shopClear')return;
    const field=el('shopQuery');field.value='';updateSearch(field);field.focus({preventScroll:true})
  });
+ function stalls(tabs){
+   const shapes={buy:'store',sell:'coin',forge:'atk',house:'hall',relic:'shard'};
+   return '<div class="tradeTabs" role="group" aria-label="Giao dịch">'+tabs.map(k=>
+     '<button data-do="mart-'+k+'" class="mt-'+k+(sub===k?' active':'')+'" aria-pressed="'+(sub===k)+'">'+icon(shapes[k])+goodsTabs[k]+'</button>'
+   ).join('')+'</div>'
+ }
  function market(){
   const t=Bazaar.town(),options=Bazaar.goods(sub),buy=sub==='buy',sell=sub==='sell';
   const tabs=Object.keys(goodsTabs).slice(0,wMode()?5:seaMode()?4:3);
-  if(shopOwner!==s){shopOwner=s;shopQuery=''}
+  if(shopOwner!==s)searchShop('');
   const filters=Stock.shop(options,sub);
   const q=folded(shopQuery);
   let total=0,matches=0;
   const rows=options.map((x,i)=>{
    if((buy||sell)&&!Stock.accept(x))return '';
    total++;
-   const name=searchKey(x),visible=matchesShop(name,q);
+   const name=searchKey(x),visible=(!availableOnly||!x.lock)&&matchesShop(name,q);
    if(visible)matches++;
-   const attr='data-shop-name="'+esc(name)+'"'+(visible?'':' hidden');
-   return buy?product(x,i,attr):`<div class="itemLine" ${attr}><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${Glossary.equipment(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,sell?'Bán · +'+x.price:sub==='house'?'Xây':sub==='relic'?'Rèn':'Thực hiện',sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`
+   const attr='data-shop-name="'+esc(name)+'"'+(x.lock?' data-locked':'')+(visible?'':' hidden');
+   return buy?product(x,i,attr):`<div class="itemLine" ${attr}><div class="medal">${x.art||Stock.supply(x.name)||icon(x.icon)}</div><div><b>${esc(x.name)}</b>${x.tag?' <em>'+esc(x.tag)+'</em>':''}<small>${Glossary.equipment(x.desc)}</small>${x.lock?'<span class="blocked">'+icon('lock')+' '+esc(x.lock)+'</span>':''}</div>${btn('counter:'+i,sell?'Bán · +'+x.price:sub==='house'?'Xây':'Chế tác',sell?'coin':'',sell?'selling':'buying',!!x.lock)}</div>`
   }).join('');
-  return title('Phường thị',Road.at())+Ferry.entry()+`<div class="tradeTabs" role="group" aria-label="Giao dịch">${tabs.map(k=>'<button data-do="mart-'+k+'" class="mt-'+k+(sub===k?' active':'')+'" aria-pressed="'+(sub===k)+'">'+goodsTabs[k]+'</button>').join('')}</div>
+  return title('Phường thị',Road.at())+stalls(tabs)+`
+   <div class="marketGates">${Ferry.entry()}</div>
    <div class="marketFunds">${Ferry.wallet(buy&&Ferry.active(),'money',true)}
     <div class="marketStock">${['pill',...(s.campaign?['herb','ore']:[])].map(k=>'<span><b>'+s[k]+'</b> '+Glossary.resource(labels[k])+'</span>').join('')}</div></div>
-   <div role="status" class="cycle ${result?'dealDone':''}">${icon(buy?'store':'bag')} ${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới':sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Chế tác ngay · Trứng linh thú cần 1 năm để nở'}</div>
-   ${sub==='forge'?'<div class="shopWorkshop">'+btn('forge:0','Xưởng chế tác','store')+btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf')+'</div>':buy&&(Stock.filter()===7||s.pack.eggs.length)?btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf','openNest'):''}
+   <div role="status" class="cycle ${result?'dealDone':''}">${icon(buy?'store':'bag')} ${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới':sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Tự tay luyện đan, rèn vũ khí, chăm trứng hoặc vẽ phù. Chọn một nghề để xem chi phí.'}</div>
+   ${sub==='forge'?'<div class="shopWorkshop">'+btn('artisan','Luyện đan','pill')+btn('forge:0','Rèn vũ khí và trang bị','store')+btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf')+btn('drawSeal','Vẽ phù','book')+btn('openSealBooks','Phù phổ','book')+'</div>':buy&&(Stock.filter()===7||s.pack.eggs.length)?btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf','openNest'):''}
    ${!options.length&&['forge','relic'].includes(sub)?Gear.emptyPlans():''}
    ${options.length?searchField(total,matches):''}${filters}<div id="shopGoods" class="merchandise ${buy?'productGrid':''}">${rows}</div>`;
  }
@@ -266,7 +278,7 @@ const Desk=(()=>{
     <div class="dayHead25"><div><div class="folioMeta23">${esc(Road.at())} · ${wMode()?esc(tag):s.age+' tuổi · '+esc(tag)}</div>
     <h2>Hôm nay ngươi đi đâu?</h2></div>${menu}</div>
     ${copy?'<div class="copy">'+Reading.html(copy)+'</div>':''}
-    <div class="waypoints river24 choices25">${Life.branches(row)}${explore()}</div>
+    <div class="waypoints river24 choices25">${row('skyRace','Bảng Thiên kiêu',SkyContest.preview(),'crown','Xem',false,'skyTravel25')}${VillageVisits.entry(row)}${Life.branches(row)}${explore()}</div>
     ${Atlas.localPanel()}
     ${tip?'<p class="tip">'+esc(tip)+'</p>':''}</section>`
  }
@@ -303,7 +315,7 @@ const Desk=(()=>{
    if(tab!=='event'||s.campaign||s.event!==null||o.sub||o.lock)return '';
    if(o.battle)return '<small class="costStory">Giao đấu</small>';
    if(o.end!==undefined)return '<small class="costStory">Khép lại kiếp này</small>';
-   if(o.set?.sect)return '<small>Phải qua khảo hạch</small>';
+   if(o.set?.sect)return '<small>Cần vượt thử thách của phái</small>';
    const effects={...o.e};
    if(effects.shard&&s.shard>=3){delete effects.shard;effects.xp=(effects.xp||0)+35}
    const lines=[];
@@ -325,19 +337,31 @@ const Desk=(()=>{
    const graphic=admission&&i<4?'<span class="schoolArt atlas l'+i+'"></span>':friends&&i<8?profileFace(i):'<span class="number">'+(isBack?'↩':i<9?i+1:'›')+'</span>';
    const join=tab==='guild'&&s.w.guild.view==='charter'&&i===0;
    const label=join?'Dự thi':admission&&i<4?'Xem phái':isBack?'':o.lock?'':'›';
-   return btn('choose:'+i,graphic+'<span><b>'+esc(o.t)+'</b>'+Wander.prompt(i)+storyPreview(o)+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+(o.lock?'<small class="blocked">'+icon('lock')+' '+esc(o.lock)+'</small>':'')+'</span>'+(label?'<em>'+label+'</em>':''),'','decision '+(isBack?'return ':'')+(join?'oath':'')+(o.opportunity?' pendingChoice':''),!!o.lock)
+   const school=admission&&i<4;
+   return btn('choose:'+i,graphic+'<span><b>'+esc(o.t)+'</b>'+Wander.prompt(i)+storyPreview(o)+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+(school?SchoolFinder.note(i):'')+(o.lock?'<small class="blocked">'+icon('lock')+' '+esc(o.lock)+'</small>':'')+'</span>'+(label?'<em>'+label+'</em>':''),'','decision '+(school&&!SchoolFinder.shown(i)?'schoolMiss ':'')+(isBack?'return ':'')+(join?'oath':'')+(o.opportunity?' pendingChoice':''),!!o.lock)
   }).join('')}</div>`
  }
  function main(p){
-  if(tab==='guild')return SonMon.panel(()=>(wMode()&&!s.w.guild.rank&&s.w.guild.view==='hall'?Admission.ways():'')+Cloister.panel(()=>wMode()?options(s.w.guild.rank&&s.w.guild.view==='hall'?{...p,title:'Đại điện',body:p.body.split('\n')[0]}:p):Orders.panel()));
+  if(tab==='guild'){
+   const member=wMode()?s.w.guild.rank:s.order20?.rank;
+   const directory=member||SonMon.active()?SchoolFinder.directory():'';
+   return directory+SonMon.panel(()=>{
+    if(!wMode())return Cloister.panel(()=>Orders.panel());
+    const hall=s.w.guild.view==='hall';
+    const filters=!member&&hall?Admission.ways()+SchoolFinder.controls():'';
+    return filters+Cloister.panel(()=>options(member&&hall?{...p,title:'Đại điện',body:p.body.split('\n')[0]}:p))
+   })
+  }
   if(tab==='haven')return Haven.panel();
+  if(tab==='pets')return PetGarden.panel();
+  if(tab==='realms')return HiddenRealms.panel();
   if(tab==='heart')return SonMon.shortcut(true)+Fate.panel();
   switch(tab){
    case 'hero':return Gear.panel();case 'oath':return Life.oath();case 'study':return Life.school();case 'wander':return Wander.panel();
    case 'journal':return feed();
-   case 'work':return (wMode()?options(p):routine()||options(p))+WorkBoard.entry()+Deeds.panel('work')+Ferry.entry()+VanBao.entry();
+   case 'work':return (wMode()?options(p):routine()||options(p))+SkyAuction.entry()+WorkBoard.entry()+Deeds.panel('work')+Ferry.entry()+VanBao.entry();
    case 'market':return market();
-   case 'map':return Road.chart();case 'manual':return SonMon.shortcut()+Dao.panel();case 'bag':return Stock.panel();
+   case 'map':return Road.chart();case 'manual':return SonMon.shortcut()+RareLibrary.panel();case 'bag':return Stock.panel();
    case 'roam':return daybook()+(s.age>=35?btn('restLife','Quy ẩn · Chọn đoạn kết','book','plain'):'' );
    case 'end':return (typeof s.fatalTrial32==='string'?Stage27.effect('miss')+Ritual.report(s.fatalTrial32)+'<p>Ngươi không qua khỏi lôi kiếp.</p>':'')+title(ends[s.ending][0],'Kết cục '+(s.ending+1)+'/'+ends.length)+`<p class="copy finale">${Reading.html(ends[s.ending][1])}</p>${Life.epilogue()}${Fate.ending()}${Cloister.ending()}${Chronicle.earned(s.ending)}<p class="dedication">${s.age} tuổi · ${Stage27.title()} · +${s.reward} mảnh ký ức</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')+LifeReview.button()}</div>`;
    case 'duel':return Auto.arena();
@@ -351,7 +375,7 @@ const Desk=(()=>{
      ?btn('leaveBranch','Về Du ngoạn','back','exit18'):'';
    if(s.wander?.scene24&&['wander','oath'].includes(tab))return main(p);
    if((tab==='manual'||tab==='map')&&Haven.imminent())return Life.ribbon(tab)+main(p);
-   return (['map','manual','bag','market','duel'].includes(tab)?'':Dao.banner(tab)+(['roam','wander'].includes(tab)?'':Life.ribbon(tab)))+exit+main(p)
+   return (['realms','map','manual','bag','market','duel'].includes(tab)?'':Dao.banner(tab)+(['roam','wander'].includes(tab)?'':Life.ribbon(tab)))+exit+main(p)
  }
  function html(){
   sync();
@@ -360,7 +384,7 @@ const Desk=(()=>{
   let anew=screenKey!==k;screenKey=k;
   const receipt=!!s.outcome16&&alive()&&!s.battle&&!s.victory18;
   const storyMode=receipt||['roam','wander','event','oath','tales','plot','node','deep','last','folk','end'].includes(tab);
-  const wide=receipt||['roam','wander','oath','bag','manual','train','study','guild','heart','haven','work','market','duel'].includes(tab);
+  const wide=receipt||['roam','wander','oath','bag','manual','train','study','guild','heart','haven','pets','realms','work','market','duel'].includes(tab);
   const side=wide?'':tab==='map'?Road.directory():intro(p);
   return `<div class="desk d-${tab} ${wide?'wide21':''} ${receipt?'report21':''}">${hud()}<div class="deskBody ${anew?'enterPage':''}">${side}<section class="paper sheet ${storyMode?'folio23':''}">${page(p)}</section></div>${dock()}</div>`
  }
@@ -368,7 +392,7 @@ function confirmPage(t,msg,yes,op,details){
   ask=yes?op:null;modal='confirm';dlg.innerHTML=`<div class="modalHead spread"><h2>${esc(t)}</h2>${ib('close','close','Đóng')}</div>${details||'<p class="askText">'+Reading.inline(msg)+'</p>'}<div class="row confirmRow">${btn('close','Quay lại','back')+(yes?btn('accept',yes,'next','primary'):'')}</div>`;
   dlg.showModal()
  }
- function after(id,i){
+ function after(id,i,trial){
   const option=id==='choose'?current()?.options[i]:null;
   if(id==='seaRest'||id==='act'&&i===3||option?.cmd===treat)return Treatment.open();
   let origAge=s.age,old=tab,top=s.log[0],was=s.w?.guild?.rank;
@@ -376,8 +400,8 @@ function confirmPage(t,msg,yes,op,details){
   if(retreat&&Life.retreatBlocked())return;
   if(id==='act')action(i);
   const showDie=id==='choose'&&!s.campaign&&s.event!==null&&i<2?Wander.resolve(i):null;
-  if(id==='choose'){if(!showDie)select(i);if(tab!==old&&tab==='market')return}
-  if(id==='hit'){if(s.battle?.boss&&!s.campaign&&s.age===39)s.chron.crossed=true;Auto.resolve(i);if(s.victory18){tab='duel';save();render();return}}
+  if(id==='choose'){if(!showDie)select(i,trial);if(tab!==old&&tab==='market')return}
+  if(id==='hit'){if(s.battle?.boss&&s.battle.tag!=='realmKeeper'&&!s.campaign&&s.age===39)s.chron.crossed=true;Auto.resolve(i);if(s.victory18){tab='duel';save();render();return}}
   if(id==='level'){levelUp();return}
   if(id==='heal')heal();
   if(id==='treatment'&&!treat(i))return;
@@ -421,8 +445,13 @@ function confirmPage(t,msg,yes,op,details){
  function goDesk(id,i){
   if(mode!=='play'||!s)return false;
   sync();
-  if(Vow.go(id,i))return true;
-  if(SonMon.onAction(id,i,tab,confirmPage)||Haven.go(id,i,tab)||Fate.go(id,i,tab,confirmPage)||Cloister.go(id,i,tab,confirmPage)||Chronicle.go(id,i,tab)||VanBao.go(id,i,tab)||Ferry.go(id,i,tab))return true;
+  if(id.startsWith('village'))return VillageVisits.go(id,i);
+  if(id.startsWith('skyBid'))return SkyAuction.go(id,i);
+  if(id.startsWith('skyStory'))return SkyStory.go(id,i);
+  if(id.startsWith('sky'))return SkyContest.go(id,i);
+  if(Vow.go(id,i)||RareArts.go(id,i,confirmPage))return true;
+  if(SonMon.onAction(id,i,tab,confirmPage)||Haven.go(id,i,tab)||PetGarden.go(id,i,tab)||Fate.go(id,i,tab,confirmPage)||Cloister.go(id,i,tab,confirmPage)||Chronicle.go(id,i,tab)||VanBao.go(id,i,tab)||Ferry.go(id,i,tab))return true;
+  if((tab==='map'||tab==='roam'||tab==='realms')&&HiddenRealms.go(id,i))return true;
   if((tab==='map'||tab==='roam'&&['atlasPreview','atlasTake','atlasDark'].includes(id)&&i===Road.here())&&Atlas.go(id,i))return true;
   if(WorkBoard.go(id,i))return true;
   if(id==='deed'){Deeds.choose(tab,i,confirmPage);return true}
@@ -484,7 +513,7 @@ function confirmPage(t,msg,yes,op,details){
   if(id==='retire'){
     dlg.close();swap('last');save();render();return true
   }
-  if(id.startsWith('mart-')){if(sub!==id.slice(5))shopQuery='';Stock.reset();sub=id.slice(5);s.lastNotice=null;result=null;save();render();return true}
+  if(id.startsWith('mart-')){if(sub!==id.slice(5))searchShop('');Stock.reset();sub=id.slice(5);s.lastNotice=null;result=null;save();render();return true}
   if(['counter','bulk','confirmBuy'].includes(id)){
     if(tab!=='market'||dlg.open&&modal!=='purchase')return true;
     if(sub==='buy'&&id!=='confirmBuy'){purchase(i,id==='bulk');return true}
@@ -493,6 +522,13 @@ function confirmPage(t,msg,yes,op,details){
       i=order.i;dlg.close()
     }else if(id!=='counter')return true;
     const sc=document.querySelector('.paper').scrollTop;
+    if(['forge','relic'].includes(sub)){
+      Bazaar.workshop(sub,i,receipt=>{result=receipt;s.lastNotice=receipt},()=>{
+        dlg.close();
+        document.querySelector('.paper').scrollTop=sc
+      });
+      return true
+    }
     result=id==='confirmBuy'?Bazaar.transact(sub,i,order.n,order):Bazaar.transact(sub,i);
     order=null;if(result)s.lastNotice=result;save();render();
     document.querySelector('.paper').scrollTop=sc;
@@ -522,12 +558,19 @@ function confirmPage(t,msg,yes,op,details){
   }
   if(id==='act'&&Free.active()&&(i===8||i===7&&tab!=='work'))return true;
   if(['choose','hit','act','level','heal','seaRest'].includes(id)){
+   if(id==='choose'&&tab==='guild'&&wMode()&&SonMon.active())return true;
    if(id==='choose'&&tab==='guild'&&wMode()&&i===0&&['charter','leave'].includes(s.w.guild.view)){
     const joining=s.w.guild.view==='charter';
     const t=joining?Guild.page().title.split(' • ')[0]:guildStatus().split(' · ')[0];
     if(joining&&Admission.lock(s.w.guild.target))return true;
-    confirmPage(joining?t:'Rời tông môn?',joining?'':'Ngươi sẽ mất chức vị và công trạng đang có. Rời môn phái mất 1 năm. Sư đồ, công trình, giải đấu và ủy thác tại đây cũng sẽ mất.',joining?'Dự thi · 1 năm':'Xác nhận rời phái',()=>after(id,i),joining?Admission.card(s.w.guild.target):null);
+    const target=s.w.guild.target;
+    confirmPage(joining?t:'Rời tông môn?',joining?'':'Ngươi sẽ mất chức vị và công trạng đang có. Rời môn phái mất 1 năm. Sư đồ, công trình, giải đấu và ủy thác tại đây cũng sẽ mất.',joining?'Dự thi · 1 năm':'Xác nhận rời phái',()=>joining?Admission.test(target,t,result=>{if(s.w.guild.view==='charter'&&s.w.guild.target===target)after(id,i,result)}):after(id,i),joining?Admission.card(s.w.guild.target):null);
     return true;
+   }
+   const choice=id==='choose'&&!s.campaign?current()?.options[i]:null;
+   if([1,2].includes(choice?.set?.sect)){
+     if(!choice.lock)Admission.test(choice.set.sect-1,choice.t,result=>after(id,i,result));
+     return true
    }
    after(id,i);return true;
   }
@@ -539,6 +582,8 @@ function confirmPage(t,msg,yes,op,details){
   if(click?.dataset.do==='settings'||click&&dlg.open&&modal==='settings'&&dlg.contains(click)&&click.dataset.do!=='home')return;
 
   if(click&&Receipt.blocked(click.dataset.do.split(':')[0])){e.stopImmediatePropagation();e.preventDefault();Receipt.refuse();return}
+  // A battle panel may open under the previous tap. Its actions already require an open dialog.
+  if(click&&/^(village(?:Open|Visit:\d+|Talk:\d+|Book)|manualTurn(:[0-5])?|clearOrder|battleDetail28|battleOmen|battleEffects|heroEffects|enemyEffects)$/.test(click.dataset.do))return;
 
   const b=e.target.closest?.('button[data-do]');if(!b||b.disabled||['confirmOutcome','revealRoll','finishOutcome','confirmFight'].includes(b.dataset.do)||mode!=='play'||!e.detail||/^(speed:|pauseFight|stepFight|remedy:|pillLimit:)/.test(b.dataset.do))return;
   // The guide only marks navigation and preview controls, sometimes less than 60px apart.
@@ -546,10 +591,16 @@ function confirmPage(t,msg,yes,op,details){
   if(b.closest('.lifeReview')&&['reviewNext','reviewBack','reviewEnd'].includes(b.dataset.do))return;
   if(b.classList.contains('firstTarget')||b.dataset.do==='close')return;
   const now=performance.now(),xy=[e.clientX,e.clientY];
+  // Let rapid puzzle inputs through. Each paid round and confirmation has its own state guard.
+  if(/^(rareFlip:|secretFlip:|secretMode:|lampPage:|lampAct:(bell[23]|yin|yang|reset|rise)$|smithLeft:|smithRight:|smithCore:|smithUndo:|blueprint(Pick:|Undo$|Start$|Submit$)|mixStep:|craftFire:|inkPoint:|craftUndo$|craftReset$|craftType:|craftItem:|openCharms$|artisan$|drawSeal$)/.test(b.dataset.do))return;
   const dup=lastTap?.owner===s&&now-lastTap.t<475&&Math.hypot(lastTap.x-xy[0],lastTap.y-xy[1])<60;
-  if(/^(oFilter:|peerView:|fxQuality:|fxReplay|openEgg:|hvPage:|hvBack|spirit26|view26|art26:|gearShow:)/.test(b.dataset.do))return;
-  if(dup||e.detail>1){e.stopImmediatePropagation();e.preventDefault();return}
-  lastTap={owner:s,t:now,x:xy[0],y:xy[1]};
+  if(/^(sky|hvSky|oFilter:|peerView:|fxQuality:|fxReplay|openEgg:|hallPage:|hvPage:|hvBack|spirit26|view26|daoStar:|daoZoom:|starView:|autoStar:|starTiming:|art26:|rareCast$|queueRare(?::|$)|rarePage:|rareEquip:|rareBackup:|rareRealm:|autoRare:|rareShelf:|gearShow:)/.test(b.dataset.do))return;
+  // Different star ids require a separate selection. Keep duplicate protection for the same purchase.
+  const action=b.dataset.do;
+  const star=b.classList.contains('daoLearn');
+  const otherStar=star&&lastTap?.star&&lastTap.action!==action;
+  if(!otherStar&&(dup||e.detail>1)){e.stopImmediatePropagation();e.preventDefault();return}
+  lastTap={owner:s,t:now,x:xy[0],y:xy[1],action,star};
  }
  function keydown(e){
   if(mode!=='play'||dlg.open||e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;

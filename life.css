@@ -13,6 +13,29 @@
 .freeRoad{margin:0 0 9px;grid-template-columns:1fr 1fr}
 .freeRoad .routeAction{padding:12px;gap:11px}.freeRoad .routeAction small{font-size:0.875rem}.freeRoad .routeAction em{display:none}
 .d-oath{--a:#934633}.d-study{--a:#086351}
+.desk.d-study .lessonHint{font-size:max(14px,.94rem);margin:8px 0 12px}
+.desk.d-study .lessonGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(430px,27rem)),1fr));gap:8px;margin-bottom:14px;container-type:inline-size}
+.desk.d-study .lessonGrid .statLesson{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:8px;padding:9px 12px;font-size:max(14px,.94rem)}
+.desk.d-study .statLesson .number{margin-left:4px;font-variant-numeric:tabular-nums}
+.desk.d-study .statLesson .lessonProgress{color:#e1cfac;font-size:max(13px,.875rem)}
+.desk.d-study .statLesson small{margin:2px 0 0;font-size:max(12px,.82rem)}
+.desk.d-study .statLesson .lessonCompact{display:none}
+.desk.d-study .statLesson small svg,.desk.d-study .sectionHead small svg{height:1em;width:1em;vertical-align:-.12em}
+.desk.d-study .lessonActions{display:flex;gap:5px}
+body .desk.d-study .paper .lessonGrid .statLesson .lessonActions button[data-do]{display:flex;justify-content:center;align-items:center;width:3rem;min-width:42px;min-height:42px;margin:0;padding:3px;font-size:max(14px,.94rem);line-height:1.15;border-radius:6px;font-variant-numeric:tabular-nums}
+@container (max-width:430px), (max-width:27rem){
+ .desk.d-study .lessonGrid .statLesson{grid-template-columns:minmax(0,1fr) auto;padding:7px;gap:0 4px}
+ .desk.d-study .statLesson .lessonProgress,.desk.d-study .statLesson .lessonUnit{display:none}
+ .desk.d-study .statLesson .lessonCompact{display:inline}
+ .desk.d-study .statLesson .number{margin-left:0}
+ .desk.d-study .lessonActions{gap:4px}
+ body .desk.d-study .paper .lessonGrid .statLesson .lessonActions button[data-do]{width:2.65rem}
+}
+@container (max-width:16rem){
+ .desk.d-study .lessonGrid .statLesson{grid-template-columns:1fr;gap:5px}
+ .desk.d-study .lessonActions{grid-column:1/-1;grid-row:auto}
+ body .desk.d-study .paper .lessonGrid .statLesson .lessonActions button[data-do]{flex:1;max-width:none}
+}
 .desk .d-roam .tip{font-size:0.875rem}
 @media(max-width:1120px){.freeRoad{grid-template-columns:1fr}.hud .who b{font-size:1.0625rem}.hud .who small{font-size:0.75rem}.desk .hud{gap:12px}}
 @media(max-height:780px){.d-hero .artTools{padding:3px 0}.d-hero .artTools button{padding:5px 4px}.d-hero .gearDeck{gap:6px;padding-block:9px}.d-hero .vLabel{padding:8px 5%}.d-hero .vLabel h1{font-size:1.6875rem}.lifeNews{padding:6px 10px}.freeRoad .routeAction{padding:9px}}

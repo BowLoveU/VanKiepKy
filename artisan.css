@@ -1,0 +1,66 @@
+#dlg:has(.artisan),#dlg:has(.battleSeals){width:min(94vw,620px);max-height:94dvh;overflow:auto}
+.artisan,.battleSeals{display:grid;gap:10px;font-size:max(15px,1rem);line-height:1.5;padding:8px 2px 4px;overflow-wrap:anywhere}
+.artisan>*{min-width:0}
+.artisan .craftWallet,.artisan .craftLead{text-align:center}
+#dlg :is(.artisan,.battleSeals) button{white-space:normal;line-height:1.32;margin:0;min-width:0;min-height:44px;padding:9px 8px;font-size:max(14px,.97rem);text-align:center}
+#dlg :is(.artisan,.battleSeals) button:focus-visible{outline:3px solid #efa843;outline-offset:2px}
+.craftTools,.craftRecipes,.kilnLeaves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.craftRecipes,.kilnLeaves{grid-template-columns:repeat(3,minmax(0,1fr))}
+#dlg .artisan button[aria-pressed=true],#dlg .artisan .ready,.craftDone{color:#e1fff0;background:#174740;border:1px solid #82cfb4}
+.craftDone{padding:10px;text-align:center;border-radius:6px}
+.kilnRow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;background:radial-gradient(ellipse at 23% 90%,#694022,#211818 65%);border:1px solid #a9783b;border-radius:8px;padding:10px;color:#ffe1a4;text-align:center}
+#dlg .kilnRow .kiln{width:116px;height:auto}
+.kilnScale{display:flex;gap:3px;justify-content:center;margin:6px auto}
+.kilnScale span{padding:3px 5px;background:#503525;border-bottom:2px solid #bd8652;min-width:22px}
+.kilnScale .lit{color:#31190a;background:#ffca77;font-weight:bold;border-color:white}
+.kilnTargets{flex-basis:100%;border-top:1px solid #966c48;padding-top:6px;color:#ffebb8}
+#dlg .kilnLeaves button,#dlg .battleSeals button{display:flex;flex-direction:column;gap:4px}
+#dlg .artisan .kilnLeaves button:disabled{opacity:1;background:#ead8b3;color:#64482b;border-color:#997948}
+.artisan small,.kilnLeaves span{font-size:max(13px,.88rem)}
+.sealGrid{position:relative;isolation:isolate;width:min(100%,245px);aspect-ratio:1;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;
+ background:linear-gradient(105deg,#f0bd74,#fff0bb,#e9b977);border:4px double #923b17;box-shadow:inset 0 0 16px #91642862;border-radius:4px}
+#dlg .sealGrid svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#dlg .sealGrid button{border-radius:50%;width:44px;height:44px;color:#103327;background:#c2f5d6;border:2px solid #1a655b;box-shadow:0 0 0 4px #22867044;font:bold 1.1rem var(--serif)}
+#dlg .sealGrid button:disabled{opacity:1;color:#745237;background:#fae0b5;border:1px solid #a2784a;box-shadow:none}
+#dlg .sealGrid .special{border-radius:9px}
+#dlg .sealGrid .traced:disabled{color:#ffefb5;background:#881e10;border-color:#631913}
+.sealUsed{font-size:.875rem;color:#8ae3c3}
+.sealVerse{
+ margin:0;padding:9px 12px;border-inline-start:2px solid #c69251;
+ background:#352418;color:#ffedc7;font:italic 1.05rem/1.55 var(--serif)
+}
+.sealGloss{background:#f8e5b5;border:1px solid #98744a;border-radius:6px;padding:0 9px}
+.sealGloss summary{min-height:40px;padding:8px 2px;cursor:pointer;color:#4e351e;font-weight:600}
+.sealGloss summary:focus-visible{outline:3px solid #efa843;outline-offset:2px}
+.sealGloss p{margin:0 0 9px}
+#dlg:has(.sealShop){width:min(94vw,620px)}
+.sealShop{display:grid;gap:8px;overflow-wrap:anywhere}
+.sealShop article{
+ display:grid;gap:4px;min-width:0;padding:10px 12px;
+ border:1px solid #765b3e;border-radius:8px;background:#28231e
+}
+#dlg .sealShop article :is(h3,p){margin:0;color:#ffedcb}
+.sealShop article small{color:#f4d8a5;font-size:.9rem}
+.sealShop article button{justify-self:start;min-height:44px;white-space:normal}
+@media(max-width:540px){
+ #dlg:has(.artisan),#dlg:has(.battleSeals){padding:12px}
+ #dlg .artisan .kilnLeaves{grid-template-columns:1fr}
+ #dlg .artisan .kilnLeaves button{flex-direction:row;justify-content:space-between}
+ #dlg .kilnRow .kiln{width:69px}
+ .kilnScale{gap:2px}
+ .kilnScale span{min-width:17px;padding:2px}
+ .kilnRow{gap:4px;padding:7px 3px;font-size:.9rem}
+ .artisan,.battleSeals{gap:9px}
+ .craftRecipes{gap:4px}
+ #dlg .artisan .craftRecipes button{padding-inline:3px}
+}
+
+.artisan .brewOdds{border-inline-start:3px solid #9f5d32;padding:7px 11px;background:#ffe1a54f}
+#dlg .artisan .craftDone.brewLoss{background:#632a22;border-color:#bb7458;color:#ffe8ca}
+#dlg .artisan .craftDone.brewBurst{background:#5a3a13;border-color:#996520;color:#fff0ab}
+@media(prefers-reduced-motion:no-preference){
+ .artisan:has(.brewLoss) .kiln{animation:kilnShake .42s both}
+ .artisan:has(.brewBurst) .kiln{animation:kilnGlow .8s both}
+}
+@keyframes kilnShake{20%,60%{translate:-4px;rotate:-4deg}40%,80%{translate:4px;rotate:4deg;filter:drop-shadow(0 0 9px #ff5b2a)}}
+@keyframes kilnGlow{50%{filter:drop-shadow(0 0 15px #ffd351);scale:1.07}}

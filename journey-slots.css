@@ -1,0 +1,30 @@
+#dlg:has(.journeyPicker){width:min(720px,96vw);padding:0;max-height:94dvh;background:radial-gradient(ellipse at top left,#253935,#13191d 65%);color:#ede5d4;border:1px solid #a98950}
+.journeyPicker{padding:0 18px 14px;font:400 1rem/1.42 system-ui}
+.journeyPicker header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:14px 0;background:#192522;border-bottom:1px solid #9a7e465e}
+.journeyPicker h2{font:700 1.65rem/1.4 var(--serif);margin:0;color:#f9d18b}
+.journeyPicker header b{font-size:.94rem;color:#9ee8d2}
+.journeyPicker ol{display:grid;gap:7px;padding:0;margin:10px 0;list-style:none}
+.journeyPicker li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px;background:#172126;border:1px solid #645638;border-radius:9px}
+.journeyPicker .currentJourney{background:#173633;border-color:#7dbda5}
+.journeyPicker .lockedJourney{background:#17191f;border-color:#4f483b}
+.journeyNo{display:grid;place-items:center;font:700 1.35rem var(--serif);color:#efce8e;aspect-ratio:1;border:1px solid #9d7c47;border-radius:50%;background:#2f2920}
+.journeyPicker li b{display:block;font:700 1.06rem/1.5 var(--serif);overflow-wrap:anywhere}
+.journeyPicker li small,.journeyPicker>small,.journeyPicker li div>span{color:#c9bfae;font-size:.88rem}
+.journeyPicker .currentJourney small{color:#89e0c6}
+.journeyActions{display:flex;gap:6px;flex-wrap:wrap}
+#dlg .journeyActions button{padding:8px 12px;min-height:42px;font-size:.95rem}
+#dlg .journeyActions .jadeStart{background:#19483d;color:#b4f4dc;border-color:#5ea88f}
+#dlg .journeyPicker button:not(.primary):not(.jadeStart){background:#30281e;border-color:#89704c;color:#ffe3ab}
+#dlg .journeyPicker button:not(.primary):not(.jadeStart):disabled{background:#212128;border-color:#504a43;color:#c3b8a8;opacity:1}
+#dlg .journeyPicker button:enabled:hover{border-color:#eecc86;filter:brightness(1.18)}
+#dlg .journeyPicker li div>span{display:block}
+@media(max-width:560px){
+ .journeyPicker{padding:0 10px 10px}
+ .journeyPicker h2{font-size:1.25rem}
+ .journeyPicker header{padding:9px 0}
+ .journeyPicker li{grid-template-columns:28px minmax(0,1fr);gap:6px 10px;padding:9px}
+ .journeyActions{grid-column:1/-1}
+ #dlg .journeyActions button{flex:1;min-height:44px;padding:6px}
+ .journeyPicker p{font-size:.92rem;margin:6px 0}
+ .journeyPicker li b{font-size:1rem}
+}

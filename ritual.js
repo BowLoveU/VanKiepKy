@@ -19,10 +19,10 @@ const Ritual=(()=>{
     <button class="touchOrb" data-do="orb" aria-label="Đặt tay lên quả cầu" ${done?'disabled':''}>${scene(i)}</button>
     <section><div class="spread"><small>ĐÁ TRẮC LINH</small><span>${n?'Còn '+(4-n)+'/3 lượt':'Lần đầu miễn phí'}</span></div>
     <h3>${n?roots[i][0]+' linh căn':'Đặt tay lên quả cầu'}</h3>
-    <p>${n?colors[i]+' · '+roots[i][1]+'<br>'+Birth.rootText(i):'Khí ngũ hành sẽ hiện thành màu linh căn của ngươi.'}</p>
+    <p>${n?colors[i]+' · '+roots[i][1]+'<br>'+Birth.rootText(i):'Màu của quả cầu sẽ cho biết linh căn của ngươi.'}</p>
     <div class="orbHistory">${history.map((r,k)=>`<span style="${paint(r)}">${k+1} · ${roots[r][0]}</span>`).join('')}</div>
     ${btn('orb',done?'Đã hết lượt':n?'Thử lại · Thay kết quả cũ':'Trắc linh căn','shard','orbAction',done)}
-    <small>${n?'Kết quả mới nhất sẽ được dùng khi nhập thế.':'Sau lần đầu, có thể thử lại tối đa 3 lần.'}</small></section></aside>`
+    <small>${n?'Khi nhập thế, ngươi nhận linh căn của lần thử gần nhất.':'Sau lần đầu, có thể thử lại tối đa 3 lần.'}</small></section></aside>`
  }
  function rollOrb(){
    if(mode!=='setup'||step!==2||rolling||history.length>=4)return;
@@ -97,7 +97,7 @@ const Ritual=(()=>{
      <div class="dieStage"><div class="poly rolling">${shape}<strong>?</strong></div></div>
      <h2 aria-live="polite">Đang gieo…</h2>
      <div class="equation">${esc(formula)}</div>
-     <div class="total18">Mốc đã tính ${esc(thunder?'điểm '+attr:attr)}</div>
+     <div class="total18">Mốc này đã tính cả ${esc(thunder?'điểm '+attr:attr)}</div>
      <div class="dieScale"><div class="tick"><b>${r.mark}</b></div><div class="fill"></div><span class="low">1</span><span class="high">${ceiling}</span><strong>${r.face}</strong></div>
      <small class="rollHint212" aria-live="polite">Bấm để xem kết quả ngay.</small>
      ${btn('revealRoll','Bỏ qua hiệu ứng','next','rollNext')}</section>`;

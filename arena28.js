@@ -128,14 +128,18 @@ const Arena28=(()=>{
  }
  function draw(b){
    const pet=Clash.petChance(s.pack.worn[5])?Avatar24.draw(s.pack.worn,s.race||0,Gear.items,false,true):'';
+   const rival=b.tag==='skyRival'&&SkyRace.names[b.rival];
+   const ally=SkyRace.names.findIndex(name=>b.note?.includes(name+' trợ chiến +'));
+   const assist=ally<0?'':'<div class="skyAssist">'+SkyPortraits.mini(ally)+'Hợp kích</div>';
    const scene=VanityShop.equipped(0);
    return `<div class="arena28" data-scene="${scene}" aria-hidden="true">
      ${VanityArt.background(scene)}
-     <div class="a28-haze"></div>
+     <div class="a28-haze"></div>${SkyArt.presence(b)}
      <svg class="a28-fight" viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet">
        ${terrace}
+       ${HeartAlly.figure(b)}
        ${fighter('player','<g transform="scale(-1 1)">'+player()+'</g>',s.pack.worn[0])}
-       ${fighter('enemy',enemy(b.name),'claw')}
+       ${fighter('enemy',rival?SkyPortraits.fighter(b.rival):enemy(b.name),'claw')}
        ${boundActors(b)}
        <g class="a28-aid" stroke-linejoin="round" stroke-width="3">
         <g class="a28-heal" fill="#54eaa5" stroke="#e1ffdf"><path d="M-7 -23H7V-7H23V7H7V23H-7V7H-23V-7H-7Z"/><circle r="33" fill="none" stroke="#70fdb6" stroke-dasharray="43 9"/></g>
@@ -148,9 +152,9 @@ const Arena28=(()=>{
         <path d="M183 141l20-9m-18 18 25 2m-28 7 15 12" stroke-linecap="round"/>
        </g>
        <path class="a28-slip" d="M57 119Q95 121 143 133M49 154Q87 146 139 159M54 188Q74 178 124 182" stroke="#b1faff" stroke-width="3" stroke-linecap="round"/>
-       ${pet?`<g class="a28-pet"><g transform="translate(60 205)"><g class="a28-leap">${pet}</g></g>
+       ${pet?`<g class="a28-pet"><g transform="translate(${s.fate?.active?.stance?151:60} 205)"><g class="a28-leap">${pet}</g></g>
        <g transform="translate(349 160)">${strike('claw')}<circle class="a28-spark" r="33" fill="none" stroke="#9dfcf0" stroke-width="4"/></g></g>`:''}
-     </svg></div>`;
+     </svg>${assist}</div>`;
  }
  // A single three-point flash at the shoulder of the damage number.
  const rays='<path d="M3 16 6 2 14 12 29 5 22 18 34 18 14 30Z" fill="#ff5927" stroke="#3e1516" stroke-width="3" stroke-linejoin="round"/>'+
@@ -290,3 +294,4 @@ const Arena28=(()=>{
  }
  return {draw,play,burst,runes,lineage,landscape,terrace};
 })();
+

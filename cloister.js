@@ -53,6 +53,7 @@ const Cloister=(()=>{
  }
  function valid(r){
    const g=r.campaign===2?r.w?.guild:r.order20,x=g?.hall29;
+   if(!HallCouncil.valid(x,r))return false;
    if(r.spring41!==undefined&&(!Number.isSafeInteger(r.spring41)||r.spring41<1||r.spring41>=r.max))return false;
    if(r.battle?.contest29!==undefined&&(!x||r.battle.tag!=='exercise'||r.battle.contest29!==true))return false;
    if(x===undefined)return true;
@@ -78,8 +79,9 @@ const Cloister=(()=>{
  function annual(){
    const x=init();if(!x)return;
    Valley.annual(x,credit,unit);
-   if(x.build[0]){const d=apply({hp:3*x.build[0]});if(d)s.log[0].body+=' • Dược viên · '+d}
-   if(x.policy===1)x.stock+=3;
+   if(x.build[0]){const d=apply({hp:3*HallCouncil.level(x,0)});if(d)s.log[0].body+=' • Dược viên · '+d}
+   HallCouncil.annual(x,report);
+   if(x.policy===1)HallCouncil.stock(x,3);
    if(x.policy===2)adjust(x,2);
    if(x.task&&s.age>x.task.due){
      x.task=null;adjust(x,-6);report(x,'Ủy thác hết hạn · Lòng người −6.')
@@ -90,8 +92,8 @@ const Cloister=(()=>{
      x.trip=null;x.skill=Math.min(100,x.skill+(win?10:4));
      if(win){
        const loot=[{pill:1},{xp:44},{coin:realmPay(40)}][j],d=apply(loot);
-       credit(7);x.stock+=8;adjust(x,4);
-       report(x,roll+students[x.apprentice][0]+' trở về thành công · +7 '+unit()+' · Kho +8 · Lòng người +4'+(d?' · '+d:''))
+       credit(7);HallCouncil.stock(x,8);adjust(x,4);
+       report(x,roll+students[x.apprentice][0]+' trở về thành công · +7 '+unit()+' · Kho +8 · Lòng người +4'+(d?' · '+d:'')+HallCouncil.learn(x,j))
      }else{
        adjust(x,-4);report(x,roll+students[x.apprentice][0]+' trở về tay trắng, đã học được cách rút lui · Học lực +4 · Lòng người −4.')
      }
@@ -115,28 +117,33 @@ const Cloister=(()=>{
  function odds(x,j,k){
    const a=jobs[j][k+3][1],stat=Stats.values()[duties[a][3]];
    return Math.min(97, (k?32:52)+Math.min(20,Math.floor(stat/2))+(x.mentor===a?6+x.lessons*3:0)+
-     Math.floor(x.spirit/10)+x.build[1]*4+Peers.bonus(x,0)+(x.task?.prep===1?14:x.task?.prep===2?20:x.task?.prep===3?boost(x):0)+(x.passed&&!x.trip?6:0))
+     Math.floor(x.spirit/10)+HallCouncil.level(x,1)*4+Peers.bonus(x,0)+(x.task?.prep===1?14:x.task?.prep===2?20:x.task?.prep===3?boost(x):0)+(x.passed&&!x.trip?6:0))
  }
- const tripChance=(x,j)=>Math.min(96,36+Peers.bonus(x,1)+Math.floor(x.skill*.4)+Math.floor(x.spirit/6)+(x.apprentice===j?16:0));
- const board=x=>[0,1,2].map(j=>j+3*((Math.floor(s.age/2)+j+x.jobs)%2));
+ const tripChance=(x,j)=>Math.min(96,36+Peers.bonus(x,1)+Math.floor(x.skill*.4)+Math.floor(x.spirit/6)+(x.apprentice===j?16:HallCouncil.tripBonus(x,j)));
+ const board=x=>[0,1,2].map(j=>j+3*((Math.floor(s.age/2)+j+x.jobs+HallCouncil.scouted(x))%2));
  const reward=k=>({coin:realmPay(k?48:28),xp:k?44:32});
  const fee=(x,j)=>18+16*x.build[j];
- function rival(x){
+ function rival(x,challenge=false){
    const n=x.round,stage=s.level;
    const hp=Math.round((90+stage*70+n*(35+stage*9))*(1+x.cups*.08));
-   const power=Math.round((10+stage*5+4*n)*(1+x.cups*.05)*(1-.05*x.build[2])*(1-Peers.bonus(x,2)/100));
-   return {name:['Hạ Khê','Mạc Tử Lăng','Kiếm thủ Ôn Dương'][n],max:hp,hp,power,pattern:[1,3,4][n],tag:'exercise',contest29:true}
+   const power=Math.round((10+stage*5+4*n)*(1+x.cups*.05)*(1-.05*HallCouncil.level(x,2))*(1-Peers.bonus(x,2)/100));
+   const foe={name:['Hạ Khê','Mạc Tử Lăng','Kiếm thủ Ôn Dương'][n],max:hp,hp,power,pattern:[1,3,4][n],tag:'exercise',contest29:true};
+   if(challenge){foe.hallDuel=true;foe.max=foe.hp=Math.round(hp*1.25);foe.power=Math.round(power*1.2)}
+   foe.max=foe.hp=Math.round(foe.hp*2.5);
+   foe.power*=2;
+   return foe
  }
  function settle(win){
-   const x=init(),foe=s.battle.name;
+   const x=init(),foe=s.battle.name,challenge=s.battle.hallDuel;
    s.battle=null;s.hp=Math.max(1,s.hp);
    const champion=win&&x.round===2;
    if(win){
-     s.won++;credit(champion?30:10,true);x.stock+=champion?22:6;adjust(x,5);
+     s.won++;credit(champion?30:10,true);HallCouncil.stock(x,champion?22:6);adjust(x,5);
      if(champion){x.round=0;x.cups++;x.rest=s.age+4}else x.round++
    }
+   const extra=HallCouncil.duel(x,win,champion,challenge,credit,unit);
    Life.year(win?champion?'Đoạt khôi thủ':'Thắng '+foe:'Bại dưới tay '+foe,
-    champion?'Tiếng xướng tên ngươi vừa dứt, các đệ tử ở cuối sân mới cùng kéo cờ phái lên. +30 '+unit()+' · Kho +22.':win?'Đối thủ thu kiếm, cúi chào rồi đợi ngươi đáp lễ mới bước xuống đài. +10 '+unit()+' · Kho +6.':'Đối thủ đưa tay đỡ ngươi, chờ ngươi đứng vững mới quay về chỗ cũ. Có thể đấu lại vòng này sau khi hồi phục.',
+    (champion?'Tiếng xướng tên ngươi vừa dứt, các đệ tử ở cuối sân mới cùng kéo cờ phái lên. +30 '+unit()+' · Kho +22.':win?'Đối thủ thu kiếm, cúi chào rồi đợi ngươi đáp lễ mới bước xuống đài. +10 '+unit()+' · Kho +6.':'Đối thủ đưa tay đỡ ngươi, chờ ngươi đứng vững mới quay về chỗ cũ. Có thể đấu lại vòng này sau khi hồi phục.')+extra,
     win?champion?{xp:84,coin:realmPay(80),pill:2,hp:30}:{xp:42,hp:20}:{hp:35,xp:12})
  }
  // Build the same set of currently available actions for rendering and for dispatch.
@@ -159,34 +166,35 @@ const Cloister=(()=>{
      return GuildRewards.panel(g,points(),unit(),item=>actions.set(item.key,ask=>
        GuildRewards.request(item,ask,{member,points,unit,credit,quick})))
    }
+   const tools=HallCouncil.tools(x,actions,quick,halls);
    if(x.page===1){
-     if(!x.task)return heading('Bảng treo thưởng','Nhận một việc, chuẩn bị rồi chọn cách giải quyết. Nhận việc và chuẩn bị không mất năm. Hoàn thành được tính vào nhiệm vụ thăng chức.')+
-       cards(board(x).map(j=>action(j,row(jobs[j][0],duties[jobs[j][2]][4]),jobs[j][1]+' Hạn 3 năm.',()=>{
+     if(!x.task)return heading('Bảng treo thưởng','Hạn 3 năm · Nhận việc miễn phí, xử lý mất 1 năm. Thành công được tính một việc thăng chức.')+
+       cards(board(x).map(j=>action(100+j,row(jobs[j][0],duties[jobs[j][2]][4]),jobs[j].slice(3).map(a=>duties[a[1]][0]).join(' hoặc ')+' · +14 hoặc 22 '+unit(),()=>{
          x.task={job:j,prep:0,due:s.age+3};quick('Đã nhận ủy thác',jobs[j][0]+' · Hạn '+x.task.due+' tuổi.')
-       })).join(''));
+       })).join(''))+tools;
      const t=x.task,j=t.job,job=jobs[j],ally=Fate.ally();
      const invite=ally?action(12,'Mời '+ally.name+' · +'+boost(x)+' điểm %','Đạo lữ · Thành công tăng 5 tin cậy, thất bại giảm 8',()=>{
        t.prep=3;quick('Đồng hành',ally.name+' sẽ cùng ngươi thực hiện ủy thác.')
      }):'';
      return heading(job[0]+' · Hạn '+t.due+' tuổi',job[1])+
       (t.prep?'<p class="threadNote">'+(t.prep===1?'Đã mua vật tư · +14':t.prep===2?'Đã mời đồng môn · +20':'Đạo lữ đi cùng · +'+boost(x))+' điểm phần trăm</p>':
-      cards(action(10,'Mua vật tư','−15 linh thạch · +14 điểm %',()=>{s.coin-=15;t.prep=1;save();render()},s.coin<15)+
-       action(11,'Mời đồng môn','−8 vật tư trong kho · +20 điểm %',()=>{x.stock-=8;t.prep=2;save();render()},x.stock<8)+invite))+
-      heading('Chọn phương án · 1 năm','Thanh danh đổi theo cách ngươi chọn, kể cả khi thất bại. Thất bại vẫn nhận 2 '+unit()+', lòng người giảm 4. Nếu để quá hạn, lòng người giảm 6.')+
+      '<div class="hallPrep">'+cards(action(10,'Mua vật tư','−15 linh thạch · +14 điểm %',()=>{s.coin-=15;t.prep=1;save();render()},s.coin<15)+
+       action(11,'Mời đồng môn','Kho −8 · +20 điểm %',()=>{x.stock-=8;t.prep=2;save();render()},x.stock<8)+invite)+'</div>')+
+      heading('Chọn phương án · 1 năm','Thanh danh đổi cả khi trượt. Trượt nhận 2 '+unit()+', lòng người −4. Quá hạn, lòng người −6.'+(t.ward?'':' Có thể lập trận hộ mệnh bên dưới.'))+
       cards([0,1].map(k=>{
        const [title,type,body,delta]=job[k+3],chance=odds(x,j,k),n=k?22:14,m=k?18:12;
-       const risk=Ritual.risk(k?100:50),fame=reputationText(delta);
+       const risk=t.ward?{damage:0,warning:' · Trượt không mất máu'}:Ritual.risk(k?100:50),fame=reputationText(delta);
        return action(k,title+' · '+chance+'%'+fame,Ritual.hint(chance)+' · '+duties[type][0]+' · +'+n+' '+unit()+' · Kho +'+m+' · '+gains(reward(k))+risk.warning,()=>{
          const die=Ritual.test(chance),win=die.win;
          const together=t.prep===3&&ally?Fate.assist(win):'';
          x.task=null;x.report='';changeReputation(delta);credit(win?n:2,win);adjust(x,win?6:-4);
-         if(win){x.stock+=m;x.jobs++;if(wMode())s.w.region[s.land]+=3}
-         year(title,die.text+' '+(win?body+' +'+n+' '+unit()+' · Kho +'+m+' · Lòng người +6':'Đội rút về trước khi trời tối. +2 '+unit()+' · Lòng người −4')+fame+'.'+together,win?reward(k):{xp:12,hp:-risk.damage})
+         if(win){HallCouncil.stock(x,m);x.jobs++;if(wMode())s.w.region[s.land]+=3}
+         year(title,die.text+' '+(win?body+' +'+n+' '+unit()+' · Kho +'+m+' · Lòng người +6':'Đội rút về trước khi trời tối. +2 '+unit()+' · Lòng người −4')+fame+'.'+together+(win?HallCouncil.stamp(x,type)+RareArts.discover('sect'):''),win?reward(k):{xp:12,hp:-risk.damage})
        })
-      }).join(''))
+      }).join(''))+tools
    }
    if(x.page===2){
-     const mentor=x.mentor<0?heading('Chọn sư phụ','Mỗi lần học giúp tăng 3 điểm phần trăm khi giải quyết ủy thác đúng sở trường. Chỉ theo một thầy trong thời gian ở phái.')+
+     const mentor=x.mentor<0?heading('Chọn sư phụ','Mỗi lần học tăng 3 điểm phần trăm cơ hội thành công với ủy thác đúng sở trường. Ở phái này, ngươi chỉ theo một thầy.')+
       cards(duties.map(([type,name,way,,glyph,quote],i)=>action(i,row(name+' · '+type,glyph),way+' · “'+quote+'”',ask=>{
         ask('Bái '+name+' làm thầy?',way+'. Tăng 6 điểm phần trăm khi xử lý việc đúng sở trường. Muốn đổi thầy phải rời phái.','Bái sư',()=>{x.mentor=i;quick('Lễ bái sư',quote)})
       })).join('')):
@@ -194,53 +202,70 @@ const Cloister=(()=>{
       cards(action(3,x.lessons===3?'Đã xuất sư':'Học bài thứ '+(x.lessons+1),'1 năm · +6 '+unit()+' · +18 tu vi · +3 điểm % đúng nghề',()=>{
         x.lessons++;credit(6);year('Sư phụ truyền nghề',duties[x.mentor][5]+' Học xong bài thứ '+x.lessons+'.',{xp:36})
       },x.lessons===3));
-     if(x.apprentice<0)return mentor+heading('Thu nhận đệ tử',g.rank<2?'Cần đạt Nội môn.':'Chọn một đệ tử để truyền nghề. Đi đúng sở trường tăng 16 điểm phần trăm khi phái đi làm việc.')+
+     if(g.rank<2&&x.apprentice<0)return mentor+heading('Thu nhận đệ tử','Đạt Nội môn để nhận một đệ tử. Mở Đại điện để xem điều kiện thăng chức.')+btn('hallPage:0','Xem Đại điện','next');
+     if(x.apprentice<0)return mentor+heading('Thu nhận đệ tử','Chọn một đệ tử để truyền nghề. Đi đúng sở trường tăng 16 điểm phần trăm khi phái đi làm việc.')+
       cards(students.map(([name,desc],i)=>action(i+4,name+' · '+duties[i][0],desc,ask=>{
         ask('Nhận '+name+' làm đệ tử?',desc+' Chỉ có thể nhận một người trong thời gian ở phái.','Nhận đệ tử',()=>{x.apprentice=i;x.skill=10;quick('Thu nhận '+name,'Đệ tử dâng trà và nhận thẻ bài.')})
-      },g.rank<2)).join(''));
+      })).join(''));
      const [name,desc]=students[x.apprentice];
-     const training=x.apprentice===x.mentor?24:18;
+     const training=x.apprentice===x.mentor?24:18,travel=HallCouncil.travel(x);
      return mentor+heading(name+' · Học lực '+x.skill+'/100',desc)+(x.trip?'<p class="threadNote">Đang đi '+['hái thuốc','tìm sách','hộ tống'][x.trip.job]+' · Trở về năm '+x.trip.due+' tuổi.</p>':
       cards(action(7,'Trực tiếp truyền nghề','1 năm · Học lực +'+training+' · +5 '+unit(),()=>{
         x.skill=Math.min(100,x.skill+training);credit(5);year('Dạy '+name,'Học lực đạt '+x.skill+'/100.',{xp:26})
       },x.skill===100)+action(8,x.passed?'Đã truyền y bát':'Truyền y bát','Cần 80 học lực · 1 năm · +24 '+unit()+' · Thêm 6 điểm % khi đệ tử ở nhà',()=>{
         x.passed=true;credit(24);adjust(x,12);year('Truyền y bát',name+' nhận y bát rồi quay xuống hỏi đám đệ tử mới muốn học gì trước. Ngươi nhường ghế giảng cho trò. Lòng người +12.',{good:3})
       },x.passed||x.skill<80))+
-      heading('Phái đi làm việc','Đệ tử tự trở về sau hai năm. Thành công nhận thêm 7 '+unit()+', 8 vật tư và 10 học lực. Thất bại tăng 4 học lực, lòng người giảm 4.')+
+      heading('Phái đi làm việc · '+travel+' năm','Thành công nhận thêm 7 '+unit()+', 8 vật tư và 10 học lực. Thất bại tăng 4 học lực, lòng người giảm 4.')+
       cards(['Hái thuốc','Tìm sách','Hộ tống'].map((title,j)=>action(9+j,title+' · '+tripChance(x,j)+'% hiện tại',['+1 linh đan','+22 tu vi','+'+income(realmPay(40))+' linh thạch'][j]+' · Xét kết quả khi về',()=>{
-        x.trip={job:j,due:s.age+2};quick('Giao việc cho '+name,title+' · Hẹn về năm '+x.trip.due+' tuổi.')
-      })).join('')))
+        x.trip={job:j,due:s.age+travel};quick('Giao việc cho '+name,title+' · Hẹn về năm '+x.trip.due+' tuổi.')
+      })).join('')))+tools
    }
    if(x.page===3){
      const p=petitions[x.council%petitions.length];
      const issue=x.due>s.age?'<p>Kỳ nghị sự tiếp theo khi ngươi '+x.due+' tuổi.</p>':heading(p[0],p[1])+cards([0,1].map(i=>action(10+i,p[2+3*i],'1 năm · '+(i?'Kho +16 · Lòng người −9':'Kho −10 · Lòng người +14')+' · '+gains(p[4+3*i]),()=>{
-       x.council++;x.due=s.age+5;x.stock+=i?16:-10;adjust(x,i?-9:14);credit(8);
+       x.council++;x.due=s.age+5;HallCouncil.stock(x,i?16:-10);adjust(x,i?-9:14);credit(8);
        if(wMode())s.w.region[s.land]+=i?1:6;
        year(p[2+3*i],p[3+3*i]+' +8 '+unit()+'.',p[4+3*i])
      },!i&&x.stock<10)).join(''));
-     return issue+heading('Kiến thiết sơn môn','Vật tư đến từ ủy thác, đệ tử, nghị sự và luận kiếm. Lòng người càng cao, việc chung càng dễ thành.')+
+     return issue+heading('Kiến thiết sơn môn','Nhận vật tư từ ủy thác, đệ tử, nghị sự và luận kiếm.')+
       cards(halls.map((v,i)=>action(i,v+' · Cấp '+x.build[i]+'/3',benefits[i]+(x.build[i]===3?' · Đã hoàn thành':' · Kho −'+fee(x,i)+' · 1 năm'),()=>{
         x.stock-=fee(x,i);x.build[i]++;credit(9);year('Tu bổ '+v,'Hoàn thành cấp '+x.build[i]+' · +9 '+unit()+'.',{xp:20})
       },x.build[i]===3||x.stock<fee(x,i))).join('')+action(3,'Góp vật tư','−25 linh thạch · Kho +10',()=>{
         s.coin-=25;x.stock+=10;quick('Nhập kho','Kho +10 · −25 linh thạch.')
-      },s.coin<25))+
-      heading('Điều hành',g.rank<3?'Từ bậc ba có thể chọn chính sách cho phái.':x.changed===s.age?'Năm sau có thể đổi chính sách.':'Chính sách áp dụng mỗi năm.')+
-      cards(['Tích trữ · Kho +3','An dân · Lòng người +2'].map((v,i)=>action(i+4,(x.policy===i+1?'✓ ':'')+v,'Mỗi năm',()=>{
+      },s.coin<25||x.stock>99989))+
+      tools+heading('Điều hành',g.rank<3?'Từ bậc ba có thể chọn chính sách cho phái.':x.changed===s.age?'Năm sau có thể đổi chính sách.':'Chính sách áp dụng mỗi năm.')+
+      (g.rank<3?'':cards(['Tích trữ · Kho +3','An dân · Lòng người +2'].map((v,i)=>action(i+4,(x.policy===i+1?'✓ ':'')+v,'Mỗi năm',()=>{
         x.policy=i+1;x.changed=s.age;quick('Đổi chính sách',v)
-      },g.rank<3||x.policy===i+1||x.changed===s.age)).join(''))
+      },x.policy===i+1||x.changed===s.age)).join('')))
    }
-   const b=rival(x),foe=Clash.preview(b.hp,b.power,b.tag);
-   return heading('Đại hội luận kiếm · '+x.cups+' lần đoạt khôi','Đấu ba vòng, mỗi trận một năm. Thua có thể thử lại vòng hiện tại. Linh đan đã dùng vẫn bị trừ. Đấu đến khi phân thắng bại, không tử trận.')+
-     '<div class="fateStages">'+['Sơ tuyển','Bán kết','Chung kết'].map((v,i)=>'<span class="'+(x.round>=i?'lit':'')+'">'+v+'</span>').join('')+'</div>'+
-     cards(action(0,x.rest>s.age?'Kỳ sau · '+x.rest+' tuổi':'Giao đấu với '+b.name,foe.hp+' sinh lực · '+foe.power+' công lực · '+(x.round===2?'Thắng nhận 30 '+unit()+', 22 vật tư, 2 linh đan và '+income(realmPay(80))+' linh thạch':'Thắng nhận 10 '+unit()+' và 6 vật tư'),ask=>{
-       ask('Lên đài gặp '+b.name+'?','Trận đấu kéo dài một năm. Thua vẫn còn sống và giữ vòng hiện tại.','Lên đài',()=>{
+   function match(challenge){
+     const b=rival(x,challenge),foe=Clash.preview(b.hp,b.power,b.tag);
+     const title=challenge?'Gửi chiến thư':'Giao đấu với '+b.name;
+     const reward=challenge?'Khó hơn · Thắng nhận thêm 10 '+unit()+' và 8 vật tư':x.round===2?'Thắng nhận 30 '+unit()+', 22 vật tư, 2 linh đan và '+income(realmPay(80))+' linh thạch':'Thắng nhận 10 '+unit()+' và 6 vật tư';
+     const stats=foe.hp+' sinh lực · '+foe.power+' công lực · '+reward;
+     return action(challenge?1:0,x.rest>s.age?'Kỳ sau · '+x.rest+' tuổi':title,stats,ask=>{
+       const age=s.age,round=x.round;
+       ask((challenge?'Gửi chiến thư cho ':'Lên đài gặp ')+b.name+'?',stats+'. Trận đấu kéo dài một năm. Thua vẫn còn sống, giữ vòng hiện tại và mất chuỗi trống.','Lên đài',()=>{
+         if(member()?.hall29!==x||x.page!==4||s.age!==age||x.round!==round||!Desk.is('guild')||s.battle||!alive()||Road.compulsory())return;
          fight(b.name,false);Object.assign(s.battle,b);Desk.refresh()
        })
-     },s.age<x.rest))
+     },s.age<x.rest)
+   }
+   return heading('Đại hội luận kiếm · '+x.cups+' lần đoạt khôi','Đấu ba vòng, mỗi trận một năm. Thua có thể đấu lại vòng đó. Ngươi không tử trận nhưng vẫn mất số linh đan đã dùng.')+
+     '<div class="fateStages">'+['Sơ tuyển','Bán kết','Chung kết'].map((v,i)=>'<span class="'+(x.round>=i?'lit':'')+'">'+v+'</span>').join('')+'</div>'+
+     cards(match(false)+(s.age>=x.rest?match(true):''))+tools
  }
  const duty=()=>wMode()?Guild.duty():Orders.duty();
- function workPlan(count){
-   const g=member(),x=g.hall29,q=s.dao.sys,book=wMode()?Admission.book(g.member):Orders.schoolBook();
+ // The due birthday itself is playable. Reports and automatic harvests do not expire.
+ function deadline(){
+   const g=member(),mail=g?.parcel?.due,task=g?.hall29?.task?.due;
+   if(mail===undefined&&task===undefined)return null;
+   const age=Math.min(mail??Infinity,task??Infinity);
+   const label=mail===task?'giao thư và giải quyết ủy thác':age===mail?'giao thư':'giải quyết ủy thác';
+   return {age,label}
+ }
+ function workPlan(count,allowRisk=false){
+   const g=member(),due=deadline(),contract=Dao.systemWindow(),book=wMode()?Admission.book(g.member):Orders.schoolBook();
    const target=points()<Orders.bookFee&&!Dao.owned().includes(book);
    let years=0,stop='';
    for(;years<=count;years++){
@@ -249,8 +274,8 @@ const Cloister=(()=>{
      else if(Life.upcoming(age)&&(years||!s.chron.read))stop='có biến cố cốt truyện';
      else if(s.chron.oath===1&&age===s.chron.due)stop='đến hẹn với Lạc Ninh';
      else if(Haven.imminent(age))stop='sắp gặp kiếp nạn';
-     else if(q.busy&&age>=q.due)stop='đến hạn nhiệm vụ Hệ thống';
-     else if(age>=g.parcel?.due||age>=x.task?.due)stop='đến hạn giao việc';
+     else if(contract&&!allowRisk&&age>=contract.age)stop='cần dành '+contract.left+' lượt cho Hệ thống trước hạn '+contract.due+' tuổi'+(due&&age>=due.age?', đồng thời đến hạn '+due.label:'');
+     else if(due&&age>=due.age)stop='đến hạn '+due.label;
      else if(target&&points()+years*duty().rate>=Orders.bookFee)stop='đủ điểm đổi '+Dao.names[book];
      if(stop||years===count)break
    }
@@ -258,13 +283,15 @@ const Cloister=(()=>{
  }
  function workBatch(count,ask){
    const owner=s,g=member(),age=s.age,before=points(),coin=s.coin,xp=s.xp,job=duty();
-   const {years,stop}=workPlan(count);
+   const contract=Dao.systemWindow();
+   const risk=count===1&&contract&&age>=contract.age?contract.warning:'';
+   const {years,stop}=workPlan(count,!!risk);
    const detail=years+' năm · '+age+' → '+(age+years)+' tuổi · '+unit()+' '+before+' → '+(before+years*job.rate)+'. '+
-     (years?'Mỗi năm nhận '+gains(job.reward)+'. ':'')+(stop?'Dừng vì '+stop+'. ':'')+'Gặp biến cố sẽ dừng sớm.';
+     (years?'Mỗi năm nhận '+gains(job.reward)+'. ':'')+(stop?'Dừng vì '+stop+'. ':'')+(risk&&years?risk:'Gặp biến cố sẽ dừng sớm.');
    ask(job.title+' · Tối đa '+count+' năm',detail,years?'Nhận việc · '+years+' năm':null,()=>{
      if(s!==owner||member()!==g||s.age!==age||!Desk.is('guild')||g.hall29.page)return;
      for(let i=0;i<years;i++){
-       if(Road.compulsory()||s.victory18||!workPlan(1).years)break;
+       if(Road.compulsory()||s.victory18||!workPlan(1,!!risk).years)break;
        job.run();
        if(!alive()||s.age!==age+i+1||Life.crossing()||Dao.justResolved())break
      }
@@ -285,12 +312,12 @@ const Cloister=(()=>{
    const peers=x.page===7?Peers.panel(x):x.page===0?Peers.entry(x):'';
    const support=x.page>=1&&x.page<=4&&x.peers?.ally>=0?'<div class="peerSupport">'+Peers.summary(x)+'</div>':'';
    const note=x.report?'<details class="hallNews"><summary>Tin tông môn</summary><div class="threadNote">'+Ritual.report(x.report,'Đệ tử xuất hành')+btn('hallRead','Đã đọc')+'</div></details>':'';
-   const head='<section class="hall29">'+nav+note+(x.page===1?'<p class="threadNote">'+Admission.status()+'</p>':'');
+   const head='<section class="hall29">'+nav+(x.page>=1&&x.page<=4?HallCouncil.ledger(x,points(),unit()):'')+note+(x.page===1?'<p class="hallPath">'+Admission.status()+'</p>':'');
    if(!x.page){
      const job=duty(),available=points(),urgent=x.valley?.blocked;
      const work='<div class="batch34"><span><b>'+esc(job.title)+'</b> · +'+job.rate+' '+unit()+'/năm</span>'+[1,3,5].map(n=>btn('hallWork:'+n,n+' năm','',n===1&&!urgent?'hallPrimary':'')).join('')+'</div>';
      const purse='<div class="hallBalance"><b>'+available+' '+unit()+'</b>'+(wMode()?'':'<span>'+member().total+' công trạng</span>')+'</div>';
-     return head+'<div class="hallHome">'+map+'<div class="hallActions">'+purse+work+peers+'</div></div></section>'+original()
+     return head+'<div class="hallHome">'+map+'<div class="hallActions">'+purse+HallCouncil.urgent(x,jobs)+work+peers+'</div></div></section>'+original()
    }
    const body=x.page===7?peers:x.page===6?map+Valley.chapter(x,unit):'<article'+(x.page===5?' class="rewardShop"':'')+'>'+section(x,new Map())+'</article>';
    return head+support+body+'</section>'
@@ -324,5 +351,5 @@ const Cloister=(()=>{
    if(!x||x.stock+16>=100000)return false;
    x.stock+=16;return true
  }
- return {panel,go,notice,annual,valid,settle,ending,supply}
+ return {panel,go,notice,annual,valid,settle,ending,supply,deadline}
 })();

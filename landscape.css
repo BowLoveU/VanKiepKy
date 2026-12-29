@@ -1,0 +1,108 @@
+/* Sơn hà. The landscape and its travel network share the same canvas. */
+.atlas23 .heading21{padding:7px 14px;gap:10px}
+.atlas23 .heading21>span{margin-right:auto;letter-spacing:normal}
+.atlas23 .heading21 .realmBook{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #b69051;background:#342b1f;color:#ffdf98;font:600 .9rem/1.2 var(--serif);border-radius:5px;padding:7px 12px;min-height:36px;white-space:nowrap}
+.atlas23 .heading21 .realmBook svg{width:18px;height:18px}
+.atlas23 .heading21 .realmBook:is(.lit,:hover,:focus-visible){background:#154343;color:#cdfff1;border-color:#71cebb}
+.atlas23 .pan21{container-type:size}
+.d-map .atlas23 .scene21{background:linear-gradient(#0a141a13,#06182633),url(night.png) center/100% 100%;box-shadow:inset 0 0 55px #07121c88}
+.d-map .atlas23 .scene21.few21{background-image:linear-gradient(#3c200405,#4e2e0417),url(chart.png);box-shadow:inset 0 0 45px #5a321877}
+.atlas23 .land21 path{stroke:#ffdfa5;opacity:.9;stroke-width:1.8;stroke-dasharray:4 4;stroke-linecap:round}
+.atlas23 .land21 path.trailShade{stroke:#1f130de6;stroke-width:4;stroke-dasharray:none}
+.atlas23 .land21 polyline{stroke-dasharray:none;stroke-width:3;filter:drop-shadow(0 1px 2px #28160f);stroke:#fff899}
+.atlas23 .land21 polygon[data-site]{opacity:0}
+.atlas23 [data-layer="1"] .land21 polygon[data-site]{opacity:.26}
+.atlas23 .land21 polygon[data-site]:hover{opacity:.5}
+.atlas23 .roseAtlas{position:absolute;top:4%;left:3%;width:min(8cqw,13cqh);color:#efd8a3;filter:drop-shadow(0 1px 2px #140c05)}
+.atlas23 .few21 .roseAtlas{color:#6f3317;filter:drop-shadow(0 1px 2px #feecb4)}
+.d-map .atlas23 .area21{isolation:isolate}
+.d-map .atlas23 .scene21 button.area21:before{inset:21% -6% -4%;background:linear-gradient(#0a151bea,#040f13e6);border:1px solid #b7946470;border-radius:7px;box-shadow:0 2px 6px #0008}
+.d-map .atlas23 .scene21 button.area21:is(:hover,:focus-visible,.inspectAtlas,.targetAtlas):before{background:#3c291af5;border-color:#ffdf7a;box-shadow:0 0 0 2px #472513,0 0 18px #ffeb9299}
+.d-map .atlas23 .scene21 button.area21.here21:before{background:linear-gradient(#932f1a,#551811);border:2px solid #ffdc7b;box-shadow:0 0 0 2px #461606,0 0 16px #ffe18ccc}
+.d-map .atlas23 .area21.here21 b{color:#fff3c3;background:none;border:0;box-shadow:none;padding:0}
+.d-map .atlas23 .area21.here21 small{color:#ffe3ac}
+.d-map .atlas23 .area21.here21 i{background:#99291c;color:#ffedb1}
+.d-map .atlas23 .area21 i{margin:0;flex:none;border-color:currentColor}
+.d-map .atlas23 .area21.gateAtlas .gateMark{position:absolute;right:-8px;bottom:-5px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;color:#b5ffdf;background:#084c42;border:1px solid}
+.gateMark svg{width:14px;height:14px}
+.d-map .atlas23 .few21 button.area21{width:min(25%,190px);max-width:25%;padding:4px 5px 7px;gap:2px}
+.d-map .atlas23 .few21 button.area21:before{inset:0;background:#15201deb;border-color:#ffe19b}
+.d-map .atlas23 .few21 .siteArt{display:block;width:100%;height:clamp(38px,12cqh,95px);background-image:url(world.png);background-size:202% auto;border-radius:4px 4px 0 0}
+.d-map .atlas23 .few21 .siteArt.l1{background-position:100% 0}
+.d-map .atlas23 .few21 .siteArt.l2{background-position:0 100%}
+.d-map .atlas23 .few21 .siteArt.l3{background-position:100% 100%}
+.d-map .atlas23 .few21 .siteArt.atlas{background-image:url(atlas.png)}
+.d-map .atlas23 .few21 .siteArt.tidePic{background-image:url(sea.png)}
+.d-map .atlas23 .few21 .area21 i{margin-top:-20px;height:32px}
+.d-map .atlas23 .few21 .area21 em{width:23px;height:23px;top:-4px;left:auto;right:-5px}
+.d-map .atlas23 .few21 .signal23{right:-4px;top:-5px;width:8px;height:8px}
+.d-map .atlas23 .few21 .area21 .tradeDot{left:-4px;width:23px;height:23px;top:-4px}
+.d-map .atlas23 .few21 .area21 b{white-space:normal;line-height:1.2;text-wrap:balance}
+.d-map .atlas23 .few21 .area21 small{font-size:.88rem}
+@media(max-width:980px){
+ .atlas23 .heading21{padding:4px 7px;gap:5px}
+ .atlas23 .heading21>span{font-size:var(--fine-print);text-align:left}
+ .atlas23 .heading21 .realmBook{font-size:.875rem;padding:5px 7px;gap:3px;min-height:34px}
+ .atlas23 .heading21 .realmBook svg{width:14px;height:14px}
+ .atlas23 .scene21:not(.few21) .roseAtlas{display:none}
+ .d-map .atlas23 .scene21:not(.few21) button.area21:before{inset:16% -1px -4px}
+ .d-map .atlas23 .scene21:not(.few21) button.area21{width:21%;padding-inline:1px}
+ .d-map .atlas23 .few21 button.area21{max-width:31%;width:31%}
+ .d-map .atlas23 .few21 .area21 small{font-size:var(--fine-print)}
+ .d-map .atlas23 .legend21{gap:4px}
+}
+@container (max-height:355px){
+ .d-map .atlas23 .scene21:not(.few21) button.area21{height:17cqh;min-height:34px;justify-content:center}
+ .d-map .atlas23 .scene21:not(.few21) button.area21:before{inset:0}
+ .d-map .atlas23 .scene21:not(.few21) button.area21 i{display:none}
+ .d-map .atlas23 .scene21:not(.few21) button.area21 :is(.tradeDot,em,.signal23){top:-8px}
+ .d-map .atlas23 .scene21:not(.few21) button.area21 small{font-size:10px}
+ .d-map .atlas23 .few21 .siteArt{display:none}
+ .d-map .atlas23 .few21 .area21 i{margin-top:-10px;height:22px}
+}
+@container (max-height:235px){
+ .d-map .atlas23 .few21 .area21 small{display:none}
+}
+@container (max-width:470px){
+ .d-map .atlas23 .scene21{background-size:cover}
+ .d-map .atlas23 .few21 .siteArt{background-size:202% 202%}
+ .d-map .atlas23 .scene21:not(.few21) button.area21 small{display:none}
+ .d-map .atlas23 .scene21:not(.few21) button.area21 b{font-size:clamp(11px,3.1cqw,14px)}
+ .d-map .atlas23 .scene21:not(.few21) button.area21.here21 b{padding:1px}
+}
+/* The sign journal and the three crossings use the game's dialog and Reading controls. */
+.day25 button.realmHere{background:#d0e5c3;border-color:#42765a}
+.day25 button.realmHere:hover{background:#e3f4d8}
+body.play #dlg:has(>.realmScreen){width:min(570px,94vw);max-width:94vw;max-height:93dvh;padding:0;background:#fff2d5;color:#402a1d;border-radius:12px;overflow:auto;border:1px solid #987c4f;scrollbar-width:thin}
+.realmScreen header{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 20px;gap:9px;background:linear-gradient(90deg,#111a1fe8,#08201f70),url(night.png) center/cover;color:#ffedbf}
+.realmScreen header:is(.atlas,.tidePic){background-image:linear-gradient(90deg,#0c171fe8,#0612181a),url(atlas.png);background-size:202% auto;min-height:clamp(82px,18vh,156px);background-position:100% 0}
+.realmScreen header.l2{background-position:0 100%}
+.realmScreen header.l3{background-position:100% 100%}
+.realmScreen header.tidePic{background-image:linear-gradient(90deg,#0c171fe8,#0612181a),url(sea.png);background-position:0 0}
+.realmScreen header>div{align-self:flex-end;text-shadow:0 1px 4px #000}
+.realmScreen header button.icon{background:#112620e6;color:#ffe6ab;border:1px solid #e5c17b;flex:none;width:38px;height:38px}
+.realmScreen header h2{margin:4px 0 0;font:700 1.6rem/1.25 var(--serif);color:inherit}
+.realmScreen header small{display:flex;align-items:center;gap:5px;font:600 .9rem system-ui}
+.realmScreen svg{height:18px;width:18px;flex:none}
+.realmPages{padding:15px 20px;font:500 .93rem/1.55 system-ui}
+.realmPages p{margin:0 0 10px;color:inherit;font:inherit}
+.realmPages article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:12px 0;border-top:1px solid #b98f5a}
+.realmPages article strong,.realmPages article small{display:block;line-height:1.35}
+.realmPages article strong{font:700 1.15rem/1.45 var(--serif)}
+.realmPages article small{font-size:.9rem}
+.realmPages details{grid-column:1/-1}
+.realmPages summary{cursor:pointer;color:#0b6051;font-weight:650;padding:5px 0}
+.realmPages .realmLights{margin-bottom:7px;font-weight:700;color:#8c3c22}
+.realmPages p.storyCopy{font:600 1.13rem/1.6 var(--serif)}
+.realmChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}
+.realmPages button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:normal;min-height:44px;background:#194f47;color:#fff5da;border:1px solid #103b36;border-radius:6px;padding:8px 12px;font:600 .94rem/1.35 system-ui}
+.realmPages button.realmExit{width:100%;background:#ffe4af;color:#57351c;border-color:#99724a}
+.realmPages button:enabled:hover{background:#7c391e;color:#fff}
+.realmScreen :is(summary,button):focus-visible{outline:3px solid #be6f27;outline-offset:2px}
+@media(max-width:470px){
+ .realmPages,.realmScreen header{padding:12px}
+ .realmPages article{gap:5px}
+ .realmPages button{padding:7px}
+ .realmChoices{grid-template-columns:1fr}
+ .realmPages article button svg{display:none}
+}

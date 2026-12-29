@@ -92,7 +92,7 @@ const Kin37=(()=>{
 const Life=(()=>{
  const limit=2000; // Exclusive upper bound shared by the save's age fields.
  const lines=[
- ['Dưới hiên trăm tuổi','Sáng ấy học trò đến sớm, thấy đôi giày vải của ngươi đặt ngay ngắn dưới hiên. Trong bếp còn ấm một nồi cháo. Trên án, dưới viên đá chặn giấy, là mảnh vườn ngươi đã vẽ từ mùa đông. Có đứa hỏi nên trồng gì vào chỗ bỏ trắng. Đứa bé nhất lật tờ giấy lên. Sau lưng là một dòng chữ nhỏ. “Mai kia các con thích ăn quả gì?”','Sống trọn thọ nguyên hoặc nghỉ lại từ năm 35 tuổi'],
+ ['Dưới hiên trăm tuổi','Sáng ấy học trò đến sớm, thấy đôi giày vải của ngươi đặt ngay ngắn dưới hiên. Trong bếp còn ấm một nồi cháo. Trên án, dưới viên đá chặn giấy, là mảnh vườn ngươi đã vẽ từ mùa đông. Có đứa hỏi nên trồng gì vào chỗ bỏ trắng. Đứa bé nhất lật tờ giấy lên. Sau lưng là một dòng chữ nhỏ. “Mai kia các con thích ăn quả gì?”','Sống đến hết tuổi thọ hoặc nghỉ lại từ năm 35 tuổi'],
  ['Lời hẹn đã tròn','Ngày rời võ đường, ngươi bắc thang định tháo chiếc khánh mang theo. Dưới sân, một đứa nhỏ ôm kiếm gỗ chạy đến. “Thầy ơi, mai lấy gì gọi chúng con vào học?” Lạc Ninh đứng giữ thang, ngước mắt chờ. Ngươi thắt lại sợi dây cho thật chắc, hạ đầu dây xuống một gang vừa tầm tay đứa bé.','Thắng trận tái ngộ và chọn quy ẩn'],
  ['Người học trò tóc bạc','Mấy chục năm, trang sách ấy vẫn để ngỏ trên bàn. Một sáng Lạc Ninh ra sân, thấy ngươi chống gậy đứng chờ. Ngươi nghiêng đi nửa bước, đầu gậy vừa vặn gạt được mũi kiếm năm xưa. Lạc Ninh reo to đến nỗi người hàng xóm chạy sang. Ông chỉ thấy hai kẻ tóc bạc tranh nhau cây bút, ai cũng đòi vẽ lại trước khi quên.','Thua trận tái ngộ và chọn quy ẩn'],
  ['Bến không người đợi','Ngươi mở quán trà ở bến cũ. Khách lỡ đò uống chén đầu chẳng mất tiền, chỉ cần kể mình đang vội đi gặp ai. Đêm nọ, trong lúc ngươi cúi nhóm lò, một người gõ nhẹ lên quầy. Hai nửa ngọc chạm nhau. “Ta đến muộn thế này, còn được uống trà không?”','Để lỡ lời hẹn ba mươi năm rồi quy ẩn'],
@@ -134,7 +134,12 @@ const Life=(()=>{
   return calendar[s.campaign||0].includes(age)&&!(age===40&&!s.campaign&&!s.chron.crossed)
  }
  function pending(){return s.chron.oath===1&&s.age>=s.chron.due&&s.age<=s.chron.due+2}
- function crossing(){return Haven.imminent()||upcoming()||pending()&&s.age===s.chron.due}
+ function eventAt(age){
+   if(upcoming(age))return 'Có biến cố';
+   if(s.chron.oath===1&&age===s.chron.due)return 'Đến hẹn với Lạc Ninh';
+   return ''
+ }
+ function crossing(){return Haven.imminent()||!!eventAt(s.age)}
  function advance(healingYear=false){
   const c=s.chron,then=s.age-1,mode=s.campaign||0;
   let details=[];
@@ -154,11 +159,20 @@ const Life=(()=>{
     c.oath=4;details.push('Lạc Ninh rời đài sau ba mùa mưa. Trong lá thư cuối, người ấy chúc ngươi đi hết con đường mình đã chọn.');
   }
   if(details.length)s.log[0].body+=' • '+details.join(' ');
-  RiverJobs.annual();Orders.annual();Cloister.annual();SonMon.annual();Fate.annual();Haven.annual();Dao.year(healingYear);Kin37.annual();if(s.age>=c.limit)finish(outcome());
+  SkyPractice.annual();
+  PetCare.annual();RiverJobs.annual();Orders.annual();Cloister.annual();SonMon.annual();Fate.annual();Haven.annual();Dao.year(healingYear);Kin37.annual();if(s.age>=c.limit)finish(outcome());
  }
  function outcome(){
    if(Free.active()&&Free.count()===Free.sites.length)return offset+6;
    const c=s.chron;return offset+(({2:1,3:2,4:3})[c.oath]||(c.echo?(seaMode()?4:5):0))
+ }
+ // Ordinary event XP receives campaign bonuses before conversion and a separate annual share.
+ function campaignXP(pass){
+   if(s.w)return ((pass||wBonus()).xp||0)+7*art(4)+3*s.w.estate[2];
+   return s.sea?5+7*art(4):0
+ }
+ function roomAfterEvent(raw){
+   return Stage27.need()-s.xp-xpGain(raw+campaignXP())-(s.insight27||0)-xpGain(annualPractice())
  }
  function yearOf(t,d,e){(wMode()?wYear:seaMode()?voyageYear:year)(t,d,e)}
  function rematchEnd(win){
@@ -219,26 +233,18 @@ const Life=(()=>{
  function settings(){
    modal='battleSettings';dlg.innerHTML='<div class="spread modalHead"><h2>Chiến đấu tự động</h2>'+ib('close','close','Đóng')+'</div>'+Auto.settings();if(!dlg.open)dlg.showModal()
  }
- function school(){
-   const skills=['Gánh nước lên núi','Bước trên bè trúc','Ôn dưỡng kinh mạch','Giải nghĩa cổ văn','Đọc điềm sao','Giữ tâm trong mộng'];
-   return '<div class="sectionHead"><h2>Rèn căn cốt</h2><small>Mỗi lần một năm</small></div><p class="copy">Mỗi môn có thể tự rèn thêm 20 điểm trong một kiếp. Trang bị và đột phá vẫn tiếp tục cộng chỉ số.</p><div class="decisionList">'+Stats.values().map((v,i)=>{
-    const cost=service(s.chron.study[i]*11+5);
-    const lock=s.chron.study[i]>=20?'Tối đa':cost>s.coin?'Thiếu tiền':'';
-    return '<div class="statLesson"><span class="number">'+v+'</span><div><b>'+Glossary.stat(i)+' +1</b><small>'+skills[i]+' · '+cost+' linh thạch</small></div>'+btn('practice:'+i,lock||'Rèn','','decision',!!lock,'Rèn '+Stats.names[i])+'</div>'
-   }).join('')+'</div><br>'+btn('tab-train','Về tu hành','back')
- }
  // Preview known deadlines and current rates without running a year or consuming RNG.
  const retreatFull=()=>s.xp>=Stage27.need();
  function retreatBlocked(){
    if(!retreatFull())return false;
-   notify(s.level===6?'Đã đạt kỳ cuối.':'Đã đầy tu vi. Hãy đột phá trước khi bế quan.');
+   notify(Stage27.last()?(ImmortalRoad.next()?'Đã đầy tu vi. Mở Tiên lộ để xem điều kiện.':'Đã đạt kỳ cuối.'):'Đã đầy tu vi. Hãy đột phá trước khi bế quan.');
    return true
  }
  function confirmTraining(count,run,manual=null){
    if(count<5){run();return}
    const owner=s,start=s.age,c=s.chron,limit=Stage27.need()-s.xp,notes=[],rates=[];
    const lifespan=Stats.life(),annual=manual?xpGain(annualPractice()):0;
-   const base=manual?18+(s.w?(wBonus().xp||0)+7*art(4)+3*s.w.estate[2]:s.sea?5+art(4)*7:0):0;
+   const base=manual?18+campaignXP():0;
    let gain=0,years=0,stop='';
    const hall=(s.w?.guild||s.order20)?.hall29,q=s.dao.sys;
    for(let k=0;k<count;k++){
@@ -247,7 +253,7 @@ const Life=(()=>{
      if(manual)rates.push(rate+'%');
      gain=Math.min(limit,gain+xp);
      const age=start+(++years);
-     if(age>=lifespan-1)stop='sắp hết thọ nguyên';
+     if(age>=lifespan-1)stop='chỉ còn một năm để sống';
      else if(upcoming(age))stop='có biến cố cốt truyện';
      else if(c.oath===1&&age===c.due)stop='đến hẹn với Lạc Ninh';
      else if(Haven.imminent(age))stop='còn một năm trước kiếp nạn';
@@ -265,7 +271,7 @@ const Life=(()=>{
    if(q.busy)notes.push('Nhiệm vụ Hệ thống đến hạn năm '+q.due+' tuổi, có thể bị phạt nếu chưa xong.');
    if(Haven.imminent())notes.push('Qua năm sẽ gặp kiếp nạn Phúc địa. Có thể dựng trận trước.');
    if(Fate.notice()||Fate.otherNotice())notes.push('Lời mời tình duyên vẫn chờ ngươi hồi đáp.');
-   if(end>=lifespan)notes.push('Hết thọ nguyên trong năm tới. Kiếp này sẽ kết thúc.');
+   if(end>=lifespan)notes.push('Năm tới bạn sẽ đến giới hạn tuổi thọ. Kiếp này sẽ kết thúc.');
    const description='Dự kiến +'+gain+' tu vi sau '+years+' năm ('+start+' → '+end+' tuổi).'+
     (stop?' Dừng khi '+stop+'.':'')+
     (manual?'\n\nHiệu suất tu vi chuyên tu từng năm: '+rates.join(' → ')+'. Bế quan và chuyên tu nối tiếp làm giảm phần tu vi từ chuyên tu 15 điểm phần trăm mỗi năm, tối thiểu 40%. Tu vi qua năm và kinh nghiệm công pháp giữ mức riêng. Làm việc khác một năm để về 100%.'+
@@ -295,10 +301,7 @@ const Life=(()=>{
     }else return true;
     Desk.refresh(!s.battle);return true;
    }
-   if(id==='practice'&&sane(i,6)){
-     const cost=service(c.study[i]*11+5);if(s.coin<cost||c.study[i]>=20)return true;
-     c.study[i]++;yearOf('Rèn '+Stats.names[i],Stats.names[i]+' +1.',{coin:-cost,xp:14});Desk.refresh(true);return true
-   }
+   if(Practice.go(id,i))return true;
    if(id==='retreat'&&[3,5,10].includes(i)){
     if(retreatBlocked())return true;
     confirmTraining(i,()=>{
@@ -325,5 +328,5 @@ const Life=(()=>{
    let v=tab==='oath'?['Lạc Ninh','Ngươi có nhớ tiếng khánh ngày đó không? Chúng ta khi ấy sợ mình chẳng thể tự quyết chuyện gì. Giờ thì ngay cả việc có về đây hay không cũng do ngươi chọn.']:tab==='study'?['Người giữ sân','Hôm qua ta thấy con chạy khắp bờ suối để đuổi theo bóng mình. Thử bước chậm lại xem. Khi mặt nước lặng, con sẽ nhìn thấy chỗ đặt chân.']:tab==='wander'?['Kẻ dẫn đường','Từng có người bỏ cả gia tài chỉ để tìm một vòng hào quang. Ta lại thấy nó hiện ra trên vai một khách lỡ đường. Chọn cách đi của mình, rồi xem trời đất đáp lời.']:null;
    return v?'<div class="speaker"><div><b>'+v[0]+'</b><p>“'+v[1]+'”</p></div></div>':''
  }
- return {exercise,exercised,epilogue,voice,init,valid,year:yearOf,advance,rematchEnd,settings,go,extend,extension,lines,upcoming,crossing,pending,branches,ribbon,school,oath,outcome,confirmTraining,retreatFull,retreatBlocked};
+ return {campaignXP,roomAfterEvent,exercise,exercised,epilogue,voice,init,valid,year:yearOf,advance,rematchEnd,settings,go,extend,extension,lines,upcoming,crossing,pending,branches,ribbon,school:Practice.panel,oath,outcome,eventAt,confirmTraining,retreatFull,retreatBlocked};
 })();

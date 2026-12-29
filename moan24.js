@@ -32,14 +32,14 @@ const WildTales24=[
   },
   {
     "title": "Vết nứt trên khuôn hạc",
-    "body": "“Khóa bễ! Khóa bễ mau!” Tiếng thợ cả chìm trong tiếng đồng sôi. Lò đúc trên Dốc Xích Hà vừa rót xong đôi hạc cho nhà học thì một đường nứt đỏ rực bò dọc cổ con bên trái.\n\nHạc lửa từ ống khói sà xuống, lấy mỏ mổ lia lịa vào vết nứt. Ngươi vừa tới gần, nó đã quạt cả một màn than hồng vào mặt.",
-    "peace": "Hãm bễ, lấy đất lò trám cổ hạc",
+    "body": "“Ngừng thổi lò! Mau lên!” Tiếng thợ cả chìm trong tiếng đồng sôi. Lò đúc trên Dốc Xích Hà vừa rót xong đôi hạc cho nhà học thì một đường nứt đỏ rực bò dọc cổ con bên trái.\n\nHạc lửa từ ống khói sà xuống, lấy mỏ mổ lia lịa vào vết nứt. Ngươi vừa tới gần, nó đã quạt cả một màn than hồng vào mặt.",
+    "peace": "Ngừng thổi lò, lấy đất trám vết nứt ở cổ hạc",
     "ending": "Ngươi giẫm chốt bễ, miết đất chịu lửa dọc khe nứt. Hạc lửa ép một chiếc lông lên lớp đất mềm. Ngày tháo khuôn, thợ cả gọi ngươi đến xem. Giữa hai con hạc đồng, chỉ một con có lông cổ lay theo gió."
   },
   {
     "title": "Chiếc bóng đi lạc",
     "body": "Bà hàng chè trên Cồn Trăng đếm đi đếm lại. “Bảy đứa ăn chè, sao dưới chân chỉ có sáu cái bóng?” Một tiếng khóc ré lên từ bãi lau. Dưới sông, mấy cái bóng bé xíu đang quẫy trong lưới rong.\n\nNgươi thò tay vớt. Ảnh nguyệt trồi lên, dán sát gót chân ngươi. Cái bóng thứ tám bỗng dài ra, kéo ngươi trượt về phía nước sâu.",
-    "peace": "Mượn đèn chè dẫn bóng lên bờ",
+    "peace": "Mượn đèn của bà hàng chè dẫn bóng lên bờ",
     "ending": "Ngươi đặt đèn thấp ngang mặt nước. Bóng lũ trẻ níu nhau trèo theo vệt sáng, đứa cuối chạy thẳng vào bãi lau tìm chủ. Bà hàng chè múc thêm bát thứ tám. Ảnh nguyệt nằm gọn trong bát, tròn vo như viên trôi nước."
   },
   {
@@ -63,13 +63,13 @@ const WildTales24=[
   {
     "title": "Tổ ưng bên vực",
     "body": "Mắt xích thứ mười hai ở Vân Quan đã đứt. Chiếc móc sắt lủng lẳng dưới rễ thông bên kia vực, ngay cạnh tổ ưng. Người gánh thuốc mắc kẹt bên ấy cuống lên: “Ta có dây! Bên ấy có ai biết thắt thòng lọng không?”\n\nNgươi vừa trèo lên trụ cầu, ưng đá đã sà xuống. Móng xám bóp vụn đầu trụ, ba tiếng chiêm chiếp vang lên dưới bụng nó.",
-    "peace": "Chỉ người bờ bên thả thòng lọng",
+    "peace": "Chỉ cho người bên kia bờ cách thả thòng lọng",
     "ending": "Ngươi làm mẫu từng nút, người gánh thuốc bắt chước rồi buông dây sát vách. Móc sắt được kéo lên cách tổ vừa một gang. Khi gánh thuốc qua cầu, ba cái mỏ xám cũng há theo tiếng cót két của đòn tre."
   },
   {
     "title": "Khách trong gương",
     "body": "Đạo đồng quét lá dưới chân Ngọc Hư dặn ngươi: “Lên tàng thư lâu, trước hết phải qua cửa vị sư huynh khó tính nhất bổn môn.” Cậu quét sạch lá trên thềm, để lộ gương mặt ngươi dưới đá.\n\nNgươi nhấc chân, kính linh cũng nhấc chân. Hai đế giày chạm nhau, cả dãy bậc nghiêng ra phía vực. Đối phương còn nhướng đúng bên mày ngươi vừa nhướng.",
-    "peace": "Chắp tay bái kiến sư huynh",
+    "peace": "Chắp tay chào sư huynh",
     "ending": "Ngươi khom mình thật sâu. Kính linh đáp lễ, để lộ sau gáy một dãy thềm in ngược trong bóng thông. Đạo đồng né chổi nhường đường. “Hôm nay huynh ấy dễ tính. Hôm qua có người đứng lườm đến tối.”"
   },
   {
@@ -93,7 +93,7 @@ const WildTales24=[
   {
     "title": "Ba tiếng trống giao mùa",
     "body": "Ba tiếng trống giao mùa từ đáy Long Uyên dội vào mạn đò. Gã lái trẻ ôm bó thuốc, thú thật: “Cha mất sớm, ta chỉ nhớ khúc đầu.” Trên mạn gỗ có hai hõm sát nhau, hõm thứ ba ở tận đuôi thuyền.\n\nHải long trồi lên, siết một vòng quanh đò. “Ba mươi mùa nước, chưa một lần đáp lễ cho trọn!” Nước đã liếm tới mép bó thuốc.",
-    "peace": "Gõ đáp trên ba hõm gỗ cũ",
+    "peace": "Gõ vào ba hõm trên gỗ để đáp lời",
     "ending": "Ngươi gõ hai nhịp gần, chuyền mái chèo cho gã lái điểm tiếng cuối ở đuôi đò. Hải long ngẩn ra. “Con lão Tư lớn thế rồi ư?” Nó nhả thuyền, đẩy một con sóng dài đưa hai người tới bến thuốc lúc trời hửng."
   }
 ];

@@ -312,7 +312,9 @@ const Notices=(()=>{
    const actions=Opportunities.list();
    if(actions.has('spirit26'))add('roam',actions.get('spirit26'));
    if(Haven.active()&&(Haven.rising()&&actions.has('level')||[...actions.keys()].some(id=>id.startsWith('hvPage:'))))add('haven','Có thể nâng cấp hoặc vận hành Phúc địa');
+   if(ImmortalRoad.ready())add('hero','Tiên lộ · Có thể lên '+ImmortalRoad.next());
    if(Stage27.pointsLeft())add('hero','Còn '+Stage27.pointsLeft()+' điểm tự do');
+   if(actions.has('tab-hero'))add('hero',actions.get('tab-hero'));
    if(Kin37.unread())add('roam','Có thư của huynh trưởng');
    if(Life.pending())add('roam','Đã đến hẹn với Lạc Ninh · Thư dưới gốc mai');
    if(Life.upcoming())add('roam','Có chuyện năm nay');
@@ -326,7 +328,7 @@ const Notices=(()=>{
    const meeting=Fate.notice()||Fate.otherNotice();
    if(meeting)add('heart',meeting);
    if(Cloister.notice())add('guild',Cloister.notice());
-   if(Orders.promotion())add('guild','Có thể khảo hạch thăng chức');
+   if(Orders.promotion())add('guild','Đã có thể thi lên chức');
    if(wMode()&&s.w.cargo?.to===s.land&&s.w.cargo.left>0)add('work','Đã đến nơi giao hàng');
    if(actions.has('tab-manual'))add('manual',actions.get('tab-manual'));
    if(actions.has('tab-bag'))add('bag',actions.get('tab-bag'));

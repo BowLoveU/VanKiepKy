@@ -79,7 +79,7 @@ const Peers=(()=>{
        return btn('peerAct:'+(i*4+n*2+k),'<b>'+next[k+2][0]+'</b><small>'+extra+' · 1 năm</small>'+(lock?'<small>'+lock+'</small>':''),'','peerChoice',!!lock)
      }).join('');
      story='<h3>'+next[0]+'</h3><p>'+copy+'</p>'+(unlocked(x,n)?
-      '<small>Chọn một cách kết giao. Sở trường chỉ có hiệu lực khi đồng hành.</small><div class="peerChoices">'+choices+'</div>':'<p class="peerLock">Để mở hồi sau, hoàn thành một ủy thác thành công, học một bài với sư phụ hoặc nâng một công trình.</p>')
+      '<small>Chọn cách kết bạn. Đồng môn chỉ giúp sức khi đi cùng.</small><div class="peerChoices">'+choices+'</div>':'<p class="peerLock">Để mở hồi sau, hãy làm thành công một ủy thác, học một bài với sư phụ hoặc nâng cấp một công trình.</p>')
    }
    return `<section class="peerHouse">
      <header><div><small>ĐỒNG MÔN · ${v.paths.flat().length}/6 HỒI</small><strong>Đình nghe mưa</strong></div>${btn('hallPage:0','Đại điện','back')}</header>

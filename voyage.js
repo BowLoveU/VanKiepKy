@@ -10,7 +10,9 @@ function setupSea(){
 const affinity=i=>island().comp===i;
 const earnings=()=>realmPay(37+22*has(22)+18*(s.job===0)+20*(s.land===0)+26*(season()===0)+12*affinity(0));
 const study=()=>24+Stats.practice()+s.mind+16*has(14)+18*(s.land===3)+20*(season()===3)+14*(s.job===5)+island().base[2]*7;
-const harvest=()=>[2+3*(s.land===1)+3*(season()===1)+2*(s.job===1),2+3*(s.land===2)+3*(season()===2)+2*(s.job===2)];
+// A ten-year cycle keeps expected gains small and previews identical to the actual harvest.
+const gatheringBonus=()=>Number(((s.age-16)*3+(s.fairSeed>>>0))%10<s.level);
+const harvest=()=>[2+3*(s.land===1)+3*(season()===1)+2*(s.job===1),2+3*(s.land===2)+3*(season()===2)+2*(s.job===2)].map(n=>n+gatheringBonus());
 function gains(e){return Object.entries(e).filter(([k,v])=>v).map(([k,v])=>labels[k]+' '+(v>0?'+':'')+(k==='xp'?xpGain(v):k==='coin'?income(v):v)).join(' · ')}
 function addEffects(...args){let obj={};for(let a of args)for(let k in a)obj[k]=(obj[k]||0)+a[k];return obj}
 function allowed(e){
@@ -29,7 +31,7 @@ function voyageYear(t,r,e={},flag=''){
   delete effects.bond;
  }
  z.route='port';
- year(t,r,addEffects(effects,{xp:5+art(4)*7,hp:4*(s.job===4)+3*z.base[1]+4*affinity(1),herb:z.base[1]>=2?1:0}),art(5)*9+z.base[0]*8);
+ year(t,r,addEffects(effects,{xp:Life.campaignXP(),hp:4*(s.job===4)+3*z.base[1]+4*affinity(1),herb:z.base[1]>=2?1:0}),art(5)*9+z.base[0]*8);
 }
 const mainYears=[16,20,25,30,36,43,49];
 function seaPage(){
@@ -48,12 +50,12 @@ function seaPage(){
  if(s.age===52&&s.chron?.read||z.route==='last'){
  p.land=3;p.title=s.age>52?'Những bến cảng hồi sinh':'Đêm triều chạm trời';p.body=(s.age>52?'Nước vừa rút, người ta mang ván cửa ra bắc lại cầu tàu.':'Ngoài khơi, chân sóng đã nuốt mất trăng.')+' Trong tay ngươi có '+seals()+'/4 hải ấn. Từ bốn phía, những mũi thuyền cùng quay về chờ hiệu.';
  const end=(t,i,ok,need)=>c(t,'Khép lại kiếp này',()=>finish(i),ok?'':need);
- end('Vẽ hải đồ thứ năm',15,seals()===4&&meta.lives>0&&s.good>=8&&z.flags.includes('memory'),'4 ấn · 8 công đức · nhớ kiếp trước lúc nhập thế');
- end('Cùng bốn người bạn hát gọi kình ngư',11,seals()===4&&Math.min(...z.friends)>=4,'4 ấn · tình nghĩa mỗi người ≥ 4');
- end('Cho cả thành cất cánh',12,seals()===4&&Math.min(...z.base)>=2,'4 ấn · cả 3 công trình bậc 2');
- end('Ký giao ước miễn thuế',10,seals()===4&&s.coin>=300&&z.trade>=3,'4 ấn · 300 linh thạch · 3 chuyến hàng');
- end('Độc chiếm đường biển',14,seals()===4&&s.good<=0,'4 ấn · công đức ≤ 0');
- c('Đương đầu với thần triều','Trận quyết chiến · Thắng để cứu bốn đảo',()=>challenge('last'),seals()===4?'':'Cần 4 ấn');
+ end('Vẽ hải đồ thứ năm',15,seals()===4&&meta.lives>0&&s.good>=8&&z.flags.includes('memory'),'Cần 4 hải ấn, 8 công đức và đã chọn nhớ lại người viết thư khi nhập thế');
+ end('Cùng bốn người bạn hát gọi kình ngư',11,seals()===4&&Math.min(...z.friends)>=4,'Cần 4 hải ấn và ít nhất 4 điểm tình nghĩa với mỗi người');
+ end('Cho cả thành cất cánh',12,seals()===4&&Math.min(...z.base)>=2,'Cần 4 hải ấn và cả 3 công trình đều đạt bậc 2');
+ end('Ký giao ước miễn thuế',10,seals()===4&&s.coin>=300&&z.trade>=3,'Cần 4 hải ấn, 300 linh thạch và đã chở hàng 3 chuyến');
+ end('Độc chiếm đường biển',14,seals()===4&&s.good<=0,'Cần 4 hải ấn và công đức từ 0 trở xuống');
+ c('Đương đầu với thần triều','Trận quyết chiến · Thắng để cứu bốn đảo',()=>challenge('last'),seals()===4?'':'Cần 4 hải ấn');
  if(s.age!==52)back();else if(seals()<4)end(seals()?'Đưa những người còn lại rời đảo':'Gửi lá thư cuối',seals()?9:8,true);
  return p;
  }
@@ -112,16 +114,16 @@ function seaPage(){
  }else{
  const cost={...q[3]},mind=cost.mind||0;delete cost.mind;if(cost.coin)cost.coin=service(cost.coin);
  const e=Object.fromEntries(Object.entries(cost).map(([k,v])=>[k,-v]));
- c(q[2],(mind?'Ngộ tính ≥ '+mind+' · ':'')+gains(e),()=>sealPort(a,q[4],e),Stats.values()[3]<mind?'Cần '+mind+' ngộ tính':allowed(e));
- c('Nhờ '+npc+' hóa giải','Dùng tình nghĩa, không mất nguyên liệu',()=>sealPort(a,npc+' gọi một tiếng. Từ bờ, những người ngươi từng giúp lội xuống, vai kề vai đón lấy sức nặng của hải ấn.',{good:2}),z.friends[a]>=6?'':'Cần 6 tình nghĩa với '+npc);
- c('Giao đấu · '+boss,'Địch có '+enemyStats('seal')[0]+' máu · Thưởng pháp bảo',()=>challenge('seal'));
+ c(q[2],(mind?'Ngộ tính ít nhất '+mind+' · ':'')+gains(e),()=>sealPort(a,q[4],e),Stats.values()[3]<mind?'Cần '+mind+' ngộ tính':allowed(e));
+ c('Nhờ '+npc+' hóa giải','Nhờ bạn giúp, không tốn nguyên liệu',()=>sealPort(a,npc+' gọi một tiếng. Từ bờ, những người ngươi từng giúp lội xuống, vai kề vai đón lấy sức nặng của hải ấn.',{good:2}),z.friends[a]>=6?'':'Cần 6 tình nghĩa với '+npc);
+ c('Giao đấu · '+boss,'Địch có '+enemyStats('seal')[0]+' máu · Thắng trận nhận pháp bảo',()=>challenge('seal'));
  }
  back();return p;
  }
  if(z.route==='life'){
  p.title='Đời sống ở '+place;p.body=bonus+'. '+seasons[season()][1];
  const [herb,ore]=harvest();
- c('Thu hái & khai khoáng','+'+herb+' sen · +'+ore+' quặng',()=>voyageYear('Thu hái',place+' đón một mùa thu hoạch mới.',{herb,ore,xp:14}));
+ c('Hái sen và đào quặng','+'+herb+' sen · +'+ore+' quặng',()=>voyageYear('Thu hái',place+' đón một mùa thu hoạch mới.',{herb,ore,xp:14}));
  c('Chở hàng','+'+income(earnings())+' linh thạch · +1 công',()=>{z.trade++;voyageYear('Chuyến tàu thứ '+z.trade,'Gió đưa buồm về '+place+'.',{coin:earnings(),atk:1,xp:14})});
  c('Gặp '+npc,'+'+(2+has(28)+Number(s.job===4))+' tình nghĩa · +1 công đức',()=>voyageYear('Thăm '+npc,role+' mời ngươi dùng trà.',{bond:2,xp:24+24*(s.path===4),good:1,hp:22}));
  c('Dưỡng thương tại quán trọ',care().label,treat,care().lock);
@@ -129,7 +131,7 @@ function seaPage(){
  }
  if(z.route==='deep'){
  p.title='Tháp chìm · Tầng '+(z.abyss+1);p.body='Chiến lợi phẩm tích lũy trong tháp. Đánh càng sâu, phần thưởng càng lớn. Rút lui để nhận vật tư. Một lần giao đấu mất một năm, rút lui không mất năm.';
- c('Thách đấu tầng '+(z.abyss+1),'Địch có '+enemyStats('tower')[0]+' máu · Tầng 3 và 6 có pháp bảo',()=>challenge('tower'),z.abyss>=6?'Đã chinh phục cả tháp':'');
+ c('Thách đấu tầng '+(z.abyss+1),'Địch có '+enemyStats('tower')[0]+' máu · Tầng 3 và 6 có pháp bảo',()=>challenge('tower'),z.abyss>=6?'Đã vượt qua mọi tầng tháp':'');
  c('Đổi chiến lợi phẩm',gains(spoils()),()=>{log('Kho báu tháp chìm',apply(spoils()));z.loot=0;z.route='port'},z.loot?'':'Chưa có chiến lợi phẩm');
  back();return p;
  }
@@ -140,7 +142,7 @@ function seaPage(){
  c('Bế quan','+'+retreatGain()+' tu vi'+(s.path===1?' · +1 linh đan':''),()=>voyageYear('Bế quan','Ngươi tập thở theo nhịp biển.',{xp:study(),pill:Number(s.path===1)}));
  to('Tháp chìm','Tầng '+z.abyss+'/6 · '+z.loot+' chiến lợi phẩm','deep');
  c('Đổi đảo','Hải đồ và tiến độ bốn đảo',()=>pop('map'));
- if(seals()===4)to('Đón đại triều','Chọn kết cục sớm hoặc tiếp tục chuẩn bị','last');
+ if(seals()===4)to('Đón đợt triều lớn','Chọn kết cục sớm hoặc tiếp tục chuẩn bị','last');
  else c('Xưởng & thương hội','Chế tạo · Công trình · Mua bán',()=>pop('shop'));
  return p;
 }
@@ -157,7 +159,7 @@ function acquire(i){
 function enemyStats(type,preview=true){
  let z=island(),n=type==='seal'?seals():z.abyss;
  let [hp,pow]=type==='last'?[890,58]:type==='tower'?[105+n*78,14+6*n]:[180+n*100,21+6*n];
- const f=[.8,1,1.32][s.diff],base=[Math.round(hp*f),Math.round(pow*f*(season()===3?1.15:1))];
+ const f=[.8,1,1.32,1][s.diff],base=[Math.round(hp*f),Math.round(pow*f*(season()===3?1.15:1))];
  if(!preview)return base;
  const foe=Clash.preview(...base);return [foe.hp,foe.power]
 }

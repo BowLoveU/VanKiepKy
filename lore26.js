@@ -4,7 +4,7 @@ const lore26Tales=[
    'Quét sân kiếm đường, ngươi nhặt cành trúc cong nhất. Thầy nhìn cổ tay cứng đờ của ngươi, bảo cứ học cành trúc trước.',
    'Vệt nắng trên sân thẳng như dây căng. Ngươi nới tay, lần đầu mũi kiếm đi hết vệt nắng mà vai vẫn thả lỏng.',
    'Sương trước mũi kiếm rẽ đôi. Thép vừa rời vỏ một tấc, ngươi đã nghe gió lùa qua khoảng hở ấy.',
-   'Đường kiếm đi qua, đoá mai trên cành trúc vẫn còn. Một giọt sương giữa nhuỵ bỗng tách làm hai.',
+   'Đường kiếm đi qua, đóa mai trên cành vẫn còn. Một giọt sương giữa nhuỵ bỗng tách làm hai.',
    'Bên giếng cạn, ngươi nghe tiếng kim loại vọng lên rất lâu sau khi tra kiếm. Hoá ra tay đã dừng mà ý vẫn chém.',
    'Giữa bãi kiếm gãy, trăm lưỡi thép cùng reo. Ngươi nhận ra tiếng của mình nhờ một âm rung hệt cành trúc cong thuở ấy.',
    'Đò qua bến khuya, ngươi thu kiếm quang vào vệt trăng trên nước. Đứa nhỏ gối đầu lên vỏ kiếm ngủ suốt chuyến.'
@@ -33,7 +33,7 @@ const lore26Tales=[
   [
    'Trước tờ phù đầu tay, ngươi do dự đến run ngòi. Một nếp gấp trên giấy vàng kéo nét xiên về đúng chỗ.',
    'Mực tụ ở đầu bút rồi rơi. Ngươi cúi nhìn chấm đen, càng nhìn càng thấy đáy giếng xa dần.',
-   'Ngòi bút men theo hai thớ giấy nổi. Dòng chu sa tìm được khe hẹp, uốn qua như suối về sau trận mưa.',
+   'Ngòi bút men theo hai thớ giấy nổi. Mực đỏ len vào khe hẹp, uốn quanh như con suối sau mưa.',
    'Nét cuối vừa khép, then cổng sập xuống. Qua song, ngươi thấy cả sân bụi bị giữ lại ngoài thềm.',
    'Lá phù đã khô mà đặt lên lòng tay vẫn phập phồng. Ngươi nhớ con sẻ từng ủ trong tay áo qua đêm rét.',
    'Trời quang, ngươi lấy ngón tay nối sao. Nét tưởng phải nhấc bút giữa chừng hoá ra còn vòng qua tận trời tây.',
@@ -61,7 +61,7 @@ const lore26Tales=[
   ],
   // Trận tu
   [
-   'Trận đồ vừa vạch xong đã bị kiến đào ngang. Ngươi chống cằm nhìn cả đàn đổi hướng ở một rãnh sâu bằng móng tay.',
+   'Ngươi vừa vẽ xong trận đồ, đàn kiến đã đào một lối cắt ngang. Ngươi chống cằm nhìn cả đàn đổi hướng ở một rãnh sâu bằng móng tay.',
    'Ngươi xê hòn đá đi nửa đốt ngón. Nước luồn qua, chạm chân đá bên kia đúng lúc que hương tàn.',
    'Cọc cuối vừa xuống, cỏ đồng loạt rạp mình. Ngươi lần đầu trông thấy hình dáng của gió trên bãi đất bằng.',
    'Xoay miếng gỗ thêm một khấc, ngươi thấy bóng nắng nối liền mấy vạch vẫn định gọt bỏ.',

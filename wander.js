@@ -164,7 +164,7 @@ const Wander=(()=>{
  }
  function spend(){
    const v=progress();
-   if(v.scene24)PetCare.travel();
+   if(v.scene24){PetCare.travel();HiddenRealms.discover()}
    s.excursion=null;
    s.wander={turn:v.turn+1,ordinary:v.ordinary+Number(v.scene24==='story'),steps:0,open:false}
  }
@@ -179,7 +179,7 @@ const Wander=(()=>{
     ['Tiếng sáo gọi hồn','Ô nha tinh','Ba tiếng sáo gọi hồn nổi lên giữa rừng vắng. Trên cành khô, ô nha tinh khàn giọng nhại theo, nốt cuối nghe như tiếng người kêu đau. Chân nó kẹt trong vòng đồng, sợi gân buộc vòng luồn dưới lá mục.\n\nNgươi vừa nhấc gót, vòng đồng siết đánh cách. Quạ bổ xuống, mỏ nhọn nhắm thẳng mắt ngươi.','Cắt đứt dây gân điều khiển bẫy','Dây đứt, chiếc sáo bẫy chim văng khỏi đám lá. Quạ mổ nát ống sáo, nghiêng đầu ngắm ngươi một chốc. Lần này ba tiếng nó nhại lại nghe rõ mồn một: “Đa tạ nhé!”'],
     ['Trạm gác bỏ hoang','Khôi lỗi giữ đường','“Lộ dẫn!” Tên lính gỗ quát chiếc xe không người lái đang trôi qua trạm hoang. Bánh xe cán lên một tấm thẻ đồng, để lộ góc ấn son. Ngươi cúi nhặt.\n\nMột lưỡi đao sượt qua búi tóc. Hai con mắt bằng đinh sắt xoay về phía ngươi. “Quá hạn trình thẻ. Chiếu luật, trảm!”','Trình thẻ đồng có ấn son','Ngươi giơ thẻ ngang mày. Lính gỗ tra đao, hà hơi lên con dấu khô cong rồi đóng xuống thật mạnh. “Thượng lộ bình an!” Xe đã qua trạm, ngươi còn nghe nó ân cần dặn con ngựa gỗ kéo xe đi chậm.']
    ][s.land];
-   const [title,name,body,peace,ending]=a,scale=[.8,1,1.32][s.diff]||1;
+   const [title,name,body,peace,ending]=a,scale=[.8,1,1.32,1][s.diff]||1;
    return {title,name,body,peace,ending,hp:Math.round((63+s.level*65+s.won*5)*scale),power:Math.round((11+s.level*9+Math.floor(s.won/3))*scale)}
  }
  function wildPage(v){
@@ -269,6 +269,7 @@ const Wander=(()=>{
    if(won&&v.open&&i<2)notes.push(Gear.loot(s.land));
    else if(won&&c.gear)notes.push(Gear.loot(-1));
    if(r)notes.push(Ritual.summary(r));
+   const insight=won?RareArts.discover('wander'):'';
    const guard=won?0:theft(drawn,i);
    if(won&&!v.open&&die(32000000+v.turn,100)<(r?.grade==='great'?35:15))notes.push(Gear.findPlan());
    const story=(guard===1?"Khuy rơi vào bát, tiếng sứ vang lên giữa hai giọt mưa. Hứa Lẫm chộp lấy vạt áo ngươi. “Giữ hắn lại! Nếu hắn nhận ra dấu én, hỏi xem hắn có biết anh ta ở đâu không.” Một mũi tên rạch qua vai, bát canh thứ hai đổ xuống chiếu. Hộ vệ thương đoàn đã rút đao chắn cửa, còn Lẫm vẫn giữ tay trên cái túi như thể sợ kẻ khác cướp mất lần nữa.":
@@ -276,7 +277,7 @@ const Wander=(()=>{
    pass.remember(drawn,won);
    spend();
    const market={0:['theft','trace','merchant'],3:[null,'silk'],7:[null,'rain'],9:[null,'bridge','ferry'],14:['stone'],18:[null,null,'garden']};
-   VanBao.adventure(market[cards.indexOf(drawn)]?.[i],won,title+' · '+c.name,[story,...notes].filter(Boolean).join(' · '),won?{...c.onWin}:{...c.onLoss,hp:-test.damage});
+   VanBao.adventure(market[cards.indexOf(drawn)]?.[i],won,title+' · '+c.name,[story,...notes].filter(Boolean).join(' · ')+insight,won?{...c.onWin}:{...c.onLoss,hp:-test.damage});
    s.excursion=null;Desk.refresh(true,guard);
    if(r){r.stat=test.stat;Ritual.showRoll(r,c.name,attributes[c.key],story,false,true)}
    return true
@@ -322,5 +323,5 @@ const Wander=(()=>{
  for(const [title,,...options] of [...cards,...pass.chapters]){
    for(const option of options)decisions.set(title+' · '+option.name,{title,option:option.name})
  }
- return {decision:label=>decisions.get(label),panel,go,hint,valid,prompt,resolve,begin,spend,confront,shrineRate,rateText,scene}
+ return {die,decision:label=>decisions.get(label),panel,go,hint,valid,prompt,resolve,begin,spend,confront,shrineRate,rateText,scene}
 })();

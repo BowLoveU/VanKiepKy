@@ -44,17 +44,17 @@ const InnerWorld=(()=>{
    {title:'Tiếp tế sơn môn',years:3,fee:[20,0,4,0],reward:'+16 vào kho tông môn ngay khi gửi'}
  ];
  const laws=[
-   ['Tuế nguyệt','Mỗi năm trong giới có hai vụ mùa. Không đẩy nhanh kỳ sinh sản hoặc lịch độ kiếp.'],
+   ['Tuế nguyệt','Cây trồng lớn nhanh gấp đôi. Linh thú và lịch độ kiếp vẫn như cũ.'],
    ['Ngộ đạo','Bế quan thêm 20 tu vi mỗi năm. Chuyên tu thêm 8 kinh nghiệm cho mỗi bộ công pháp.'],
-   ['Hộ giới','Khi vỡ trận, giảm một nửa tỷ lệ mất kho và thương tổn, rút ngắn một năm tu sửa.']
+   ['Hộ giới','Khi vỡ trận, giảm một nửa tỉ lệ mất vật phẩm và sinh lực. Tu sửa nhanh hơn 1 năm trong giới.']
  ];
  const stars=[
    ['Phá Quân','Tăng 12% sát thương ra đòn.'],
    ['Thiên Lương','Giảm 12% sát thương phải nhận trong giao đấu.'],
-   ['Thiên Cơ','Thêm 12 điểm % vượt kiếp Phúc địa, chịu giới hạn theo cảnh giới.']
+   ['Thiên Cơ','Phòng thủ Phúc địa tăng 12 điểm, tối đa theo cảnh giới.']
  ];
  const stages=[
-   {dust:6,faith:0,fee:[36,0,0,12],benefit:'Mỗi chuyến thương đoàn trở về mang theo 2 tinh sa thay vì 1.',
+   {dust:6,faith:0,fee:[36,0,0,12],benefit:'Thương đoàn mang về 2 tinh sa mỗi chuyến thay vì 1.',
     story:'Ba luồng sáng từ trận Tam tài nối liền nhau. Dưới chân trời, đoàn buôn đầu tiên đã nhận ra con đường mới giữa các vì sao.'},
    {dust:12,faith:24,fee:[72,0,0,24],benefit:'Có thể vận hành cùng lúc hai pháp tắc khác nhau. Mỗi pháp tắc kéo dài 5 năm.',
     story:'Từ ba thôn, tiếng chuông cùng vọng lên. Trên những nẻo đường thương đoàn đã đi qua, từng khoảng trời mở ra, mỗi nơi có ngày đêm của riêng mình.'}
@@ -81,11 +81,16 @@ const InnerWorld=(()=>{
  }
  function tendVillage(h,years){
    const w=h.world;if(!w)return;
-   const rice=needRice(w);
-   if(h.store[1]>=rice){
-     h.store[1]-=rice;
+   const rice=needRice(w),short=Math.max(0,rice-h.store[1]);
+   if(!short||h.steward?.share){
+     h.store[1]-=rice-short;
      const workers=w.homes.filter(Boolean);
-     w.faith=Math.min(30,w.faith+workers.length+Number(workers.length>=2&&Haven.built(h,0)));
+     if(short){
+       workers.length-=short;
+       report(w,'Thiếu gạo linh. '+short+' thôn cuối trong số các thôn làm việc phải nghỉ.')
+     }
+     if(h.steward?.fair)s.coin+=workers.length*2;
+     else w.faith=Math.min(30,w.faith+workers.length+Number(workers.length>=2&&Haven.built(h,0)));
      for(const job of workers){
        if(job===1&&(!h.hurt||years%2===0))h.store[0]++;
        if(job===2&&years%(h.hurt?4:2)===0)h.store[2]++;
@@ -93,7 +98,7 @@ const InnerWorld=(()=>{
          w.faith-=5;h.ward++;report(w,'Dân làng dựng thêm một tầng hộ trận · Nguyện lực −5.')
        }
      }
-   }else report(w,'Kho thiếu linh mễ. Dân làng nghỉ việc năm nay.');
+   }else report(w,'Kho thiếu gạo linh. Dân làng nghỉ việc năm nay.');
  }
  function annual(h){
    const w=h.world;if(!w)return;
@@ -105,7 +110,7 @@ const InnerWorld=(()=>{
      const dust=s.level===6?Math.min(30-w.dust,dustPerTrip(w)):0;
      w.dust+=dust;
      if(w.cosmos>0&&!w.voyages.includes(i))w.voyages.push(i);
-     report(w,routes[i].title+' · Thương đoàn trở về. '+(i===2?'Đã giao vật tư lúc khởi hành.':routes[i].reward+'.')+(dust?' Tinh sa +'+dust+'.':''))
+     report(w,routes[i].title+' · Thương đoàn trở về. '+(i===2?'Đã giao vật tư lúc khởi hành.':routes[i].reward+'.')+(dust?' Tinh sa +'+dust+'.':'')+HavenSteward.delivery(h))
    }
  }
  // Timers expire after settlement, including the last protected calamity.
@@ -197,17 +202,18 @@ const InnerWorld=(()=>{
  const cards=html=>'<div class="hvOptions">'+html+'</div>';
  function village(w){
    const fee=homeCost(w),ally=Fate.ally();
-   return `<p>Mỗi thôn làm việc dùng 1 linh mễ và sinh 1 nguyện lực mỗi năm. Thiếu gạo sau khi nuôi thú, cả làng nghỉ. ${ally?esc(ally.name)+' giúp tiết kiệm 1 linh mễ mỗi năm.':''}</p>
+   const v=s.haven.steward;
+   return `<p>Mỗi năm trong giới, một thôn làm việc dùng 1 gạo linh và góp ${v?.fair?'2 linh thạch':'1 nguyện lực'}. ${v?.share?'Khi thiếu gạo, chia theo thứ tự thôn.':'Nếu nuôi thú xong mà không đủ gạo, các thôn đều nghỉ.'} ${ally?esc(ally.name)+' giúp tiết kiệm 1 gạo linh mỗi năm.':''}</p>
      ${w.homes.map((job,k)=>'<div class="hvJobs"><b>Thôn '+(k+1)+'</b>'+jobs.map((v,j)=>'<button data-do="hvWork:'+(4*k+j)+'" aria-pressed="'+(j===job)+'">'+v+'</button>').join('')+'</div>').join('')}
-     <small>Đốn gỗ được 1 vật tư mỗi năm. Hái thuốc được 1 dược liệu vào năm chẵn. Mỗi thôn giữ trận dùng 5 nguyện lực để dựng 1 tầng trước kiếp một năm, tối đa 3 tầng.</small>
+     <small>Bình thường, mỗi thôn đốn gỗ được 1 vật tư mỗi năm. Thôn hái thuốc được 1 dược liệu vào năm chẵn. Khi còn 1 năm trong giới trước kiếp nạn, mỗi thôn giữ trận dùng 5 nguyện lực để dựng thêm 1 tầng hộ trận, tối đa 3 tầng.</small>
      ${w.homes.length<3?btn('hvSettle','Lập thôn · '+feeText(fee),'hall','',!enough(fee)):''}`
  }
  function trade(w){
-   return '<p>'+(w.trip?routes[w.trip.id].title+' · Còn '+w.trip.left+' năm về tới nhà.':'Chọn một tuyến. Đoàn đi trong lúc ngươi tu hành, hàng đã gửi không bị mất khi gặp kiếp.')+(s.level===6?' Mỗi chuyến trở về mang thêm '+dustPerTrip(w)+' tinh sa, kho chứa tối đa 30.':'')+'</p>'+
+   return '<p>'+(w.trip?routes[w.trip.id].title+' · Còn '+w.trip.left+' năm bên ngoài là về tới nhà.':'Chọn đường đi buôn. Chuyến đi tính theo năm bên ngoài. Hàng đã gửi vẫn an toàn khi Phúc địa gặp kiếp.')+(s.level===6?' Mỗi chuyến trở về mang thêm '+dustPerTrip(w)+' tinh sa, kho chứa tối đa 30.':'')+'</p>'+
     cards(routes.map((r,i)=>choice('hvSend:'+i,r.title+' · '+r.years+' năm'+(w.cosmos===1&&w.voyages.includes(i)?' · Đã về':''),feeText(r.fee)+' → '+r.reward+(i===2&&!guild()?.rank?' · Cần gia nhập tông môn':''),!canSend(w,i),w.trip?.id===i)).join(''))
  }
  function domain(w){
-   return '<p>'+(w.cosmos===2?'Vận hành tối đa hai pháp tắc khác nhau. Mỗi pháp tắc':'Chọn một pháp tắc. Hiệu lực')+' kéo dài 5 năm, tốn 8 nguyện lực và 4 linh tủy. Chỉ có thể đổi khi hết hạn.</p>'+
+   return '<p>'+(w.cosmos===2?'Vận hành tối đa hai pháp tắc khác nhau. Mỗi pháp tắc':'Chọn một pháp tắc. Hiệu lực')+' kéo dài 5 năm bên ngoài, tốn 8 nguyện lực và 4 linh tủy. Dùng Chuyển pháp nếu cần đổi sớm.</p>'+
     cards(laws.map(([n,d],i)=>choice('hvLaw:'+i,n,d,!canCast(w,i),law(i))).join(''))
  }
  function evolution(w){
@@ -239,12 +245,12 @@ const InnerWorld=(()=>{
    return evolution(w)+chart+'<p>Vượt đại kiếp được 5 tinh sa. Thương đoàn mang về '+dustPerTrip(w)+' tinh sa mỗi chuyến. Thắp mỗi sao tốn 3 tinh sa, 18 vật tư và 6 linh tủy. Chọn lại sao đã thắp để đổi chủ tinh miễn phí.</p>'+
     cards(stars.map(([n,d],i)=>choice('hvStar:'+i,n+' · '+(star(i)?'Đang chiếu':w.stars.includes(i)?'Chọn làm chủ tinh':'Thắp sao'),d,!canLight(w,i),star(i))).join(''))+
     btn('hvAlign','Trận Tam tài · '+w.stars.length+'/3 sao','shard','primary',!canAlign(w))+
-    '<small>Dùng 4 tinh sa và 15 nguyện lực để cả ba sao cùng chiếu trong 10 năm.</small>'
+    '<small>Dùng 4 tinh sa và 15 nguyện lực để cả ba sao cùng chiếu trong 10 năm bên ngoài.</small>'
  }
  function panel(h,page){
    const w=h.world;if(!w)return '';
    const level=s.level;
-   const status=['Thôn '+w.homes.length+'/3 · '+needRice(w)+' linh mễ/năm','Nguyện lực '+w.faith+'/30'];
+   const status=['Thôn '+w.homes.length+'/3 · '+needRice(w)+' gạo linh/năm','Nguyện lực '+w.faith+'/30'];
    if(w.trip)status.push(routes[w.trip.id].title+' · '+w.trip.left+' năm');
    for(const a of running(w))status.push(laws[a.id][0]+' · '+a.left+' năm');
    if(level===6){
@@ -261,5 +267,5 @@ const InnerWorld=(()=>{
     running(w).map(a=>laws[a.id][0]+' · '+a.left+' năm').join(' / ')||'Chưa vận hành',
     w.aligned?'Tam tài · '+w.aligned+' năm':w.stars.length+'/3 sao · '+w.dust+' tinh sa']
  }
- return {available,summary,name,unlock,init,valid,law,star,tendVillage,annual,endYear,reward,go,panel,outlook}
+ return {available,summary,name,unlock,init,valid,law,lawNames:()=>laws.map(([name])=>name),star,tendVillage,annual,endYear,reward,go,panel,outlook}
 })();

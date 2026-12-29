@@ -24,7 +24,7 @@ const RiverJobs=(()=>{
  const names=['Một dòng nước, hai làng','Con đường dưới đáy hồ','Một lò, hai phương thuốc','Phiên chợ bán lời hứa','Linh thú nhận mùi','Người nối nghề'];
  const trades=['hái sen','chèo đò','bốc thuốc'];
  const ways=['tán thuốc','cô đan'];
- const former=()=>meta.book[0]?.apprentice;
+ const former=()=>Journeys.previous()?.apprentice;
  function manual(){
    const notes=ways.filter((_,i)=>s.river?.recipes&(1<<i));
    return notes.length?'<p>Đan điển · Y quán Sa Vân · '+notes.join(' và ')+'.</p>':''
@@ -45,7 +45,7 @@ const RiverJobs=(()=>{
      water('Dẫn nước lên đầm','Đến vụ sau, người làng mang một giỏ giống tới gửi.',{herb:2},{water:1});
      water('Khơi luồng xuống bến','Thuyền y quán về kịp trước khi chợ tan.',{pill:1},{water:2})
    }else{
-     if(bank!==2)water('Hái sen thuê','Ngươi buộc lá sen thành từng bó. Học việc A Tảo xách giỏ theo sau.',{herb:3,coin:realmPay(24)},{skills:(q.skills||0)|1});
+     if(bank!==2)water('Hái sen thuê','Ngươi buộc lá sen thành từng bó. Học việc A Tảo xách giỏ theo sau.',{herb:3+gatheringBonus(),coin:realmPay(24)},{skills:(q.skills||0)|1});
      if(bank!==1)water('Chèo đò chở thuốc','Ngươi cắm sào đưa thuyền vào lạch. A Tảo đã thuộc khúc quanh.',{pill:1,coin:realmPay(22)},{skills:(q.skills||0)|2});
      if(!open)water('Cùng xóm thiếu nước đào kênh','Quặng đổi được lưỡi cuốc. Người hai bờ gặp nhau giữa dòng.',{ore:-2},{water:3},{rep:4})
    }
@@ -70,7 +70,7 @@ const RiverJobs=(()=>{
    if(q.scent===2&&!q.cure)jobs[2].choices[0].next.cure=true;
    brew('Cô thành Hồi xuân đan','Giọt cuối cùng se thành viên đan. A Tảo chép lại giờ tắt lửa.',fee,recipes(2),{ware:4});
    const overdue=q.promise===1&&age>=q.due;
-   const trade=job(!q.promise?'Cô bán trà cần người đưa cha qua đèo. Mua một túi dược tán giá 40 linh thạch, hoặc ứng 10 và hứa hộ tống.':
+   const trade=job(!q.promise?'Cô bán trà cần người đưa cha qua đèo. Mua túi dược tán giá 40 linh thạch, hoặc trả trước 10 linh thạch và hứa hộ tống.':
      q.promise===1?(overdue?'Đèo đã đóng. Còn nợ 30 linh thạch. Hãy trả để nối lại việc mua bán.':'Đưa ông qua đèo trước năm '+q.due+' tuổi. Trễ hẹn phải trả 30 linh thạch và giảm thanh danh.'):
      q.promise===4?'Cô hàng đã dọn quầy. Một vệt trà còn in trên gỗ.':'Nhà bán trà nhận ra ngươi từ xa. Một ấm mới vừa đặt lên bếp.',
      ['Túi dược tán',overdue?'Nợ 30 linh thạch':'Còn '+(q.due-age)+' năm','Đã thanh toán','Đã giữ lời','Đã từ chối','Đã trả nợ'][q.promise||0]);
@@ -87,12 +87,12 @@ const RiverJobs=(()=>{
    if(!q.scent){
      if(hasPet){
        search('Cho thú ngửi vạt áo','Dưới bụi gai, cậu bé ôm chiếc giỏ trống, chân sưng đỏ.',{pill:1},{scent:1});
-       search('Cho thú ngửi lá','Dưới đám rễ có những chiếc lá gây sốt. Y quán cần một mẻ thuốc tán.',{herb:2},{scent:2})
+       search('Cho thú ngửi lá','Dưới đám rễ có những chiếc lá gây sốt. Y quán cần một mẻ thuốc tán.',{herb:2+gatheringBonus()},{scent:2})
      }
      search('Đi cùng đội tìm kiếm','Cả đội lần theo dấu giày rồi vớt được giỏ lá độc dưới suối.',{xp:28},{scent:1,sent:true},{rep:2})
    }else if(!q.sent)search(q.scent===1?'Giao lá lạ cho đội':'Giao vạt áo cho đội','Lần theo dấu còn lại, cả đội đưa được người về và tìm ra căn nguyên cơn sốt.',{xp:26},{sent:true},{rep:2});
    const old=former(),pupil=job(old&&!q.reunion?'Trên biển hiệu là nét chữ kiếp trước. A Tảo làm nghề '+trades[old.skill]+'. '+(old.broken?'Cậu luôn đòi tiền cọc trước, sợ người ta thất hứa như thầy.':'Cậu trao hàng trước và nhận tiền sau, như người thầy từng dạy.'):
-     q.heir?'A Tảo đã học được nghề '+trades[q.heir.skill]+'. Kiếp tới, hãy quay lại bến.':'Từ 40 tuổi, truyền một nghề từng làm ở hai làng hoặc y quán cho A Tảo. Cậu còn nhớ cách ngươi đối đãi với cô hàng trà.',old&&!q.reunion?'Gặp trò kiếp trước':q.heir?'Đã truyền nghề':'Truyền nghề từ 40 tuổi');
+     q.heir?'A Tảo đã học được nghề '+trades[q.heir.skill]+'. Kiếp tới, hãy quay lại bến.':'Từ 40 tuổi, ngươi có thể dạy A Tảo một nghề từng làm ở hai làng hoặc y quán. Cậu vẫn nhớ cách ngươi đối xử với cô hàng trà.',old&&!q.reunion?'Gặp trò kiếp trước':q.heir?'Đã truyền nghề':'Truyền nghề từ 40 tuổi');
    if(old&&!q.reunion){
      pupil('Xin học lại nghề','A Tảo trao lại cuốn sổ ghi bằng nét chữ của ngươi.',{xp:60,coin:old.broken?-10:0},{reunion:1,skills:(q.skills||0)|(1<<old.skill)});
      pupil('Thi làm cùng một đơn','Hai người chia đôi chỗ làm. Khách chọn cách làm của ngươi, rồi đặt đơn tiếp theo cho cả hai.',{herb:-2,coin:realmPay(66)},{reunion:2})

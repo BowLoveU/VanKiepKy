@@ -6,24 +6,7 @@
 .vaultForm [role=alert]:empty{display:none}
 .vaultForm,.vaultBox{overflow-wrap:anywhere}
 .vaultBox button{flex:auto;min-height:42px}
-.gate{min-height:100dvh;display:flex;align-items:center;padding:4vh 8vw;background:linear-gradient(90deg,#091f2461,transparent 62%)}
-.gateCard{width:min(416px,100%);border:1px solid #bf9a60;box-shadow:0 18px 55px #122b2f54,inset 0 0 0 5px #fff5dd,inset 0 0 0 6px #bf9a6080;padding:32px 34px 19px;background:linear-gradient(145deg,#fff7e7f7,#f8e9cffa);border-radius:18px}
-.gateCard h1{font:700 2.625rem/1.14 var(--serif);letter-spacing:-.04em;margin:3px 0}
-.gateCard .seal{height:59px;width:49px;margin-right:5px}
-.gateCard .eyebrow{font-size:var(--fine-print)}
-.gateTabs{display:flex;border-bottom:1px solid var(--line);margin:18px 0}
-.gateTabs button{flex:1;border:0;background:none;padding:10px 0;color:#71624b}
-.gateTabs button[aria-pressed=true]{color:#114b44;box-shadow:0 2px #15534c;border-radius:0!important}
-.gate form,.gate label{display:grid;gap:12px}
-.gate label{gap:5px;font-weight:600;font-size:0.875rem}
-.gate input{min-width:0;padding:11px;border:1px solid #bfab82;background:#fffdf6ea;font-weight:400;font-size:1rem}
-.gate .primary{padding:13px}
-.gateCard>small{display:block;text-align:center;margin:15px 0 4px}
-.gate .plain{width:100%;font-size:0.875rem;color:#1a5b51}
-#authError{font-size:0.875rem;color:#982e18}
-#authError:empty{display:none}
 .homeTools .logout{width:auto;max-width:43vw;padding:9px 14px;overflow-wrap:anywhere;height:auto}
-@media(max-width:540px){.gate{padding:15px}.gateCard{padding:24px 18px 12px}.gateCard h1{font-size:2.125rem}}
 @media(min-width:761px){
  .desk[class] .deskBody,.desk.d-hero .deskBody,.desk:is(.d-market,.d-map,.d-bag,.d-manual) .deskBody{grid-template-columns:clamp(235px,23%,375px) minmax(0,1fr);width:min(96%,1760px);gap:clamp(10px,1vw,19px)}
  .desk:not(.d-hero) .vista{--h:clamp(142px,min(30vh,65cqw),268px)}

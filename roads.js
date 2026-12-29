@@ -35,7 +35,7 @@ const Free=(()=>{
  }
  function valid(r){
    const z=r.free;
-   return !r.w&&!r.sea&&z&&sane(r.job,6)&&sane(r.diff,3)&&sane(r.ore,1e5)&&sane(r.herb,1e5)&&r.event===null&&sane(z.site,sites.length)&&sites[z.site][1]===r.land&&
+   return !r.w&&!r.sea&&z&&sane(r.job,6)&&sane(r.diff,diffNames.length)&&sane(r.ore,1e5)&&sane(r.herb,1e5)&&r.event===null&&sane(z.site,sites.length)&&sites[z.site][1]===r.land&&
     (z.half===null||sane(z.half,sites.length)&&distance(z.site,z.half)===1)&&Array.isArray(z.marks)&&z.marks.every(i=>sane(i,sites.length))&&new Set(z.marks).size===z.marks.length;
  }
  const jobs=()=>['Hộ tống thêm 14 linh thạch, bán nguyên liệu được giá hơn.','Mỗi lần thu hái thêm 2 sen và 1 linh đan.','Mỗi lần thu hái thêm 3 quặng.','Thêm 5 công lực ban đầu. Thắng thú giữ vùng nhận 2 sen và 2 quặng.','Hồi thêm 4 sinh lực mỗi năm, ghi địa chí nhận thêm 14 linh thạch.','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm).'].map((text,i)=>[professions[i][0],text]);
@@ -43,9 +43,9 @@ const Free=(()=>{
  const count=()=>s.free.marks.length;
  const stamped=i=>s.free.marks.includes(i);
  const region=i=>[RouteMark.scene(i)||sites[i][3],sites[i][2]+' · '+bonus(sites[i][1])+' · '+(stamped(i)?'Đã ghi địa chí':sites[i][4])];
- const gather=()=>({ore:2+3*(s.land===3)+3*(s.job===2),herb:2+3*(s.land===2)+2*(s.job===1),pill:Number(s.job===1)});
+ const gather=()=>({ore:2+gatheringBonus()+3*(s.land===3)+3*(s.job===2),herb:2+gatheringBonus()+3*(s.land===2)+2*(s.job===1),pill:Number(s.job===1)});
  const encounter=()=>{
-   const n=s.free.site,scale=[.8,1,1.32][s.diff]*(1+n*.065);
+   const n=s.free.site,scale=[.8,1,1.32,1][s.diff]*(1+n*.065);
    return {name:sites[n][7],hp:Math.round((63+s.level*65+s.won*5)*scale),power:Math.round((11+s.level*9+Math.floor(s.won/3))*scale)}
  };
  const gift=()=>({...sites[s.free.site][6],coin:(sites[s.free.site][6].coin||0)+18*(s.job===4)+12*has(28)});
@@ -96,7 +96,7 @@ const Road=(()=>{
    if(m===3){
      const air=airMode();
      if(!air)return {years:0,cost:0,energy:0,lock:'Chưa đủ cảnh giới ngự không'};
-     const {years,range,rate}=air,energy=rate*distance;
+     const {years,range,rate}=air,energy=distance?RareArts.airCost(rate*distance):0;
      const missing=energy-Spirit26.energy();
      const lock=blocked||(distance>range?'Tối đa '+range+' chặng':s.age+years>last()?'Không đủ thọ nguyên':missing>0?'Thiếu '+missing+' linh tức':'');
      return {years,cost:0,energy,lock};
@@ -117,7 +117,7 @@ const Road=(()=>{
    if(!sane(to,all().length)||!sane(m,4))return;
    const q=quote(to,m);
    if(q.lock)return;
-   const old=s.age,from=at();
+   const old=s.age,from=at(),start=here();
    if(m===3){
      if(!Spirit26.spend(q.energy))return;
      reset();
@@ -129,7 +129,7 @@ const Road=(()=>{
      const body='Qua tầng mây cuối, ngươi thu linh khí, nhẹ chân đáp xuống '+at()+'. · −'+q.energy+' linh tức';
      if(q.years)Life.year(name,body,{});
      else log(name,body);
-     return {t:from+' → '+at(),body:'Đã đến '+at()+'. · '+(s.age-old)+' năm · '+q.energy+' linh tức'};
+     return {t:from+' → '+at(),body:'Đã đến '+at()+'. · '+(s.age-old)+' năm · '+q.energy+' linh tức'+HiddenRealms.discover()};
    }
    const dir=Math.sign(to-s.land);
    reset();let fee=0;
@@ -156,7 +156,7 @@ const Road=(()=>{
    }
    const pause=here()!==to;s.roadTarget=pause?to:null;
    const msg=(pause?'Dừng tại '+at()+' vì có tin mới. Mở địa đồ để đi tiếp tới '+all()[to]+'.':'Đã đến '+at()+'.')+' · '+(s.age-old)+' năm · '+fee+' linh thạch';
-   return {t:from+' → '+at(),body:msg}
+   return {t:from+' → '+at(),body:msg+(here()!==start?HiddenRealms.discover():'')}
  }
  function region(i){
    if(Free.active())return Free.region(i);
@@ -187,7 +187,7 @@ const Road=(()=>{
  function details(i){
    const [story,perk]=region(i),isHere=i===here(),f=Orders.owner(i),dest=all()[i];
    const nextStop=Free.active()&&!isHere&&length(here(),i)>1?'Trạm đầu · '+all()[Free.next(i)]+'. ':'';
-   const photo=Free.active()?Free.sites[i][8]:(wMode()?'atlas':seaMode()?'tidePic':'')+' l'+i;
+   const photo=Landscape.picture(i);
    const more=Orders.near(i).filter(name=>name!==f.name);
    const event=Atlas.news().find(x=>x.i===i);
    const live=event&&!event.done;
@@ -208,14 +208,15 @@ const Road=(()=>{
       const expected=a.lock||'Đến lúc '+(s.age+a.years)+' tuổi';
       return btn('journey:'+(10*i+k),`<i>${icon(['boat','walk25','portal25','shard'][k])}</i>
         <span><b>${n}</b><small>${time} · ${money}</small>
-        ${late&&!a.lock?'<small class="late25">Tin sẽ hết hạn trước hoặc đúng lúc đến</small>':''}</span>
+        ${late&&!a.lock?'<small class="late25">Đến nơi thì sự kiện đã hết</small>':''}</span>
         <em>${expected}${icon(a.lock?'lock':'next')}</em>`,'','ride25 ride'+k,!!a.lock)
    }).join('');
    const actions=()=>{
      const a=currentLink(),possible=[a,['localRoam','Du ngoạn','compass'],['localGuild','Tông môn','hall']];
      if(Free.active()&&!Free.stamped(i))possible.push(['localRecord','Ghi địa chí · 1 năm','book']);
      if(wMode())possible.push(['localNode','Địa mạch','shard']);
-     return (live?btn('atlasPreview:'+i,event.action+' · Xem chi tiết',event.glyph,'local25 hot25',compulsory()):'')+
+     return SkyContest.site(i)+(HiddenRealms.marker(i)?btn('realmBook','Xem bí cảnh','moon','local25 hot25'):'')+
+       (live?btn('atlasPreview:'+i,event.action+' · Xem chi tiết',event.glyph,'local25 hot25',compulsory()):'')+
        possible.filter(([id],j)=>possible.findIndex(x=>x[0]===id)===j).map(([id,t,g])=>btn(id,t,g,'local25',compulsory())).join('')
    };
    const note=nextStop+(s.w?.cargo?'Đơn hàng còn '+s.w.cargo.left+' năm. ':'')+'Phi chu và bộ hành có thể dừng khi gặp biến cố. '+(air?'Truyền tống và ngự không đi thẳng.':'Truyền tống đi thẳng.');
@@ -230,8 +231,9 @@ const Road=(()=>{
      ${info}
     </div>
     <aside class="journey25">
-     <header><small>${icon(isHere?'pin':'compass')}${isHere?'Tại địa phương':'Phương thức di chuyển'}</small><h3>${esc(at())}${isHere?'':' <span>→</span> '+esc(dest)}</h3></header>
+     <header><small>${icon(isHere?'pin':'compass')}${isHere?'Việc ở đây':'Chọn cách đi'}</small><h3>${esc(at())}${isHere?'':' <span>→</span> '+esc(dest)}</h3></header>
      <div class="cost25"><span>${isHere?s.age+' tuổi':length(here(),i)+' chặng'}</span><b>${icon('coin')}<span>${s.coin} linh thạch${airBalance}</span></b></div>
+     ${isHere?'':SkyContest.site(i)}
      ${live&&!isHere?'<p class="route34">'+esc(Atlas.route(event))+'</p>':''}
      <div class="routes25">${isHere?actions():options}</div>
      ${isHere?'':'<p class="journeyHint25">'+esc(note)+'</p>'}
@@ -319,7 +321,7 @@ const Bazaar=(()=>{
    const [name,e,run,four,five]=data[i],note=seaMode()?five:four,why=seaMode()?four:five;
    const cost=Object.fromEntries(Object.entries(e).filter(([k,v])=>v<0));
    const earn=Object.fromEntries(Object.entries(e).filter(([k,v])=>v>0));
-   rows.push({name,e,run,icon:tab==='house'?'home':tab==='relic'?'shard':['pill','atk','good','book','bag','crown'][i]||'shard',desc:[note||gains(earn),gains(cost)].filter(Boolean).join(' · '),lock:why||allowed(e),tag:''})
+   rows.push({name,e,run,plan,icon:tab==='house'?'home':tab==='relic'?'shard':['pill','atk','good','book','bag','crown'][i]||'shard',desc:[note||gains(earn),gains(cost)].filter(Boolean).join(' · '),lock:why||allowed(e),tag:''})
   }
   return rows;
  }
@@ -333,10 +335,13 @@ const Bazaar=(()=>{
   return {total,rate,retail,e,jade:(x.jade||0)*n}
  }
  function transact(tab,i,n=1,expected){
-  if(!alive()||s.battle)return;
+  if(!alive()||s.battle||['forge','relic'].includes(tab))return;
   const x=goods(tab)[i];if(!x||x.lock)return;
   const bill=tab==='buy'?quote(x,n):null;
   if(tab==='buy'?!bill||expected&&(expected.stock!==x.stock||expected.total!==bill.total||(expected.jade||0)!==bill.jade):n!==1)return;
+  return settle(tab,x,n,bill)
+ }
+ function settle(tab,x,n=1,bill=null){
   const effects=bill?.e||x.e;if(allowed(effects))return;
   const jade=bill?.jade||0;
   if(jade>Ferry.balance())return;
@@ -345,5 +350,21 @@ const Bazaar=(()=>{
   const label=({buy:n>1?'Mua sỉ':'Mua',sell:'Bán',forge:'Xưởng',house:'Xây dựng',relic:'Rèn'})[tab]+' · '+x.name+(n>1?' ×'+n+' · Giảm '+bill.rate+'%':'');
   log(label,delta);return {t:label,body:delta}
  }
- return {init,valid,town,goods,transact,quote}
+ function workshop(tab,i,record,back){
+   if(!['forge','relic'].includes(tab))return false;
+   const x=goods(tab)[i],site=Road.here();
+   if(!x||x.lock)return false;
+   const current=()=>Road.here()===site?goods(tab).find(row=>row.plan===x.plan):null;
+   return Blueprint.open({name:x.name,grade:Gear.plan(x.plan).grade,art:'<span class="gearIcon">'+icon(x.icon)+'</span>',record,back,
+     quote:()=>{
+       const y=current();
+       if(y)return {lock:!!y.lock,reason:y.lock,coin:Math.max(0,-(y.e.coin||0)),
+         ore:Math.max(0,-(y.e.ore||0)),herb:Math.max(0,-(y.e.herb||0))}
+     },
+     finish:()=>{
+       const y=current();
+       if(y&&!y.lock)return settle(tab,y)
+     }})
+ }
+ return {init,valid,town,goods,transact,quote,workshop}
 })();

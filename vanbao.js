@@ -136,7 +136,7 @@ const VanBao=(()=>{
     <details><summary>Bốn mảnh ngọc của người giữ đò</summary>
     <p>Hội chủ kéo ngăn bàn, chỉ cho ngươi xem tấm thẻ qua đò ghép từ bốn mảnh ngọc. “Năm lũ lớn, người giữ đò đưa bốn đứa trẻ sang sông. Lúc chúng sắp theo người thân tản đi bốn ngả, ông bẻ thẻ, chia mỗi đứa một mảnh. Ông bảo cứ ghép vân ngọc là nhận được nhau.”</p>
     <p>“Đứa út mài ngọc thành Bội Sương Mai. Ba đứa kia làm Nhẫn Lưu Vân, Trâm Tinh Hà và Ấn Nhật Nguyệt. Bao năm sau, bốn món đặt cạnh nhau, đường vân vẫn liền một nét.” Hội chủ chỉ hàng chữ nhỏ bên mép thẻ. Ngày bốn người nhận ra nhau cũng là ngày lập Thương Hội Vạn Bảo.</p>
-    <p>Triện là dấu khắc tên ngươi trên bốn phụ kiện Tiên thạch. Dấu này chỉ để trang trí. Gỡ triện vẫn giữ nguyên món đồ và các chỉ số.</p>
+    <p>Triện là dấu khắc tên ngươi trên bốn phụ kiện Tiên thạch. Triện chỉ để trang trí. Gỡ triện vẫn giữ nguyên đồ và chỉ số.</p>
     </details>
     <small>Triện là dấu tên trang trí trên bốn phụ kiện Tiên thạch.</small>
     ${seal(v)}${btn('vbEngrave',v.engraved?'Gỡ triện':'Khắc tên lên ngọc','shard','primary')}</article>`:''}
@@ -158,7 +158,7 @@ const VanBao=(()=>{
      v.history.every(row=>list(row,4,(n,i)=>Number.isInteger(n)&&(i?sane(n-1,9999):sane(n-75,51))))&&
      list(v.holdings,3,p=>p&&sane(p.qty,limit+1)&&Number.isSafeInteger(p.cost)&&p.cost>=p.qty&&p.cost<=9999*p.qty)&&
      list(v.stones,4,n=>sane(n,limit+1))&&(v.pending===-1||sane(v.pending,4))&&
-     (v.pending===-1||v.stones[v.pending]<limit)
+     (v.pending===-1||v.stones[v.pending]<limit)&&GemArts.valid(v,r)
  }
  function validSampleIds(ids,count){
    return ids===undefined||Array.isArray(ids)&&ids.length<=count&&[...ids].every(n=>sane(n,count))
@@ -191,7 +191,7 @@ const VanBao=(()=>{
  const current=()=>init().history.at(-1);
  const quote=n=>Math.max(1,Math.round(n*100/current()[0]));
  const power=()=>'Sức mua linh thạch '+current()[0]+'%';
- const gemChance=.2;
+ const gemChance=.25;
  const clampLuck=luck=>Math.min(100,Math.max(0,luck));
  // Conditional cumulative cutoffs in basis points at Khí vận 0 and 100.
  const cutoffs=[[6800,6200],[9400,9100],[9950,9900]];
@@ -199,14 +199,14 @@ const VanBao=(()=>{
    const t=clampLuck(luck)/100;
    return cutoffs.map(([atZero,atMax])=>(atZero+(atMax-atZero)*t)/10000)
  }
- function draw(luck,random=Math.random){
-   if(random()>=gemChance)return -1;
+ function draw(luck,random=Math.random,first=random()){
+   if(first>=gemChance)return -1;
    const roll=random(),g=gradeCutoffs(luck).findIndex(cutoff=>roll<cutoff);
    return g<0?3:g
  }
  function stoneOdds(){
    const luck=clampLuck(Stats.values()[4]),bounds=[0,...gradeCutoffs(luck),1];
-   const pct=n=>(n*100).toLocaleString('vi-VN',{maximumFractionDigits:3})+'%';
+   const pct=n=>(n*100).toLocaleString('vi-VN',{maximumFractionDigits:4})+'%';
    const row=(name,rate,price)=>`<tr><th scope="row">${name}</th><td style="text-align:right">${pct(rate)}</td><td style="text-align:right">${price}</td></tr>`;
    return `<details class="vbPower vbOdds"><summary style="min-height:44px;align-content:center">Tỉ lệ và giá bán</summary>
     <table aria-label="Tỉ lệ đổ thạch và giá bán bằng linh thạch" style="width:100%;text-align:left">
@@ -214,7 +214,7 @@ const VanBao=(()=>{
       <tbody>${row('Đá thường',1-gemChance,'—')}${prices.map((price,g)=>row(grade(g),gemChance*(bounds[g+1]-bounds[g]),fmt(price))).join('')}</tbody>
     </table>
     <small>Giá mỗi viên tính bằng linh thạch. Tiên thạch chiếm ${pct(gemChance)} ở mọi mức Khí vận và mọi cỡ lô.</small>
-    <small>Khí vận tại quầy ${fmt(luck)}/100. Từ 0 đến 100, Khí vận càng cao thì trong số Tiên thạch càng dễ gặp Huyền, Địa và Thiên phẩm.</small>
+    <small>Khí vận tại quầy ${fmt(luck)}/100. Khi tìm được Tiên thạch, Khí vận càng cao thì càng dễ gặp Huyền phẩm, Địa phẩm và Thiên phẩm.</small>
    </details>`
  }
  function jewel(g){
@@ -260,28 +260,36 @@ const VanBao=(()=>{
    const n=quantity,counts=prices.map(()=>0),luck=Stats.values()[4];
    s.coin-=n*fee;
    for(let k=0;k<n;k++){
-     const g=draw(luck);
-     if(g>=0)counts[g]++
+     const first=Math.random(),g=draw(luck,Math.random,first);
+     if(g<0)continue;
+     // Within a successful draw the first roll is uniform on [0, gemChance).
+     const pool=GemArts.pools[g],x=pool[Math.floor(first/gemChance*pool.length)];
+     counts[g]++;
+     if(n===1)v.pendingName=x.id;else GemArts.change(v,x.id,1)
    }
    const best=counts.findLastIndex(Boolean),found=counts.reduce((a,b)=>a+b,0);
    if(n===1)v.pending=best;
-   else counts.forEach((q,i)=>v.stones[i]+=q);
    streak+=n;
    Soundscape.effect('stone');
    const awards=Chronicle.stoneTitles(streak,n,found);
    const summary=counts.flatMap((q,i)=>q?[grade(i)+' ×'+q]:[]).join(' · ');
-   const message=n===1?(found?'Tiên thạch · '+grade(best):'Đá thường'):
+   const message=n===1?(found?'Tiên thạch · '+grade(best)+' · '+GemArts.catalog[v.pendingName].name:'Đá thường'):
     'Mở ×'+n+' · Đá thường ×'+(n-found)+' · Tiên thạch ×'+found+(found?' · Đã cất vào kho · '+summary:'');
    return {best,cost:fee*n,message:message+(awards.length?' · Danh hiệu mới · '+awards.join(' · '):'')}
  }
  function surplus(v){
-   const counts=v.stones.map((n,g)=>Math.max(0,n-(ownsJewel(g)?0:1)));
+   const amounts=GemArts.inventory(v),counts=prices.map(()=>0);
+   const byName=GemArts.catalog.map(x=>{
+     const used=GemArts.equipped(Gear.jewels[x.grade])?.id===x.id;
+     const n=Math.max(0,amounts[x.id]-Number(!used));
+     counts[x.grade]+=n;return n
+   });
    const quantity=counts.reduce((sum,n)=>sum+n,0);
    const total=counts.reduce((sum,n,g)=>sum+n*prices[g],0);
-   return {counts,quantity,total}
+   return {counts,byName,quantity,total}
  }
  const saleLabel=offer=>fmt(offer.quantity)+' viên · +'+fmt(offer.total)+' linh thạch';
- const reserveNote='Chừa 1 viên mỗi phẩm nếu chưa sở hữu phụ kiện tương ứng.';
+ const reserveNote='Chừa 1 viên mỗi tên chưa gắn trên phụ kiện.';
  function salePanel(offer){
    return `<section aria-labelledby="vbSaleTitle">
     <h3 id="vbSaleTitle">Bán nhanh đá dư</h3><p>${reserveNote}</p>
@@ -290,26 +298,47 @@ const VanBao=(()=>{
     <div class="vbActions">${btn('vbCancelSale','Quay lại')}${btn('vbConfirmSale','Xác nhận bán','coin','primary')}</div>
    </section>`
  }
+ function pendingStone(v){
+   return GemArts.catalog[v.pendingName??GemArts.first(v.pending)]
+ }
+ function gemAction(g,x){
+   const current=GemArts.equipped(Gear.jewels[g]),same=current?.id===x.id;
+   const label=current?same?'Đã gắn':'Thay kỹ năng':Stock.full()?'Túi đầy':'Chế tác';
+   const warning=current&&!same?'<small>Thay '+current.skill+' trên '+item(g)[0]+'. Dùng 1 viên, không hoàn đá cũ.</small>':'';
+   return '<p class="gemSkill">'+esc(GemArts.describe(x))+'</p>'+warning+
+     '<div class="vbActions">'+btn('vbSellGem:'+g,'Bán 1 viên')+btn((current?'vbReforge:':'vbMake:')+g,label,'','primary',same||!current&&Stock.full())+'</div>'
+ }
+ function picker(g,amounts){
+   const pool=GemArts.pools[g].filter(x=>amounts[x.id]);
+   const options=pool.map(x=>'<option value="'+x.id+'">'+esc(x.name)+' ×'+amounts[x.id]+'</option>').join('');
+   return '<label class="gemSelect">Chọn Tiên thạch<select data-gem="'+g+'">'+options+'</select></label>'+
+    '<section class="gemAction" aria-live="polite">'+gemAction(g,pool[0])+'</section>'
+ }
+ function selection(v,g){
+   const id=Number(dlg.querySelector('select[data-gem="'+g+'"]')?.value);
+   const x=GemArts.catalog[id];
+   if(x?.grade===g&&GemArts.inventory(v)[id]>0)return x
+ }
  function stonePanel(v){
    const g=v.pending;
    const pending=g>=0?`<div class="vbPrize" style="--tone:${palette[g]}">${jewel(g)}
-    <h3>Tiên thạch</h3><p>Giữ lại để chế tác ${item(g)[0]} hoặc bán ngay cho thương gia.</p>
+    <h3>${esc(pendingStone(v).name)}</h3><p>${esc(GemArts.describe(pendingStone(v)))}</p><p>Giữ lại để chế tác ${item(g)[0]} hoặc bán ngay cho thương gia.</p>
     <div class="vbActions">${btn('vbCash','Bán cho thương gia · +'+fmt(prices[g]),'coin')+btn('vbKeep','Giữ lại chế tác','shard','primary')}</div>
     <small>Viên đá được giữ hộ nếu ngươi rời quầy.</small></div>`:
     orderPanel(v);
    const details=pending+stoneOdds();
    if(!v.stones.some(Boolean)||g>=0)return details;
-   const offer=surplus(v);
+   const offer=surplus(v),amounts=GemArts.inventory(v);
    return details+`<h3 class="vbSub">Tiên thạch đã giữ</h3>
     ${offer.quantity?`<div class="vbActions">${btn('vbPreviewSale','<span>Bán nhanh đá dư<small>'+saleLabel(offer)+'</small></span>','coin')}</div><small>${reserveNote}</small>`:''}
     <div class="vbGrades">${prices.map((price,i)=>{
-     const n=v.stones[i],own=ownsJewel(i);
+     const n=v.stones[i];
      if(!n)return '';
      return `<article style="--tone:${palette[i]}"><div>${jewel(i)}<div><b>${grade(i)}</b>
        <small>Bán ${fmt(price)} linh thạch · Đã giữ ${n}</small></div></div>
        <strong>${item(i)[0]}</strong><small>${Gear.desc(item(i))}</small>
-       <div class="vbActions">${btn('vbSellGem:'+i,'Bán 1 viên')+btn('vbMake:'+i,own?'Đã sở hữu':Stock.full()?'Túi đầy':'Chế tác',null,'primary',own||Stock.full())}</div></article>`
-   }).join('')}</div><small>Mỗi phụ kiện cần một viên cùng phẩm. Mở Túi đồ để trang bị hoặc xem đá đã giữ.</small>`
+       ${picker(i,amounts)}</article>`
+   }).join('')}</div><small>Trang bị phụ kiện trong Túi đồ để kích hoạt kỹ năng. Uống đan và bị khóa trang bị không kích hoạt kỹ năng.</small>`
  }
  function chart(v,i){
    const values=v.history.map(row=>row[i+1]),lo=Math.min(...values),hi=Math.max(...values);
@@ -379,6 +408,12 @@ const VanBao=(()=>{
      ${message?'<p class="vbResult" role="status"'+(i===-2?' tabindex="-1"':'')+'>'+esc(message)+'</p>':''}
      ${stock?stockPanel(v,i):i===-2?catalogue(v):offer?salePanel(offer):stonePanel(v)}
    </section>`;
+   for(const menu of dlg.querySelectorAll('select[data-gem]')){
+     menu.onchange=()=>{
+       const g=Number(menu.dataset.gem),x=selection(v,g);
+       if(x)menu.closest('article').querySelector('.gemAction').innerHTML=gemAction(g,x)
+     }
+   }
    if(cut&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
      const controls=dlg.querySelector('.vbCut,.vbPrize');
      controls.inert=true;
@@ -438,13 +473,13 @@ const VanBao=(()=>{
      }
      if(id!=='vbConfirmSale'||g>=0)return true;
      const offer=surplus(v);
-     if(!offer.quantity||offer.counts.some((n,g)=>n!==saleOffer.counts[g])){
+     if(!offer.quantity||offer.byName.some((n,id)=>n!==saleOffer.byName[id])){
        open(-1,'Kho đã thay đổi. Hãy kiểm tra số đá dư trước khi bán.');return true
      }
      if(!Number.isSafeInteger(s.coin+offer.total)){
        open(-1,'Linh thạch nhận được sẽ vượt giới hạn của ví.');return true
      }
-     offer.counts.forEach((n,g)=>v.stones[g]-=n);
+     offer.byName.forEach((n,id)=>{if(n)GemArts.change(v,id,-n)});
      s.coin+=offer.total;
      message='Đã bán '+saleLabel(offer)+'.'
    }else if(id==='vbPreviewSale'&&g===-1){
@@ -457,16 +492,25 @@ const VanBao=(()=>{
      if(!canCut(v,quantity))return true;
      cut=cutStones(v);message=cut.message
    }else if((id==='vbKeep'||id==='vbCash')&&g>=0){
-     v.pending=-1;
-     if(id==='vbKeep'){v.stones[g]++;message='Đã giữ Tiên thạch · '+grade(g)}
-     else{s.coin+=prices[g];message='Bán Tiên thạch · '+grade(g)+' · +'+fmt(prices[g])+' linh thạch.'}
-   }else if(sane(i,4)&&v.stones[i]&&['vbMake','vbSellGem'].includes(id)){
-     if(id==='vbMake'){
-       const gear=Gear.jewels[i];
-       if(Stock.full()||ownsJewel(i))return true;
-       s.pack.bag.push(gear);message='Đã chế tác '+item(i)[0]+' · '+grade(i)+'. Mở Túi đồ để trang bị.'
-     }else{s.coin+=prices[i];message='Bán Tiên thạch · '+grade(i)+' · +'+fmt(prices[i])+' linh thạch.'}
-     v.stones[i]--
+     const x=pendingStone(v);
+     v.pending=-1;delete v.pendingName;
+     if(id==='vbKeep'){GemArts.change(v,x.id,1);message='Đã giữ '+x.name+' · '+grade(g)}
+     else{s.coin+=prices[g];message='Bán '+x.name+' · '+grade(g)+' · +'+fmt(prices[g])+' linh thạch.'}
+   }else if(g<0&&sane(i,4)&&v.stones[i]&&['vbMake','vbReforge','vbSellGem'].includes(id)){
+     const x=selection(v,i);
+     if(!x)return true;
+     if(id==='vbSellGem'){
+       s.coin+=prices[i];message='Bán '+x.name+' · '+grade(i)+' · +'+fmt(prices[i])+' linh thạch.'
+     }else{
+       const gear=Gear.jewels[i],current=GemArts.equipped(gear);
+       if(id==='vbMake'){
+         if(Stock.full()||ownsJewel(i))return true;
+         s.pack.bag.push(gear)
+       }else if(!current||current.id===x.id)return true;
+       GemArts.bind(v,x.id);
+       message=(current?'Đã đổi kỹ năng · ':'Đã chế tác ')+item(i)[0]+' · '+x.name+' · '+x.skill+'.'+(s.pack.worn.includes(gear)?' Đang trang bị.':' Mở Túi đồ để trang bị.')
+     }
+     GemArts.change(v,x.id,-1)
    }else return true;
    log(selected>=0?'Sàn Vạn Bảo':selected===-2?'Sổ giám thạch':'Đổ thạch',message+(cut?' · −'+fmt(cut.cost)+' linh thạch.':''));
    save();render();open(selected,message,cut);return true

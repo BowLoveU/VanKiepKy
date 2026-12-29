@@ -13,14 +13,16 @@ const Receipt=(()=>{
    return pending()&&!['finishOutcome','breakAfterRetreat','confirmOutcome','revealRoll','confirmFight','close','sound','theme','full'].includes(id)
  }
  const scroll=()=>['.deskBody','.paper','.routeScroll21'].map(sel=>app.querySelector(sel)?.scrollTop||0);
+ // Return to the top when membership changes and a different hall replaces the old page.
+ const membership=()=>SonMon.active()?s.sonMon.name:(s.w?.guild?.member??s.order20?.id);
  function begin(id){
    if(blocked(id)){refuse();return false}
    if(mode==='play'&&s&&!pending()){
-     if(id!=='accept'&&id!=='roll27'||before?.player!==s)before={player:s,tab:Desk.currentTab(),at:scroll(),first:s.log[0],age:s.age}
+     if(id!=='accept'&&id!=='roll27'||before?.player!==s)before={player:s,tab:Desk.currentTab(),at:scroll(),first:s.log[0],age:s.age,guild:membership()}
    }
    return true
  }
- const pages=['train','study','work','guild','folk','manual','map','heart','haven','wander','roam','hero','bag','market','tales','plot','node','deep','journal'];
+ const pages=['realms','train','study','work','guild','folk','manual','map','heart','haven','wander','roam','hero','bag','market','tales','plot','node','deep','journal'];
  function remember(){
    if(s?.battle&&before?.player===s&&!s.battle.origin21){
      s.battle.origin21={from21:before.tab==='wander'?'roam':pages.includes(before.tab)?before.tab:'roam',at21:before.at}
@@ -28,7 +30,7 @@ const Receipt=(()=>{
    const x=s?.outcome16;
    if(!x||x.from21||before?.player!==s)return;
    const tab=before.tab;
-   x.from21=tab==='wander'?'roam':pages.includes(tab)?tab:'roam';x.at21=before.at;
+   x.from21=tab==='wander'?'roam':pages.includes(tab)?tab:'roam';x.at21=tab==='guild'&&membership()!==before.guild?[0,0,0]:before.at;
    const count=before.first?s.log.indexOf(before.first):s.log.length;
    if(count>1&&s.age>before.age){
      const rows=s.log.slice(0,Math.min(count,24)).reverse();
@@ -77,6 +79,7 @@ const Receipt=(()=>{
      for(let p of paragraphs.join(' · ').split(/\s*[•·]\s*/)){
        p=p.trim();
        if(!p||/^(?:(?:Mở|Vào|Đến) .*?(?:để trang bị|để học)|(?:Hoàn hảo|Thành công|Thất bại|Đạt|Trượt)\s*\((?:\d+\s*\/\s*\d+|gieo \d+, mốc \d+)\))/i.test(p))continue;
+       if(/^(Lĩnh ngộ |Gặp lại .+, nhận 1 giọt Đạo mặc)/.test(p)){items.push(p);continue}
        if(/^Qua năm\s*:/i.test(p)){p=p.replace(/^Qua năm\s*:\s*/i,'');effect='Qua năm'}
        if(p==='Đốn ngộ'){effect=p;continue}
        let m=p.match(/^(.+?)\s*([+−-]\d+)\s*kinh nghiệm[.]?$/i);

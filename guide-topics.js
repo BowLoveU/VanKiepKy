@@ -12,7 +12,7 @@ const GuideTopics=(()=>{
  const title=id=>id.startsWith('art')?'Thuật mới · '+Haven.art(Number(id.slice(3)))[0]:id.startsWith('land')?havenNames[Number(id.slice(4))]:id.startsWith('dao')?'Đạo đồ · '+Spirit26.lesson(Number(id.slice(3))).name:titles[id];
  function battle(){
    return [
-     inspect('.duelSide:not(.other) strong','Giữ lấy mạng nhỏ','Đây là phía của ngươi. Nhìn thanh sinh lực bên dưới tên. Nếu máu cạn, ngươi có thể bại trận.'),
+     inspect('.duelSide:not(.other) strong','Theo dõi máu của bạn','Đây là phía của ngươi. Nhìn thanh sinh lực bên dưới tên. Nếu máu cạn, ngươi có thể bại trận.'),
      inspect('.duelSide.other strong','Biết người, biết ta','So Thân pháp để đoán ai ra tay trước. Chọn Thế trận để xem sức mạnh và khả năng né, đỡ của hai bên.'),
      open('battleSettings','Mở Cài đặt trận đấu','Đến lúc cần đan mà quên mang theo thì hạc cũng chịu. Thử mở Cài đặt để xem thuốc trong túi.'),
      inspect('#dlg .doseChoices','Chọn đan trước khi lâm trận','Mỗi loại ghi lượng hồi và số viên còn lại. Hết loại đã chọn, ngươi sẽ ngừng uống.'),
@@ -26,12 +26,12 @@ const GuideTopics=(()=>{
  }
  function work(){
    return [
-     inspect('.d-work .waypoints .routeAction, .d-work .decision','Tính công trước khi nhận việc','Xem tiền công, điều kiện và số năm phải bỏ ra. Mỗi vùng có việc riêng. Đi một năm thì tuổi cũng tăng một năm.'),
-     open('vbSurvey','Thử nghề giám thạch','Chưa có vốn? Mở Sổ giám thạch. Mẫu học miễn phí, chẳng cần đập viên đá nào trong túi.'),
+     inspect('.d-work .waypoints .routeAction, .d-work .decision','Xem tiền công trước khi nhận việc','Xem tiền công, điều kiện và số năm phải bỏ ra. Mỗi vùng có việc riêng. Đi một năm thì tuổi cũng tăng một năm.'),
+     open('vbSurvey','Học cách nhận biết đá','Chưa có vốn? Mở Sổ giám thạch. Mẫu học miễn phí, chẳng cần đập viên đá nào trong túi.'),
      inspect('#dlg .vbSampleChoices','Nhìn vân, đoán tên','Đọc gợi ý cạnh hình rồi đối chiếu bốn cái tên. Nhận ra mẫu mới sẽ có thưởng. Luyện lại không nhận thêm tiền.'),
      close('Đóng sổ để xem hai cách dùng vốn. Lần sau ngươi có thể tự thử sức.'),
      inspect('[data-do="vbStone"]','Đổ thạch','Mỗi lần mở đá đều mất tiền và có thể chỉ nhận đá thường. Hãy xem tổng phí trước khi mở nhiều viên.'),
-     inspect('[data-do="vbStock:0"]','Sàn cổ phiếu','Giá thay đổi theo năm. Xem tin thương lộ và giá vốn trước khi quyết định mua bán.'),
+     inspect('[data-do="vbStock:0"]','Sàn cổ phiếu','Giá thay đổi theo năm. Xem tin đường buôn và giá vốn trước khi quyết định mua bán.'),
      end('Chừa tiền phòng thân','Để dành ít linh thạch chữa thương. Từ bậc 5, ghé Bến Vô Nhật ở Mưu sinh để kiếm Thiên ngọc.')
    ]
  }
@@ -52,12 +52,12 @@ const GuideTopics=(()=>{
    }
    if(n===0){
      tour.push(inspect('.hvClock summary','Một năm dài bao lâu?','Thời gian trong giới càng nhanh, thu hoạch và kiếp nạn càng đến sớm. Xem số năm còn lại trước khi bế quan.'));
-     page(4,'Ruộng tự gieo và thu hoạch. Tích linh mễ trước để nuôi thú. Đổi giống giữa chừng sẽ bắt đầu vụ mới.');
-     page(5,'Mỗi lứa ăn linh mễ. Thiếu thức ăn, sản lượng giảm. Nuôi Bạch hạc còn giúp hộ kiếp.');
+     page(4,'Ruộng tự gieo và thu hoạch. Tích gạo linh trước để nuôi thú. Đổi giống giữa chừng sẽ bắt đầu vụ mới.');
+     page(5,'Mỗi lứa ăn gạo linh. Thiếu thức ăn, sản lượng giảm. Nuôi Bạch hạc còn giúp hộ kiếp.');
      page(6,'Vào đây để luyện đan, tu sửa và dựng hộ trận. Đừng bán hết vật tư trước kỳ độ kiếp.');
-     page(7,'Kiểm tra tỷ lệ vượt kiếp và chuẩn bị tối đa ba tầng hộ trận. Mỗi kiếp tiêu hết các tầng đã dựng.')
+     page(7,'Kiểm tra sức lôi linh hoặc tỷ lệ qua đại kiếp rồi chuẩn bị tối đa ba tầng hộ trận. Mỗi kiếp tiêu hết các tầng đã dựng.')
    }else if(n===1){
-     page(0,'Đủ vật tư, linh mễ và linh tủy thì có thể lập thôn. Mỗi thôn làm việc cần gạo và sinh nguyện lực.');
+     page(0,'Đủ vật tư, gạo linh và linh tủy thì có thể lập thôn. Mỗi thôn làm việc cần gạo và sinh nguyện lực.');
      tour.push(inspect('.hvWorld > b','Nuôi dân','Thú ăn trước, thôn ăn sau. Chừa đủ gạo rồi phân công đốn gỗ, hái thuốc hoặc giữ trận.'))
    }else if(n===2){
      page(1,'So sánh phí gửi, hàng mang về và thời gian đi. Đoàn vẫn đi khi ngươi tu hành.');
@@ -91,8 +91,8 @@ const GuideTopics=(()=>{
    }
    if(id.startsWith('land'))return land(Number(id.slice(4)));
    if(id.startsWith('dao'))return dao();
-   if(id==='points')return [entry('hero','Nhân vật'),open('points27','Mở Cộng điểm','Tiểu kỳ cho 3 điểm, đại cảnh giới cho 6 điểm. Mở bảng để xem sáu chỉ số.'),inspect('.pointRow27','Cân nhắc trước khi cộng','Chạm + hoặc − để phân bổ từng điểm. Giữ lâu để tăng tốc. Chỉ khi xác nhận mới cố định điểm trong kiếp này.'),end('Có thể để dành','Ta để nguyên số điểm. Ngươi có thể cộng ngay hoặc chọn Để sau.')];
-   if(id==='manual')return [entry('manual','Công pháp'),inspect('[data-do^="bookBreak:"]','Vượt bình cảnh','Bấm Đột phá khi đủ kinh nghiệm. Công pháp Thiên phẩm còn phải vượt lôi kiếp.'),end('Chọn bộ muốn luyện','Nếu song tu, xem cả tu chính và tu phụ. Bộ đủ điểm sẽ có dấu đỏ.')];
+   if(id==='points')return [entry('hero','Nhân vật'),open('points27','Mở Cộng điểm','Tiểu kỳ cho 3 điểm, đại cảnh giới cho 6 điểm. Mở bảng để xem sáu chỉ số.'),inspect('.pointRow27','Cân nhắc trước khi cộng','Chạm + hoặc − để phân bổ từng điểm. Giữ lâu để tăng tốc. Sau khi xác nhận, bạn không thể chia lại số điểm này trong kiếp hiện tại.'),end('Có thể để dành','Ta để nguyên số điểm. Ngươi có thể cộng ngay hoặc chọn Để sau.')];
+   if(id==='manual')return [entry('manual',RareArts.label()),inspect('[data-do^="bookBreak:"]','Nâng cấp công pháp','Bấm Đột phá khi đủ kinh nghiệm. Với Thiên phẩm, chạm vào tâm ấn lúc hai viền trùng nhau. Cần trên 400 điểm sau 5 nhịp.'),end('Chọn bộ muốn luyện','Nếu luyện hai bộ cùng lúc, hãy xem cả bộ chính lẫn bộ phụ. Dấu đỏ cho biết bộ nào đã đủ điểm.')];
    return [entry('market','Phường thị'),open('ferryOpen','Mở Bến Vô Nhật','Bậc 5 mở thêm Thiên ngọc. Hãy đến bến xem cách kiếm viên đầu tiên.'),
      inspect('#dlg [data-do="ferryTrip"]','Chuyến đò đầu tiên','Chèo đò một năm được một viên. Sau chuyến đầu, mỗi sáu năm có thể đổi 1.000 linh thạch lấy một viên.'),
      open('ferryPage:1','Chuyện bến','Mỗi bậc từ 5 đến 7 mở thêm một hồi. Hãy xem phí trước khi chọn lối đi.'),

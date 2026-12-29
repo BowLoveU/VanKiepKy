@@ -35,13 +35,13 @@ const RouteMark=(()=>{
  }
  function action(row,to){
    const option=offer(to);
-   return option?row('routeMark',option.title,'Chọn một nơi trong kiếp này · Ở đây hoặc '+option.other,'book','Miễn phí'):''
+   return option?row('routeMark',option.title,'Kiếp này chỉ được chọn một nơi, tại đây hoặc ở '+option.other,'book','Miễn phí'):''
  }
  function ask(confirm,to){
    const option=offer(to),owner=s,q=s.routeRumor;
    const ready=()=>owner===s&&q===s.routeRumor&&alive()&&Desk.is('roam')&&!dlg.open&&!s.battle&&!s.outcome16&&!s.victory18&&!Road.compulsory()&&!s.wander?.scene24;
    if(!option||!ready())return;
-   confirm(option.title+' ở '+Road.at()+'?','Cảnh nơi đây sẽ đổi đến hết kiếp. Nếu chọn nơi này, ngươi không thể đặt lại ở '+option.other+'. Không tốn năm hay vật phẩm.','Để lại tại đây',()=>{
+   confirm(option.title+' ở '+Road.at()+'?','Cảnh vật ở đây sẽ thay đổi đến hết kiếp. Khi đã chọn nơi này, ngươi không thể chọn lại ở '+option.other+'. Không tốn năm hay vật phẩm.','Để lại tại đây',()=>{
      if(!ready()||offer(to)?.site!==option.site)return;
      q.mark={site:option.site,age:s.age};
      const entry=memory();

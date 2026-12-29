@@ -49,7 +49,7 @@ const LongTale = (() => {
     'Nhục thân': 'Đòn gánh cứ nảy lên đập vai. Ngươi tập chùng gối theo nhịp nước dồn trong thùng. Hôm gánh về đầy đến miệng, vạt áo sau lưng ướt đẫm mà giày vẫn khô.',
     'Thân pháp': 'Ngươi rải sỏi quanh sân, bước lướt qua từng kẽ. Sau mưa, một vệt bùn mảnh tố gót chân quét đất lúc xoay. Ngươi tập riêng bước ấy đến khi sân khô.',
     'Căn cơ': 'Dưới chân cột có mảnh gỗ chêm. Ngươi chợt nghĩ tới cái gót vẫn nhấc lên mỗi khi đề khí. Đặt cả bàn chân xuống, ngươi tập lại từ thế đứng đầu tiên.',
-    'Ngộ tính': 'Ngươi giảng khẩu quyết cho đứa trẻ đang dẫn nước vào ruộng. Nó lấy chân gạt bờ bùn, hỏi sao khí phải vòng xa thế. Ngươi ngồi xuống cùng nó vạch lại đường đi.',
+    'Ngộ tính': 'Ngươi dạy đứa trẻ đang dẫn nước vào ruộng cách dẫn khí. Nó lấy chân gạt bờ bùn, hỏi sao khí phải vòng xa thế. Ngươi ngồi xuống cùng nó vạch lại đường đi.',
     'Khí vận': 'Bà bán trầu cứ ngẩng nhìn đầu núi dù cân vẫn đang treo. Ngươi theo mắt bà, thấy chim rừng bay thấp, bèn nán dưới mái quán. Mưa trút xuống vừa lúc trà lên.',
     'Thần thức': 'Nhắm mắt lại, ngươi lần theo tiếng gió qua đồ vật trong phòng. Có một khoảng im rất lạ bên nghiên. Mở mắt ra, con mèo đã cuộn tròn đúng chỗ ấy.',
   };
@@ -62,8 +62,8 @@ const LongTale = (() => {
     'Mối ghép vừa xong đã rịn nước. Ngươi tháo ra làm lại, lần này nhờ cậu bé tay nhỏ luồn dây qua kẽ hẹp. Cậu nhất định đòi tự thắt nút cuối.',
   ];
   const contracts = [
-    'Ngươi đọc lại giao ước dưới đèn. Chủ hàng ngại ngùng xin ghi thêm một dòng ở cuối, dặn lúc dỡ hàng nhớ để mặt có vẽ con chim hướng lên trên.',
-    'Người nhận kiểm dấu niêm rồi mới gọi cả nhà ra phụ. Thấy vệt dây hằn trên vai ngươi, bà kéo ghế, bảo cứ ngồi cho đến khi nước trà uống được.',
+    'Dưới ánh đèn, ngươi đọc lại những điều hai bên đã hẹn. Chủ hàng ngại ngùng xin ghi thêm một dòng ở cuối, dặn lúc dỡ hàng nhớ để mặt có vẽ con chim hướng lên trên.',
+    'Người nhận kiểm tra dấu niêm phong rồi mới gọi cả nhà ra phụ. Thấy vệt dây hằn trên vai ngươi, bà kéo ghế, bảo cứ ngồi nghỉ cho đến khi trà nguội bớt.',
   ];
   return (title, body) => {
     if (typeof title !== 'string' || typeof body !== 'string' || !body || body.includes('\n\n')) return body;

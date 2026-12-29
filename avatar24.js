@@ -239,7 +239,7 @@ const Avatar24=(()=>{
    const art=details[i]||disc;
    return `<g transform="translate(${x} ${y})" stroke="${gold}" fill="${c}" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><circle r="24" opacity=".14"/>${art}</g>`
  }
- function draw(w,r,items,sitting=false,petOnly=false,costume=VanityShop.equipped(1)){
+ function draw(w,r,items,sitting=false,petOnly=false,costume=VanityShop.equipped(1),auraStyle=VanityShop.equipped(2)){
   const [weapon,robe,left,right,relic,pet,halo,bao,khi]=w;
   const color=i=>colors[items[i]?.[2]]||gold;
   const layer=(j,shape)=>!items[w[j]]?'':'<g data-worn="'+j+'" data-item="'+w[j]+'"><title>'+items[w[j]][0]+'</title>'+shape+'</g>';
@@ -275,6 +275,7 @@ const Avatar24=(()=>{
   if(petOnly)return '<g transform="scale(-.53 .53)">'+layer(5,petArt)+'</g>';
   return `<svg class="avatar24" data-pose="${sitting?'sitting':'standing'}" viewBox="${sitting?'-30 0 360 310':'0 0 300 440'}" role="img" aria-label="Tu sĩ 2D · ${w.filter(i=>i>=0).map(i=>items[i][0]).join(' · ')}" stroke="${ink}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
   <defs><linearGradient id="silk24" x2=".92" y2=".28"><stop stop-color="${fabric}"/><stop offset=".45" stop-color="${fabric}"/><stop offset="1" stop-color="#171e31"/></linearGradient></defs>
+  ${VanityArt.halo(auraStyle)}
   ${sitting?'':`<ellipse cx="150" cy="407" rx="125" ry="19" fill="#10111a" stroke="#957342"/>
   <ellipse cx="150" cy="407" rx="109" ry="14" fill="none" stroke="#b99a57" opacity=".35"/>
   `}${layer(6,`<g fill="none" stroke="${sigil}"><circle cx="150" cy="158" r="116" stroke-width="14" opacity=".18"/><circle cx="150" cy="158" r="116" stroke-width="3"/><circle cx="150" cy="158" r="106" stroke-dasharray="2 9" stroke-width="5"/>${Array.from({length:8},(_,k)=>'<path transform="rotate('+k*45+' 150 158)" d="M150 24L158 42 150 60 142 42Z" fill="'+sigil+'"/>').join('')}</g>`)}

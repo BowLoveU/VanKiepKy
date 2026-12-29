@@ -29,10 +29,10 @@ const HeartChat=(()=>{
  function invitation(a){
    if(a.visit)return '';
    const [q,reply,,enemy]=visits[a.id];
-   return '<section class="heartVisit" data-reading-frame><h3>Thư nhờ cậy</h3><p>'+q+'</p>'+
-    btn('fateVisit:1',reply+'<small>Giúp bằng lời · +'+Math.min(8,100-a.trust)+' tin cậy</small>','','visitReply')+
+   return '<section class="heartVisit" data-reading-frame><h3>Thư nhờ giúp đỡ</h3><p>'+q+'</p>'+
+    btn('fateVisit:1',reply+'<small>Gợi ý cách giải quyết · +'+Math.min(8,100-a.trust)+' tin cậy</small>','','visitReply')+
     btn('fateVisit:2','Đánh '+enemy+'<small>Thắng +'+Math.min(16,100-a.trust)+' tin cậy · Có thể tử trận</small>','','visitReply')+
-    '<small>Chọn một cách giúp · Không tốn năm</small></section>'
+    '<small>Chọn một cách giúp. Cả hai cách đều không tốn năm.</small></section>'
  }
  function resolve(a,k,n){
    const [q,reply,answer,enemy,won]=visits[a.id];
@@ -46,7 +46,7 @@ const HeartChat=(()=>{
    if(a.visit||![1,2].includes(k))return;
    if(k===1){resolve(a,k,n);save();render();return}
    const enemy=visits[a.id][3];
-   ask('Đánh '+enemy+'?',n+' đang chờ. Thắng được thêm tối đa 16 tin cậy. Trận này không tốn năm. Cạn sinh lực có thể kết thúc kiếp này.','Vào trận',()=>{
+   ask('Đánh '+enemy+'?',n+' đang chờ. Nếu thắng, ngươi được thêm tối đa 16 tin cậy. Trận này không tốn năm. Nếu cạn sinh lực, ngươi có thể mất mạng.','Vào trận',()=>{
      if(s.fate?.active!==a||a.visit||a.fallen!==undefined||s.battle||!alive()||!Desk.is('heart'))return;
      fight(enemy,false);
      const hp=65+10*a.id;

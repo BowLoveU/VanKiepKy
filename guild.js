@@ -129,10 +129,10 @@ const Guild = (() => {
   const take = (cost) => Object.fromEntries(Object.entries(cost).map(([k, amount]) => [k, -amount]));
   const payLock = (cost) => canPay(cost) ? '' : 'Cần ' + payText(cost) + '.';
 
-  function join(i) {
+  function join(i,trial) {
     const state = g();
     if(state.rank||state.view!=='charter'||state.target!==i)return;
-    const trial=Admission.test(i);if(!trial)return;
+    if(!trial||Admission.lock(i))return;
     if(!trial.win){go('hall');wYear('Trượt khảo hạch · '+sects[i].name,trial.text,{hp:-trial.loss});return}
     state.member = i;
     state.rank = 1;
@@ -250,7 +250,7 @@ const Guild = (() => {
         body: 'Bốn tông môn tuyển người ở đây. Mỗi phái giữ một nghề, một địa bàn gốc và một đường tu.',
         options: [
           ...sects.map((sect, i) => ({
-            t: sect.name, sub: Admission.faction(i)+'\n'+lands[i]+' · '+benefit(i)+'\n'+Dao.names[Admission.book(i)]+' · '+Admission.score(i)+'\n'+Admission.readiness(i),
+            t: sect.name, sub: Admission.faction(i)+'\n'+lands[i]+' · '+benefit(i)+'\n'+Dao.names[Admission.book(i)]+' +3 · '+Admission.score(i)+'\n'+Admission.readiness(i),
             cmd: () => { g().target = i; go('charter'); },
           })),
           link('Xem thế lực trong vùng', lands[s.land], 'council'),
@@ -267,7 +267,7 @@ const Guild = (() => {
         rank() < 4 ? link('Xét thăng môn vị', 'Điều kiện và cách hoàn thành khảo hạch', 'trial')
           : {t: current().leadership, sub: '−76 linh thạch, +8 thịnh vượng, +3 danh vọng • 1 năm', lock: payLock({coin: 76}), cmd: steward},
         link('Nghị sự địa phương', 'Ảnh hưởng, hòa đàm và tranh quyền', 'council'),
-        link('Xin rời tông môn', 'Xem điều khoản hoàn ấn', 'leave'),
+        link('Xin rời tông môn', 'Xem điều kiện trả ấn', 'leave'),
       ],
     };
   }
@@ -284,7 +284,7 @@ const Guild = (() => {
     return {
       title: sect.name + ' • ' + lands[i],
       body: sect.origin + '\n' + sect.creed + '\nNgoại môn · ' + benefit(i) + '.\nCông việc thường niên · ' + sect.duty + '.\n'+Admission.info(i),
-      options: [{t: 'Khảo hạch nhập môn', sub: 'Đỗ để nhận thẻ ngoại môn • 1 năm', lock:Admission.lock(i), cmd: () => join(i)}, back()],
+      options: [{t: 'Khảo hạch nhập môn', sub: 'Đỗ để nhận thẻ ngoại môn • 1 năm', lock:Admission.lock(i), cmd: trial => join(i,trial)}, back()],
     };
   }
 
@@ -301,7 +301,7 @@ const Guild = (() => {
       + (need.level ? ' • Cảnh giới yêu cầu bậc ' + need.level : '');
     if (stage === 3) {
       return {
-        title, body: body + '\nHội đồng cần 15 phiếu tín nhiệm. Uy tín, người bảo trợ và ưu thế ở địa phương quyết định số phiếu. Hiện có ' + votes() + ' phiếu.',
+        title, body: body + '\nCần 15 phiếu của hội đồng. Số phiếu tùy vào uy tín, người bảo trợ và thế lực trong vùng. Hiện có ' + votes() + ' phiếu.',
         options: [
           {t: 'Trình công trạng trước hội đồng', sub: 'Tiêu công trạng theo yêu cầu, nhận ấn chưởng môn • 1 năm',
             lock: gate || serviceLock || (votes() < 15 ? 'Cần 15 phiếu tín nhiệm.' : ''), opportunity: true, cmd: () => promote(false)},
@@ -384,7 +384,7 @@ const Guild = (() => {
 
   function summary() {
     const lead = sects[influence(s.land)].name;
-    return (rank() ? titles[rank()] + ' ' + current().name : 'Tán tu') + ' • ' + lead + ' dẫn đầu tại đây';
+    return (rank() ? titles[rank()] + ' ' + current().name : SonMon.status()||'Tán tu') + ' • ' + lead + ' dẫn đầu tại đây';
   }
 
   function chronicle() {
@@ -417,5 +417,5 @@ const Guild = (() => {
     const choices=trial().options;
     return !choices[0].lock||(stage<3&&typeof wDuel==='function'&&!choices[1].lock)
   }
-  return {duty:()=>({title:current().duty,reward:current().reward,rate:13,run:serve}),promotion,leading:land=>{const id=influence(land);return {id,name:sects[id].name,home:id===land,ours:g().member===id}},init, tick, page, summary, valid, chronicle, credit, rank, bonus, win};
+  return {schoolNames:()=>sects.map(x=>x.name),duty:()=>({title:current().duty,reward:current().reward,rate:13,run:serve}),promotion,leading:land=>{const id=influence(land);return {id,name:sects[id].name,home:id===land,ours:g().member===id}},init, tick, page, summary, valid, chronicle, credit, rank, bonus, win};
 })();

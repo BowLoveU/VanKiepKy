@@ -128,34 +128,64 @@ const Gear=(()=>{
    p.eggs.push({id,since:null});
    return 'Nhận '+eggName(id)+' · Mở Túi đồ → Linh thú để ấp'
  }
+ // A running nest without a duration is a pre-0.2 egg. Honour its original due date.
+ function eggYears(id){
+   const [,,grade,stats]=items[id],power=stats.reduce((n,v)=>n+v,0);
+   return Math.min(50,10*grade+Math.min(10,2*Math.max(0,power-3)))
+ }
+ const due=e=>e.since+(e.years??1);
+ const eggReady=e=>e.since!==null&&s.age>=due(e);
  function eggState(e){
-   return e.since===null?'Chưa ấp':s.age>e.since?'Đã nở':'Đang ấp · Còn 1 năm'
+   return e.since===null?'Chưa ấp · '+eggYears(e.id)+' năm':eggReady(e)?'Đã nở':'Đang ấp · Còn '+(due(e)-s.age)+' năm'
+ }
+ function incubate(p,e,food,bond=0){
+   if(!p.eggs.includes(e)||eggReady(e)||e.bond!==undefined)return false;
+   if(food){
+     if(Stock.full())return false;
+     if(food==='nestCoin'&&s.coin>=20)s.coin-=20;
+     else if(food==='nestHerb'&&s.herb>0)s.herb--;
+     else return false;
+     e.bond=bond
+   }else if(e.since!==null)return false;
+   if(e.since===null){e.since=s.age;e.years=eggYears(e.id)}
+   const note='Trứng sẽ nở khi ngươi '+due(e)+' tuổi.'+(food?' Dùng '+(food==='nestCoin'?'20 linh thạch':'1 sen')+' · Thân thiết khi nở +'+bond:'');
+   log('Ấp trứng · '+items[e.id][0],note);
+   save();render();forge(4,e.id);return true
  }
  function eggTurn(action,id){
    if(!dlg.open||modal!=='forge'||category[currentSlot]!==4||id!==chosen)return;
    const p=init(),e=p.eggs.find(a=>a.id===id);
    if(!e||p.bag.includes(id)||p.reserve.includes(id))return;
-   const name=items[id][0];
-   if(action==='eggStart'){
-     if(e.since!==null)return;
-     e.since=s.age;
-     log('Ấp trứng · '+name,'Trứng sẽ nở khi ngươi '+(s.age+1)+' tuổi.');
-     save();render();forge(4,id);return
+   if(action==='eggTend'&&!Stock.full()&&!eggReady(e)&&e.bond===undefined){
+     Handcraft.begin({id,name:items[id][0],grade:items[id][2],draw,art:eggArt,finish:(food,bond)=>incubate(p,e,food,bond)})
+   }else if(action==='eggStart')incubate(p,e);
+   else if(action==='eggClaim'&&eggReady(e)&&!Stock.full()){
+     p.eggs.splice(p.eggs.indexOf(e),1);
+     p.bag.push(id);
+     if(id===28)s.pet=true;
+     if(e.bond)(p.care??={})[id]={...PetCare.read(id),bond:e.bond};
+     const name=items[id][0];
+     log('Trứng nở · '+name,'Đã nhận linh thú vào túi.'+(e.bond?' Thân thiết +'+e.bond:''));
+     save();render();open(5,id);notify(name+' đã nở. Chọn Trang bị để đồng hành.')
    }
-   if(action!=='eggClaim'||e.since===null||s.age<=e.since||Stock.full())return;
-   p.eggs.splice(p.eggs.indexOf(e),1);
-   p.bag.push(id);
-   if(id===28)s.pet=true;
-   log('Trứng nở · '+name,'Đã nhận linh thú vào túi.');
-   save();render();open(5,id);notify(name+' đã nở. Chọn Trang bị để đồng hành.')
+ }
+ function validTemper(p){
+   const t=p.temper;
+   if(t===undefined)return true;
+   return !!t&&typeof t==='object'&&!Array.isArray(t)&&Array.isArray(p.bag)&&Object.entries(t).every(([key,stat])=>{
+     const i=Number(key);
+     return String(i)===key&&items[i]?.[1]===0&&p.bag.includes(i)&&sane(stat,stats.length)&&[items[i][4],secondary(i)].includes(stat)
+   })
  }
  function valid(r){
    const p=r.pack;
    if(p===undefined)return true;
-   if(!p||!PetCare.valid(r))return false;
+   if(!p||!PetCare.valid(r)||!validTemper(p))return false;
    if(p?.plans!==undefined&&(!Array.isArray(p.plans)||new Set(p.plans).size!==p.plans.length||!p.plans.every(id=>validPlan(id,r.campaign)||p.eggs===undefined&&isPet(id))))return false;
    if(p?.eggs!==undefined&&(!Array.isArray(p.eggs)||p.eggs.length>petIds.length||
       !p.eggs.every(e=>e&&isPet(e.id)&&(e.since===null||Number.isSafeInteger(e.since)&&e.since>=0&&e.since<=r.age)&&
+        (e.years===undefined||e.since!==null&&e.years===eggYears(e.id))&&
+        (e.bond===undefined||e.since!==null&&sane(e.bond,25)&&e.bond%4===0)&&
         Array.isArray(p.bag)&&!p.bag.includes(e.id)&&!p.reserve?.includes?.(e.id)&&!(r.pet&&e.id===28))||
       new Set(p.eggs.map(e=>e.id)).size!==p.eggs.length))return false;
    return !!p&&Array.isArray(p.bag)&&p.bag.length<=items.length&&p.bag.every(validId)&&new Set(p.bag).size===p.bag.length&&
@@ -203,7 +233,11 @@ const Gear=(()=>{
  function aura(){const p=init();return p&&p.worn[6]>=0?ringId(p.worn[6]):-1}
  function mods(worn=init()?.worn||[]){
    const total=[0,0,0,0,0,0];
-   for(const i of worn)if(i>=0)items[i][3].forEach((x,k)=>total[k]+=x);
+   for(const i of worn)if(i>=0){
+     items[i][3].forEach((x,k)=>total[k]+=x);
+     const extra=s?.pack?.temper?.[i];
+     if(extra!==undefined)total[extra]++
+   }
    return total;
  }
  const effects=['công','thủ','hồi máu/lượt địch'];
@@ -233,7 +267,7 @@ const Gear=(()=>{
    if(skill&&action!==3&&hit>0&&Math.random()*100<skill[2]){
      if(visual)visual.weapon=s.pack.worn[0];
      const type=skill[4];m.notes.push(skill[1]);
-     if(type==='stun'){factor=0;m.blocker=skill[1]}
+     if(type==='stun'){factor=CombatEffects.block(m,skill[1])}
      if(type==='poison')b.poison=3;
      if(type==='cut')hit+=12;
      if(type==='fire')hit+=16;
@@ -296,7 +330,13 @@ const Gear=(()=>{
    const type=items[id]?.[1]??t,path=pathsSVG[type]||[pathsSVG[3],pathsSVG[0]][type-6];
    return `<svg class="gearGem" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>`
  }
- const desc=it=>(it[1]===4?Clash.petChance(items.indexOf(it))+'% đánh tiếp mỗi lượt của ngươi nếu địch còn sống, gây 50% công · ':'')+(it===items[28]?'Hồi thêm '+(s.bond?10:5)+' máu/lượt địch · ':'')+it[3].map((v,k)=>v?stats[k]+' +'+v:'').filter(Boolean).join(' · ');
+ function desc(it){
+   const id=items.indexOf(it),extra=s?.pack?.temper?.[id];
+   const pet=it[1]===4?Clash.petChance(id)+'% đánh tiếp nếu địch còn sống, gây 50% công · ':'';
+   const heal=it===items[28]?'Hồi thêm '+(s.bond?10:5)+' máu/lượt địch · ':'';
+   return pet+heal+it[3].map((v,k)=>v?stats[k]+' +'+v:'').filter(Boolean).join(' · ')+
+     (extra===undefined?'':' · Rèn tay thêm '+stats[extra]+' +1')+GemArts.benefit(id)
+ }
  const haloLine=id=>id<0?'Tìm cơ duyên khi du ngoạn':(compatible(id)?'Đã khai mở · ':'Chỉ hưởng chỉ số · ')+arts[id][0]+(compatible(id)?'':id===4?' cần Người xuyên không':' cần tộc '+races[id]);
  function slots(){
    const p=init(),race=s.race??0;
@@ -308,7 +348,7 @@ const Gear=(()=>{
    const contracts=bondSlots.map(j=>slotsList[j]+'<br><b>'+(items[p.worn[j]]?.[0]||'Chưa kết khế')+'</b>').join('<br>');
    return `<section class="gearDeck">
      <div class="gearCaption"><h3>Trang bị</h3><span>${p.bag.length}/${items.length}</span>${btn('forge:0','Xưởng chế tác','store')}</div>
-     <div class="paperDoll">${Avatar24.draw(p.worn,race,items)}
+     <div class="paperDoll">${SkyArt.presence()}${Avatar24.draw(p.worn,race,items)}
        ${[0,1,2,3,4,5,7,8].map(square).join('')}</div>
      <div class="haloRow"><small>${aura()<0?'Tìm hào quang khi du ngoạn':haloLine(aura())}</small>${square(6)}<small>${contracts}</small></div>
    </section>`
@@ -356,21 +396,22 @@ const Gear=(()=>{
    const v=Stats.values(),m=mods(),b=bonus(),n=Stage27.last()&&s.xp===Stage27.need()?0:Stage27.need(),cost=breakCost();
    const lock=!alive()||!!s.battle,block=Stage27.block(),main=s.dao.main,hasBook=Dao.owned().length>0;
    const next=block?(main<0?(hasBook?'Chọn một bí kíp để bắt đầu tu luyện.':'Vào tông môn, tích điểm đổi bí kíp hoặc tìm Đại cơ duyên.'):'Công pháp đã chạm giới hạn cảnh giới.'):
-    !n?'Đã đạt cảnh giới cao nhất.':s.xp<n?'Cần thêm '+(n-s.xp)+' tu vi để đột phá.':s.hp<=cost?'Hồi sinh lực trước khi đột phá.':'Đã đủ tu vi để đột phá.';
+    !n?(ImmortalRoad.next()?'Tiên lộ · '+ImmortalRoad.next():'Đã đạt cảnh giới cao nhất.'):s.xp<n?'Cần thêm '+(n-s.xp)+' tu vi để đột phá.':s.hp<=cost?'Hồi sinh lực trước khi đột phá.':'Đã đủ tu vi để đột phá.';
    const action=block?btn(main<0&&!hasBook?'tab-guild':'dao',main<0?(hasBook?'Học công pháp':'Xem tông môn'):'Nâng phẩm','book','primary',lock):
-    n&&s.xp<n?btn('tab-train','Tu hành','mountain','primary',lock):n&&!Stage27.last()?btn('level',(Haven.active()?'Thăng Phúc địa':Stage27.thunder()?'Độ kiếp':'Đột phá')+(Stage27.major()?' · Hồi đầy máu':' · −'+cost+' máu'),'mountain','primary',lock||s.hp<=cost||!!s.w?.marks||!!s.sea?.marks):'';
+    !n&&ImmortalRoad.next()?btn('lampOpen','Mở Tiên lộ','moon','primary',lock):n&&s.xp<n?btn('tab-train','Tu hành','mountain','primary',lock):n&&!Stage27.last()?btn('level',(Haven.active()?'Thăng Phúc địa':Stage27.thunder()?'Độ kiếp':'Đột phá')+(Stage27.major()?' · Hồi đầy máu':' · −'+cost+' máu'),'mountain','primary',lock||s.hp<=cost||!!s.w?.marks||!!s.sea?.marks):'';
    return `<div class="sectionHead"><h2>Nhân vật</h2><small>${icon('pin')} ${Road.at()} · ${Glossary.mark('age',s.age+' / '+Stats.life()+' tuổi')}</small></div>
     <div class="identity"><div><b>${Glossary.mark('realm',Stage27.title())} · ${paths[s.path][0]}</b><small>${s.gender?esc(s.gender)+' · ':''}${races[s.race??0]} tộc · ${roots[s.root][0]} linh căn${s.campaign?' · '+professions[s.job][0]:''} · ${main<0?'Chưa học công pháp':Dao.names[main]}</small></div>${btn('profile','Mô tả','person','bioBtn17')}</div>
     ${Chronicle.identity()}
     <div class="mobileMeters19">${meter('Sinh lực',s.hp,s.max,'hp')}${n?meter('Tu vi',s.xp,n):'<b>Viên mãn</b>'}</div>
     <div class="goal19"><span>${icon('next')}${next}</span>${action}</div>
+    ${SkyLand.gallery(s.haven)}
     ${Vow.panel()}
     ${attributeChart(v,m,false)}
     <div class="row wrap gearControls">${Stage27.pointButton()}${btn('heal','Uống đan · +'+healing()+' máu','pill','',lock||!s.pill||s.hp>=s.max)}${btn('battleSettings','Tự động chiến đấu','atk')}${wMode()?btn('ledger','Gia phả & sổ đời','book'):''}${s.carry>=0?btn('echo','Tín vật','leaf'):''}${btn('files','Bản lưu','save')}</div>
     <div class="gearPassive">${icon('shard')}Trang bị · +${b.attack} công · +${b.defense} thủ · +${b.heal} máu/lượt địch</div>
 `;
  }
- function recipe(i,preview=false){
+ function recipe(i,preview=false,pattern=-1){
    if(!craftable(i)||!preview&&!init().plans.includes(planKey(i)))return null;
    const [,t,grade]=items[i],r=Math.min(grade,3);
    let coin=[15,42,92,168][r],ore=0,herb=0;
@@ -380,9 +421,12 @@ const Gear=(()=>{
      if(t===4)herb=[0,3,7,11][r];
    }else coin+=r*16;
    if(has(71))coin=Math.ceil(coin*(BirthCatalog.trait(71) ? .7 : .8));coin=service(coin);
-   const lock=Stock.full()||s.coin<coin||(s.ore||0)<ore||(s.herb||0)<herb;
+   const saving=pattern===1?Math.floor(coin/10):0;
+   coin-=saving;
+   const missing=[[coin-s.coin,'linh thạch'],[ore-(s.ore||0),'quặng'],[herb-(s.herb||0),'sen']].filter(([n])=>n>0).map(x=>x.join(' ')).join(', ');
+   const reason=Stock.full()?'Túi đã đầy':missing?'Thiếu '+missing:'';
    const text=[coin+' linh thạch',ore?ore+' quặng':'',herb?herb+' sen':''].filter(Boolean).join(' · ');
-   return {coin,ore,herb,lock,text};
+   return {coin,ore,herb,lock:!!reason,text,reason,saving};
  }
  const elements=['Hỏa','Thủy','Mộc'];
  const legacyEnemies=[55,59,57];
@@ -477,9 +521,13 @@ const Gear=(()=>{
  if(typeof window!=='undefined')window.addEventListener('resize',()=>{
    if(dlg.open)revealSelected(dlg.querySelector('.inventory15 .lootGrid'))
  });
- function tile(id,status){
+ const wornLabel=slot=>'<span class="wornSlot">Đã trang bị · '+slotsList[slot]+'</span>';
+ function tile(id,slot,make){
    const [name,t,r]=items[id];
-   return `<button class="lootTile quality${r}" data-do="inspect:${id}" ${status.startsWith("✓")?"data-equipped":""} aria-pressed="${id===chosen}"><span class="gearIcon">${gem(t,id)}</span><b>${name}</b><small>${status}</small></button>`
+   const equipped=!make&&slot>=0;
+   const status=equipped?(t===2?wornLabel(slot):'✓ Đang dùng'):
+     make&&recipe(id).lock?icon('lock')+' Thiếu vật tư':tier[r];
+   return `<button class="lootTile quality${r}" data-do="inspect:${id}" ${equipped?'data-equipped':''} aria-pressed="${id===chosen}"><span class="gearIcon">${gem(t,id)}</span><b>${name}</b><small>${status}</small></button>`
  }
  function projection(j,id,remove=false){
    const p=init(),next=p.worn.slice(),prev=next.indexOf(id);
@@ -506,8 +554,9 @@ const Gear=(()=>{
    const dir=j>=7?(on?'Nếu gỡ khế ước':make?'Nếu chế tác và kết khế':'Nếu kết khế'):on?'Nếu tháo xuống':prev>=0?'Chuyển từ '+slotsList[prev]:make?'Nếu chế tác và trang bị':'Nếu trang bị';
    const contract=j<7?'':on?'Phí gỡ '+it[0]+' · '+charge(id).label+'.':
      (old===undefined?'Ô này đang trống. Kết khế miễn phí.':'Phí gỡ '+items[old][0]+' khi đổi món · '+charge(old).label+'.')+' Phí gỡ '+it[0]+' sau khi kết khế · '+charge(id).label+'.';
+   const worn=!make&&it[1]===2&&prev>=0;
    return `<article class="details15">
-     <div class="gearName identity39"><span class="gearIcon quality${it[2]}">${gem(it[1],id)}</span><div><small>${Glossary.gear(it[2])} · ${slotsList[j]}</small><h3>${it[0]}</h3>${jewels.includes(id)?VanBao.seal():''}</div>${Signature.card(id)}</div>
+     <div class="gearName identity39"><span class="gearIcon quality${it[2]}">${gem(it[1],id)}</span><div><small>${Glossary.gear(it[2])}${worn?'':' · '+slotsList[j]}</small><h3>${it[0]}</h3>${worn?wornLabel(prev):''}${jewels.includes(id)?VanBao.seal():''}</div>${Signature.card(id)}</div>
      <div class="itemPower"><b>+${atk} ${effects[it[5]]}${arrow}</b><span>Theo ${Glossary.stat(it[4])}${it[1]===0?' và '+Glossary.stat(secondary(id)):''}</span></div>
      <p>${Glossary.equipment(desc(it))}</p>
      <div class="compareTitle">${dir}${!on&&old!==undefined?' · Thay '+items[old][0]:''}</div>
@@ -533,47 +582,53 @@ const Gear=(()=>{
    </svg>`
  }
  function forgeTabs(p,t){
-   return '<div class="bTabs forgeTabs">'+groups.map((g,k)=>!g?'':'<button class="bPick" data-do="forge:'+k+'" aria-pressed="'+(k===t)+'">'+g+' · '+(k===4?p.eggs.length:p.plans.filter(key=>items[planItem(key)]?.[1]===k).length)+'</button>').join('')+'</div>'
+   return '<div class="bTabs forgeTabs">'+groups.map((g,k)=>!g?'':'<button class="bPick" data-do="forge:'+k+'" aria-pressed="'+(k===t)+'">'+g+' · '+(k===4?p.eggs.length:p.plans.filter(key=>items[planItem(key)]?.[1]===k).length)+'</button>').join('')+btn('artisan','Luyện đan và vẽ phù','','pill')+'</div>'
  }
  function nursery(p){
-   const e=p.eggs.find(a=>a.id===chosen),ready=e&&e.since!==null&&s.age>e.since;
+   const e=p.eggs.find(a=>a.id===chosen),ready=e&&eggReady(e);
    const title=e?items[e.id][0]:'Ổ ấp còn trống';
-   const hint=!e?'Mua trứng ở Phường thị hoặc tìm khi du ngoạn. Đặt trứng vào ổ, sau một năm linh thú sẽ nở.':
-     e.since===null?'Ấp trong một năm. Ngươi vẫn có thể tu luyện hoặc đi đường.':!ready?'Trứng sẽ nở khi ngươi '+(e.since+1)+' tuổi. Thời gian trôi khi tu luyện hoặc đi đường.':
+   const hint=!e?'Mua trứng ở Phường thị hoặc tìm khi du ngoạn.':
+     !ready?(e.since===null?'Ấp tự nhiên miễn phí. ':'Trứng nở khi ngươi '+due(e)+' tuổi. ')+
+       (e.bond!==undefined?'Đã chăm ổ · Thân thiết khi nở +'+e.bond:Stock.full()?'Dọn một ô trước khi tự ấp.':'Tự tay ấp để tăng thân thiết · 1 sen hoặc 20 linh thạch. Thời gian ấp tính theo tuổi, không đổi.'):
      Stock.full()?'Túi đầy. Hãy dọn một ô rồi quay lại nhận linh thú.':'Linh thú đã phá vỏ. Nhận vào túi rồi trang bị để cùng chiến đấu.';
    const pick=p.eggs.map(a=>'<button class="eggPick" data-do="inspect:'+a.id+'" aria-pressed="'+(a.id===chosen)+'"><b>'+items[a.id][0]+'</b><small>'+eggState(a)+'</small></button>').join('');
-   const action=!e?btn('shopEggs','Tìm trứng ở chợ','store','primary'):e.since===null?btn('eggStart:'+e.id,'Bắt đầu ấp · 1 năm','leaf','primary'):
-     ready?btn('eggClaim:'+e.id,'Nhận linh thú','bag','primary',Stock.full()):btn('close','Quay lại tu luyện','back','primary');
+   const action=!e?btn('shopEggs','Tìm trứng ở chợ','store','primary'):ready?btn('eggClaim:'+e.id,'Nhận linh thú','bag','primary',Stock.full()):
+     (e.bond!==undefined?'':btn('eggTend:'+e.id,'Tự tay ấp','leaf','primary',Stock.full()))+
+     (e.since===null?btn('eggStart:'+e.id,'Ấp tự nhiên · '+eggYears(e.id)+' năm'):btn('close','Quay lại tu luyện','back'));
    draw('Xưởng chế tác & ấp trứng','<section class="inventory15 nursery">'+forgeTabs(p,4)+
      (pick?'<div class="eggList" aria-label="Trứng linh thú">'+pick+'</div>':'')+
      '<div class="eggNest">'+(ready?'<span class="hatchedPet">'+gem(4,e.id)+'</span>':eggArt())+
      '<div class="eggCopy"><small>'+(e?eggState(e):'Linh thú')+'</small><h3>'+title+'</h3><p>'+hint+'</p>'+
-     (e?'<p class="eggTraits">'+tier[items[e.id][2]]+' · '+desc(items[e.id])+'</p>':'')+
-     '<div class="eggActions">'+action+(e?btn('shopEggs','Mua thêm trứng','store'):'')+'</div></div></div>'+
+     '<div class="eggActions">'+action+(e?btn('shopEggs','Mua thêm trứng','store'):'')+'</div>'+
+     (e?'<p class="eggTraits">'+tier[items[e.id][2]]+' · '+desc(items[e.id])+'</p>':'')+'</div></div>'+
      '<footer>'+btn('gearSlot:5','Linh thú trong túi','bag')+'</footer></section>')
  }
  function catalogue(title,ids,j,message,money,make=false){
    const p=init(),id=chosen,on=p.worn[j]===id,other=p.worn.indexOf(id);
    const tabs=make?forgeTabs(p,category[j]):'';
-   const list=ids.map(n=>tile(n,make?(recipe(n).lock?icon('lock')+' Thiếu vật tư':tier[items[n][2]]):n===p.worn[j]?'✓ Đang dùng':p.worn.includes(n)?slotsList[p.worn.indexOf(n)]:tier[items[n][2]])).join('');
+   const list=ids.map(n=>tile(n,p.worn.indexOf(n),make)).join('');
    let action='',note='';
    if(ids.length&&make){
      const r=recipe(id);
-     const missing=[[r.coin-s.coin,'linh thạch'],[r.ore-(s.ore||0),'quặng'],[r.herb-(s.herb||0),'sen']].filter(([n])=>n>0).map(x=>x.join(' ')).join(', ');
-     note=`<div class="recipeCost">${Stock.full()?'Túi đã đầy · ':''}Cần ${r.text}${missing?'<b>Thiếu '+missing+'</b>':''}</div>`;
-     action=btn('gearMake:'+id,'Chế tác',r.lock?'lock':'','primary',r.lock)
+     note=`<div class="recipeCost">Cần ${r.text}${r.reason?'<b>'+r.reason+'</b>':''}</div>`;
+     action=btn('gearMake:'+id,'Chế tác',r.lock?'lock':'',j===0?'':'primary',r.lock);
+     if(j===0)action+=btn('gearSmith:'+id,'Tự tay rèn','','primary',Stock.full())
    }else if(ids.length){
-     action=j>=7?btn('bind:'+id,on?'Gỡ khế ước':'Ràng buộc bản mệnh','shard','primary'):on?btn('gearOff:'+j,'Tháo xuống','','primary'):btn('gearOn:'+id,other>=0?'Chuyển ô':'Trang bị','','primary')
+     action=j>=7?btn('bind:'+id,on?'Gỡ khế ước':'Ràng buộc bản mệnh','shard','primary'):on?btn('gearOff:'+j,'Tháo xuống','','primary'):btn('gearOn:'+id,other>=0?'Chuyển sang '+slotsList[j]:'Trang bị','','primary')
    }
    draw(title,`<section class="inventory15">${tabs}<div class="gearFunds" role="status"><span>${message}</span><span>${money}</span></div>
      ${ids.length?`<div class="columns15"><div class="lootGrid" aria-label="Danh sách vật phẩm">${list}</div><section class="right15">${compare(j,id,make)}</section></div>`:emptyPlans(p.plans.some(key=>items[planItem(key)]?.[1]===category[j]),category[j])}
      <footer>${make?btn('gearSlot:'+j,'Túi đồ','bag'):btn('close','Quay lại','back')}${!make&&j===5?btn('petCare:'+id,'Chăm sóc','','careOpen'):''}${note}${action}</footer></section>`)
  }
  const hereHint=()=>s.origin===48?Dao.haloGoal+' Hoặc du ngoạn để tìm vòng của bốn tộc.':'Tìm hào quang của bốn tộc khi du ngoạn.';
+ function spare(j,p=s.pack){
+   if(!p||p.worn[j]!==-1)return;
+   return p.bag.find(n=>items[n][1]===category[j]&&!p.worn.includes(n))
+ }
  function open(j,id){
    const p=init(),type=category[j],equipped=p.worn[j],owned=p.bag.filter(n=>items[n][1]===type);
    currentSlot=j;modal='gear';
-   chosen=owned.includes(id)?id:equipped>=0?equipped:owned[0]??-1;
+   chosen=owned.includes(id)?id:equipped>=0?equipped:spare(j,p)??owned[0]??-1;
    const title='Túi đồ · '+slotsList[j];
    if(!owned.length){
      draw(title,`<div class="emptyBag">${gem(type)}<h3>Chưa có ${type===2?'phụ kiện':slotsList[j].toLowerCase()}</h3><p>${type===5?hereHint():type===4?(p.eggs.length?'Ngươi có '+p.eggs.length+' trứng trong ổ ấp.':'Mua trứng ở Phường thị rồi ấp tại xưởng.'):'Du ngoạn hoặc đến Xưởng chế tác để làm món đầu tiên.'}</p>${type===5?'':btn('forge:'+type,type===4?'Đến ổ ấp':'Đến xưởng','store')}</div>`);return
@@ -604,7 +659,7 @@ const Gear=(()=>{
  }
  function plan(key){
    const id=planItem(key),item=items[id];
-   if(isPet(id))return {name:eggName(id),type:4,grade:items[id][2],detail:'Trứng linh thú · Ấp tại xưởng trong 1 năm',cost:''};
+   if(isPet(id))return {name:eggName(id),type:4,grade:items[id][2],detail:'Trứng linh thú · Ấp '+eggYears(id)+' năm',cost:''};
    const relic=relics[key-110];
    const [name,type,grade,detail]=item||services[key-100]||[relic[0],7,1+Math.floor((key-110)/2),relic[1]];
    return {name:'Bản vẽ · '+name,type,grade,detail:(item?groups[type]+' · '+tier[grade]+' · '+desc(item):detail)+' · '+(item?'Xưởng chế tác':key<110?'Chợ → Chế tác':'Chợ → Pháp khí'),cost:item?recipe(id,true).text:''}
@@ -634,7 +689,7 @@ const Gear=(()=>{
    modal='forge';currentSlot=category.indexOf(t);
    const p=init();
    if(t===4){
-     chosen=p.eggs.find(e=>e.id===id)?.id??p.eggs.find(e=>e.since!==null&&e.since<s.age)?.id??p.eggs[0]?.id??-1;
+     chosen=p.eggs.find(e=>e.id===id)?.id??p.eggs.find(eggReady)?.id??p.eggs[0]?.id??-1;
      nursery(p);return
    }
    const ids=p.plans.map(planItem).filter(n=>items[n]?.[1]===t&&!p.bag.includes(n)&&!p.reserve.includes(n));
@@ -643,15 +698,42 @@ const Gear=(()=>{
    catalogue('Xưởng chế tác & ấp trứng',ids,currentSlot,message||'Vật tư',money,true)
  }
 
+ function makeGear(i,pattern=-1){
+   const p=init(),r=recipe(i,false,pattern);
+   if(!r||r.lock||p.bag.includes(i)||p.reserve.includes(i))return;
+   s.coin-=r.coin;if(r.ore)s.ore-=r.ore;if(r.herb)s.herb-=r.herb;p.bag.push(i);
+   let result='';
+   if(pattern===0||pattern===2){
+     const stat=pattern===0?items[i][4]:secondary(i);
+     (p.temper??={})[i]=stat;
+     result=' · '+stats[stat]+' +1 khi trang bị'
+   }else if(r.saving)result=' · Bớt '+r.saving+' linh thạch';
+   const name=items[i][0];
+   const receipt={t:'Nhận '+name,body:'Đã dùng '+r.text+result+'.'};
+   log(receipt.t,receipt.body);
+   return receipt
+ }
+ function blueprint(i,pattern=-1){
+   const [name,type]=items[i];
+   const quote=()=>{
+     const p=init();
+     if(!p.bag.includes(i)&&!p.reserve.includes(i))return recipe(i,false,pattern)
+   };
+   return Blueprint.open({name,grade:items[i][2],art:'<span class="gearIcon">'+gem(type,i)+'</span>',quote,
+     finish:()=>makeGear(i,pattern),back:result=>{
+       if(pattern>=0&&init().bag.includes(i))open(0,i);
+       else forge(type,i,result?.t)
+     }})
+ }
  function go(id,i){
-   if(PetCare.go(id,i,chosen,draw))return true;
+   if(PetCare.go(id,i,chosen,draw)||Handcraft.go(id,i)||Blueprint.go(id,i))return true;
    if(id==='gearShow'){
      if(dlg.open&&chosen===i)Signature.replay(dlg.querySelector('.show39'));
      return true
    }
-   if(!['bind','bondOK','gearSlot','gearOff','gearOn','gearMake','inspect','forge','eggStart','eggClaim','openEgg'].includes(id))return false;
+   if(!['bind','bondOK','gearSlot','gearOff','gearOn','gearMake','gearSmith','inspect','forge','eggStart','eggClaim','eggTend','openEgg'].includes(id))return false;
    if(mode!=='play'||!alive()||s.battle)return true;
-   if(id==='eggStart'||id==='eggClaim'){eggTurn(id,i);return true}
+   if(['eggStart','eggClaim','eggTend'].includes(id)){eggTurn(id,i);return true}
    if(id==='openEgg'){if(isPet(i))forge(4,i);return true}
    if(id==='gearSlot'){if(Number.isInteger(i)&&i>=0&&i<category.length)open(i);return true}
    if(id==='forge'){if(Number.isInteger(i)&&groups[i])forge(i);return true}
@@ -661,6 +743,14 @@ const Gear=(()=>{
    }
    if(!dlg.open||!['gear','forge'].includes(modal)||currentSlot<0)return true;
    const p=init(),j=currentSlot;
+   if(id==='gearSmith'){
+     if(modal==='forge'&&j===0&&i===chosen&&recipe(i)&&!Stock.full()){
+       const [name,,grade,,main]=items[i];
+       Handcraft.begin({id:i,name,grade,draw,art:gem(0,i),labels:[stats[main],stats[secondary(i)]],
+         recipe:pattern=>recipe(i,false,pattern),finish:pattern=>blueprint(i,pattern)})
+     }
+     return true
+   }
    if(id==='inspect'){
      if(validId(i)&&items[i][1]===category[j])modal==='forge'?forge(category[j],i):open(j,i);
      return true
@@ -674,11 +764,7 @@ const Gear=(()=>{
    }
    if(!validId(i)||i!==chosen||items[i][1]!==category[j])return true;
    const name=items[i][0];
-   if(id==='gearMake'){
-     const r=recipe(i);if(!r||r.lock||p.bag.includes(i)||p.reserve.includes(i))return true;
-     s.coin-=r.coin;if(r.ore)s.ore-=r.ore;if(r.herb)s.herb-=r.herb;p.bag.push(i);
-     log('Nhận '+name,'Đã dùng '+r.text+'.');save();render();forge(category[j],-1,'Đã nhận '+name);return true;
-   }
+   if(id==='gearMake'){blueprint(i);return true}
    if(!p.bag.includes(i)||p.worn[j]===i)return true;
    const prior=p.worn.indexOf(i);if(prior>=0)p.worn[prior]=-1;
    p.worn[j]=i;
@@ -715,5 +801,5 @@ const Gear=(()=>{
    document.body.append(box);box.showModal();chime(1)
  }
  document.addEventListener('close',showHalo,true);
- const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,jewels,gem,tier,desc,open,category,slotsList,weaponRound,compatible,duels,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid,showHalo,groups,ability,preview,plans,planKey,planItem,plan,learn,findPlan,emptyPlans,validPlan,craftable,isPet,commonPet,petIds,hasPet,giveEgg,eggName,eggState,eggArt};
+ const petName=()=>items[init().worn[5]]?.[0]||'Chưa có linh thú đồng hành';return {biography,items,jewels,gem,tier,desc,open,spare,category,slotsList,weaponRound,compatible,duels,duel,forecast,petName,panel,slots,go,init,mods,bonus,aura,loot,valid,showHalo,groups,ability,preview,plans,planKey,planItem,plan,learn,findPlan,emptyPlans,validPlan,craftable,isPet,commonPet,petIds,hasPet,giveEgg,eggName,eggYears,eggReady,eggState,eggArt};
 })();

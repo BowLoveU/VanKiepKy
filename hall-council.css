@@ -1,0 +1,84 @@
+/* Tông môn • share balances and action rows between local schools. */
+.hall29 .councilLedger,.hall29 .councilRow,.hall29 .hallPath{
+ font:500 max(13px,.97rem)/1.5 system-ui;color:#ddd9c8;overflow-wrap:anywhere
+}
+.hall29 .councilLedger{
+ display:flex;align-items:baseline;justify-content:space-evenly;gap:4px 12px;
+ flex-wrap:wrap;padding:6px 8px;background:#152622;border-radius:6px;
+ position:sticky;top:-15px;z-index:4;box-shadow:0 5px 10px #0005;font-variant-numeric:tabular-nums
+}
+.desk.d-guild .paper:has(.councilLedger){scroll-padding-top:88px}
+.hall29 .councilLedger b{font:700 max(16px,1.19rem)/1.35 var(--serif);color:#ffe2a7;margin-left:3px}
+.hall29 .councilLedger span:first-child b{color:#a4efd8}
+.hall29 .hallPath{margin:7px 0 0;text-align:center;color:#d4c392}
+.hall29 .councilRow{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+ border-top:1px solid #67583d99;padding:12px 0
+}
+.hall29 .councilRow>div{flex:1 1 245px;min-width:0}
+.hall29 .councilRow strong{color:#ffde9d;font:700 max(16px,1.15rem)/1.45 var(--serif)}
+.hall29 .councilRow strong span{color:#dbceba;font:500 max(13px,.99rem)/1.5 system-ui}
+.hall29 .councilRow strong .earned{color:#a5eed8}
+.hall29 .councilRow small,.hall29 .councilLink small{display:block;color:#cddbd3;font:400 max(13px,.96rem)/1.5 system-ui}
+body .desk.d-guild .hall29 .councilDo,body .desk.d-guild .hall29 .councilLink{
+ min-height:44px;max-width:100%;min-width:0;padding:7px 12px;white-space:normal;
+ font:600 max(13px,.96rem)/1.45 system-ui;box-shadow:none;
+ background:#163735;border:1px solid #557e75;border-radius:6px;color:#d6f3e7
+}
+body .desk.d-guild .hall29 .councilLink{
+ display:flex;align-items:center;justify-content:space-between;gap:5px 10px;flex-wrap:wrap;
+ color:#ffe6b6;background:#382d20;border-color:#ae8852;text-align:left
+}
+body .desk.d-guild .hall29 .councilDo:disabled{opacity:1;color:#b5b8ad;background:#202624;border:1px dashed #6e7369}
+body .desk.d-guild .hall29 :is(.councilLink,.councilDo):enabled:is(:hover,:focus-visible){
+ border-color:#ffe09b;background:#315047;color:#fff
+}
+.desk.d-guild .hall29 :is(button,summary):focus-visible{outline:2px solid #ffdc95;outline-offset:2px}
+.desk.d-guild .hall29 .threadNote{flex-wrap:wrap}
+.desk.d-guild .hall29 .hallHome{align-items:start;gap:clamp(10px,1vw,16px)}
+.desk.d-guild .hall29 .hallActions{align-self:stretch;align-content:center;gap:12px;background:#101d1d}
+.desk.d-guild .hall29 .hallActions .batch34{gap:7px}
+.desk.d-guild .hall29 .hallActions .batch34 button{border-radius:6px;box-shadow:none}
+.desk.d-guild .hall29 .hallActions .peerEntry{border-color:#668378;background:#1b342f}
+.desk.d-guild .hall29 .hallActions .peerEntry small,.desk.d-guild .hall29 .threadChoice small{font-size:max(13px,.94rem)}
+.desk.d-guild .hall29 .threadChoice small{color:#d4e3d9}
+body .desk.d-guild .hall29 .threadChoices button.threadChoice{
+ border-radius:7px;min-width:0;gap:4px;padding:11px 14px;box-shadow:none;line-height:1.4
+}
+body .desk.d-guild .hall29 .threadChoices button.threadChoice:disabled{
+ background:#1a201f;color:#cfc6ad;opacity:1;border:1px dashed #716958
+}
+body .desk.d-guild .hall29 button.threadChoice:disabled b{color:#e7d2aa}
+.desk.d-guild .hall29 .threadChoice:disabled small{color:#c9c4b7}
+.desk.d-guild .hall29 .threadChoice b{font-size:max(15px,1.12rem)}
+.desk.d-guild .hall29 .threadChoice svg{height:1.15em;width:1.15em;vertical-align:middle}
+.desk.d-guild .hall29 article:not(.rewardShop,.tale41){border:0;background:transparent;padding:4px 0;margin:6px 0}
+.desk.d-guild .hall29 article:not(.rewardShop,.tale41) p{font-size:max(13px,.99rem);color:#d8d7c9}
+.desk.d-guild .hall29 .hallNews{margin:0}
+.desk.d-guild .hall29 .hallNews summary{padding:9px 0}
+@media(max-width:800px){
+ .desk.d-guild .hall29 .hallHome{margin:8px 0;gap:8px}
+ .desk.d-guild .hall29 .hallActions{gap:9px}
+ .desk.d-guild .hall29 .hallActions .peerEntry{padding:9px 12px;gap:8px}
+ .desk.d-guild .hall29 .councilRow>div{flex-basis:100%}
+ body .desk.d-guild .hall29 .councilDo{flex:1 1 115px;padding:7px}
+ .desk.d-guild .hall29 .councilLedger{gap:4px 8px;justify-content:space-between}
+ .desk.d-guild .hall29 .councilLedger b{margin-left:0}
+}
+@media(max-width:540px){
+ .desk.d-guild .hall29 .threadChoices{grid-template-columns:minmax(0,1fr);margin:7px 0 11px}
+ .desk.d-guild .hall29 .hallPrep .threadChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .desk.d-guild .hall29 .hallPrep button:nth-child(3){grid-column:1/-1}
+ body .desk.d-guild .hall29 .threadChoices button.threadChoice{padding:10px 12px}
+ .desk.d-guild .hall29 .councilRow{gap:6px;padding:10px 0}
+ body .desk.d-guild .paper .filterSchools button{min-height:44px}
+ .desk.d-guild .hall29 .stores41{width:auto;gap:6px 10px}
+ .desk.d-guild .hall29 .stores41 span{gap:4px}
+ .desk.d-guild .hall29 .stores41 svg{width:15px;height:15px}
+ .desk.d-guild .hall29 .valley41 header small{letter-spacing:.04em}
+}
+@media(max-width:360px){
+ .desk.d-guild .hall29 .councilLedger span{display:grid;justify-items:center}
+ .desk.d-guild .hall29 .councilLedger{justify-content:space-evenly}
+ .desk.d-guild .hall29 .hallActions .batch34 button{padding-inline:3px}
+}

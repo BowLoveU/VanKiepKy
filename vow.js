@@ -11,7 +11,7 @@ const Vow=(()=>{
  ];
  // finish() prepends this life to the book. Always compare against the preceding life.
  function choices(r,book){
-   const prior=book[r.ending===null?0:1];
+   const prior=Journeys.previous(r,book);
    if(!Number.isInteger(prior?.level)||prior.level<0||prior.level>=6)return vows;
    const target=prior.level+1;
    return [...vows,{

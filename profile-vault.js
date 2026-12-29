@@ -55,7 +55,7 @@ const ProfileVault=(()=>{
        put(keys[i],next[i]);written.push(i)
      }
      meta=copy.slots[0];s=meta.run;storage=true;mode='home';
-     render();dlg.close();notify('Đã khôi phục hồ sơ và ba ô lưu.')
+     render();dlg.close();notify('Đã khôi phục hồ sơ và ba mốc thủ công.')
    }catch(error){
      for(const i of written.reverse())put(keys[i],before[i]);
      ({meta,s,mode,storage}=previous);render();throw error
@@ -66,7 +66,7 @@ const ProfileVault=(()=>{
    if(!available())return '';
    let change;
    try{change=Accounts.credentials?.()}catch{return ''}
-   return '<section class="vaultBox"><h3>Hồ sơ · '+Accounts.label()+'</h3><p>Bản sao có mật khẩu riêng gồm tiến trình, ký ức và cả ba ô lưu. Có thể chuyển sang hồ sơ mới trên máy khác.</p><div class="row wrap">'+
+   return '<section class="vaultBox"><h3>Hồ sơ · '+Accounts.label()+'</h3><p>Bản sao có mật khẩu riêng gồm 5 ô hành trình, ký ức và cả ba mốc thủ công. Có thể chuyển sang hồ sơ mới trên máy khác.</p><div class="row wrap">'+
      btn('vaultSave','Sao lưu hồ sơ','save')+btn('vaultLoad','Khôi phục','back')+(change?btn('vaultPass',change.exists?'Đổi mật khẩu':'Đặt mật khẩu','lock'):'')+'</div></section>'
  }
  function open(action){
@@ -115,12 +115,12 @@ const ProfileVault=(()=>{
        if(!current())return;
        const run=copy.slots[0].run;
        status.textContent='';
-       askGame('Khôi phục vào '+owner.name+'?',copy.name+' · '+new Date(copy.time).toLocaleDateString('vi-VN')+' · '+(run?run.name+' · '+run.age+' tuổi':'Chưa có nhân vật')+' · '+copy.slots.slice(1).filter(Boolean).length+'/3 ô. Thay tiến trình và cả ba ô hiện tại, kể cả ô trống. Tên đăng nhập và mật khẩu của hồ sơ đích được giữ nguyên.','Khôi phục',()=>{
+       askGame('Khôi phục vào '+owner.name+'?',copy.name+' · '+new Date(copy.time).toLocaleDateString('vi-VN')+' · '+(run?run.name+' · '+run.age+' tuổi':'Chưa có nhân vật')+' · '+copy.slots.slice(1).filter(Boolean).length+'/3 mốc. Thay cả 5 ô hành trình và 3 mốc thủ công, kể cả ô trống. Tên đăng nhập và mật khẩu của hồ sơ đích được giữ nguyên.','Khôi phục',()=>{
          if(!current())return;
          try{install(copy)}catch{status.textContent='Không thể ghi bản sao. Hãy kiểm tra dung lượng lưu trữ.'}
        })
      }catch{
-       if(current())status.textContent=load?'Mật khẩu sai hoặc tệp không hợp lệ. Chưa thay đổi dữ liệu.':'Không thể lưu. Kiểm tra các ô lưu và quyền lưu trữ.'
+       if(current())status.textContent=load?'Mật khẩu sai hoặc tệp không hợp lệ. Chưa thay đổi dữ liệu.':'Không thể lưu. Kiểm tra các mốc lưu và quyền lưu trữ.'
      }finally{send.disabled=false}
    }
  }

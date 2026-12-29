@@ -87,6 +87,8 @@ dialog:has(.archiveBox){width:min(860px,95vw);padding:0;overflow:hidden}
 .archiveBox article{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#a98955 transparent;overscroll-behavior:contain;margin-top:16px;padding:0 4px 3px}
 .archiveBox article h3{margin-bottom:10px;font-size:1.4375rem;display:flex;align-items:center;gap:12px}
 .archiveBox article h3:after{content:"";height:1px;background:var(--line);flex:1}
+.archiveBox .shopGrid+h3{margin-top:18px}
+.archiveBox .shopGrid .bTile:not(.bLocked) strong{color:#18564b}
 .archiveBox article>p{font-size:0.9375rem;color:#5a4b39;margin:6px 0 14px}
 .archiveBox #birthShop{padding:0;margin:0;border:0;background:none}
 .shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}

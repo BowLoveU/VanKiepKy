@@ -1,5 +1,5 @@
 'use strict';
-// The original membership stays intact. This lineage owns its own ranks and books.
+// A former lineage keeps learned abilities and personal bonds, but cannot grant duties or promotions.
 // One turn of the prototype is one in-game year, including travel and retreat.
 const SonMon=(()=>{
 const branches = {
@@ -276,10 +276,19 @@ const plain=o=>o&&typeof o==='object'&&!Array.isArray(o);
 const number=(n,max=1000000)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
 const named=t=>typeof t==='string'&&/^[\p{L}][\p{L}\p{M} ]{1,29}$/u.test(t);
 const unique=a=>Array.isArray(a)&&new Set(a).size===a.length;
+const local=()=>wMode()?s.w?.guild:s.order20;
+const active=()=>!!s.sonMon&&!s.sonMon.retired&&!local()?.rank;
+const status=()=>active()?s.sonMon.name+' · '+(s.sonMon.path==='member'?ranks[s.sonMon.rank]:'Chưởng môn'):'';
+function reconcile(){
+ // Before beta 0.2, local membership and a separate lineage could both be active.
+ if(s.sonMon&&local()?.rank)s.sonMon.retired=true;
+ if(active()&&!s.campaign&&s.sect===3)s.sect=0;
+ if(active()&&wMode())local().view='hall'
+}
 function valid(r){
  const x=r.sonMon,b=r.battle?.sonArt;
  if(x===undefined)return b===undefined;
- if(!plain(x)||x.version!==1||!named(x.name)||!['member','founder'].includes(x.path)||
+ if(!plain(x)||x.retired!==undefined&&typeof x.retired!=='boolean'||x.version!==1||!named(x.name)||!['member','founder'].includes(x.path)||
     ![x.day,x.rep,x.trust,x.stock,x.standing].every(n=>number(n))||!number(x.rank,3)||
     !unique(x.books)||x.books.length>12||!x.books.every(t=>library.includes(t))||
     !unique(x.pupils)||x.pupils.length>2+Math.floor(x.rep/5)||!x.pupils.every(named)||
@@ -310,6 +319,7 @@ function valid(r){
 }
 function annual(){
  const x=s.sonMon;if(!x)return;
+ if(!active()){x.day++;for(const o of x.orders)o.due++;return}
  const finished=x.orders.filter(o=>o.due===x.day+1);
  s.sonMon=act(x,{type:'tick',days:1});
  for(const o of finished)s.log[0].body+=' • '+(o.name||x.name)+' hoàn thành '+work[o.task].label+' · '+reward(o.task)
@@ -382,9 +392,10 @@ function openPage(page){
  const pane=document.querySelector('.deskBody');if(pane)pane.scrollTop=0
 }
 function commit(evt,msg){
+ if((local()?.rank||s.sonMon?.retired)&&!['visit','reply','release'].includes(evt.type))throw Error('Hãy rời phái hiện tại trước.');
  const next=act(s.sonMon,evt);
  if(!valid({...s,sonMon:next}))throw Error('Không thể ghi thay đổi này.');
- s.sonMon=next;log(next.name,msg);save();render()
+ s.sonMon=next;reconcile();log(next.name,msg);save();render()
 }
 function onAction(id,i,tab,ask){
  if(id==='smVisit'&&s.sonMon&&(tab==='manual'||tab==='heart')){
@@ -431,13 +442,27 @@ function enlist(){
  const options=keys.map((k,j)=>control(sealMark(j)+'<b>'+branches[k][0]+'</b><small>'+traits[j]+'</small>',()=>selectBranch(j),false,'smBranch'+(v.focus===j?' smSelected':''))).join('');
  return banner('Chọn truyền thừa','Sơn môn')+'<div class="smBranches" role="group" aria-label="Truyền thừa">'+options+'</div>'+
   '<ul class="smBookList smPath" role="list" aria-live="polite">'+branches[hall].slice(1).map(t=>'<li class="smBookCard">'+bookLabel(t)+'</li>').join('')+'</ul>'+
-  '<div class="smGrid smRoutes"><article><h3>Nhập môn</h3><p>Từ Ngoại môn tu đến Trưởng lão. Tích đủ 6 vật tư để lập phái riêng.</p><p class="smStarter">'+icon('book')+' Học '+branches[hall][1]+' ngay khi bái sư</p>'+
-  control('Gia nhập '+school,ask=>ask('Gia nhập '+school+'?', 'Học '+branches[hall][1]+'. Đến Trưởng lão, cần 6 vật tư để lập phái riêng.','Bái sư',()=>commit({type:'join',hall,name:school},'Bái sư · '+branches[hall][1])),false,'primary')+
+  '<div class="smGrid smRoutes"><article><h3>Nhập môn</h3><p>Từ Ngoại môn tu đến Trưởng lão. Tích đủ 6 vật tư để lập phái riêng.</p><p class="smStarter">'+icon('book')+' Học '+branches[hall][1]+' ngay khi bái sư. Đổi bí kíp tu chính đầu tiên với 6 vật tư.</p>'+
+  control('Gia nhập '+school,ask=>{
+    const stat=[0,2,5][keys.indexOf(hall)],grace=SchoolExam.tolerance(Stats.values()[stat]);
+    ask('Gia nhập '+school+'?', 'Vượt ba ải để học '+branches[hall][1]+'. '+Stats.names[stat]+' cho phép sai '+grace+' lần. Trượt mất tối đa 50 máu, giữ ít nhất 1.','Dự thi · 1 năm',()=>{
+      if(s.sonMon||local()?.rank)return;
+      SchoolExam.begin(school,grace,trial=>{
+        if(s.sonMon||local()?.rank||!Desk.is('guild')||Road.compulsory())return;
+        if(trial.win){
+          s.sonMon=act(null,{type:'join',hall,name:school});
+          reconcile()
+        }
+        Life.year((trial.win?'Bái nhập ':'Trượt khảo hạch · ')+school,trial.text+(trial.win?' Học '+branches[hall][1]+'.':''),{hp:-trial.loss});
+        Desk.refresh(true)
+      })
+    })
+  },false,'primary')+
   '</article><article><h3>Khai tông lập phái</h3>'+field('Tên môn phái','Thanh Vân Môn')+control('Tự lập phái',ask=>{
    const name=el('smName').value.trim();
    const evt={type:'found',name,hall};act(null,evt);
    ask('Khai lập '+name+'?', 'Ngươi sẽ làm chưởng môn và mở '+branches[hall][0]+'.','Khai phái',()=>commit(evt,'Khai phái · '+branches[hall][1]))
- })+'</article></div><p class="smHint">Cả hai con đường đều giữ chức vị tại tông môn địa phương.</p>'
+ })+'</article></div><p class="smHint">Mỗi người chỉ được theo một phái. Hãy rời phái hiện tại trước khi đổi môn.</p>'
 }
 function field(label,example){return '<label>'+label+'<input id="smName" aria-describedby="smError" autocomplete="off" maxlength="30" placeholder="'+example+'"></label><small>2–30 chữ cái và khoảng trắng</small>'}
 function jobs(x,name){
@@ -466,18 +491,38 @@ function manage(x){
    const name=el('smName').value.trim();commit({type:'recruit',name},'Thu nhận đệ tử '+name)
  },x.pupils.length>=cap,'primary')+'</article>'+x.pupils.map(name=>'<article><h3>'+esc(name)+'</h3>'+jobs(x,name)+'</article>').join('')+'</div>'
 }
+function scrolls(x){
+ const cards=keys.flatMap((hall,b)=>{
+   const learned=branches[hall].slice(1).filter(t=>x.books.includes(t)).length;
+   if(!learned)return [];
+   return branches[hall].slice(1).map((t,grade)=>{
+     const {id,cost}=SchoolLibrary.lineage(b,grade);
+     const reason=()=>Dao.owned().includes(id)?'Đã sở hữu':!x.books.includes(t)?'Cần học '+t:x.stock<cost?'Thiếu '+(cost-x.stock)+' vật tư':'';
+     const title=Dao.names[id]+' · '+Dao.grades[grade]+' phẩm';
+     const claim=ask=>ask('Đổi '+title+'?', 'Dùng '+cost+' vật tư để lấy bí kíp. Có thể chọn tu chính hoặc tu phụ trong Công pháp.','Đổi bí kíp',()=>{
+       if(s.sonMon!==x||!active()||view().page!==1||!Desk.is('guild')||reason())return;
+       x.stock-=cost;
+       const note=Dao.findBook(id,grade);
+       log('Đổi bí kíp · '+x.name,note);save();render();notify(note)
+     });
+     return '<article><h3>'+title+'</h3><p>'+esc(Dao.preview(id,grade))+'</p>'+control((reason()||'Đổi')+' · '+cost+' vật tư',claim,!!reason(),'primary')+'</article>'
+   })
+ });
+ return '<h3>Bí kíp tu chính và tu phụ</h3><p>Học chiêu để mở bí kíp tương ứng. Mở vườn linh dược để tích vật tư.</p><div class="smGrid">'+cards.join('')+'</div>'
+}
 function books(x){
  return (x.path==='founder'?'<div class="smGrid">'+keys.map(hall=>{
   const n=x.halls[hall]||0,l=n+1;
   return '<article><h3>'+branches[hall][0]+' · '+n+'/4</h3>'+(n===4?'<p>Đã viên mãn</p>':'<p>Cần '+(l*2)+' uy danh · '+(l-1)+' lòng tin</p>'+
     '<div class="smBookCard smNextBook">'+bookLabel(branches[hall][l])+'</div>'+
     control((n?'Nâng cấp':'Xây')+' · '+(l*2)+' vật tư',()=>commit({type:'build',hall},branches[hall][0]+' cấp '+l),x.rep<l*2||x.trust<l-1||x.stock<l*2,'primary'))+'</article>'
- }).join('')+'</div>':'')+'<h3>Công pháp đã học · '+x.books.length+'/12</h3><p>Khi giao đấu, mở Truyền thừa và chọn chiêu cho lượt kế tiếp. Chiêu dùng linh tức của nhân vật.</p><ul class="smBookList" role="list">'+x.books.map(t=>'<li class="smBookCard">'+bookLabel(t)+'</li>').join('')+'</ul>'
+ }).join('')+'</div>':'')+scrolls(x)+'<h3>Chiêu đã học · '+x.books.length+'/12</h3><p>Khi giao đấu, mở Truyền thừa và chọn chiêu cho lượt kế tiếp. Chiêu dùng linh tức của nhân vật.</p><ul class="smBookList" role="list">'+x.books.map(t=>'<li class="smBookCard">'+bookLabel(t)+'</li>').join('')+'</ul>'
 }
 function bonds(x){
  const v=view(),id=people[v.focus],a=x.bonds[id],e=encounters[id],locked=!!x.partner||s.fate?.active?.step===4;
  let body='<h3>'+e[0]+' · '+e[1]+' tuổi · '+e[2]+'</h3>';
  if(!a){
+   if(x.retired)return '<div class="smTabs">'+people.map((k,j)=>x.bonds[k]?control(encounters[k][0],()=>{v.focus=j;render()},false,'smTabItem'):'').join('')+'</div><p>Chọn một người quen cũ.</p>';
    body+='<p>'+e[3]+'</p><blockquote>“'+e[4]+'”</blockquote>'+[0,1].map(choice=>{
     const [title,result,cost,trust,rep]=e[5+choice];
     return control('<b>'+title+'</b><small>'+(cost?cost+' vật tư · ':'')+'+'+trust+' thân thiết · +'+rep+' uy danh</small>',()=>commit({type:'meet',id,choice},e[0]+' · '+result),x.stock+cost<0,'smChoice')
@@ -485,18 +530,40 @@ function bonds(x){
  }else{
    body+='<p>'+esc(a.result)+'</p><b>Thân thiết · '+a.trust+'/3</b> ';
    if(a.stage==='met')body+=control(a.next>x.day?'Tái ngộ sau '+(a.next-x.day)+' năm':'Tái ngộ',()=>commit({type:'visit',id},'Tái ngộ '+e[0]),x.day<a.next);
-   else if(a.stage==='invited')body+='<p>'+(locked?'Đã có người đồng hành. Có thể giữ tình bằng hữu.':'Một kiếp chỉ có một người đồng hành tại một thời điểm.')+'</p>'+control('Hẹn ước',ask=>ask('Hẹn ước với '+e[0]+'?', 'Khi còn hẹn ước, ngươi không thể kết duyên với người khác.','Hẹn ước',()=>commit({type:'reply',id,accept:true},'Hẹn ước cùng '+e[0])),locked,'primary')+control('Làm bằng hữu',()=>commit({type:'reply',id,accept:false},'Kết bạn cùng '+e[0]));
+   else if(a.stage==='invited')body+='<p>'+(locked?'Đã có người đồng hành. Hai người vẫn có thể làm bạn.':'Mỗi lúc chỉ có thể hẹn ước với một người.')+'</p>'+control('Hẹn ước',ask=>ask('Hẹn ước với '+e[0]+'?', 'Khi còn hẹn ước, ngươi không thể kết duyên với người khác.','Hẹn ước',()=>commit({type:'reply',id,accept:true},'Hẹn ước cùng '+e[0])),locked,'primary')+control('Làm bằng hữu',()=>commit({type:'reply',id,accept:false},'Kết bạn cùng '+e[0]));
    else if(a.stage==='pledged')body+='<p>Đã hẹn ước</p>'+control('Giải ước',ask=>ask('Giải ước với '+e[0]+'?', 'Hai người sẽ mãi là bằng hữu.','Giải ước',()=>commit({type:'release',id},'Giải ước với '+e[0])));
    else body+='<p>Đã kết bằng hữu</p>'
  }
  return '<div class="smTabs">'+people.map((k,j)=>control(encounters[k][0]+(x.partner===k?' ♥':x.bonds[k]?.stage==='met'?'<small>'+(x.bonds[k].next>x.day?'Còn '+(x.bonds[k].next-x.day)+' năm':'Đã tới hẹn')+'</small>':''),()=>{v.focus=j;render()},false,'smTabItem'+(j===v.focus?' smSelected':''))).join('')+'</div><article>'+body+'</article>'
 }
+function returnSeal(x){
+ return control('Rời phái',ask=>ask('Rời '+x.name+'?', 'Nhiệm vụ và chức vị sẽ tạm dừng. Giữ công pháp và tình duyên. Có thể trở lại khi chưa theo phái khác.','Trả thẻ · 1 năm',()=>{
+   if(s.sonMon!==x||!active()||!Desk.is('guild'))return;
+   x.retired=true;view().page=-1;
+   if(!s.campaign)s.sect=3;
+   Life.year('Rời '+x.name,'Ngươi trao lại thẻ môn phái, gói những cuốn kinh đã học vào tay nải.',{});
+   Desk.refresh(true)
+ }),s.age+1>=Stats.life(),'plain')
+}
+function archive(x,v){
+ const restore=local()?.rank?'<p>Rời phái hiện tại trước khi trở lại.</p>':control('Trở lại '+esc(x.name),ask=>ask('Nhận lại thẻ '+x.name+'?', 'Tiếp tục chức vị và nhiệm vụ trước đây.','Trở lại · 1 năm',()=>{
+   if(s.sonMon!==x||!x.retired||local()?.rank||!Desk.is('guild'))return;
+   delete x.retired;reconcile();v.page=0;
+   Life.year('Trở lại '+x.name,'Dưới mái hiên cũ, một tấm thẻ vẫn đợi ngươi.',{});Desk.refresh(true)
+ }),s.age+1>=Stats.life(),'primary');
+ const heading=banner(x.name,'Đã rời phái');
+ if(v.page===2)return heading+(Object.keys(x.bonds).length?bonds(x):'<p>Ngươi chưa kết giao với ai tại đây.</p>');
+ if(v.page===1)return heading+'<h3>Chiêu vẫn dùng được khi giao đấu</h3><ul class="smBookList">'+x.books.map(t=>'<li class="smBookCard">'+bookLabel(t)+'</li>').join('')+'</ul>';
+ return heading+'<article><h3>'+(x.path==='member'?ranks[x.rank]:'Chưởng môn')+' · '+x.stock+' vật tư</h3><p>Nhiệm vụ và chức vị đã tạm dừng. Những chiêu đã học vẫn dùng được.</p>'+restore+'</article>'
+}
 function panel(original){
  const v=view(),x=s.sonMon;v.actions=[];
+ if(active()&&v.page<0)v.page=0;
+ if(!x&&local()?.rank)return original();
  if(v.page<0){
-  const member=wMode()?s.w.guild:s.order20;
+  const member=local();
   const label=x?esc(x.name):'Mở Sơn Môn';
-  const entry=control('<b>'+label+'</b><span>'+(x?(x.path==='member'?ranks[x.rank]:'Chưởng môn'):'Tự lập phái')+' ›</span>',()=>openPage(0),false,'smGate');
+  const entry=control('<b>'+label+'</b><span>'+(x?'Phái cũ':'Bái sư hoặc tự lập phái')+' ›</span>',()=>openPage(0),false,'smGate');
   const body=original();
   if(member?.rank){
    if(member.hall29?.page)return body;
@@ -504,7 +571,9 @@ function panel(original){
   }
   return '<div class="smEntry"><h2>Tông môn</h2>'+entry+'</div>'+body
  }
- const nav=control('‹ Tông môn',()=>openPage(-1),false,'smReturn')+(x?['Sơn môn','Phân đường & công pháp','Tình duyên'].map((n,j)=>control(n,()=>openPage(j),false,'smTabItem'+(v.page===j?' smSelected':''))).join(''):'');
+ const tabs=x?.retired?['Phái cũ','Công pháp','Tình duyên']:['Sơn môn','Phân đường & công pháp','Tình duyên'];
+ const nav=(active()?'':control('‹ Tông môn',()=>openPage(-1),false,'smReturn'))+(x?tabs.map((n,j)=>control(n,()=>openPage(j),false,'smTabItem'+(v.page===j?' smSelected':''))).join(''):'');
+ if(x?.retired)return '<section class="sm37"><nav class="smTabs">'+nav+'</nav>'+archive(x,v)+'</section>';
  let head='';
  if(x){
    const advance=control('Qua 1 năm',()=>{
@@ -519,12 +588,12 @@ function panel(original){
    }
  }
  return '<section class="sm37"><nav class="smTabs" aria-label="Sơn môn">'+nav+'</nav>'+head+'<div role="alert" id="smError"></div>'+(!x?enlist():v.page===1?books(x):v.page===2?bonds(x):manage(x))+
-   (x?'<p class="smHint">Nhiệm vụ và cuộc hẹn vẫn tiến triển khi tu luyện hoặc đi đường.</p>':'')+'</section>'
+   (x?'<p class="smHint">Nhiệm vụ và cuộc hẹn vẫn tiến triển khi tu luyện hoặc đi đường.</p>'+(v.page===0?returnSeal(x):''):'')+'</section>'
 }
 function shortcut(heart=false){
  const x=s.sonMon;if(!x)return '';
- const label=heart?(x.partner?'Hẹn ước · '+encounters[x.partner][0]:'Gặp gỡ tại Sơn môn'):'Truyền thừa · '+x.books.length+' công pháp';
+ const label=heart?(x.partner?'Hẹn ước · '+encounters[x.partner][0]:'Gặp gỡ tại Sơn môn'):'Truyền thừa · '+x.books.length+' chiêu';
  return '<div class="smEntry">'+btn('smVisit','<b>'+esc(x.name)+'</b><span>'+label+' ›</span>','','smGate')+'</div>'
 }
-return {valid,annual,panel,onAction,fight,technique,shortcut,flourish}
+return {titles,valid,active,status,reconcile,annual,panel,onAction,fight,technique,shortcut,flourish}
 })();
