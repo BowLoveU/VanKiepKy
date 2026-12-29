@@ -15,7 +15,25 @@ const Stage27=(()=>{
  const name=(l,p)=>realm(l,p)+' ('+(l+1)+'/7)';
  const title=()=>ImmortalRoad.name()?ImmortalRoad.name()+' · '+InnerWorld.name()+' '+Haven.grade():name(s.level,s.phase27);
  const next=()=>last()?'':major()?name(s.level+1,0):name(s.level,s.phase27+1);
+ // The fixed grant is separate from the percentage growth so migrated and new
+ // characters with the same history get exactly the same bonus.
+ const grants=[
+   {max:40,atk:3,armor:2}, {max:95,atk:6,armor:4}, {max:200,atk:12,armor:7},
+   {max:450,atk:21,armor:11}, {max:950,atk:36,armor:16}, {max:1900,atk:60,armor:24}
+ ];
+ const cumulative=[{max:0,atk:0,armor:0}];
+ for(const g of grants){
+   const last=cumulative[cumulative.length-1];
+   cumulative.push({max:last.max+g.max,atk:last.atk+g.atk,armor:last.armor+g.armor})
+ }
+ const armor=()=>cumulative[s.level].armor;
  function init(){
+   if(!s.realmFoundation&&s.ending===null){
+     const bonus=cumulative[s.level];
+     // Keep the remaining health fraction, including a downed combatant at 0.
+     if(s.max>0)s.hp+=Math.round(s.hp/s.max*bonus.max);
+     s.max+=bonus.max;s.atk+=bonus.atk;s.realmFoundation=true
+   }
    if(s.phase27!==undefined)return;
    // Pre-2.7 XP was an aggregate. Existing terminal lives keep their completed status.
    const l=s.level,n=goal(l,0);
@@ -44,6 +62,7 @@ const Stage27=(()=>{
  const pointButton=()=>btn('points27','Cộng điểm · '+pointsLeft(),'','pointButton27'+(pointsLeft()?' hasPoints':''));
  function valid(r){
    if(!sane(r.level,7)||!sane(r.phase27??0,3))return false;
+   if(r.realmFoundation!==undefined&&r.realmFoundation!==true)return false;
    const a=r.points27,budget=earned(r);
    if(a!==undefined&&(!Array.isArray(a)||a.length!==6||!Array.from(a).every(v=>sane(v,budget+1))||spent(a)>budget))return false;
    if(!Thunder.valid(r)||!ImmortalRoad.valid(r))return false;
@@ -163,13 +182,16 @@ const Stage27=(()=>{
  }
  function growth(land=Haven.rising()){
    if(!major())return {max:land?Haven.extraHP():4+2*s.level,atk:1+Math.floor(s.level/3),mind:0};
-   const l=s.level;
-   return {max:Math.round(s.max*[30,40,60,80,100,150][l]/100)+(land?Haven.extraHP():0),atk:Math.round(s.atk*[20,30,45,60,80,100][l]/100)+(BirthCatalog.trait(34)?5:3)*has(34),mind:1}
+   const l=s.level,prior=cumulative[l],gain=grants[l];
+   const hp=Math.round(Math.max(0,s.max-prior.max)*[30,40,60,80,100,150][l]/100);
+   const attack=Math.round(Math.max(0,s.atk-prior.atk)*[20,30,45,60,80,100][l]/100);
+   return {max:hp+gain.max+(land?Haven.extraHP():0),atk:attack+gain.atk+(BirthCatalog.trait(34)?5:3)*has(34),mind:1}
  }
  const fullHeal='Hồi đầy sinh lực theo mức tối đa mới';
  const lifeGain=(land=Haven.rising())=>Life.extension(last()?0:land?Haven.life():major()?Stats.growth():2+s.phase27);
  const lifeNote=years=>years?'Thọ nguyên +'+years+' năm':'Thọ nguyên đã đạt giới hạn';
  function ascend(perfect,land,forced){
+   init();
    const big=major(),g=growth(land),life=lifeGain(land);
    const paid=cost(),before=Stats.values();
    if(land){Haven.consume(Haven.cost());HavenClock.reset(s.haven)}
@@ -189,6 +211,7 @@ const Stage27=(()=>{
    
    // The mind gain is already reflected in the six derived attributes.
    delta=delta.split(' · ').filter(x=>!x.startsWith('Ngộ tính ')).join(' · ');
+   if(big)delta+=' · Giáp cơ bản +'+grants[s.level-1].armor+ManualRoot.condense();
    Stats.values().forEach((v,i)=>{if(v!==before[i])delta+=' · '+Stats.names[i]+' +'+(v-before[i])});
    const note=pointReward(big)+' '+(big?fullHeal+'. '+Spirit26.unlock(s.level):s.phase27===1?'Kinh mạch vững hơn. Bế quan nhận thêm 2 tu vi mỗi năm.':'Đã mở rộng khí hải. Trữ thêm 1 linh tức và tăng 15% phần công lực của thần thông.');
    Haven.init();
@@ -230,7 +253,7 @@ const Stage27=(()=>{
      '<p>'+title()+' → '+next()+'</p><p>Tu vi <strong>'+s.xp+' / '+required()+'</strong> · Sinh lực '+s.hp+' / '+s.max+'</p>'+
      (Haven.rising()?'<p>'+Haven.forecast()+'<br>Kho hiện có · '+(Haven.describe(Haven.init().store)||'Trống')+'<br>Chỉ tiêu hao khi thành công · '+Haven.describe(Haven.cost())+(a.big?'<br>Tiến hóa thành '+InnerWorld.unlock(s.level+1):'')+'</p>':'')+
      '<details><summary>Gieo nhanh · '+a.chance+'% thành công · '+a.perfect+'% hoàn mỹ</summary><p>Cơ bản '+a.base+'% · '+Glossary.stat(2)+' và '+Glossary.stat(5)+' +'+a.foundation+' điểm %'+(a.fail?' · Thử lại +'+a.retry*a.fail:'')+(a.support?' · Ấn hộ kiếp +12':'')+(s.refined27?' · Trọng tu +10':'')+(s.debt27?' · Bất ổn −10':'')+'.</p></details>'+
-     '<div class="risk27"><p><b>Thành công</b>　'+(a.big?fullHeal:'−'+cost()+' sinh lực')+' · +'+g.max+' máu tối đa · +'+g.atk+' công lực · '+lifeNote(lifeGain())+'. Tu vi kỳ mới bắt đầu từ 0.</p>'+
+     '<div class="risk27"><p><b>Thành công</b>　'+(a.big?fullHeal:'−'+cost()+' sinh lực')+' · +'+g.max+' máu tối đa · +'+g.atk+' công lực'+(a.big?' · +'+grants[s.level].armor+' giáp cơ bản':'')+' · '+lifeNote(lifeGain())+'. Tu vi kỳ mới bắt đầu từ 0.</p>'+
      '<p>'+pointReward(a.big)+' '+(a.big?'Sáu chỉ số cùng tăng 1, Ngộ tính thêm 1. ':s.phase27===0?'Bế quan thêm 2 tu vi mỗi năm. ':'Trữ thêm 1 linh tức. Thần thông tăng 15% phần công lực. ')+'Hoàn mỹ cộng thêm '+(a.big?'8 máu tối đa':'4 máu tối đa, hồi 4 sinh lực')+' và thêm 1 công lực.</p>'+
      '<p><b>Thất bại</b>　Mất '+a.loss+' tu vi ('+a.lossPct+'% kỳ này'+(s.lamp?.ward?', bấc hộ đạo giảm nửa':'')+') và '+a.wound+' sinh lực ('+a.pct+'% máu tối đa'+(!a.danger||a.support?', giữ ít nhất 1 máu':'')+'). Giữ nguyên kỳ. Mỗi lần trượt thêm '+a.retry+' điểm % (tối đa 20 lần). Tính cả trợ lực, tối đa '+a.ceiling+'% thành công.</p>'+
      (a.loss?'<p>Cần khoảng <strong>'+recoveryYears(a.loss)+' năm bế quan</strong> để lấy lại số tu vi đã mất, nếu tiếp tục luyện như hiện tại.</p>':'')+'</div>'+
@@ -327,5 +350,5 @@ const Stage27=(()=>{
    b.max=b.hp=Math.min(99999,Math.round(b.max*hp[l]/hp[start]));
    b.power=Math.min(99999,Math.round(b.power*atk[l]/atk[start]))
  }
- return {init,valid,need:required,goal,title,next,last,major,thunder,block,cost,lock,panel,handle,show,trial,scale,pointButton,pointsLeft,effect,formation}
+ return {init,valid,armor,need:required,goal,title,next,last,major,thunder,block,cost,lock,panel,handle,show,trial,scale,pointButton,pointsLeft,effect,formation}
 })();

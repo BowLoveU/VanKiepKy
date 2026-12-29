@@ -247,7 +247,7 @@ const Birth=(()=>{
   const heading=['Chọn xuất thân','Chọn ba thiên phú','Trắc linh căn và chọn đường tu'][step];
   const labels=step<2?BirthCatalog.labels(k,d):[];
 
-  const top=step===2?`<div class="chosenPath"><b>${paths[d.path][0]} · ${paths[d.path][2]}</b><small>${tiers[d.path].join(' → ')}</small></div>`:'';
+  const top=step===2?`<div class="chosenPath"><b>${paths[d.path][0]} · ${paths[d.path][2]}</b><small>${tiers[d.path].join(' → ')}</small><small>${PathKit.summary(d.path)}</small></div>`:'';
   const items=labels.length?matching(k,d):prices[k].map((v,i)=>i);
   return `<div class="shell birthShell">${header(books[d.campaign][0])}<section class="sheet birthSheet"><div class="bHead"><div><div class="eyebrow">Bước ${step+2} / ${d.campaign?5:4} · ${available(k,d).length}/${catalog(k,d).length} đã mở</div><h2>${heading}</h2></div><div class="row wrap">${btn('birthShop','Luân hồi các · '+meta.points+' ◇','book')}${btn('random',step===2?'Ngẫu nhiên đường tu':'Gieo ngẫu nhiên','dice')}</div></div>
    <div class="bBody"><div class="bChoices">${top}${labels.length?filterRow(labels,items):""}${shelf(k,items,d)}${k==='origin'&&filters[0].group===2&&items.includes(48)?`<div class="originPerks"><div><b>${icon('shard')} Người xuyên không · Ủy thác</b><small>Nhận hoặc bỏ qua. Chọn Nghịch mệnh để nhân đôi thưởng, đổi lại trễ hạn có thể mất mạng.</small></div><div><b>${icon('book')} Ba thiên phú riêng</b><small>Đọc trước thiên cơ nới hạn, Nhân đôi dữ liệu tăng thưởng và Tường lửa giảm phạt.</small></div><div><b>${icon('crown')} Hào quang Đảo thời</b><small>${Dao.haloGoal} Mỗi ba lượt tăng sát thương, hồi máu và chặn đòn.</small></div></div>`:''}</div>${step===2?Ritual.orb(d):aside(d)}</div>

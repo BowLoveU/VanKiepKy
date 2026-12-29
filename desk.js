@@ -273,11 +273,12 @@ const Desk=(()=>{
    ${news}${cards||'<p>Đã giải quyết hết chuyện trong vùng.</p>'}</div></details>`;
   const tag=Free.active()?'Địa chí '+Free.count()+'/16':wMode()?s.age+' / '+s.w.limit+' tuổi':seaMode()?(s.age>52?'Sau đại triều':'Đại triều sau '+(52-s.age)+' năm'):'Làng Dâu';
   const copy=Free.active()?Free.region(here)[0]:wMode()?provinces[s.land][1]:'';
-  const tip=Free.active()?Free.tip():wMode()?(s.w.cargo?'Còn '+s.w.cargo.left+' năm để giao hàng ở '+wTitles[s.w.cargo.to]+'. Mở Mưu sinh khi tới nơi.':s.age<23?'Thử mở Tông môn ở thanh dưới để nghe từng phái giới thiệu trước khi bái sư.':weathers[s.w.weather][1]):'';
+  const tip=Free.active()?Free.tip():wMode()?(s.w.cargo?'':s.age<23?'Thử mở Tông môn ở thanh dưới để nghe từng phái giới thiệu trước khi bái sư.':weathers[s.w.weather][1]):'';
   return `<section class="day25">
     <div class="dayHead25"><div><div class="folioMeta23">${esc(Road.at())} · ${wMode()?esc(tag):s.age+' tuổi · '+esc(tag)}</div>
     <h2>Hôm nay ngươi đi đâu?</h2></div>${menu}</div>
     ${copy?'<div class="copy">'+Reading.html(copy)+'</div>':''}
+    ${StoryCompass.render()}
     <div class="waypoints river24 choices25">${row('skyRace','Bảng Thiên kiêu',SkyContest.preview(),'crown','Xem',false,'skyTravel25')}${VillageVisits.entry(row)}${Life.branches(row)}${explore()}</div>
     ${Atlas.localPanel()}
     ${tip?'<p class="tip">'+esc(tip)+'</p>':''}</section>`
@@ -293,7 +294,7 @@ const Desk=(()=>{
    if(seaMode()){
     let z=island(),a=s.land;
     return row('tab-map','Địa đồ','Chọn đảo và xem ngày cập bến','map','0–6 năm')+
-     row('choose:0',z.steps[a]===3?'Tu sửa bến cảng':isles[a][4],z.steps[a]===3?'Cần 3 quặng · Tốn 1 năm':islandPlots[a][z.steps[a]][0],'crown',z.steps[a]+'/3',!!current().options[0].lock)+
+     row('choose:0',z.steps[a]===3?'Tu sửa bến cảng':isles[a][4],z.steps[a]===3?'Cần 4 quặng · Tốn 1 năm':islandPlots[a][z.steps[a]][0],'crown',z.steps[a]+'/3',!!current().options[0].lock)+
      row('tab-deep','Tháp Chìm','Thách đấu hoặc đổi chiến lợi phẩm','mountain',z.abyss+'/6')+
      (seals()===4?row('tab-last','Chọn kết cục biển','Xem những kết cục có thể chọn','next','4 ấn'):row('goals','Bốn hải ấn','Theo dõi đồng minh và hướng kết thúc','book',seals()+'/4'))
    }
@@ -345,7 +346,7 @@ const Desk=(()=>{
   if(tab==='guild'){
    const member=wMode()?s.w.guild.rank:s.order20?.rank;
    const directory=member||SonMon.active()?SchoolFinder.directory():'';
-   return directory+SonMon.panel(()=>{
+   return Frontier.render()+directory+SonMon.panel(()=>{
     if(!wMode())return Cloister.panel(()=>Orders.panel());
     const hall=s.w.guild.view==='hall';
     const filters=!member&&hall?Admission.ways()+SchoolFinder.controls():'';
@@ -365,7 +366,7 @@ const Desk=(()=>{
    case 'roam':return daybook()+(s.age>=35?btn('restLife','Quy ẩn · Chọn đoạn kết','book','plain'):'' );
    case 'end':return (typeof s.fatalTrial32==='string'?Stage27.effect('miss')+Ritual.report(s.fatalTrial32)+'<p>Ngươi không qua khỏi lôi kiếp.</p>':'')+title(ends[s.ending][0],'Kết cục '+(s.ending+1)+'/'+ends.length)+`<p class="copy finale">${Reading.html(ends[s.ending][1])}</p>${Life.epilogue()}${Fate.ending()}${Cloister.ending()}${Chronicle.earned(s.ending)}<p class="dedication">${s.age} tuổi · ${Stage27.title()} · +${s.reward} mảnh ký ức</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')+LifeReview.button()}</div>`;
    case 'duel':return Auto.arena();
-   case 'train':return title('Tu hành',Road.at())+Stage27.panel(p);
+   case 'train':return title('Tu hành',Road.at())+QuietYears.panel()+Stage27.panel(p);
    default:return options(p)+(tab==='event'&&s.event!==null?'<br>'+btn('passEncounter','Đi tiếp · 1 năm','back'):tab==='event'&&!Road.compulsory()?'<br>'+btn('leaveBranch','Để sau · Trở về du ngoạn','back'):'');
   }
  }
@@ -401,7 +402,7 @@ function confirmPage(t,msg,yes,op,details){
   if(id==='act')action(i);
   const showDie=id==='choose'&&!s.campaign&&s.event!==null&&i<2?Wander.resolve(i):null;
   if(id==='choose'){if(!showDie)select(i,trial);if(tab!==old&&tab==='market')return}
-  if(id==='hit'){if(s.battle?.boss&&s.battle.tag!=='realmKeeper'&&!s.campaign&&s.age===39)s.chron.crossed=true;Auto.resolve(i);if(s.victory18){tab='duel';save();render();return}}
+  if(id==='hit'){Auto.resolve(i);if(s.victory18){tab='duel';save();render();return}}
   if(id==='level'){levelUp();return}
   if(id==='heal')heal();
   if(id==='treatment'&&!treat(i))return;
@@ -445,6 +446,9 @@ function confirmPage(t,msg,yes,op,details){
  function goDesk(id,i){
   if(mode!=='play'||!s)return false;
   sync();
+  if(id==='rootChoice'){ManualRoot.choose(i);return true}
+  if(id==='quietWait'){QuietYears.act(confirmPage);return true}
+  if(id==='borderWar'||id==='borderPeace'){Frontier.go(id,i);return true}
   if(id.startsWith('village'))return VillageVisits.go(id,i);
   if(id.startsWith('skyBid'))return SkyAuction.go(id,i);
   if(id.startsWith('skyStory'))return SkyStory.go(id,i);
@@ -511,6 +515,7 @@ function confirmPage(t,msg,yes,op,details){
     confirmPage('Quy ẩn · '+ends[n][0],ends[n][1]+' Kết thúc kiếp này để nhận mảnh ký ức?', 'Khép lại kiếp này',()=>{finish(n);save();render()});return true
   }
   if(id==='retire'){
+    if(!wMode()||!dlg.open||modal!=='destiny'||s.age<40||s.w.marks||!alive()||s.battle||Road.compulsory())return true;
     dlg.close();swap('last');save();render();return true
   }
   if(id.startsWith('mart-')){if(sub!==id.slice(5))searchShop('');Stock.reset();sub=id.slice(5);s.lastNotice=null;result=null;save();render();return true}
@@ -585,6 +590,8 @@ function confirmPage(t,msg,yes,op,details){
   // A battle panel may open under the previous tap. Its actions already require an open dialog.
   if(click&&/^(village(?:Open|Visit:\d+|Talk:\d+|Book)|manualTurn(:[0-5])?|clearOrder|battleDetail28|battleOmen|battleEffects|heroEffects|enemyEffects)$/.test(click.dataset.do))return;
 
+  // Navigation and opening the career prompt cannot spend a year. Settlement is guarded separately.
+  if(click?.matches('.riverEntry [data-do="river"],.riverList [data-do^="riverView:"],.riverPage .careerChoice'))return;
   const b=e.target.closest?.('button[data-do]');if(!b||b.disabled||['confirmOutcome','revealRoll','finishOutcome','confirmFight'].includes(b.dataset.do)||mode!=='play'||!e.detail||/^(speed:|pauseFight|stepFight|remedy:|pillLimit:)/.test(b.dataset.do))return;
   // The guide only marks navigation and preview controls, sometimes less than 60px apart.
   // Reading consumes reveal taps first. Turning a page never settles a reward.
@@ -594,7 +601,7 @@ function confirmPage(t,msg,yes,op,details){
   // Let rapid puzzle inputs through. Each paid round and confirmation has its own state guard.
   if(/^(rareFlip:|secretFlip:|secretMode:|lampPage:|lampAct:(bell[23]|yin|yang|reset|rise)$|smithLeft:|smithRight:|smithCore:|smithUndo:|blueprint(Pick:|Undo$|Start$|Submit$)|mixStep:|craftFire:|inkPoint:|craftUndo$|craftReset$|craftType:|craftItem:|openCharms$|artisan$|drawSeal$)/.test(b.dataset.do))return;
   const dup=lastTap?.owner===s&&now-lastTap.t<475&&Math.hypot(lastTap.x-xy[0],lastTap.y-xy[1])<60;
-  if(/^(sky|hvSky|oFilter:|peerView:|fxQuality:|fxReplay|openEgg:|hallPage:|hvPage:|hvBack|spirit26|view26|daoStar:|daoZoom:|starView:|autoStar:|starTiming:|art26:|rareCast$|queueRare(?::|$)|rarePage:|rareEquip:|rareBackup:|rareRealm:|autoRare:|rareShelf:|gearShow:)/.test(b.dataset.do))return;
+  if(/^(sky|hvSky|oFilter:|peerView:|fxQuality:|fxReplay|openEgg:|hallPage:|hvPage:|hvStarPick:|hvLawPick:|hvBack|spirit26|view26|daoStar:|daoZoom:|starView:|autoStar:|starTiming:|art26:|rareCast$|queueRare(?::|$)|rarePage:|rareEquip:|rareBackup:|rareRealm:|autoRare:|rareShelf:|gearShow:)/.test(b.dataset.do))return;
   // Different star ids require a separate selection. Keep duplicate protection for the same purchase.
   const action=b.dataset.do;
   const star=b.classList.contains('daoLearn');

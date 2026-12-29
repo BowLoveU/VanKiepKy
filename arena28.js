@@ -225,6 +225,7 @@ const Arena28=(()=>{
  function play(actor,ms,hit,critical,kind='attack',visual={}){
    const stage=document.querySelector('.arena28');
    if(!stage||!['player','enemy','pet','bao','khi','enemyBao','enemyKhi'].includes(actor))return;
+   BattleInk.clear(stage);
    const moving=stage.querySelector('.a28-'+actor);
    stage.querySelectorAll('.a28-lineage,.a28-bookFx,.cast39,.fxStrike,.fxOverhead,.fxSeals').forEach(n=>n.remove());
 
@@ -252,14 +253,14 @@ const Arena28=(()=>{
    void stage.offsetWidth;
    stage.dataset.actor=actor;
    stage.dataset.kind=aid?kind:'attack';
-   FxQuality.overhead(stage,actor,kind,hit,visual.lineage);
-   if(level==='high'){
+   if(!visual.technique)FxQuality.overhead(stage,actor,kind,hit,visual.lineage);
+   if(level==='high'&&!visual.technique){
      FxQuality.strike(stage,actor,kind,hit,critical,null,visual.lineage);
      if(actor==='pet')moving.parentNode.append(moving)
    }
    moving.classList.add('a28-acts');
    if(actor==='player'){
-     if(hit&&visual.weapon!==undefined)Signature.cast(stage,moving,visual.weapon,345,153);
+     if(!visual.technique&&hit&&visual.weapon!==undefined)Signature.cast(stage,moving,visual.weapon,345,153);
      if(visual.aura!==undefined)Signature.cast(stage,moving,visual.aura,106,134);
    }else if(actor!=='enemy'&&(aid||hit)){
      const item=actor==='pet'?s.pack.worn[5]:Number(moving.querySelector('[data-item]')?.dataset.item);

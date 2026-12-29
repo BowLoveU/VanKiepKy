@@ -44,7 +44,7 @@ const SkyCandles=(()=>{
    if(!h)return '';
    const z=ImmortalRoad.current(),count=total(z),oil=h.candleOil||0;
    const detail=count===27?'Viên mãn · +27% sát thương':!remaining(z)?'Đã đủ nến · Cầu sao':oil+'/'+cap+' dầu nến · +'+rate(h)+'/năm trong giới';
-   return '<div class="skyGate">'+btn('lampOpen','Tiên lộ · '+count+'/27 nến','moon')+'<small>'+detail+'</small></div>'
+   return '<button class="skyGate" data-do="lampOpen">'+icon('moon')+'<span><b>Tiên lộ</b><small>'+count+'/27 nến · '+detail+'</small></span>'+icon('next')+'</button>'
  }
  function entry(z,add,act){
    const n=total(z),pending=remaining(z),h=s.haven;

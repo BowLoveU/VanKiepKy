@@ -306,7 +306,7 @@ function valid(r){
  if(x.books.length!==new Set(earned).size||earned.some(t=>!x.books.includes(t)))return false;
  if(x.orders.some(o=>!plain(o)||!tasks.includes(o.task)||!number(o.due)||o.due<=x.day||o.due>x.day+work[o.task].days||
     (member?o.name!==undefined:!x.pupils.includes(o.name)))||!unique(x.orders.map(o=>o.name)))return false;
- if(x.partner!==null&&(!people.includes(x.partner)||x.bonds[x.partner]?.stage!=='pledged'||r.fate?.active?.step===4))return false;
+ if(x.partner!==null&&(!people.includes(x.partner)||x.bonds[x.partner]?.stage!=='pledged'||HeartHouse.count(r.fate)>0))return false;
  for(const [k,a] of Object.entries(x.bonds)){
    if(!people.includes(k)||!plain(a)||!number(a.choice,1)||!number(a.trust,3)||!number(a.next)||
       !['met','invited','friends','pledged'].includes(a.stage)||(a.stage==='pledged')!==(x.partner===k)||
@@ -519,7 +519,7 @@ function books(x){
  }).join('')+'</div>':'')+scrolls(x)+'<h3>Chiêu đã học · '+x.books.length+'/12</h3><p>Khi giao đấu, mở Truyền thừa và chọn chiêu cho lượt kế tiếp. Chiêu dùng linh tức của nhân vật.</p><ul class="smBookList" role="list">'+x.books.map(t=>'<li class="smBookCard">'+bookLabel(t)+'</li>').join('')+'</ul>'
 }
 function bonds(x){
- const v=view(),id=people[v.focus],a=x.bonds[id],e=encounters[id],locked=!!x.partner||s.fate?.active?.step===4;
+ const v=view(),id=people[v.focus],a=x.bonds[id],e=encounters[id],locked=!!x.partner||HeartHouse.count(s.fate)>0;
  let body='<h3>'+e[0]+' · '+e[1]+' tuổi · '+e[2]+'</h3>';
  if(!a){
    if(x.retired)return '<div class="smTabs">'+people.map((k,j)=>x.bonds[k]?control(encounters[k][0],()=>{v.focus=j;render()},false,'smTabItem'):'').join('')+'</div><p>Chọn một người quen cũ.</p>';

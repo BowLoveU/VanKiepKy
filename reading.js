@@ -74,6 +74,29 @@ const Reading=(()=>{
    return lines(text).map(x=>'<span class="verse212">'+inline(x)+'</span>').join(' ')
  }
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const paceKey='vankiepky.readingPace';
+ const speeds={normal:'Thường',fast:'Nhanh',instant:'Hiện ngay'};
+ let pace='normal';
+ try{
+   const saved=localStorage.getItem(paceKey);
+   if(Object.hasOwn(speeds,saved))pace=saved
+ }catch{}
+ const instantText=()=>pace==='instant'||reduced.matches;
+ function settings(){
+   return '<div class="readingOptions" role="group" aria-labelledby="readingTitle"><b id="readingTitle">Lời kể</b>'+
+     Object.entries(speeds).map(([id,label])=>'<button type="button" data-do="readingPace:'+id+'" aria-pressed="'+(pace===id)+'">'+label+'</button>').join('')+
+     '<small>Khi bật giảm chuyển động, lời kể hiện ngay.</small></div>'
+ }
+ function choose(action){
+   if(!action.startsWith('readingPace:'))return false;
+   const id=action.split(':')[1];
+   if(!Object.hasOwn(speeds,id))return false;
+   pace=id;
+   for(const button of dlg.querySelectorAll('.readingOptions button'))button.setAttribute('aria-pressed',button.dataset.do===action);
+   if(instantText())finishMotion();
+   try{localStorage.setItem(paceKey,id)}catch{notify('Nhịp kể chỉ áp dụng trong phiên này.')}
+   return true
+ }
  const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('vi',{granularity:'grapheme'}):null;
  const stories=new WeakMap(),entries=new WeakMap(),results=new WeakMap();
  function state(cache,key){
@@ -109,14 +132,14 @@ const Reading=(()=>{
    );
  }
  function motion(el,frames,delay=0,duration=220){
-   if(reduced.matches||!el.animate)return;
+   if(instantText()||!el.animate)return;
    const a=el.animate(frames,{duration,delay,easing:'cubic-bezier(.2,.74,.26,1)',fill:'backwards'});
    motion36.add(a);
    a.onfinish=a.oncancel=()=>motion36.delete(a)
  }
- function enterFrame(el,delay=0){
+ function enterFrame(el,delay=0,opacity=1){
    motion(el,[{opacity:0,translate:'0 9px',visibility:'hidden'},
-     {opacity:1,translate:'0 0',visibility:'visible'}],delay,290)
+     {opacity,translate:'0 0',visibility:'visible'}],delay,290)
  }
  function animateChoices(anchor,instant=false){
    choicesFor(anchor).forEach((el,i)=>{
@@ -125,11 +148,11 @@ const Reading=(()=>{
        return
      }
      el.setAttribute('data-vkk36-choice','');
-     if(instant||reduced.matches)return;
+     if(instant||instantText())return;
      const delay=i*75;
-     motion(el,[{opacity:0,translate:'0 9px'},{opacity:getComputedStyle(el).opacity,translate:'0 0'}],delay,290);
+     enterFrame(el,delay,getComputedStyle(el).opacity);
      for(const label of el.querySelectorAll(':scope > span:not(.number,.tileIcon),:scope > b,:scope > small,:scope > em')){
-       motion(label,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],delay+40,300)
+       motion(label,[{opacity:0,translate:'-4px 0'},{opacity:getComputedStyle(label).opacity,translate:'0 0'}],delay+35,205)
      }
    })
  }
@@ -151,15 +174,15 @@ const Reading=(()=>{
  }
  window.addEventListener('click',completeText,true);
  window.addEventListener('keydown',completeText,true);
- reduced.addEventListener?.('change',()=>{
-   if(!reduced.matches)return;
+ reduced.addEventListener?.('change',()=>{if(reduced.matches)finishMotion()});
+ function finishMotion(){
    for(const a of motion36)a.cancel();
-   for(const r of [...pendingReads])r.finish();
- });
+   for(const r of [...pendingReads])r.finish(true);
+ }
  function reveal(paragraphs,progress,anchor){
    if(!paragraphs.length)return;
    // Redrawing replaces the buttons even when the story is already complete.
-   if(progress.done||reduced.matches){progress.done=true;animateChoices(anchor,true);return}
+   if(progress.done||instantText()){progress.done=true;animateChoices(anchor,true);return}
    let length=0;
    const runs=[],frames=new Map();
    for(const paragraph of paragraphs){
@@ -178,8 +201,8 @@ const Reading=(()=>{
        runs.push({node,original,chars,offset:length});length+=chars.length
      }
    }
-   const step=Math.min(15,3400/Math.max(1,length));
-   if(!length||performance.now()-progress.start>=step*length){progress.done=true;return}
+   const step=Math.min(15,3400/Math.max(1,length))/(pace==='fast'?2:1);
+   if(!length||performance.now()-progress.start>=step*length){progress.done=true;animateChoices(anchor,true);return}
    for(const run of runs){
      const shade=run.shade=document.createElement('span');
      shade.className='readingPending';shade.textContent=run.original;
@@ -275,7 +298,7 @@ const Reading=(()=>{
    const sequence=[];
    for(const el of node.parentElement.children){
      if(el===node)sequence.push(...verses(node));
-     else if(el.matches('.d-oath .dedication,.folioMeta23,.sectionHead,.foe24,.prompt23,.perk25,.tip'))sequence.push(el);
+     else if(el.matches('.d-oath .dedication,.folioMeta23,.sectionHead,.foe24,.prompt23,.perk25,.tip,.guide09,.storyNext09'))sequence.push(el);
      else if(el.matches('.dayHead25'))sequence.push(el.firstElementChild);
      else if(el.matches('h2,h3')&&el.nextElementSibling===node)sequence.push(el)
    }
@@ -295,7 +318,7 @@ const Reading=(()=>{
  function finishIn(root){
    for(const entry of [...pendingReads])if(root.contains(entry.anchor))entry.finish(true)
  }
- return {finishIn,lines,html,inline,encounter,passage,story,journal,result,reveal,deferResult:entry=>results.delete(entry)}
+ return {settings,choose,finishIn,lines,html,inline,encounter,passage,story,journal,result,reveal,deferResult:entry=>results.delete(entry)}
 })();
 
 // No read flags or timers. A marker goes away as soon as the action is unavailable.

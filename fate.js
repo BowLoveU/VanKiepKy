@@ -68,14 +68,14 @@ const Fate=(()=>{
    const f=r.fate;
    if(r.battle?.tag==='heartQuest'&&(!f?.active||r.battle.heartId!==f.active.id||f.active.visit))return false;
    if(f===undefined)return true;
-   if(!f||r.campaign!==3||!sane(f.seed,4294967296)||(f.contactSeed!==undefined&&!sane(f.contactSeed,4294967296))||!sane(f.next,2100)||
+   if(!f||f.house!==undefined&&f.house!==true||r.campaign!==3||!sane(f.seed,4294967296)||(f.contactSeed!==undefined&&!sane(f.contactSeed,4294967296))||!sane(f.next,2100)||
       !Array.isArray(f.past)||f.past.length>8||new Set(f.past.map(p=>p?.id)).size!==f.past.length||!f.past.every(p=>p&&(p.gender===undefined||p.gender===match(r))&&sane(p.id,8)&&sane(p.age,r.age+1)&&sane(p.step,5)))return false;
    const validContact=a=>!!a&&(a.gender===undefined||a.gender===match(r))&&sane(a.id,8)&&sane(a.site,16)&&sane(a.year,r.age+1)&&
-    sane(a.step,5)&&sane(a.trust,101)&&typeof a.ready==='boolean'&&sane(a.branch,3)&&(a.step<2||a.branch>0)&&
+    (a.written===undefined||sane(a.written,r.age+1))&&sane(a.step,5)&&sane(a.trust,101)&&typeof a.ready==='boolean'&&sane(a.branch,3)&&(a.step<2||a.branch>0)&&
     sane(a.since,r.age+1)&&(a.step===4?a.since>=a.year:a.since===0)&&sane(a.path,3)&&sane(a.shared,2000)&&sane(a.last,r.age+1)&&sane(a.prep,2)&&
     typeof a.note==='string'&&a.note.length<700&&sane(a.frays,3)&&HeartChat.valid(a,r.age)&&HeartAlly.valid(a,r);
    const contacts=f.contacts===undefined?[]:f.contacts;
-   if(!Array.isArray(contacts)||contacts.length>8||!contacts.every(c=>c&&validContact(c.person)&&c.person.step<4&&sane(c.next,2100))||
+   if(!Array.isArray(contacts)||contacts.length>8||!contacts.every(c=>c&&validContact(c.person)&&(c.person.step<4||f.house&&c.person.fallen===undefined)&&sane(c.next,2100))||
       f.active!==null&&!validContact(f.active))return false;
    const ids=[...f.past.map(p=>p.id),...contacts.map(c=>c.person.id),...(f.active?[f.active.id]:[])];
    return new Set(ids).size===ids.length&&f.past.every(p=>HeartChat.valid(p,r.age))
@@ -116,6 +116,7 @@ const Fate=(()=>{
    }
    if(s.age>=Stats.life())return;
    const f=state(),a=f.active;
+   HeartHouse.annual(f);
    if(a?.step===4&&a.trust>=homeTrust){
      const delta=apply(perks[a.path]);
      if(delta)s.log[0].body+=' • '+name(a)+' · '+delta;
@@ -125,7 +126,7 @@ const Fate=(()=>{
        s.log[0].body+=' • '+name(a)+' · '+years+' năm đồng hành · '+title+'. '+story+(change?' '+change+'.':'')
      }
    }
-   if(a?.step!==4)for(const contact of f.contacts||[]){
+   if(a?.step!==4||f.house)for(const contact of f.contacts||[]){
      if(!contact.person.ready&&s.age>=contact.next&&roll(100,'contactSeed')<chance(contact.person))contact.person.ready=true
    }
    if(!a){
@@ -136,7 +137,7 @@ const Fate=(()=>{
      a.ready=true;
      s.log[0].body+=' • Tình duyên · '+notice()+'. Mở Tình duyên để hồi đáp.'
    }
-   if(a.step===4)return;
+   if(a.step===4&&(!f.house||!HeartHouse.canLeave(a)))return;
 
    const person=meet(f,'contactSeed');
    if(person){
@@ -146,12 +147,12 @@ const Fate=(()=>{
  }
  function notice(){
    const a=s.fate?.active;
-   if(a?.fallen!==undefined)return 'Hồi sinh '+name(a)+' chậm nhất năm '+(a.fallen+3)+' tuổi';
+   if(a?.fallen!==undefined)return 'Hồi sinh '+name(a)+' chậm nhất năm '+HeartAlly.deadline(a)+' tuổi';
    return a?.ready?(a.step===0?'Tình cờ gặp ':a.step===4?'Thư nhà từ ':'Gặp lại ')+name(a):''
  }
  function otherNotice(){
    const f=s.fate;
-   if(f?.active?.step===4)return '';
+   if(f?.active?.step===4&&!f.house)return '';
    const ready=f?.contacts?.filter(c=>c.person.ready).length||0;
    return ready?ready+' người đang chờ hồi đáp':''
  }
@@ -239,12 +240,14 @@ const Fate=(()=>{
    if(!id.startsWith('fate'))return false;
    if(!Free.active()||tab!=='heart'||!alive()||s.battle||s.outcome16||s.victory18||dlg.open||Road.compulsory())return true;
    const f=state(),a=f.active;
+   if(HeartHouse.go(id,i,f,ask))return true;
    if(id==='fateInbox'){inbox.add(f);render();return true}
    if(id==='fateChat'&&a?.id===i){inbox.delete(f);render();return true}
    if(id==='fateMeet'){
-     if(a?.step===4)return true;
      const index=f.contacts?.findIndex(c=>c.person.id===i)??-1;
      if(index<0)return true;
+     const reason=HeartHouse.blocked(f,f.contacts[index].person);
+     if(reason){notify(reason);return true}
      const [{person,next}]=f.contacts.splice(index,1);
      if(a)f.contacts.push({person:a,next:f.next});
      f.active=person;f.next=next;inbox.delete(f);save();render();
@@ -255,7 +258,7 @@ const Fate=(()=>{
    if(id==='fateVisit'){HeartChat.visit(a,i,name(a),ask);return true}
    if(id==='fateCalm'&&a.ready&&sane(i,2)&&!(a.step===3&&s.sonMon?.partner)){
      if(a.step===3&&i===0){
-       if(a.trust>=40)ask('Kết đạo lữ với '+name(a)+'?','Hai người sẽ chung nhà. Khi đã có đạo lữ, ngươi không thể tiếp tục những cuộc hẹn khác.','Kết đạo lữ',()=>{
+       if(a.trust>=40)ask('Kết đạo lữ với '+name(a)+'?',f.house?'Người ấy đồng ý cùng lập ước. Đạt 60 tin cậy để về phủ.':'Hai người sẽ chung nhà. Từ 60 tin cậy có thể cùng lập hậu cung.','Kết đạo lữ',()=>{
          if(state().active===a&&a.ready&&a.step===3&&!s.sonMon?.partner)decide(a,i,true)
        })
      }else decide(a,i,true);
@@ -317,10 +320,11 @@ const Fate=(()=>{
  }
  const inbox=new WeakSet();
  function conversations(f){
-   const people=[f.active,...(f.active?.step===4?[]:(f.contacts||[]).map(c=>c.person))].filter(Boolean);
+   const people=[f.active,...(f.active?.step===4&&!f.house?[]:(f.contacts||[]).map(c=>c.person))].filter(Boolean);
    return '<section class="heartInbox"><h3>Trò chuyện · '+people.length+'</h3>'+people.map(a=>{
-     const last=a.letters?.at(-1)?.[3]||a.note||travellers[a.id][4];
-     return btn((a===f.active?'fateChat:':'fateMeet:')+a.id,portrait(a)+'<span><b>'+name(a)+'</b><small>'+esc(last)+'</small></span><em>'+(a.fallen!==undefined?'Hồi sinh':a.ready?'Hồi đáp':'Trò chuyện')+'</em>')
+     const reason=a===f.active?'':HeartHouse.blocked(f,a);
+     const last=reason||a.letters?.at(-1)?.[3]||a.note||travellers[a.id][4];
+     return btn((a===f.active?'fateChat:':'fateMeet:')+a.id,portrait(a)+'<span><b>'+name(a)+'</b><small>'+esc(last)+'</small></span><em>'+(reason?'Chưa thể đổi':a.fallen!==undefined?'Hồi sinh':a.ready?'Hồi đáp':'Trò chuyện')+'</em>','','',!!reason)
    }).join('')+'</section>'
  }
  function waiting(f,contacts){
@@ -338,8 +342,8 @@ const Fate=(()=>{
  }
  function panel(){
    const f=state(),a=f.active;
-   const back=a&&!inbox.has(f)?btn('fateInbox','Trò chuyện · '+(a.step===4?1:1+(f.contacts?.length||0)),'back','chatBack'):'';
-   const head='<div class="threadHead"><h2>'+icon('pair')+' Tình duyên</h2><span>'+Road.at()+' · '+s.age+' tuổi · Khí vận '+Stats.values()[4]+'</span>'+back+'</div>';
+   const back=a&&!inbox.has(f)?btn('fateInbox','Trò chuyện · '+(a.step===4&&!f.house?1:1+(f.contacts?.length||0)),'back','chatBack'):'';
+   const head='<div class="threadHead"><h2>'+icon('pair')+' Tình duyên</h2><span>'+Road.at()+' · '+s.age+' tuổi · Khí vận '+Stats.values()[4]+'</span>'+back+'</div>'+HeartHouse.panel(f);
    const past=f.past.map(p=>'<div class="fatePast">'+portrait(p)+'<div><b>'+name(p)+'</b> · '+stages[p.step]+'<small>Chia tay khi ngươi '+p.age+' tuổi. Hai người sẽ không gặp lại.</small>'+HeartChat.history(p,name(p))+'</div></div>').join('');
    const history=past?'<details class="threadPast"><summary>Những người đã đi qua · '+f.past.length+'</summary>'+past+'</details>':'';
    if(a&&inbox.has(f))return head+conversations(f)+history;
@@ -379,5 +383,5 @@ const Fate=(()=>{
    if(a.fallen!==undefined)return '<p>Hồn đăng của '+name(a)+' vẫn sáng bên cửa sổ.</p>';
    return '<div class="chapterSeal">'+icon('pair')+'<div><b>'+name(a)+' · '+(s.age-a.since)+' năm kết duyên</b><p>'+tales[a.id][a.branch+1][3]+' Năm tháng đã làm sờn cả lớp vải bọc ngoài. Riêng kỷ vật buổi đầu, '+tokens[a.id]+', hai người vẫn thay nhau gìn giữ.</p></div></div>'
  }
- return {annual,valid,panel,go,ending,notice,otherNotice,ally,assist,name,portrait}
+ return {annual,valid,panel,go,ending,notice,otherNotice,ally,assist,name,portrait,match}
 })();

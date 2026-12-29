@@ -337,7 +337,7 @@ body .desk.d-duel.wide21 .paper.sheet {
 #dlg .effectSheet p{margin:2px 0 0;font:400 .9rem/1.45 "Segoe UI",sans-serif;color:#d7dbd4}
 .effectSheet em{font:600 .85rem "Segoe UI",sans-serif;color:#f6c67a}
 @media(max-width:840px){
- .desk.d-duel .duelBox:has(.effectStrip){grid-template-rows:clamp(95px,17dvh,155px) auto}
+ .desk.d-duel .duelBox:is(:has(.effectStrip),.finishing28){grid-template-rows:clamp(95px,17dvh,155px) auto}
  .score28:has(.effectStrip){gap:4px}
  .d-duel .field28 .manualTurn{top:4px;right:4px;min-height:34px;padding:5px 7px;font-size:12px}
  .d-duel .field28 .manualTurn svg{display:none}

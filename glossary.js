@@ -82,7 +82,7 @@ const Glossary=(()=>{
      side:['book','Công pháp','Tu phụ','Công pháp phụ cho ngươi dùng thêm kỹ năng riêng. Hiệu ứng ngũ hành vẫn theo bộ chính.','Khi song tu, cả hai bộ đều phải đủ phẩm để vượt đại cảnh giới.'],
      crit:['atk','Giao đấu','Bạo kích','Đòn bạo kích nhân 1,5 lần sát thương của chiêu trước khi cộng các hiệu ứng tiếp theo.','Tăng Khí vận để tăng cơ hội bạo kích.'],
      dodge:['walk25','Giao đấu','Né đòn','Né thành công giúp tránh sát thương từ đòn tấn công của đối phương.','Tăng Thân pháp để tăng cơ hội né đòn.'],
-     armor:['shard','Giao đấu','Giáp cơ bản','Giáp giúp giảm sát thương phải chịu từ đòn đánh của địch.','Căn cơ, trang bị và một số thiên phú giúp tăng giáp.']
+     armor:['shard','Giao đấu','Giáp cơ bản','Giáp trừ sức đòn của địch trước khi tính chênh lệch cảnh giới. Giáp được giữ sau mỗi đòn.','Sáu lần đại đột phá lần lượt thêm 2, 4, 7, 11, 16 và 24 giáp. Căn cơ, trang bị và một số thiên phú cũng tăng giáp.']
    };
    return terms[key]
  }

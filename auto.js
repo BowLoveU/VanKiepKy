@@ -8,7 +8,7 @@ const Auto=(()=>{
   'Ưu tiên đánh mạnh. Dùng bí chiêu sớm và tung tuyệt kỹ ngay khi đủ khí. Không chờ phá thế.',
   'Ưu tiên phá thế, thủ trước đòn mạnh và dùng bùa hộ mệnh khi nguy cấp. Tích khí cho Ngũ khí triều tông.'
  ];
- const pace=1500;
+ const pace=1500,skipAt=30;
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  let timerId,held=false,pendingStrike=null;
  function valid(r){
@@ -34,11 +34,11 @@ const Auto=(()=>{
  const dodgeRate=step=>Math.min(.24,step/150);
  const critRate=luck=>Math.min(.35,luck/115);
  function insight(){
-  const b=s.battle||s.victory18.b,v=Stats.values(),g=Gear.bonus(),t=techniques[s.path];
+  const b=s.battle||s.victory18.b,v=Stats.values(),t=techniques[s.path];
   const note=(wMode()||seaMode())&&t
    ?'<b>'+esc(t[0])+' · '+(b.used?'Đã dùng':'Sẵn sàng')+'</b><p>'+esc(t[1])+'</p>'
    :'<b>'+esc(paths[s.path][2])+' · '+ult()+' khí</b><p>'+esc(paths[s.path][1])+'</p>';
-  return '<section class="autoInsight"><div><span>'+Glossary.mark('dodge','Né đòn')+'<b>'+Math.round(100*dodgeRate(v[1]))+'%</b></span><span>'+Glossary.mark('crit','Bạo kích')+'<b>'+Math.round(100*critRate(v[4]))+'%</b></span><span>'+Glossary.mark('armor','Giáp cơ bản')+'<b>'+(Math.floor(g.defense+v[2]/8)+BirthCatalog.armor()+3*(s.path===2)+6*art(7)+8*relic(2))+'</b></span></div>'+note+(s.level>=3?'<p>Lôi Kiếm · +'+s.level*10+' sát thương sau '+(4-Clash.state(b).hero%4)+' lần ra tay</p>':'')+(b.poison?'<p>Địch trúng độc · Còn '+b.poison+' lượt</p>':'')+'</section>'
+  return '<section class="autoInsight"><div><span>'+Glossary.mark('dodge','Né đòn')+'<b>'+Math.round(100*dodgeRate(v[1]))+'%</b></span><span>'+Glossary.mark('crit','Bạo kích')+'<b>'+Math.round(100*critRate(v[4]))+'%</b></span><span>'+Glossary.mark('armor','Giáp cơ bản')+'<b>'+Clash.armor()+'</b></span></div>'+note+(s.level>=3?'<p>Lôi Kiếm · +'+s.level*10+' sát thương sau '+(4-Clash.state(b).hero%4)+' lần ra tay</p>':'')+(b.poison?'<p>Địch trúng độc · Còn '+b.poison+' lượt</p>':'')+'</section>'
  }
  function modifiers(b,i){
   const [body,step,base,mind,luck,sense]=Stats.values(),g=Gear.bonus(),aura=resonance(b);
@@ -242,6 +242,7 @@ const Auto=(()=>{
    }
    return true
   }
+  if(id==='skipFight'){skipFight();return true}
   if(id==='stepFight'){
    if(s.battle?.paused&&alive()&&!dlg.open&&!finishSequence())Desk.go('hit',Clash.ours(s.battle)?choose(s.battle):0);
    return true
@@ -267,6 +268,7 @@ const Auto=(()=>{
    const {stage,rows,restore,timeout}=sequence;
    sequence=null;clearTimeout(timeout);
    if(!stage.isConnected)return false;
+   BattleInk.clear(stage);
    for(const row of rows)row.classList.remove('pending38','enter38');
    stage.querySelectorAll('.a28-acts').forEach(el=>el.classList.remove('a28-acts'));
    stage.classList.remove('a28-hit','a28-miss');
@@ -320,6 +322,8 @@ const Auto=(()=>{
        const branch=actor==='pet'&&move.actor==='player'?PetCare.read(s.pack.worn[5]).branch:'';
        Arena28.play(actor==='mountain'?'player':actor,ms,kind==='attack',null,kind,{branch})
      }
+     BattleInk.health(meters,move.bars);
+     BattleInk.show(stage,row,ms,i?null:move);
      if(reduced||rows.length===1&&!ending){sequence=null;return}
      const timeout=setTimeout(()=>{
        sequence=null;
@@ -330,7 +334,7 @@ const Auto=(()=>{
      sequence={stage,rows,restore,timeout,until:performance.now()+ms*(rows.length-i)}
    }
    if(!reduced)rows.slice(1).forEach(row=>row.classList.add('pending38'));
-   if(reduced&&rows.length>1){restore();return 0}
+   if(reduced&&rows.length>1){restore();if(!ending)BattleInk.show(stage,rows[0],ms,move);return 0}
    show(0);
    return reduced?0:ms*rows.length
  }
@@ -402,26 +406,56 @@ const Auto=(()=>{
    <div class="autoTip">Thay đổi được lưu ngay cho kiếp này.${s.battle?' Trận đấu dừng khi mở bảng này.':''}</div>
   </section>`
  }
- // Capture the settled fight without putting a live enemy back into the turn loop.
- function resolve(i){
+ function skipFight(){
+   const b=s?.battle;
+   if(mode!=='play'||!alive()||!b||!(b.turn>=skipAt)||dlg.open||el('termCard').open||SecretFilm.showing())return;
+   if(b.turn>=99999){notify('Đã đến giới hạn lượt của trận.');return}
+   clearTimeout(timerId);finishSequence();
+   // A healing stalemate must return control without manufacturing a result.
+   const limit=Math.min(b.turn+1000,99999);
+   while(s.battle===b&&alive()&&b.turn<limit){
+     const turn=b.turn;
+     resolve(Clash.ours(b)?choose(b):0,false);
+     if(turn===b.turn)break
+   }
+   if(s.battle===b)b.paused=true;
+   save();render();
+   if(s.battle===b)notify(b.turn>=99999?'Đã đến giới hạn lượt của trận.':'Trận chưa phân thắng bại. Chọn đòn khác hoặc bỏ qua tiếp.')
+ }
+ function resolve(i,playback=true){
    const b=s.battle;if(!b)return;
+   // The gate must be marked before a winning strike advances the year, even without playback.
+   if(b.boss&&b.tag!=='realmKeeper'&&!s.campaign&&s.age===39)s.chron.crossed=true;
    const trait=Gear.forecast(b),first=s.log[0],points=meta.points;
    const ours=Clash.ours(b),turn=b.turn;
    pendingStrike=null;
+   const bars=playback?Array.from(document.querySelectorAll('.duelSide .meter .bar>div'),bar=>bar.style.width):null;
    const seals=[],visual={};strike(i,seals,visual);
    if(b.turn===turn)return;
    if(ours||b.orderedMove!==undefined&&!canOrder(b,b.orderedMove))delete b.orderedMove;
    if(s.battle!==b)Soundscape.settle(b);
+   if(playback)queuePlayback(b,i,ours,seals,visual,bars);
+   if(!s.battle)result(b,trait,first,points)
+ }
+ function queuePlayback(b,i,ours,seals,visual,bars){
    const parts=turnParts(b.note),hit=parts.some(part=>damageText.test(part)),pet=parts.some(part=>petText.test(part));
    Soundscape.effect(ours&&i===3&&!hit?'pill':!hit&&!pet?'miss':b.note.includes('Bạo kích')?'crit':ours?'player':'enemy');
    const defense=ours?'':parts.includes('Ngươi né đòn')?'dodge':
       parts.some(t=>/^(Khiên chặn |Ngươi đỡ trọn đòn|Bị vô hiệu hóa)/.test(t))?'guard':'';
    const critical=ours&&parts.find(t=>t.startsWith('Bạo kích ')&&damageText.test(t));
-   pendingStrike={b,seals,visual,lineage:visual.lineage,actor:ours?'player':'enemy',hit,pill:ours&&i===3&&!hit,defense,
+   const damage=Number(parts.map(t=>damageText.exec(t)).find(Boolean)?.[2]||0);
+   const title=visual.star!==undefined?StarSkills.name(visual.star):parts[1]||'';
+   // Keep special school, book and secret choreography on its existing track.
+   const technique=!damage||defense||visual.lineage||seals.length||visual.secret!==undefined?'':visual.star!==undefined?'stars':
+     !ours?'arc':i===2?'sky':i===0?'arc':'seal';
+   if(technique)visual.technique=technique;
+   pendingStrike={b,seals,visual,damage,title,technique,bars,lineage:visual.lineage,actor:ours?'player':'enemy',hit,pill:ours&&i===3&&!hit,defense,
       critical:critical?damageText.exec(critical)[2]:null}
-   if(s.battle)return;
+ }
+ // Capture the settled fight without putting a live enemy back into the turn loop.
+ function result(b,trait,first,points){
    const lost=b.hp>0;
-   pendingStrike.defeated=lost;
+   if(pendingStrike)pendingStrike.defeated=lost;
    const entries=s.log.slice(0,s.log.indexOf(first)<0?10:s.log.indexOf(first)).reverse();
    const changes=entries.slice(1).flatMap(e=>[e.title,...e.body.split(/ • | · /)]);
    const earned=changes.filter(x=>/([+-]\d+|^Pháp bảo|^Nhận |^Thu phục |^Đủ sức|chiến lợi phẩm|^Vượt tầng|^Địa mạch)/i.test(x));
@@ -432,7 +466,7 @@ const Auto=(()=>{
  }
  const damageText=/^(Gây|Bạo kích) (\d+) sát thương$/;
  // Saved rounds use the same separator between effects and before a companion's skill.
- const turnParts=note=>note.split(/ · (?!(?:Liệt Nha|Hộ Tâm) gây \d+ máu)/);
+ const turnParts=note=>note.split(/ · (?!(?:Liệt Nha|Hộ Tâm|Tinh huyết \d+|Linh khế)(?: · | gây \d+ máu))/);
  const petText=/^Linh thú (.+) gây (\d+) máu(?:, hồi (\d+) sinh lực)?$/;
  function effectText(part){
    const heal=/^(Ngươi hồi|Hồi|Tự hồi|Công pháp .+ hồi) (\d+)$/.exec(part);
@@ -472,7 +506,8 @@ const Auto=(()=>{
     else if(assist){
       const [,name,hit,heal]=assist;
       extras+=row('mine22 pet28','Linh thú '+esc(name)+' ra đòn, gây <strong class="damage28">'+hit+' máu</strong>.','pet','attack',hit);
-      if(heal)extras+=row('mine22 pet28','Hộ Tâm <strong class="heal28">hồi '+heal+' máu</strong> cho '+esc(s.name)+'.','pet','heal',heal)
+      const skill=name.includes('Linh khế')?(name.includes('Hộ Tâm')?'Hộ Tâm và Linh khế':'Linh khế'):'Hộ Tâm';
+      if(heal)extras+=row('mine22 pet28',skill+' <strong class="heal28">hồi '+heal+' máu</strong> cho '+esc(s.name)+'.','pet','heal',heal)
     }
     else if(/^Linh thú Bạch Lộc dùng Lộc tức hồi \d+ máu$/.test(part)){
       const amount=Number(part.match(/\d+/)[0]);
@@ -530,7 +565,7 @@ const Auto=(()=>{
     <section class="score28">
     <div class="duelTools">
      <h2>${Tribulation.is(b)?'Độ kiếp':'Giao đấu'} <small>· Lượt ${turn||1}</small></h2>
-     ${v?'<b class="won18">'+(v.lost?'Bại trận':'Chiến thắng')+'</b>':'<button data-do="pauseFight" class="autoPause" aria-keyshortcuts="Space" title="Tạm dừng / tiếp tục (Space)">'+(paused?'Tiếp tục':'Tạm dừng')+'</button>'+(paused?btn('stepFight','Từng lượt','','autoPause'):'')+speedBar(a)+btn('battleSettings','Cài đặt','pill','autoOpen')+
+     ${v?'<b class="won18">'+(v.lost?'Bại trận':'Chiến thắng')+'</b>':'<button data-do="pauseFight" class="autoPause" aria-keyshortcuts="Space" title="Tạm dừng / tiếp tục (Space)">'+(paused?'Tiếp tục':'Tạm dừng')+'</button>'+(paused?btn('stepFight','Từng lượt','','autoPause'):'')+(turn>=skipAt?btn('skipFight','Bỏ qua trận','','skipFight',false,'Bỏ qua trận · Tự đánh đến kết quả theo cài đặt hiện tại'):'')+speedBar(a)+btn('battleSettings','Cài đặt','pill','autoOpen')+
      '<div class="pace18"><b>'+(turn?'Kế tiếp · ':'Mở trận · ')+(heroTurn?'Ngươi':'Địch')+'</b><div class="duelProgress"><i></i></div></div>'}
     </div>
     ${v?'':SecretArts.button(b)}

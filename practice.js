@@ -7,6 +7,7 @@ const Practice=(()=>{
  // A year's training earns one point. Preview fees using only the money on hand.
  function boundary(years){
    const age=s.age+years,contract=Dao.systemWindow(),guild=Cloister.deadline();
+   if(Life.revivalDue(age))return 'Đến hạn hồi sinh đạo lữ. Mở Tình duyên ngay.';
    if(age>=Stats.life()-1)return 'Chỉ còn một năm thọ nguyên.';
    if(guild&&age>=guild.age)return 'Đến hạn '+guild.label+'.';
    if(s.w?.cargo&&years>=s.w.cargo.left-1)return 'Cần giao hàng trong năm tới.';

@@ -29,7 +29,7 @@ function story(s,m){
  case 24:
  c('Nhổ gai khỏi chân Bạch Lộc',{hp:-14,good:2},'Gai vừa ra, Bạch Lộc ngoạm luôn khăn của ngươi. Nó khập khiễng tha khăn về lót ổ trứng ven hồ, rồi nhích sang một bên, chừa chỗ cho ngươi ngồi canh.','',{deerEgg:true});
  c('Theo dấu chân đến động đá',{xp:55,atk:2},'Dấu móng biến mất sau thác. Trong động, đá mòn thành từng hõm vừa bàn chân. Ngươi tập bước hết một vòng mà không làm mặt nước trong hõm động đậy. Ngoài cửa động, tuyết đã tan.');
- c('Hỏi linh thú về đời trước',{mind:3,mien:2},'“Kiếp trước ta làm gì ở đây?” Bạch Lộc quỳ hai chân trước. Trên gai đồng hiện bóng một người cũng quỳ như thế, dâng khuôn chuông cho thợ đúc. Miên túm lấy tay áo ngươi. “Đừng nhìn mặt. Nhìn cách người ấy gõ cửa đi.”',s.pet?'':'Cần Bạch Lộc đồng hành');
+ c('Hỏi linh thú về đời trước',{mind:3,mien:2},'“Kiếp trước ta làm gì ở đây?” Bạch Lộc quỳ hai chân trước. Trên gai đồng hiện bóng một người cũng quỳ như thế, dâng khuôn chuông cho thợ đúc. Miên túm lấy tay áo ngươi. “Đừng nhìn mặt. Nhìn cách người ấy gõ cửa đi.”',s.pack?.worn[5]===28?'':'Trang bị Bạch Lộc để đồng hành');
  return page('Con hươu có sừng trăng','Ánh trăng mắc trên hai nhánh sừng. Bạch Lộc bước ra khỏi hồ, máu rỏ thành một đường chỉ mảnh. Nó chìa chân trước rồi rụt lại khi nghe tiếng đồng trong túi ngươi. Trên chiếc gai cắm giữa hai móng có khắc tên Làng Dâu.',2);
  case 25:
  c(o[3],{hp:-10,good:2,shard:1},o[4]+' Trên cột nhà, vạch đo chiều cao của ngươi dừng ở tuổi mười sáu. Ngươi đứng tựa thử, nghe trong '+o[1].toLowerCase()+' bật một tiếng khẽ. Một mảnh chuông rơi đúng vào chỗ ngày xưa mẹ kê ghế cho ngươi trèo.','',{home:true});
@@ -39,7 +39,7 @@ function story(s,m){
  const [title,body,act,out]=trials[s.path];
  c(act,{good:1,hp:-12,xp:35},out+' Trên tay ngươi nổi lên ấn Hộ Sinh. Khi cự thần giáng đòn, ấn sẽ đỡ cho ngươi một phần sức nặng.','',{ward:true});
  c('Giữ sức mạnh cho bản thân',{atk:5,good:-1,xp:56},'Ngươi khép tay giữ trọn luồng khí. Bên kia cổng có tiếng tim đập rộn lên. Ngươi nín thở thử. Nó cũng ngừng.','',{greed:true});
- c('Nhờ Bạch Lộc dẫn đường',{mind:2,good:1,hp:35},'Bạch Lộc ngoái lại đếm người rồi mới vượt khe cuối. Từ nay, sau mỗi lượt địch, nó có thể hồi thêm 5 máu cho ngươi.',s.pack.worn[5]===28?'':'Cần mang Bạch Lộc theo',{bond:true});
+ c('Nhờ Bạch Lộc dẫn đường',{mind:2,good:1,hp:35},'Bạch Lộc ngoái lại đếm người rồi mới vượt khe cuối. Từ nay, sau mỗi lượt địch, nó có thể hồi sinh lực cho ngươi.',s.pack.worn[5]===28?'':'Cần mang Bạch Lộc theo',{bond:true});
  return page(title,body,1);
  }
  case 28:

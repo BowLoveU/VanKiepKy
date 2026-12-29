@@ -79,7 +79,7 @@ function valid(m){
  }
  if(r.excursion!=null&&(!['wander','oath','event','tales','node','plot','deep','last'].includes(r.excursion.tab)||!sane(r.excursion.age,2000)||!sane(r.excursion.site,r.campaign===3?16:4)))return false;
  if(r.pendingStory!=null&&(typeof r.pendingStory.t!=='string'||typeof r.pendingStory.body!=='string'))return false;
- if(!VillageVisits.valid(r)||!SecretArts.valid(r)||m.secretMotion!==undefined&&!sane(m.secretMotion,4)||!Tribulation.valid(r)||!RareArts.valid(r)||!Artisan.valid(r)||!Seasons.valid(r)||!Vow.valid(r,m.book)||!FirstSteps.valid(r)||!SonMon.valid(r)||!Haven.valid(r)||!SkyRace.valid(r)||!SkyBonds.valid(r)||!Fate.valid(r)||!Cloister.valid(r)||!VanBao.valid(r)||!Ferry.valid(r)||!Stage27.valid(r)||!Spirit26.valid(r)||!Ritual.validRoll(r.outcome16?.roll212)||!Atlas.valid(r)||!Orders.valid(r)||!Stock.valid(r)||!validSea(r)||!Bazaar.valid(r)||!Life.valid(r)||!Auto.valid(r)||!Dao.valid(r)||!Gear.valid(r)||!Wander.valid(r))return false;const b=r.battle;return b===null||!!b&&['hp','max','qi','turn','power'].every(k=>sane(b[k],1e5))&&typeof b.note==='string'&&typeof b.name==='string';
+ if(!Frontier.valid(r)||!VillageVisits.valid(r)||!SecretArts.valid(r)||m.secretMotion!==undefined&&!sane(m.secretMotion,4)||!Tribulation.valid(r)||!RareArts.valid(r)||!Artisan.valid(r)||!Seasons.valid(r)||!Vow.valid(r,m.book)||!FirstSteps.valid(r)||!SonMon.valid(r)||!Haven.valid(r)||!SkyRace.valid(r)||!SkyBonds.valid(r)||!Fate.valid(r)||!Cloister.valid(r)||!VanBao.valid(r)||!Ferry.valid(r)||!Stage27.valid(r)||!Spirit26.valid(r)||!Ritual.validRoll(r.outcome16?.roll212)||!Atlas.valid(r)||!Orders.valid(r)||!Stock.valid(r)||!validSea(r)||!Bazaar.valid(r)||!Life.valid(r)||!Auto.valid(r)||!Dao.valid(r)||!Gear.valid(r)||!Wander.valid(r))return false;const b=r.battle;return b===null||!!b&&['hp','max','qi','turn','power'].every(k=>sane(b[k],1e5))&&typeof b.note==='string'&&typeof b.name==='string';
 }
 
 function save(){if(s){FirstSteps.track();Chronicle.claim();capXP();Orders.init();Road.mark()}Desk.remember();return persistProfile(meta)}
@@ -120,7 +120,7 @@ function home(){
  <div class="row">${seal}<span class="eyebrow">Vạn lối nhân sinh</span><span class="line"></span></div>
  <h1>Vạn Kiếp Ký</h1><p>Ba thiên truyện và một kiếp tự do.</p>
  <div class="menu">${Journeys.canPlay()?btn('continue','Tiếp tục','next','primary'):s?LifeReview.button():''}${ResumeTask.html()}${Rewarded.button()}${btn('new','Chơi mới','leaf',alive()?'':'primary')}${btn('archive','Luân hồi các','book')}${btn('vanityShop','Cửa hàng trả phí','store')}${btn('help','Cách chơi','help')}</div>
- ${releaseButton()}
+ <div class="homeLinks">${releaseButton()}${Support.button()}</div>
  </div><div class="homeFoot">${btn('files','Bản lưu','save','plain')}<span>·</span>${storage?'Đã bật tự động lưu':'Không thể tự lưu · Hãy xuất bản lưu'}</div></div>`
 }
 function randomDraft(){
@@ -226,6 +226,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
   <div class="textOptions" role="group" aria-labelledby="settingsTextLabel"><b id="settingsTextLabel">Cỡ chữ</b>${Object.entries(textSizes).map(([size,label])=>
    `<button data-do="setTextSize:${size}" aria-pressed="${document.documentElement.dataset.textSize===size}">${label}</button>`
   ).join('')}</div>
+  ${Reading.settings()}
   ${FxQuality.settings()}
   <label for="settingsTheme"><b>Nhạc nền</b></label><select id="settingsTheme">${Soundscape.options()}</select>
   <div class="volumeSetting"><label for="settingsVolume"><b>Âm lượng chung</b></label><output for="settingsVolume">${Soundscape.volume()}%</output><input id="settingsVolume" type="range" min="0" max="100" value="${Soundscape.volume()}"></div>
@@ -290,7 +291,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <details><summary>Giao đấu, dùng đan và chữa thương</summary>
  <p>Đặt chiến thuật, tốc độ và ngưỡng dùng đan ở Nhân vật → Tự động chiến đấu hoặc trong trận. Khi máu thấp hơn ngưỡng, nhân vật uống một viên thay cho ra chiêu nếu còn đan. Mở Cài đặt sẽ tạm dừng trận. Vào Tu hành → Diễn võ để thử chiến thuật. Diễn võ, đấu trấn thủ bí cảnh và tái đấu trong Thư dưới gốc mai đều cho phép sống tiếp khi thua. Các trận khác có thể mất mạng.</p>
  <p><b>Giao đấu</b> · Ai có Thân pháp cao hơn sẽ ra tay trước. Nếu bằng nhau, bạn đi trước. Hai bên luân phiên, mỗi lượt chỉ một bên hành động. Khi chờ hồi chiêu, chỉ tính lượt của bên dùng chiêu. Mỗi đại cảnh giới chênh lệch giúp bên mạnh tăng 45% sát thương và chia sát thương nhận vào cho 1 + 0,55 × số bậc chênh lệch.</p>
- <p><b>Đạo đồ</b> · Từ Du ngoạn, chọn Tu hành rồi mở Đạo đồ để xem bảy bậc, vận linh tức và chọn năng lực. Mỗi kỳ thêm 1 điểm Đạo đồ, mỗi bậc tiên thêm 2. Chọn sao trên Tinh đồ để xem đường học và chi phí. Mỗi năm hồi linh tức. Trong Chiến đấu tự động, chọn Dùng sớm hoặc Tùy cơ để tự thi triển thần thông. Ngươi vẫn có thể chọn tay cho đòn kế tiếp.</p>
+ <p><b>Đạo đồ</b> · Từ Du ngoạn, chọn Tu hành rồi mở Đạo đồ để xem bảy bậc, vận linh tức và chọn năng lực. Mỗi kỳ thêm 1 điểm Đạo đồ, qua đại cảnh giới được thêm 1 điểm nữa. Mỗi bậc tiên thêm 2 điểm. Chọn sao trên Tinh đồ để xem đường học và chi phí. Mỗi năm hồi linh tức. Trong Chiến đấu tự động, chọn Dùng sớm hoặc Tùy cơ để tự thi triển thần thông. Ngươi vẫn có thể chọn tay cho đòn kế tiếp.</p>
  <p>Khi công pháp phát huy tác dụng, ấn của bộ đó sáng lên giữa hai đấu thủ. Xích Diệm Trảm có 50% cơ hội gây Cháy khi đánh trúng. Hai đòn trúng kế tiếp mỗi đòn gây thêm 8 sát thương. Cháy được làm mới khi kích hoạt lại.</p>
  <p><b>Đan hồi máu</b> · Ngọc Tủy Đan hồi 30% sinh lực tối đa, Huyết Phách Đan hồi 50%. Vào Phường thị → Đan dược để mua, rồi dùng trong Túi đồ. Trong trận, mở Cài đặt để chọn loại đan và ngưỡng tự uống. Mỗi lần uống tốn một lượt. Đổi loại đan vẫn phải chờ đủ hai lượt của ngươi. Đột phá đại cảnh giới thành công sẽ hồi đầy sinh lực theo mức tối đa mới.</p>
  <p><b>Dưỡng thương</b> · Mỗi điểm sinh lực tốn 2 linh thạch. Bạn có thể chọn mức máu cần hồi hoặc đặt số linh thạch muốn chi. Nếu thiếu tiền, thầy thuốc chỉ chữa phần bạn trả được. Uống đan dùng vật phẩm đã có.</p>
@@ -368,12 +369,12 @@ function go(a){
  if(a==='firstGuide'){FirstSteps.begin();return}
  if(a==='settings'){pop(a);return}
  if(dlg.open&&modal==='settings'&&a==='close'){dlg.close();return}
- if(dlg.open&&modal==='settings'&&FxQuality.choose(a))return;
+ if(dlg.open&&modal==='settings'&&(FxQuality.choose(a)||Reading.choose(a)))return;
  if(dlg.open&&modal==='settings'&&a.startsWith('setTextSize:')){
   const size=a.split(':')[1];
   if(!Object.hasOwn(textSizes,size))return;
   applyTextSize(size);
-  for(const choice of dlg.querySelectorAll('.textOptions button'))choice.setAttribute('aria-pressed',choice.dataset.do===a);
+  for(const choice of dlg.querySelectorAll('.textOptions [data-do^="setTextSize:"]'))choice.setAttribute('aria-pressed',choice.dataset.do===a);
   try{localStorage.setItem(textSizeKey,size)}catch{notify('Cỡ chữ chỉ áp dụng trong phiên này.')}
   return
  }
@@ -387,6 +388,7 @@ function go(a){
   button.querySelector('span').textContent=sound?'· Bật':'· Tắt';
   return
  }
+ if(a==='support'){Support.open();return}
  
  if(!Receipt.begin(a.split(":")[0]))return;
  if(Accounts.handle(a)||ProfileVault.go(a)||VanityShop.go(a)||Journeys.go(a))return;

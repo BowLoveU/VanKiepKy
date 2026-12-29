@@ -1,5 +1,5 @@
 'use strict';
-// A fusion occupies the same single cast as an ordinary star. The active pair cannot change mid-battle.
+// A fusion occupies the same cooldown as an ordinary star. The active pair cannot change mid-battle.
 const DaoFusion=(()=>{
  const arts=[
    ['Kiếm hỏa đồng nguyên','Rút hết Xuất huyết và Thiêu đốt. Mỗi tầng thêm 35% công gốc. Nếu chưa có tầng, gieo mỗi loại 2 tầng thay cho sát thương thêm.'],
@@ -33,7 +33,7 @@ const DaoFusion=(()=>{
    const need=[!learned(z,z.base)&&bases[z.base],!learned(z,z.field+3)&&fields[z.field]].filter(Boolean);
    return '<details><summary>Hợp chiêu · '+name()+' · '+(need.length?'Chưa mở':'Đã mở')+'</summary>'+
     '<p>'+bases[z.base]+' × '+fields[z.field]+'</p>'+describe()+
-    '<p>'+(need.length?'Học tới sao thứ 2 ở một chòm của '+need.join(' và ')+'.':'Trong trận, chọn Hợp chiêu ở mục Tinh chiêu. Dùng chung một lần mỗi trận.')+'</p></details>'
+    '<p>'+(need.length?'Học tới sao thứ 2 ở một chòm của '+need.join(' và ')+'.':'Trong trận, chọn Hợp chiêu ở mục Tinh chiêu. Dùng chung thời gian hồi 3 lượt.')+'</p></details>'
  }
  function cast(b,m,hit,factor,qi){
    const lines=m.notes,a=DaoPassives.state(b),z=s.spirit26;

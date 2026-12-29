@@ -50,7 +50,7 @@ function seaPage(){
  if(s.age===52&&s.chron?.read||z.route==='last'){
  p.land=3;p.title=s.age>52?'Những bến cảng hồi sinh':'Đêm triều chạm trời';p.body=(s.age>52?'Nước vừa rút, người ta mang ván cửa ra bắc lại cầu tàu.':'Ngoài khơi, chân sóng đã nuốt mất trăng.')+' Trong tay ngươi có '+seals()+'/4 hải ấn. Từ bốn phía, những mũi thuyền cùng quay về chờ hiệu.';
  const end=(t,i,ok,need)=>c(t,'Khép lại kiếp này',()=>finish(i),ok?'':need);
- end('Vẽ hải đồ thứ năm',15,seals()===4&&meta.lives>0&&s.good>=8&&z.flags.includes('memory'),'Cần 4 hải ấn, 8 công đức và đã chọn nhớ lại người viết thư khi nhập thế');
+ end('Vẽ hải đồ thứ năm',15,seals()===4&&meta.lives>0&&s.good>=8&&z.flags.includes('memory'),'Cần 4 hải ấn, 8 công đức và đã chọn Nhớ lại người viết thư ở tuổi 16 trong kiếp sau');
  end('Cùng bốn người bạn hát gọi kình ngư',11,seals()===4&&Math.min(...z.friends)>=4,'Cần 4 hải ấn và ít nhất 4 điểm tình nghĩa với mỗi người');
  end('Cho cả thành cất cánh',12,seals()===4&&Math.min(...z.base)>=2,'Cần 4 hải ấn và cả 3 công trình đều đạt bậc 2');
  end('Ký giao ước miễn thuế',10,seals()===4&&s.coin>=300&&z.trade>=3,'Cần 4 hải ấn, 300 linh thạch và đã chở hàng 3 chuyến');
@@ -75,7 +75,7 @@ function seaPage(){
  }
  if(s.age===25){
  const o=origins[s.origin];p.title='Cố hương · '+Birth.originName(s);p.body=o[2]+' Sóng đã bò qua ngõ. Một bên là dấu chân ngươi in từ thuở nhỏ, một bên là lối về tàu. Kỷ vật trong tay cứ xoay về phía mũi thuyền.';
- y(o[3],o[4]+' Kỷ vật xoay thêm một vòng rồi đứng kim. Chiếc la bàn này sẽ giúp ngươi tìm thêm chiến lợi phẩm ở bí cảnh.',{good:2,hp:-10},'compass');
+ y(o[3],o[4]+' Kỷ vật xoay thêm một vòng rồi đứng kim. Chiếc la bàn này sẽ giúp ngươi nhận thêm một chiến lợi phẩm mỗi khi thắng một tầng Tháp Chìm.',{good:2,hp:-10},'compass');
  y('Để kỷ vật theo thủy triều','Ngươi mở tay. Bọt sóng xóa dấu chân nhỏ trước, đến dấu chân lớn. Lúc quay về tàu, ngươi thấy bước mình nhẹ hẳn.',{xp:80,coin:45,good:-1},'drift');
  }
  if(s.age===30){
@@ -130,8 +130,9 @@ function seaPage(){
  back();return p;
  }
  if(z.route==='deep'){
- p.title='Tháp chìm · Tầng '+(z.abyss+1);p.body='Chiến lợi phẩm tích lũy trong tháp. Đánh càng sâu, phần thưởng càng lớn. Rút lui để nhận vật tư. Một lần giao đấu mất một năm, rút lui không mất năm.';
- c('Thách đấu tầng '+(z.abyss+1),'Địch có '+enemyStats('tower')[0]+' máu · Tầng 3 và 6 có pháp bảo',()=>challenge('tower'),z.abyss>=6?'Đã vượt qua mọi tầng tháp':'');
+ p.title=z.abyss>=6?'Tháp Chìm · Đã vượt 6/6 tầng':'Tháp Chìm · Tầng '+(z.abyss+1);
+ p.body='Đang giữ '+z.loot+' chiến lợi phẩm. '+(z.abyss<6?'Mỗi lần giao đấu mất một năm. ':'')+'Chọn Đổi chiến lợi phẩm để nhận vật tư. Về bến sẽ giữ lại chiến lợi phẩm.';
+ c(z.abyss>=6?'Tháp Chìm · 6/6 tầng':'Thách đấu tầng '+(z.abyss+1),z.abyss>=6?'Đã chinh phục đỉnh tháp':'Địch có '+enemyStats('tower')[0]+' máu · Tầng 3 và 6 có pháp bảo',()=>challenge('tower'),z.abyss>=6?'Đã vượt qua mọi tầng tháp':'');
  c('Đổi chiến lợi phẩm',gains(spoils()),()=>{log('Kho báu tháp chìm',apply(spoils()));z.loot=0;z.route='port'},z.loot?'':'Chưa có chiến lợi phẩm');
  back();return p;
  }

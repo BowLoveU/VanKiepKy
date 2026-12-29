@@ -23,6 +23,7 @@ function start(d){
  let max=100+18*t(36)+(BirthCatalog.current(d)?60:35)*t(0)+22*(r===4)+45*(p===2)+15*meta.gift[0]+22*(o==='hp');
  s=meta.run={...d,talents:[...a],hp:max,max,age:16,level:0,atk:12+3*t(36)+(BirthCatalog.current(d)?10:6)*t(6)+3*(r===0)+3*meta.gift[2],mind:4+2*t(43)+5*t(12)+3*(r===2)+2*meta.gift[1],xp:10*t(43)+23*t(13)+13*(r===3),coin:income(35)+income(BirthCatalog.current(d)?180:90)*t(18),pill:2+4*t(3),good:4*t(24),mien:2*t(25),kha:2*t(26),pet:!!t(29),land:0,sect:0,shard:0,log:[],seen:[],weapon:0,robe:0,battle:null,event:null,ending:null,won:0};
  if(o!=='hp')s[o]+=o==='coin'?income(baseGift[o]):baseGift[o];
+ PathKit.grant(s);
  s.fairSeed=Math.floor(Math.random()*4294967295);if(wMode())wInit();if(seaMode())setupSea();if(Free.active())Free.init();Bazaar.init();Life.init();BirthCatalog.enter();log('Nhập thế',Birth.originName(s)+' · '+paths[p][0]+' · '+roots[r][0]+' linh căn. Kỷ vật là '+origins[s.origin][1].toLowerCase()+'.'+(BirthCatalog.current(s)?' '+BirthCatalog.heritage(s.origin)[1]:''));
 }
 const has=i=>Number(s.talents.includes(i)), alive=()=>s&&s.ending===null;
@@ -64,7 +65,7 @@ function retreatGain(preview=true,offset=0,room=Math.max(0,(Stage27.need()||0)-s
  const score=wMode()?29+Stats.practice()+s.mind+16*has(14)+18*(s.land===3)+16*(s.w.weather===1)+14*(s.job===5)+(wBonus().xp||0)+7*art(4)+3*s.w.estate[2]:
    seaMode()?study()+5+7*art(4):meditation();
  const bonus=Math.floor((score+annualPractice()-22)/16)-Math.min(4,(s.practiceChain||0)+offset);
- return Math.min(20+(BirthCatalog.trait(14)?3:0)+Math.min(5,Math.max(0,bonus))+Spirit26.gain(offset)+RareArts.restBonus()+(ImmortalRoad.pulse(1,offset)?12:0)+(InnerWorld.law(1,offset+1)?20:0)+(preview&&!offset?s.insight27||0:0),room)
+ return Math.min(20+ManualRoot.total(1)+(BirthCatalog.trait(14)?3:0)+Math.min(5,Math.max(0,bonus))+Spirit26.gain(offset)+RareArts.restBonus()+(ImmortalRoad.pulse(1,offset)?12:0)+(InnerWorld.law(1,offset+1)?20:0)+(preview&&!offset?s.insight27||0:0),room)
 }
 function year(title,body,e={},passiveCoin=0){
  body=LongTale(title,body);
@@ -163,7 +164,7 @@ const Clash=(()=>{
  const warning='Trời đố kỵ sức mạnh của ngươi. Từ nay, những kẻ tìm đến thách đấu sẽ mạnh hơn.';
  const quality=()=>Gear.init().worn.reduce((n,id)=>n+(id<0?0:1+Gear.items[id][2]),0);
  const envy=(gear=quality())=>Math.min(100,(s.envy||0)+Math.max(0,gear-3)*2);
- const petChance=id=>Gear.items[id]?.[1]===4?15+Gear.items[id][2]*10+(BirthCatalog.origin(4)?15:0):0;
+ const petChance=RealmGear.petChance;
  function warn(score){
    if(score<70){delete s.envyWarned;return}
    if(!s.envyWarned){
@@ -293,12 +294,15 @@ const Clash=(()=>{
  function foeSkills(b){
    return !gearSealed(b)&&state(b).foe%3===0&&!SkyPowers.sleep(b)?Gear.duels(b).filter(w=>w.enemy>=0&&w.enemy!==1&&w.edge!==1):[]
  }
+ function armor(){
+   return Stage27.armor()+Math.floor(Gear.bonus().defense+Stats.values()[2]/8)+BirthCatalog.armor()+
+     3*(s.path===2)+9*has(45)*(s.hp*2<s.max)+6*art(7)+8*relic(2)
+ }
  function threat(b,boosted=foeSkills(b).some(w=>w.enemy===0),forecast=true){
    const f=state(b),boost=boosted?1.25:1;
    if(PaperCharms.freeze(b)||StarSkills.frost(b)||SkyPowers.sleep(b))return 0;
    const factor=f.shield*Dao.defense()*boost*Arts26.ward(b)*Spirit26.guard()*Chronicle.guard()*HeartAlly.guard(b);
-   const armor=Math.floor(Gear.bonus().defense+Stats.values()[2]/8)+BirthCatalog.armor()+3*(s.path===2)+9*has(45)*(s.hp*2<s.max)+6*art(7)+8*relic(2);
-   const direct=Math.max(0,damage(Math.floor(factor*raw(b))-armor,f.level-s.level)-(b.sonArt?.shield||0));
+   const direct=Math.max(0,damage(Math.floor(factor*raw(b))-armor(),f.level-s.level)-(b.sonArt?.shield||0));
    const amount=b.charmGuard?Math.floor(direct/2):direct;
    const incoming=DaoWard.force(b,amount);
    if(!forecast)return incoming;
@@ -412,7 +416,7 @@ const Clash=(()=>{
    if(!s.hp&&b.tag==='promise30'){Life.rematchEnd(false);return}
    check()
  }
- return {state,foeStats,preview,valid,ours,banner,raw,threat,warningText,damage,record,enemy,arsenal,intercept,title,petChance}
+ return {state,foeStats,preview,valid,ours,banner,raw,armor,threat,warningText,damage,record,enemy,arsenal,intercept,title,petChance}
 })();
 function intent(){return Clash.threat(s.battle)}
 function strike(i,seals=[],visual){
@@ -422,7 +426,7 @@ function strike(i,seals=[],visual){
  if(!sane(i,6)||(i===5&&(!wMode()||s.w.plus<1))||(i===4&&(!(seaMode()||wMode())||b.used))||(i===2&&b.qi<ult())||(i===3&&pillLock(b)))return;
  const m=Auto.modifiers(b,i),hpBefore=s.hp,qiBefore=b.qi;
  SkyPowers.prepare(b,i,m);
- const atk=s.atk+m.attack+(wMode()?wBonus().atk||0:0)+10*has(41)*(s.good<=0)+6*has(47)*(s.pack.worn[5]===-1)+(14*has(31)+22*art(11))*(s.hp*2<s.max)+6*Number(seaMode()&&affinity(2));
+ const atk=s.atk+ManualRoot.total(0)+m.attack+(wMode()?wBonus().atk||0:0)+10*has(41)*(s.good<=0)+6*has(47)*(s.pack.worn[5]===-1)+(14*has(31)+22*art(11))*(s.hp*2<s.max)+6*Number(seaMode()&&affinity(2));
  let hit=[atk+12*(s.path===0),Math.floor(atk*.45)+16*has(8),Math.floor(atk*2.6)+40*has(10)+18*(s.path===5),0][i];
  let factor=1,bonus=0;if(i===5){s.w.plus--;factor=.5;hit=atk+10;}
  if(i===4){
@@ -458,6 +462,7 @@ function strike(i,seals=[],visual){
  ;[hit,factor]=Dao.combat(b,i,m,hit,factor);
  ;[hit,factor]=SecretArts.applyMove(b,i,atk,m,hit,factor,visual,qiBefore,hpBefore);
  ;[hit,factor]=Gear.weaponRound(b,i,m,hit,factor,visual);
+ ;[hit,factor]=RealmGear.strike(b,i,atk,m,hit,factor);
  ;[hit,factor]=GemArts.applyMove(b,i,atk,m,hit,factor,hpBefore,qiBefore);
  if(visual&&m.aura>=0)visual.aura=s.pack.worn[6];
  hit+=Chronicle.attack(f.hero,i,m.notes);
@@ -465,6 +470,7 @@ function strike(i,seals=[],visual){
  const art26=Arts26.modify(b,i,atk);
  ;[hit,factor]=RareCombat.modify(b,i,atk,hpBefore,m,hit,factor,qiBefore);
  ;[hit,factor]=StarSkills.applyMove(b,i,m,hit,factor,hpBefore,qiBefore);
+ if(visual&&m.star!==undefined)visual.star=m.star;
  factor=SkyPowers.technique(b,i,m,factor);
  factor=DaoAssault.prepare(b,i,qiBefore,m,factor);
  DuelTactics.answer(b,i,m.notes);
@@ -515,15 +521,16 @@ function strike(i,seals=[],visual){
  DaoAssault.landed(b,i,m,hit);
  DaoAssault.combo(b,Number(i!==3&&hit>0)+fire.filter(a=>a.hit>0).length);
  CombatEffects.drain(i,m,hit+bonusHit);
- const pet=s.pack.worn[5],chance=Clash.petChance(pet);
+ const pet=s.pack.worn[5],chance=Clash.petChance(pet,i);
  if(b.hp&&chance&&Math.random()*100<chance){
    const follow=Companions.strike(pet,b,atk),care=PetCare.strike(pet,atk);
    const extra=Math.min(b.hp,Clash.damage(follow.damage+care.damage,s.level-f.level));
    b.hp-=extra;
    if(extra)DaoAssault.combo(b,1);
-   s.hp+=care.heal;
-   m.petHeal=care.heal;
-   m.pet=Gear.items[pet][0]+follow.technique+(care.name?' · '+care.name:'')+' gây '+extra+' máu'+(care.heal?', hồi '+care.heal+' sinh lực':'')
+   const recovery=RealmGear.petHeal(pet);
+   m.petHeal=Math.min(s.max-s.hp,care.heal+recovery);
+   s.hp+=m.petHeal;
+   m.pet=Gear.items[pet][0]+follow.technique+(care.name?' · '+care.name:'')+(recovery?' · Linh khế':'')+' gây '+extra+' máu'+(m.petHeal?', hồi '+m.petHeal+' sinh lực':'')
  }
  if(b.tag==='skyRival')RivalArts.survive(b,m.notes);
  Auto.record(b,i,m,hit,s.hp-hpBefore);

@@ -69,6 +69,7 @@ const Dao=(()=>{
  function valid(r){
    const d=r.dao;if(d===undefined)return r.origin!==48&&r.talents.every(n=>n<60);
    if(!d||!(d.main===-1||sane(d.main,d.books?.length))||!(d.second===-1||d.main>=0&&sane(d.second,d.books?.length)&&d.second!==d.main&&(d.physique||r.talents.some(n=>[65,66].includes(n))))||typeof d.physique!=='boolean'||!sane(d.study,10000)||!sane(d.wins,100000)||!Array.isArray(d.books)||![6,48,names.length].includes(d.books.length)||!d.books.every(b=>b&&sane(b.r,5)&&sane(b.g,4)&&sane(b.x,b.r===4?1:goal[b.r]*3+1)&&(b.falls===undefined||sane(b.falls,30))))return false;
+   if(!ManualRoot.valid(r))return false;
    if(d.owned!==undefined&&(!Array.isArray(d.owned)||d.owned.length>d.books.length||new Set(d.owned).size!==d.owned.length||!d.owned.every(i=>sane(i,d.books.length))||!sane(d.seek,5)||![d.main,d.second,d.paused??-1].every(i=>i===-1||d.owned.includes(i))))return false;
    if(r.origin!==48&&r.talents.some(i=>i>=60&&i<66))return false;
    if([d.main,d.second].some(i=>i>=0&&caps[d.books[i].g]<r.level))return false;
@@ -236,7 +237,7 @@ const Dao=(()=>{
    if(!active().includes(selected))focus();
    const first=owned()[0],story=Chronicle.manual();
    return '<div class="sectionHead"><h2>Công pháp</h2>'+bag()+'</div>'+
-     (d.main<0?firstManual(first):library(selected))+
+     (d.main<0?firstManual(first)+songGate():library(selected))+
      (story?'<details class="manualExtras storyManual"><summary>Tâm pháp bổ trợ</summary>'+story+'</details>':'')
  }
  function firstManual(first){
@@ -643,12 +644,18 @@ const Dao=(()=>{
      ${study?`<div class="durations28"><b>Chuyên tu</b>${[1,5,10].map(n=>durationButton(n,n===1&&!full)).join('')}</div>`:''}
    </div>`
  }
+ function songGate(){
+   const mods=Gear.mods(),v=Stats.values();
+   const msg=dual()?'Đã mở song tu · Chọn Tu phụ trong Công pháp sở hữu.':btn('awakening','Khai mở song tu · Song mạch','leaf','primary',!eligible())+
+     '<small>Cơ bản · Căn cơ '+(v[2]-mods[2])+'/19 · Thần thức '+(v[5]-mods[5])+'/19. Tu hành → Rèn căn cốt.</small>';
+   return '<section class="path09 songGate">'+msg+'</section>'
+ }
  function manualNotes(){
    return `<details class="manualExtras"><summary>Kinh nghiệm và tu phụ${dual()?' · Đã mở song tu':eligible()?' · Có thể khai Song mạch':''}</summary>
      <p>Số tu vi dự kiến là mức trung bình nếu bạn luyện đủ số năm đã chọn. Mỗi bộ nhận ${bookGain(studyXP())} kinh nghiệm chuyên tu và ${bookGain(bookYear())} khi qua năm. Đủ điểm, chọn Đột phá.</p>
      <p>Du ngoạn thêm ${bookGain(3)}–${bookGain(12)} điểm. Thắng trận +${bookGain(12+18*has(63))}.</p>
      <p>Song tu cần gấp 3 kinh nghiệm mỗi bộ.${BirthCatalog.trait(66)?' Song thức nhân đôi kinh nghiệm nhận được khi song tu.':''}</p>
-     ${dual()?'<p>Đã mở bằng '+(s.dao.physique?'thể chất Song mạch':'thiên phú')+'. Chọn một bí kíp khác trong Công pháp sở hữu để tu phụ.</p>':btn('awakening','Khai Song mạch · Cần Căn cơ và Thần thức cơ bản ≥ 19','leaf','',!eligible())}
+     
    </details>`
  }
  function library(i){
@@ -666,6 +673,7 @@ const Dao=(()=>{
        </div>
        ${studyControls(i,b)}
      </section>
+     ${songGate()}${ManualRoot.panel()}
      ${SecretStudy.panel()}
      ${upgrade(i,b,true)}
      ${manualNotes()}
@@ -774,7 +782,8 @@ const Dao=(()=>{
        d.study++;
        Life.year(title,train(studyXP()),{xp:18});
        if(!alive())break;
-       if(learning.some(j=>ready(d.books[j])))stop='Đủ kinh nghiệm đột phá';
+       if(count>1&&Life.revivalDue())stop='Đến hạn hồi sinh đạo lữ. Mở Tình duyên ngay.';
+       else if(learning.some(j=>ready(d.books[j])))stop='Đủ kinh nghiệm đột phá';
        else if(justResolved())stop='Ủy thác đã kết thúc';
        else if(Life.crossing()||Road.compulsory())stop='Có tin mới';
        else if(s.age>=Stats.life()-1)stop='Sắp đến giới hạn tuổi thọ';

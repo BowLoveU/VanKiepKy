@@ -28,7 +28,14 @@
  .vanityPreview{width:min(100%,39dvh);margin:auto}
  .vanityCaption{padding-top:4px;font-size:1rem}
 }
-.vanityTabs.vanityGroups{grid-template-columns:1.2fr 1fr 1fr;gap:4px}
+.vanityTabs.vanityGroups{grid-template-columns:.75fr 1.2fr .88fr 1.23fr;gap:4px}
+.vanityPreview .modelTabs,.vanityPreview .womenOnly{position:absolute;top:6px;left:6px}
+.vanityPreview .womenOnly{border:1px solid #c1a667a8;border-radius:6px;background:#142226d6;color:#fff1ca;padding:5px 8px;font-weight:650}
+.vanityPreview .modelTabs{grid-template-columns:auto;gap:4px}
+#dlg .vanityStore .modelTabs button{min-width:48px;padding:4px 7px;font-weight:650}
+@media(min-width:721px){
+ .vanityPreview .modelTabs{grid-template-columns:1fr 1fr}
+}
 .vanityList{max-height:clamp(166px,36dvh,330px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#997744 #171c22;align-content:start}
 #dlg .vanityList button{grid-template-columns:44px minmax(0,1fr);align-items:center;padding:7px;gap:8px;min-height:74px}
 #dlg .vanityGroups button{padding:6px 3px;font-size:.9rem}
@@ -52,7 +59,7 @@
  #dlg .vanityGroups button{font-size:.85rem}
  .silkThumb{width:32px;height:42px}
  .silkThumb[data-scene]:not([data-scene="0"]) svg{width:74px;margin-left:-21px}
- .vanityPreview{width:min(100%,34dvh)}
+ .vanityPreview{width:min(100%,37dvh)}
 }
 @media(max-height:680px){
  .vanityWallet span{display:none}

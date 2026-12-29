@@ -7,6 +7,7 @@ const HeartAlly=(()=>{
  const skill=a=>a.stance===1?'Hợp kích +'+(10+3*rank(a))+'% sát thương':'Hộ thân giảm '+(12+3*rank(a))+'% sát thương phải chịu';
  const training=a=>80*rank(a);
  const windowYears=3;
+ const deadline=a=>a?.fallen===undefined?Infinity:a.fallen+windowYears;
  function valid(a,r){
    if(a.step!==4)return [a.rank,a.study,a.stance,a.fallen,a.soulSpent].every(x=>x===undefined);
    return (a.soulSpent===undefined||a.soulSpent===true)&&sane(rank(a),8)&&rank(a)>0&&a.rank!==null&&sane(a.study??0,3)&&a.study!==null&&
@@ -15,7 +16,7 @@ const HeartAlly=(()=>{
  }
  function panel(a,n){
    if(a.fallen!==undefined){
-     const cost=price(a),due=a.fallen+windowYears;
+     const cost=price(a),due=deadline(a);
      return '<article class="heartSoul"><h3>'+n+' đã tử trận</h3><p>Ba nén hương bên đầu giường vẫn cháy. Ngươi còn có thể hồi sinh '+n+' đến hết năm ngươi '+due+' tuổi. Qua hạn, hai người sẽ không gặp lại.</p>'+
       btn('fateRevive','Mua và dùng Hoàn Hồn Đan · '+cost+' linh thạch','','primary',s.coin<cost)+
       '<p>'+(s.coin<cost?'Còn thiếu '+(cost-s.coin)+' linh thạch. ':'')+'Sau khi hồi sinh, đạo lữ giữ nguyên bậc tu và độ tin cậy. Muốn cùng ra trận, hãy mời lại.</p></article>'
@@ -34,7 +35,7 @@ const HeartAlly=(()=>{
  function action(a,n,id,i,ask){
    const current=()=>s.fate?.active===a&&alive()&&Desk.is('heart')&&!s.battle&&!s.outcome16&&!s.victory18;
    if(a.fallen!==undefined){
-     const cost=price(a),due=a.fallen+windowYears;
+     const cost=price(a),due=deadline(a);
      if(id==='fateRevive'&&s.coin>=cost&&s.age<=due)ask('Gọi '+n+' trở về?','Dùng ngay Hoàn Hồn Đan. Còn '+(s.coin-cost)+' linh thạch. Không tốn năm.','Hồi sinh · '+cost,()=>{
        if(!current()||a.fallen===undefined||s.coin<cost||s.age>due)return;
        s.coin-=cost;delete a.fallen;
@@ -107,9 +108,9 @@ const HeartAlly=(()=>{
  function figure(b){
    const a=partner(b);
    if(!a)return '';
-   const model=Avatar24.draw(Array(9).fill(-1),0,Gear.items,false,false,0)
+   const model=Avatar24.draw(Array(9).fill(-1),0,Gear.items,false,false,0,0,a.gender||Fate.match(),0)
      .replaceAll('#ebe1c7',['#83d5bd','#bb9de2','#d66b79','#87c4e1'][a.id%4]).replaceAll('silk24','allySilk').replace('<svg ','<svg x="-42" y="128" width="84" height="123" ');
    return '<g class="heartCompanion" transform="translate(42 0)"><ellipse cy="242" rx="35" ry="5" fill="#0d172b" opacity=".6"/><g transform="scale(-1 1)">'+model+'</g></g>'
  }
- return {valid,panel,action,power,guard,sacrifice,banner,figure,expired:a=>s.age>a.fallen+windowYears}
+ return {valid,panel,action,power,guard,sacrifice,banner,figure,deadline,expired:a=>s.age>deadline(a)}
 })();

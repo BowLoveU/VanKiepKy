@@ -3,7 +3,13 @@
 body .desk .skyIntro,.skyWays .skyGate{margin:0;display:flex;gap:9px;align-items:center;justify-content:space-between;min-width:0;padding:8px 13px;border:1px solid #a29159;border-radius:9px;background:linear-gradient(112deg,#112d2b,#123a39 46%,#102421);color:#ffdc96;text-align:left}
 .skyIntro span{flex:1}.skyIntro small,.skyGate small{display:block;color:#edecd5;margin:2px 0;line-height:1.45}
 .skyWays .skyGate{background:linear-gradient(119deg,#372326,#211b20);flex-wrap:wrap}
-body .desk .skyWays .skyGate button{color:#ffe2a4;background:#57312a;border-color:#ad7f52;margin:0}
+body .desk .skyWays button{display:flex;align-items:center;flex-wrap:nowrap;gap:12px;text-align:left;min-height:86px;padding:14px;border-color:#c9a667a6;background:linear-gradient(115deg,#183438,#111d29 58%,#272133)}
+body .desk .skyWays .skyGate{background:linear-gradient(115deg,#432632,#291e2c 62%,#392919)}
+.skyWays button span{flex:1;min-width:0}
+body .desk .skyWays button b{display:block;color:#ffe3a8;font:700 max(19px,1.2rem)/1.3 Georgia,serif}
+body .desk .skyWays button small{font-size:max(14px,.92rem);white-space:normal}
+body .desk .skyWays button>svg:first-child{width:32px;height:32px;flex:none;color:#ffd485}
+body .desk .skyWays button:is(:hover,:focus-visible){border-color:#ffd98e;box-shadow:inset 0 0 16px #ffe2a324}
 .skyLand,.skyGallery{--glow:#efcc87;color:#eee8d8;border-radius:11px;border:1px solid #947447;padding:clamp(9px,1.6vw,20px);background:radial-gradient(ellipse at 16% 0%,#194749,transparent 62%),#0e2225;box-shadow:inset 0 0 36px #07171055}
 .skyLand header,.skyGallery header,.skyTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
 body .desk .skyLand :is(h2,h3,b),.skyGallery header b,.skyIntro b{color:var(--glow,#ffd58d);margin:0}

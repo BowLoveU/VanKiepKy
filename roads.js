@@ -129,11 +129,13 @@ const Road=(()=>{
      const body='Qua tầng mây cuối, ngươi thu linh khí, nhẹ chân đáp xuống '+at()+'. · −'+q.energy+' linh tức';
      if(q.years)Life.year(name,body,{});
      else log(name,body);
+     Frontier.arrival(start);
      return {t:from+' → '+at(),body:'Đã đến '+at()+'. · '+(s.age-old)+' năm · '+q.energy+' linh tức'+HiddenRealms.discover()};
    }
    const dir=Math.sign(to-s.land);
    reset();let fee=0;
    for(let j=0;j<q.years||(!q.years&&!j);j++){
+     const previous=here();
      let cost=0;
      if(Free.active()){
        const step=m===2?to:Free.next(to);
@@ -152,10 +154,13 @@ const Road=(()=>{
        'Đế cỏ mòn đến lớp cuối thì ngươi nghe tiếng rao bánh nóng vọng lên từ chân dốc.',
        'Vầng ngọc vụt tắt. Dưới chân ngươi, nét son của một trận đồ lạ đang nguội dần.'][m])+(cost?' · −'+cost+' linh thạch':'');
      if(!q.years)log(name,body);else Life.year(name,body,{});
+     if(m!==2&&here()!==previous)Frontier.arrival(previous);
      if(compulsory()||m!==2&&Life.crossing())break;
    }
+   if(m===2)Frontier.arrival(start);
    const pause=here()!==to;s.roadTarget=pause?to:null;
-   const msg=(pause?'Dừng tại '+at()+' vì có tin mới. Mở địa đồ để đi tiếp tới '+all()[to]+'.':'Đã đến '+at()+'.')+' · '+(s.age-old)+' năm · '+fee+' linh thạch';
+   const reason=s.battle?'có giao đấu':'có tin mới';
+   const msg=(pause?'Dừng tại '+at()+' vì '+reason+'. Mở địa đồ để đi tiếp tới '+all()[to]+'.':'Đã đến '+at()+'.')+' · '+(s.age-old)+' năm · '+fee+' linh thạch';
    return {t:from+' → '+at(),body:msg+(here()!==start?HiddenRealms.discover():'')}
  }
  function region(i){
@@ -184,8 +189,18 @@ const Road=(()=>{
    if(layer===2&&Free.active()&&!Free.stamped(here()))return ['localRecord','Ghi địa chí · 1 năm','book'];
    return ['localRoam','Du ngoạn','compass']
  }
+ function crossingRisk(to){
+   const warnings=[],places=all();
+   let site=here();
+   while(length(site,to)>1){
+     site=Free.active()?Free.next(to,site):site+Math.sign(to-site);
+     const chance=Frontier.risk(site);
+     if(chance)warnings.push(places[site]+' '+chance+'%')
+   }
+   return warnings.length?'Nguy cơ phục kích dọc đường hiện tại · '+warnings.join(', '):''
+ }
  function details(i){
-   const [story,perk]=region(i),isHere=i===here(),f=Orders.owner(i),dest=all()[i];
+   const [story,perk]=region(i),isHere=i===here(),f=Frontier.owner(i),dest=all()[i];
    const nextStop=Free.active()&&!isHere&&length(here(),i)>1?'Trạm đầu · '+all()[Free.next(i)]+'. ':'';
    const photo=Landscape.picture(i);
    const more=Orders.near(i).filter(name=>name!==f.name);
@@ -194,11 +209,12 @@ const Road=(()=>{
    const lead=f.ours?'Đồng môn':more.length?'Cùng địa bàn · '+more.join(' · '):'';
    const other=Orders.target()===i?'Điểm giao thư':Free.active()?(Free.stamped(i)?'Đã ghi địa chí':Free.sites[i][4]):'';
    const info=`<div class="facts25">
-     <div>${icon('hall')}<span><small>Thế lực</small><strong>${esc(f.name)}</strong>${lead?'<em>'+esc(lead)+'</em>':''}</span></div>
+     <div>${icon('hall')}<span><small>Thế lực</small><strong>${f.name}</strong>${Frontier.warning(i)}${lead?'<em>'+esc(lead)+'</em>':''}</span></div>
      <div class="${event?'eventFact33':''}">${event?`<button data-do="atlasPreview:${i}" aria-label="Xem chuyện ${esc(event.title)}">${icon('next')}</button>`:''}${icon(event?.glyph||'book')}<span><small>Chuyện trong vùng</small><strong>${event?esc(event.title):other?esc(other):'Chưa có tin mới'}</strong>
      ${event?'<em>'+(live?'Còn '+Atlas.left()+' năm · '+esc(Atlas.prize(event)):'Đã hoàn thành')+'</em>':''}</span></div>
    </div>`;
    const air=airMode();
+   const warning=crossingRisk(i);
    const options=(air?[...modes,air.name]:modes).map((n,k)=>{
       if(isHere)return '';
       const a=quote(i,k),late=live&&a.years>=Atlas.left();
@@ -208,6 +224,7 @@ const Road=(()=>{
       const expected=a.lock||'Đến lúc '+(s.age+a.years)+' tuổi';
       return btn('journey:'+(10*i+k),`<i>${icon(['boat','walk25','portal25','shard'][k])}</i>
         <span><b>${n}</b><small>${time} · ${money}</small>
+        ${warning&&k<2?'<small class="late25 riskStop">'+esc(warning)+'</small>':''}
         ${late&&!a.lock?'<small class="late25">Đến nơi thì sự kiện đã hết</small>':''}</span>
         <em>${expected}${icon(a.lock?'lock':'next')}</em>`,'','ride25 ride'+k,!!a.lock)
    }).join('');

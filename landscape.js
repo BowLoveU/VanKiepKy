@@ -37,14 +37,16 @@ const Landscape=(()=>{
    const sites=order(),p=points();
    let trails='',zones='';
    sites.forEach((i,k)=>{
-     const [x,y]=p[k],tint=colors[layer===1?Orders.owner(i).id%4:tone(i)];
+     const [x,y]=p[k],tint=colors[layer===1?Frontier.owner(i).id%4:tone(i)];
      const [w,h]=Free.active()?[8,8]:[13,15];
      const zone=[[0,-1],[1,-.46],[1,.51],[0,1],[-1,.5],[-1,-.54]].map(([dx,dy])=>[x+w*dx,y+h*dy]).join(' ');
      zones+='<polygon data-site="'+i+'" points="'+zone+'" fill="'+tint+'" stroke="'+tint+'"/>';
      for(let j=0;j<k;j++)if(Road.length(i,sites[j])===1)trails+='M'+road(i,sites[j]).join('L')
    });
+   const route=Seasons.mapRoute(layer);
+   const thread=route?'<path class="seasonThread" data-season="'+s.season+'" d="M'+road(0,route.to).join('L')+'"/>':'';
    const active=s.roadTarget==null?'':path(s.roadTarget);
-   return '<svg class="land21" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="trailShade" d="'+trails+'"/><path d="'+trails+'"/>'+zones+'<polyline points="'+active+'"/></svg>'
+   return '<svg class="land21" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="trailShade" d="'+trails+'"/><path d="'+trails+'"/>'+zones+thread+'<polyline points="'+active+'"/></svg>'
  }
  function picture(i){
    return Free.active()?Free.sites[i][8]:(wMode()?'atlas':seaMode()?'tidePic':'')+' l'+i
@@ -52,15 +54,16 @@ const Landscape=(()=>{
  const compass='<svg class="roseAtlas" viewBox="-50 -50 100 100" fill="none" stroke="currentColor" aria-hidden="true"><circle r="34"/><circle r="29" stroke-dasharray="1 4"/><path d="M0-45 7-7 44 0 7 7 0 45-7 7-44 0-7-7Z"/><path fill="currentColor" d="M0-45V0L7-7ZM44 0H0L7 7ZM0 45V0L-7 7ZM-44 0H0L-7-7Z"/><circle r="4" fill="#402a16"/></svg>';
  function view(layer,stories){
    const a=Road.all(),p=points(),trade=VanBao.bulletin();
-   const visitors=SkyRace.roster();
+   const visitors=SkyRace.roster(),route=Seasons.mapRoute(layer);
    const areas=order().map((i,k)=>{
-     const here=i===Road.here(),f=Orders.owner(i),x=stories.find(t=>t.i===i&&!t.done),mail=Orders.target()===i,gate=HiddenRealms.marker(i);
+     const here=i===Road.here(),f=Frontier.owner(i),x=stories.find(t=>t.i===i&&!t.done),mail=Orders.target()===i,gate=HiddenRealms.marker(i);
      const sky=SkyRace.wild().find(t=>t.site===i);
      const sub=sky&&(layer===0||layer===2)?'✦ '+SkyLand.names[sky.id]:layer===1?f.name:layer===2&&x?x.title:here?'Đang ở đây':mail?'Giao thư':gate?'Có bí cảnh':s.roadTarget===i?'Đang đi tới':(layer===2&&Free.active()?Free.stamped(i)?'Đã ghi':'Địa chí':Road.length(Road.here(),i)+' chặng');
      const guests=visitors.filter(r=>r.site===i);
-     const tip=[a[i],sub,...guests.map(r=>'Thiên kiêu '+r.name),here&&'Đang ở đây',mail&&'Giao thư',x?.title,gate&&'Có bí cảnh',trade.site===i&&'Tin thương lộ'].filter(Boolean);
+     const stop=route&&(i===0||i===route.to);
+     const tip=[a[i],sub,stop&&route.name,...guests.map(r=>'Thiên kiêu '+r.name),here&&'Đang ở đây',mail&&'Giao thư',x?.title,gate&&'Có bí cảnh',trade.site===i&&'Tin thương lộ'].filter(Boolean);
      const pin=here?'pin':layer===1?'hall':['boat','mountain','leaf','atk'][tone(i)];
-     return `<button data-do="trip:${i}" data-site="${i}" class="area21 ${here?'here21':''} ${mail?'mail20':''} ${s.places20.includes(i)?'been21':''} ${gate?'gateAtlas':''} ${i===s.roadTarget?'targetAtlas':''}" style="left:${p[k][0]}%;top:${p[k][1]}%;--tint:${colors[tone(i)]}" aria-label="${esc([...new Set(tip)].join(' · '))}">
+     return `<button data-do="trip:${i}" data-site="${i}" ${stop?'data-season="'+s.season+'"':''} class="area21 ${here?'here21':''} ${mail?'mail20':''} ${s.places20.includes(i)?'been21':''} ${gate?'gateAtlas':''} ${i===s.roadTarget?'targetAtlas':''}" style="left:${p[k][0]}%;top:${p[k][1]}%;--tint:${colors[tone(i)]}" aria-label="${esc([...new Set(tip)].join(' · '))}">
        ${Free.active()?'':'<span aria-hidden="true" class="siteArt '+picture(i)+'"></span>'}
        <i>${icon(pin)}</i><b>${a[i]}</b><small>${sub}</small>
        ${trade.site===i?'<span class="tradeDot" title="'+esc(VanBao.newsText())+'">'+icon('store')+'</span>':''}

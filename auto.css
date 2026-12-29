@@ -9,6 +9,7 @@
 .autoInsight span b{display:block;margin-top:3px;font-size:1.4375rem}
 .autoInsight p{font:1.0625rem/1.45 var(--serif);margin-top:6px}
 .d-duel .artTools button:disabled{background:transparent!important;color:#c4c6b7!important;border-color:transparent!important}
+.duelTools .skipFight:focus-visible,.secretFilm>button:focus-visible{outline:3px solid #f8bb49;outline-offset:2px}
 .duelTools,.autoSet,.autoField,.duelNext>div:not(.duelProgress){display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .autoSet{gap:5px;justify-content:flex-start}
 .autoConfig .doseChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -64,9 +64,20 @@ const Seasons=(()=>{
    s.excursion=null;
    year(trip.title+' · '+Road.at(),trip.story,trip.gain)
  }
+ function mapRoute(layer){
+   if(layer!==0||!Free.active()||!s.season)return null;
+   return routes[s.season]
+ }
+ function mapEntry(layer){
+   const r=mapRoute(layer);
+   if(!r)return '';
+   const trip=route(),place=Road.all()[r.to];
+   const note=trip?(trip.lock||trip.title+' · 1 năm'):'Đến Bến Sa Vân hoặc '+place+' để nhận việc';
+   return btn(trip?'tab-work':'trip:0','<span><b>'+r.name+'</b><small>Sa Vân ↔ '+place+' · '+note+'</small></span><strong>'+(trip?'Mưu sinh':'Xem bến')+'</strong>',s.season===1?'boat':'mountain','dest21 seasonRoute')
+ }
  const markAction=row=>s.season?RouteMark.action(row,routes[s.season].to):'';
  function askMark(confirm){
    if(Free.active()&&s.season)RouteMark.ask(confirm,routes[s.season].to)
  }
- return {valid,picker,job,ask,travel,markAction,askMark,panel:()=>RouteRumor.panel(route()),question:()=>RouteRumor.question(route())}
+ return {mapRoute,mapEntry,valid,picker,job,ask,travel,markAction,askMark,panel:()=>RouteRumor.panel(route()),question:()=>RouteRumor.question(route())}
 })();

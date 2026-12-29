@@ -1,0 +1,32 @@
+.path09,.guide09,.storyNow09,.storyNext09{box-sizing:border-box;display:block;min-width:0;margin:10px 0;padding:12px 15px;border:1px solid #618d80;border-radius:9px;background:linear-gradient(118deg,#1b3834,#101f22);color:#f1e6cb;line-height:1.5;overflow-wrap:anywhere}
+.path09 summary,.guide09 summary{cursor:pointer;color:#ffdd96;font-weight:700;padding:3px 0;min-height:26px}
+.guide09 summary span,.path09 small,.border09 em,.guide09 small{display:block;font-weight:400;color:#c2e0d3;font-style:normal;font-size:max(.92rem,14px)}
+.guide09 summary span{margin-top:3px}
+.path09 p,.guide09 p{margin:8px 0}
+.day25 .storyNow09{width:100%;background:#683421;color:#ffe5ae;border-color:#dbad64}
+.storyNext09{padding:0;border:0;background:none;color:#f6d497}
+.border09{border-top:1px solid #597268;margin-top:12px;padding-top:10px}
+.path09 .row{flex-wrap:wrap;gap:8px}
+body .desk .path09 button{white-space:normal;height:auto;min-height:44px;max-width:100%;margin:4px 0}
+.path09 button[aria-pressed=true]{border-color:#ffe1a0;background:#324e49}
+.path09 button[aria-pressed=true] b{color:#fff0ad}
+.path09 .hvOptions button small{white-space:normal}
+.day25 .storyNext09{color:#603b19;font-weight:700}
+body .desk .hvWorld .fusion09{background:radial-gradient(ellipse at 50% 53%,#263759,#101f2d 70%);border-color:#917747;text-align:center;padding:10px}
+.weave09{display:grid;grid-template-columns:minmax(0,1fr) clamp(50px,12vw,116px) minmax(0,1fr);align-items:stretch;max-width:660px;margin:8px auto}
+body .desk .hvWorld .weave09 svg.threads09{width:100%;height:100%;max-width:none;max-height:none;align-self:stretch;display:block;margin:0}
+body .desk .hvWorld .weave09>div{grid-template-rows:repeat(3,1fr)}
+body .desk .hvWorld .weave09 button{min-height:50px;line-height:1.35;align-content:center;justify-content:center;overflow-wrap:normal;word-break:normal}
+body .desk .hvWorld .weave09 button[aria-pressed=true]{border-color:#eec879;background:#27483f}
+body .desk .hvWorld .fusion09 .hvOptions{display:flex;justify-content:center}
+body .desk .hvWorld .fusion09 .hvOptions button{width:min(100%,660px);text-align:center;justify-content:center}
+body .desk .skyWays button b{word-break:normal;overflow-wrap:normal}
+body .desk .songGate{padding:8px 12px;margin:6px 0}
+body .desk .songGate button:disabled{opacity:1;background:#1d302c;color:#ffdf9a;border:1px dashed #ab9462;box-shadow:none}
+@media(max-width:420px){
+ body .desk .hvWorld .fusion09{padding:8px 4px;margin-inline:-5px}
+ body .desk .hvWorld .weave09 button{padding:4px 2px!important;text-align:center!important}
+ body .desk .skyWays button b{font-size:17px}
+}
+.path09 input{background:#0c1d1f;border:1px solid #8aab9e;color:#ffdf9e;width:7em;min-height:44px;padding:6px;font-size:1rem;border-radius:6px}
+.path09 b{color:#ffdb92}

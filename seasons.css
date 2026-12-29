@@ -1,3 +1,18 @@
+.atlas23 [data-season="1"]{--season-ink:#72ffdf}
+.atlas23 [data-season="2"]{--season-ink:#ffab77}
+.atlas23 .land21 path.seasonThread{
+ stroke:var(--season-ink);stroke-width:4;stroke-dasharray:none;stroke-linecap:round;
+ vector-effect:non-scaling-stroke;pointer-events:none;opacity:1
+}
+.atlas23 .scene21 .area21[data-season] b{border-bottom:2px solid var(--season-ink)}
+.routes23 .routeScroll21 button.dest21.seasonRoute{background:#12302f;color:#ffdfa0;border-color:#729c87}
+.routes23 .dest21.seasonRoute small{color:#cbecdc;white-space:normal}
+.routes23 .routeScroll21 button.dest21.seasonRoute:hover{background:#204039}
+.routes23 .dest21.seasonRoute:focus-visible{outline:2px solid #ffd783;outline-offset:-3px}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-fx=low]) .atlas23 .land21 .seasonThread{animation:seasonInk .6s ease-out both}
+ @keyframes seasonInk{from{opacity:.2}to{opacity:1}}
+}
 .shell .sheet.setup .seasonPick{
  display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:6px 16px;
  padding:12px 15px;margin:14px 0;background:#e7dbba;border-left:3px solid #326957;color:#402912

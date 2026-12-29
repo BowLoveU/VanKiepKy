@@ -21,7 +21,7 @@ const Haven=(()=>{
  }
  function valid(r){
    const h=r.haven;if(h===undefined)return true;
-   return !!h&&r.level>=2&&HavenClock.valid(r)&&validProjects(h,r.level)&&InnerWorld.valid(r,h.world)&&HavenSteward.valid(r)&&SkyLand.valid(r)&&SkyAuction.valid(r)&&sane(h.born,r.age+1)&&h.born>=16&&sane(h.crop,3)&&sane(h.animal,3)&&
+   return !!h&&r.level>=2&&HavenClock.valid(r)&&validProjects(h,r.level)&&InnerWorld.valid(r,h.world)&&HavenSteward.valid(r)&&SkyLand.valid(r)&&EstatePaths.valid(r)&&SkyAuction.valid(r)&&sane(h.born,r.age+1)&&h.born>=16&&sane(h.crop,3)&&sane(h.animal,3)&&
     Array.isArray(h.store)&&h.store.length===4&&h.store.every(v=>sane(v,1000000))&&
     Array.isArray(h.ticks)&&h.ticks.length===2&&sane(h.ticks[0],crops[h.crop][1])&&sane(h.ticks[1],beasts[h.animal][1])&&
     sane(h.ward,4)&&sane(h.hurt,11)&&typeof h.unread==='boolean'&&Array.isArray(h.history)&&h.history.length<=6&&h.history.every(t=>typeof t==='string'&&t.length<360)
@@ -116,7 +116,7 @@ const Haven=(()=>{
    if(InnerWorld.law(0))tick(crops[h.crop],0);
    tick(beasts[h.animal],1);
    InnerWorld.tendVillage(h,years);
-   HavenSteward.afterSeason(h);
+   HavenSteward.afterSeason(h);EstatePaths.tick(h);
    if(h.hurt)h.hurt--
  }
  function annual(){
@@ -274,7 +274,7 @@ const Haven=(()=>{
    if(!unlocked(page))return nav;
    const body=page<4?InnerWorld.panel(h,page):page<6?cycle(h,page-4):page===6?workshop(h):danger;
    return nav+`<section class="hvWorld"><header>${btn('hvBack','‹ Tổng quan')}<h3>${groups[page][0]}</h3></header>
-     ${body}${HavenSteward.panel(h,page)}${improvements(h,page)}</section>`
+     ${body}${EstatePaths.render(page)}${HavenSteward.panel(h,page)}${improvements(h,page)}</section>`
  }
  function carePlan(){
    const limit=Math.min(20,HavenClock.remaining()-1,Stats.life()-s.age-1);
@@ -382,7 +382,7 @@ const Haven=(()=>{
      const [title,,desc,allowed,use]=recipes[i],fee=recipeCost(h,i);
      if(!allowed(h)||!enough(fee))return true;
      consume(fee);use(h);log(title,describe(fee)+' · '+desc);notify(title+' · '+desc)
-   }else if(!InnerWorld.go(id,i,h.world)&&!(unlocked(page)&&HavenSteward.go(h,id,i,page)))return true;
+   }else if(!(unlocked(page)&&EstatePaths.act(id,i,page,h))&&!InnerWorld.go(id,i,h.world)&&!(unlocked(page)&&HavenSteward.go(h,id,i,page)))return true;
    const focus=document.activeElement?.closest('.hvWorld button')?.dataset.do;
    const at=['.deskBody','.paper'].map(sel=>app.querySelector(sel)?.scrollTop||0);
    save();render();

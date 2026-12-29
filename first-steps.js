@@ -124,7 +124,7 @@ const FirstSteps=(()=>{
    save();
    welcome.innerHTML=`<div class="firstSky">${mark}<div><small>HẠC GIẤY TRUYỀN THƯ</small>
       <h2 id="firstQuestion" tabindex="-1" autofocus>Lần đầu bạn tu tiên?</h2></div></div>
-     <p>“Dạo trước có vị tự tìm chỗ bế quan, ngồi nhầm kho củi suốt ba năm. Thiếu hiệp đã biết dẫn khí, hay để ta dẫn đường trước?”</p>
+     <p>Kính gửi người chơi mới của Vạn Kiếp Tu Tiên, khuyến nghị các cảnh giới ban đầu cần phải đột phá càng nhanh càng tốt tránh để mất hết tuổi thọ mà tiêu vong</p>
      <button type="button" data-lesson="start">${icon('leaf')}<span><b>Ta còn chưa biết dẫn khí</b><small>Nhờ hạc chỉ từng bước</small></span>${icon('next')}</button>
      <button type="button" data-lesson="pass">${icon('compass')}<span><b>ta đã quen tu luyện</b><small>Tự mình khám phá</small></span>${icon('next')}</button>`;
    present(learn=>{
@@ -146,7 +146,7 @@ const FirstSteps=(()=>{
      ['.filterSchools [data-do="oFilter:-1"]','Xem lại Tất cả','Bấm Tất cả để so sánh các phái. Sau khi gia nhập, bạn có thể làm nhiệm vụ để lấy điểm cống hiến đổi đồ.'],
      dock('roam','Trở về Du ngoạn','Mỗi lựa chọn ghi rõ thời gian cần dùng. Mở Du ngoạn để xem hôm nay có thể đi đâu.'),
      ['.day25 [data-do="tab-train"]','Mở Tu hành','Bế quan giúp tăng tu vi. Mở Tu hành để xem các mốc thời gian, chưa cần chọn số năm.'],
-     [null,'Đường xa, cứ thong thả','Khi tu vi đầy, xem điều kiện đột phá. Gặp chữ lạ, bấm dấu ? bên cạnh. Muốn gặp lại ta, mở Cài đặt → Hạc giấy dẫn đường.']
+     [null,'Đừng quên thọ nguyên','Khi tu vi đầy, xem điều kiện đột phá. Gặp chữ lạ, bấm dấu ? bên cạnh. Muốn gặp lại ta, mở Cài đặt → Hạc giấy dẫn đường.']
    ]
  }
  function begin(){

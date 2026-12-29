@@ -21,7 +21,7 @@ const RiverJobs=(()=>{
    }
  }
  const market=()=>!Free.active()||Road.here()!==0||!s.river?.water?'':['','Đầm sen nhận người hái','Thuyền thuốc cần người chèo','Hai xóm cùng mở chợ'][s.river.water];
- const names=['Một dòng nước, hai làng','Con đường dưới đáy hồ','Một lò, hai phương thuốc','Phiên chợ bán lời hứa','Linh thú nhận mùi','Người nối nghề'];
+ const names=['Một dòng nước, hai làng','Con đường dưới đáy hồ','Một lò, hai phương thuốc','Phiên chợ bán lời hứa','Linh thú nhận mùi','Người nối nghề','Đổi nghề ở bến'];
  const trades=['hái sen','chèo đò','bốc thuốc'];
  const ways=['tán thuốc','cô đan'];
  const former=()=>Journeys.previous()?.apprentice;
@@ -98,6 +98,13 @@ const RiverJobs=(()=>{
      pupil('Thi làm cùng một đơn','Hai người chia đôi chỗ làm. Khách chọn cách làm của ngươi, rồi đặt đơn tiếp theo cho cả hai.',{herb:-2,coin:realmPay(66)},{reunion:2})
    }else if(!q.heir)trades.forEach((t,i)=>{
      if(q.skills&(1<<i))pupil('Dạy A Tảo '+t,'A Tảo gập sổ, xin phép mở hiệu riêng. Hẹn gặp lại ở kiếp sau.',{xp:30},{heir:{skill:i,broken:overdue||q.promise===5}},{lock:age<40?'Cần 40 tuổi':''})
+   });
+   const careers=Free.jobs(),current=careers[s.job][0];
+   const change=job('Ông lái đò đặt sáu tấm thẻ nghề lên bàn. “Cất thẻ '+current+' đi, theo người ta học một năm rồi hãy nhận việc mới.” Quyền lợi nghề cũ dừng khi đổi. Công lực đầu kiếp vẫn giữ nguyên.',current+' · Bến Sa Vân · 1 năm');
+   careers.forEach(([name,description],i)=>{
+     const benefit=i===3?'Thắng thú giữ vùng nhận 2 sen và 2 quặng. Không cộng lại công lực đầu kiếp.':description;
+     change('Học nghề '+name,'Sau một năm theo thầy, ngươi thay thẻ '+current+' bằng thẻ '+name+'.',{}, {},
+       {career:i,benefit,lock:i===s.job?'Nghề hiện tại':''})
    });
    return jobs
  }

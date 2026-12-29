@@ -1,6 +1,7 @@
 // The journey has already been resolved and saved. Skipping only affects presentation.
 function showTransit(method,methodName,from,destination,arrived,summary){
  const duration=2500;
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const box=document.createElement('dialog');
  box.className='journey';
  box.setAttribute('aria-labelledby','transit-route');
@@ -18,6 +19,7 @@ function showTransit(method,methodName,from,destination,arrived,summary){
  function finish(){
    if(box.classList.contains('journey-done'))return;
    clearTimeout(timer);
+   motion.removeEventListener('change',finish);
    box.classList.add('journey-done');
    message.textContent=arrived?'Đã tới nơi':'Tạm dừng hành trình';
    const detail=document.createElement('small');
@@ -37,8 +39,10 @@ function showTransit(method,methodName,from,destination,arrived,summary){
    e.stopPropagation();
    if(e.repeat&&['Enter',' '].includes(e.key))e.preventDefault();
  };
- box.onclose=()=>{clearTimeout(timer);box.remove()};
+ box.onclose=()=>{clearTimeout(timer);motion.removeEventListener('change',finish);box.remove()};
  document.body.append(box);
  box.showModal();
  const timer=setTimeout(finish,duration);
+ if(motion.matches)finish();
+ else motion.addEventListener('change',finish);
 }

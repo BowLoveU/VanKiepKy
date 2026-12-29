@@ -37,15 +37,17 @@ const SecretArts=(()=>{
    {power:360,ward:20,when:'mỗi phần tư máu đã mất',scale:c=>c.lost,extra:{power:135}},
    {power:230,guard:100,ward:20,when:'dùng cùng Thủ thế',test:c=>c.move===1,extra:{qi:3}}
  ];
+ const amplify=power=>Math.round(power*1.5);
+ const surge=300;
  function summary(a){
-   return [a.power&&'thêm '+a.power+'% công',a.heal&&'hồi '+a.heal+'% máu',a.qi&&'tụ '+a.qi+' khí',
+   return [a.power&&'thêm '+amplify(a.power)+'% công',a.heal&&'hồi '+a.heal+'% máu',a.qi&&'tụ '+a.qi+' khí',
      a.guard&&'giảm '+a.guard+'% đòn tới',a.ward&&'thêm khiên bằng '+a.ward+'% máu tối đa',
      a.poison&&'gây độc '+a.poison+' đòn',a.burn&&'gây Cháy '+a.burn+' đòn',a.breakMirror&&'phá Kính Hồi Quang',
      a.spend&&'tiêu hết khí còn lại'].filter(Boolean).join(', ')
  }
  function describe(id){
    const a=forms[id];
-   return 'Đánh '+summary(a)+'. '+(a.scale?'Với ':'Nếu ')+a.when+', '+summary(a.extra)+'.'
+   return 'Đánh '+summary(a)+'. '+(a.scale?'Với ':'Nếu ')+a.when+', '+summary(a.extra)+'. Khi điều kiện này có hiệu lực và dùng cùng Tuyệt kỹ, cộng thêm '+surge+'% công.'
  }
  const index=(a,b)=>5*Dao.elementId(a)+Dao.elementId(b);
  const pair=()=>s.dao.main+':'+s.dao.second;
@@ -87,8 +89,10 @@ const SecretArts=(()=>{
      full:hp===s.max,danger:hp*3<=s.max,hurt:hp*2<s.max,behind:hp*b.max<b.hp*s.max,lost:Math.floor(4*(s.max-hp)/s.max)};
    const count=a.scale?a.scale(c):Number(!!a.test(c));
    const value=k=>(a[k]||0)+count*(a.extra[k]||0);
+   const peak=count>0&&i===2;
+   const power=amplify(a.power)+count*amplify(a.extra.power||0)+(peak?surge:0);
    b.secretNext=false;b.secretReady=f.hero+4;
-   m.notes.push('Bí Pháp '+names[key]+' +'+value('power')+'% công'+(count?' · '+a.when:''));
+   m.notes.push('Bí Pháp '+names[key]+' +'+power+'% công'+(peak?' · Cộng hưởng Tuyệt kỹ':'')+(count?' · '+a.when:''));
    if(value('heal'))apply({hp:Math.ceil(s.max*value('heal')/100)});
    if(value('ward'))DaoWard.shield(b,s.max*value('ward')/100,m.notes);
    if(value('breakMirror'))CombatEffects.lowerMirror(f.counter,true);
@@ -97,7 +101,7 @@ const SecretArts=(()=>{
    b.qi=a.spend?0:Math.min(5,b.qi+value('qi'));
    if(value('guard')===100)CombatEffects.block(m,names[key]);
    if(visual)visual.secret=key;
-   return [hit+Math.floor(atk*value('power')/100),factor*(100-value('guard'))/100]
+   return [hit+Math.floor(atk*power/100),factor*(100-value('guard'))/100]
  }
  // Split the settled hit, including rounding, without triggering extra turns or procs.
  function volley(b,amount,visual,notes){

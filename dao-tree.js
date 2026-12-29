@@ -14,7 +14,7 @@ const DaoTree=(()=>{
  const key=b=>15*b+1;
  const slot=b=>b<3?'base':'field';
  const action=b=>b<3?2+b:4+b;
- const points=r=>1+3*r.level+(r.phase27||0)+2*(r.lamp?.rank||0);
+ const points=r=>1+4*r.level+(r.phase27||0)+2*(r.lamp?.rank||0);
  // Old saves imply two known keystones. Never write on preview or award a point twice.
  function learned(z){
    if(z.stars!==undefined)return z.stars;
@@ -141,7 +141,7 @@ const DaoTree=(()=>{
    }
    return '<div class="daoPaths"><b>Nhánh '+path[3]+'</b><small>✓ Đã học</small></div>'+
      row(2,path[5])+row(8,path[7])+link(start+14,'Đỉnh · '+nodes[start+14].name)+
-     '<small>Đỉnh cần sao thứ 3 ở cả hai chòm.</small>'
+     '<small>Sao thứ 3 ở một trong hai chòm mở '+StarSkills.name(b+13)+'. Học cả hai để mở đường lên đỉnh.</small>'
  }
  function passiveNote(n,known){
    if(!n.passive)return '';
@@ -202,7 +202,7 @@ const DaoTree=(()=>{
       '<div class="daoSplit"><div class="daoScroll"><div class="daoWheel" style="width:'+zoomLabel()+'">'+tracery+litPaths()+nodes.map(pointButton).join('')+
       '<button class="daoHeart" data-do="daoZoom:1" title="Xem toàn bộ" aria-label="Xem toàn bộ">'+Spirit26.seal(s.level)+'</button></div></div>'+
       '<div class="daoControls"><div class="daoRead" aria-live="polite">'+detail()+'</div><div class="daoRoute">'+route()+'</div>'+DaoFusion.path()+'<div class="daoPaths"><b>Tinh chiêu</b><small>Chọn sơ tinh · 1 điểm</small></div><div class="daoKeys">'+skills+'</div><div class="daoPaths"><b>Đạo cơ và lĩnh vực</b></div><div class="daoKeys">'+group+'</div>'+
-      '<details><summary>Điểm, đường sao và nội tại</summary><p>Khởi đầu 1 điểm. Mỗi lần qua một kỳ thêm 1 điểm, mỗi bậc tiên thêm 2. Điểm thuộc kiếp này.</p><p>Chọn sao để xem. Sao viền sáng có thể học, sao tô màu đã học. Chọn một đạo cơ và một lĩnh vực đầu tiên miễn phí. Đổi tốn 4 hoặc 5 linh tức, học thêm mỗi loại tốn 1 điểm.</p><p>Mỗi nhánh có hai chòm. Học sơ tinh gần tâm và đạo cơ hoặc lĩnh vực cùng màu để mở tâm chòm, rồi đi từng sao theo vòng. Chỉ số sao nhỏ cộng dồn cả khi đổi nhánh. Nội tại và chỉ số đỉnh mạch chỉ có hiệu lực khi dùng đúng đạo cơ hoặc lĩnh vực.</p><p>Mỗi bên tính hiệp theo lượt riêng của mình. Đòn chính phải trúng mới gieo hiệu ứng. Mỗi tầng sát thương có thời hạn riêng. Sát thương tính theo máu bị giới hạn theo sức công của người đánh.</p><p>Khiên Đạo đồ tối đa bằng 25% sinh lực tối đa. Mỗi nội tại cứu mạng dùng một lần mỗi trận. Mỗi đòn chí tử chỉ kích hoạt một nội tại đủ điều kiện, ưu tiên đạo cơ rồi đến lĩnh vực.</p></details>'+
+      '<details><summary>Điểm, đường sao và nội tại</summary><p>Khởi đầu 1 điểm. Mỗi kỳ thêm 1 điểm Đạo đồ, qua đại cảnh giới được thêm 1 điểm nữa. Mỗi bậc tiên thêm 2 điểm. Điểm thuộc kiếp này.</p><p>Chọn sao để xem. Sao viền sáng có thể học, sao tô màu đã học. Chọn một đạo cơ và một lĩnh vực đầu tiên miễn phí. Đổi tốn 4 hoặc 5 linh tức, học thêm mỗi loại tốn 1 điểm.</p><p>Mỗi nhánh có hai chòm. Học sơ tinh gần tâm và đạo cơ hoặc lĩnh vực cùng màu để mở tâm chòm, rồi đi từng sao theo vòng. Sao thứ nhất và thứ ba ở mỗi bên chòm mở thêm chiêu. Chỉ số sao nhỏ cộng dồn cả khi đổi nhánh. Nội tại và chỉ số đỉnh mạch chỉ có hiệu lực khi dùng đúng đạo cơ hoặc lĩnh vực.</p><p>Mỗi bên tính hiệp theo lượt riêng của mình. Đòn chính phải trúng mới gieo hiệu ứng. Mỗi tầng sát thương có thời hạn riêng. Sát thương tính theo máu bị giới hạn theo sức công của người đánh.</p><p>Khiên Đạo đồ tối đa bằng 25% sinh lực tối đa. Mỗi nội tại cứu mạng dùng một lần mỗi trận. Mỗi đòn chí tử chỉ kích hoạt một nội tại đủ điều kiện, ưu tiên đạo cơ rồi đến lĩnh vực.</p></details>'+
       (spent(s.spirit26)?btn('daoReset','Hoàn điểm · 3 linh tức','','daoReset',s.spirit26.q<3):'')+'</div></div></section>'
  }
  function center(){

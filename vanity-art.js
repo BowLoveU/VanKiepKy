@@ -4,7 +4,7 @@ const VanityArt=(()=>{
  const names=[['Mặc định','Huyết Dương Các','Bích Trúc Lâm','Tinh Hà Cốc'],['Mặc định','Chu Tước','Thanh Liên','Tinh Vân']];
  names[0].push(...scenes.map(item=>item.name));
  names[1].push(...robes.map(item=>item.name));
- names.push(['Không dùng',...halos.map(item=>item.name)]);
+ names.push(['Không dùng',...halos.map(item=>item.name)],SilkWomen.names);
  const fabrics=['','#a51f39','#11665d','#35286f'];
  const mirror=part=>part+'<g transform="translate(300 0) scale(-1 1)">'+part+'</g>';
  const mantles=[
@@ -67,12 +67,12 @@ const VanityArt=(()=>{
  }
  function thumb(k,i){
    if(!i)return '<span class="silkThumb basicThumb" aria-hidden="true">◇</span>';
-   const art=k===0?background(i):k===1?'<svg viewBox="20 85 260 300">'+costume(i,false)+'<path d="M105 158L150 180L195 158L216 328L150 364L84 328Z" fill="'+fabrics[i]+'" stroke="#f4d2a0" stroke-width="6"/><path d="M107 162L183 219M193 162L117 224M101 255H199" stroke="#f4d2a0" stroke-width="11" fill="none"/></svg>':'<svg viewBox="-100 -100 200 200">'+halos[i-1].svg+'</svg>';
+   const art=k===3?SilkWomen.thumb(i):k===0?background(i):k===1?'<svg viewBox="20 85 260 300">'+costume(i,false)+'<path d="M105 158L150 180L195 158L216 328L150 364L84 328Z" fill="'+fabrics[i]+'" stroke="#f4d2a0" stroke-width="6"/><path d="M107 162L183 219M193 162L117 224M101 255H199" stroke="#f4d2a0" stroke-width="11" fill="none"/></svg>':'<svg viewBox="-100 -100 200 200">'+halos[i-1].svg+'</svg>';
    return '<span class="silkThumb" data-scene="'+(k===0?i:0)+'" aria-hidden="true">'+art+'</span>'
  }
- function preview(bg,skin,ring){
+ function preview(bg,skin,ring,dress,gender){
   const worn=Array(9).fill(-1);
-  const avatar=Avatar24.draw(worn,0,Gear.items,false,false,skin,ring).replaceAll('silk24','shopSilk');
+  const avatar=Avatar24.draw(worn,s?.race||0,Gear.items,false,false,skin,ring,gender,dress).replaceAll('silk24','shopSilk');
   return `<div class="vanityStage" data-scene="${bg}" aria-hidden="true">${background(bg)}
    <svg class="vanityFloor" viewBox="0 0 480 280">${Arena28.terrace.replaceAll('jadeStone28','shopStone')}</svg>${avatar}</div>`
  }

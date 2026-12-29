@@ -272,8 +272,11 @@ strong.instruction28{color:#921f12;font-weight:700}
 :root:not([data-frame-width="auto"]) .homepage{position:relative}
 #dlg:has(.settingsPanel){width:min(410px,92vw);padding:clamp(12px,4vw,20px)}
 .settingsPanel{display:grid;gap:8px}
-.settingsPanel .textOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.settingsPanel .textOptions b{grid-column:1/-1}
+.settingsPanel :is(.textOptions,.readingOptions){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.settingsPanel .readingOptions small{grid-column:1/-1;color:#58391e}
+.settingsPanel .readingOptions button{padding-inline:3px;white-space:normal}
+.settingsPanel .readingOptions button:focus-visible{outline:2px solid #783409;outline-offset:2px}
+.settingsPanel :is(.textOptions,.readingOptions) b{grid-column:1/-1}
 .settingsPanel :is(button,select){min-height:44px;padding:6px 10px;color:#472710;background:#fff2ce70;border:1px solid #8d5c30}
 .settingsPanel select{width:100%;border-radius:6px;font:inherit}
 .settingsPanel button[aria-pressed=true]{background:var(--red23);color:#ffedbf;border-color:#761506}

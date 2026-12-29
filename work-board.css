@@ -6,4 +6,6 @@
 .riverPage .storyCopy{line-height:1.75;margin:14px 0}
 .riverPage button{display:block;margin-top:9px;padding:12px}
 .riverPage small{display:block;margin-top:4px;line-height:1.5}
+.riverPage button.careerChoice:focus-visible{outline:2px solid #773510;outline-offset:2px}
+.riverPage button.careerChoice small{color:#56391f}
 .riverPage h3{font:700 1.4rem var(--serif)}

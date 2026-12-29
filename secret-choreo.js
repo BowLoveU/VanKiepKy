@@ -124,6 +124,14 @@ const SecretChoreo=(()=>{
    return '<g transform="translate(300 175) scale(1 .57)">'+ringArr(145,16,g,.38,false,sub)+'</g>';
  }
 
+ // First contact on the SVG timeline, shared by the reaction, flash and damage text.
+ const contacts={
+   splitDrop:6600,pathBloom:6640,cleave:6400,slam:6570,dualArc:6660,
+   vineGrow:6460,dewLotus:6600,arcLotus:6670,rootLock:6450,mirrorUp:6650,
+   spiralFlow:6680,doubleWave:6630,rainBolt:6590,shieldPush:6540,crowMoon:6550,
+   sSweep:6660,twinWheel:6708,nineSuns:6740,lavaErupt:6460,earthSwords:6590,
+   woodGate:6530,invertCrash:6400,furnaceClamp:6580,stupaDrop:6740
+ };
  function buildImpact(art,hero,enemy){
    const [,g,sub,,,,impact]=art,tx=490,ty=210;
    let back='',front='',burst='<circle class="scBurstRing" r="44" fill="none" stroke="currentColor" stroke-width="4"/>';
@@ -176,7 +184,7 @@ const SecretChoreo=(()=>{
      case 'rootLock':
        front=Array.from({length:impact.n},(_,i)=>{
          const ox=425+i*14,ang=(i-4.5)*-9;
-         return drawGlyph(i%4?g:sub,'translate('+ox+' 325) rotate('+ang+') scale(1.05)','scErupt','--delay:'+(i*38)+'ms');
+         return drawGlyph(i%4?g:sub,'translate('+ox+' 293) rotate('+ang+') scale(1.05)','scErupt','--delay:'+(i*38)+'ms');
        }).join('');
        break;
      case 'mirrorUp':
@@ -255,32 +263,51 @@ const SecretChoreo=(()=>{
      case 'stupaDrop':
        back=[-65,65,0].map((dx,i)=>drawGlyph(g,'translate('+(490+dx)+' 188) scale('+(i===2?3:1.8)+')','scClamp','--dy:-230px;--delay:'+(30+i*90)+'ms')).join('');
        front=drawGlyph(sub,'translate(490 108) scale(.85)','scClamp','--dy:-100px;--delay:230ms;color:var(--sf-s)');
-       burst=[38,68,98].map((r,i)=>'<ellipse class="scBurstRing" rx="'+r+'" ry="'+Math.round(r*.36)+'" cy="48" fill="none" stroke="'+(i%2?'var(--sf-s)':'currentColor')+'" stroke-width="3.5" style="--delay:'+(6.5+i*.15)+'s"/>').join('');
+       burst=[38,68,98].map((r,i)=>'<ellipse class="scBurstRing" rx="'+r+'" ry="'+Math.round(r*.36)+'" cy="48" fill="none" stroke="'+(i%2?'var(--sf-s)':'currentColor')+'" stroke-width="3.5" style="--delay:'+(i*150)+'ms"/>').join('');
        break;
    }
 
    return '<g class="scFxBack">'+back+'</g>'+
-     '<g transform="translate(109 -19) scale(-.85 .85)"><g class="scHeroAnim">'+hero.replaceAll('filmSilk','launchSilk')+'</g></g>'+
+     '<g transform="translate(109 -19) scale(.85)"><g class="scHeroAnim">'+hero.replaceAll('filmSilk','launchSilk')+'</g></g>'+
      '<g transform="translate(490 57) scale(-1 1)"><g class="scEnemyAnim">'+enemy+'</g></g>'+
      '<g class="scFxFront">'+front+'<g transform="translate(490 212)">'+burst+'</g></g>';
  }
 
+ const STROKES = [
+    ['M-82-28L0-86 82-28 50 72H-50Z', 'M-96 0H96', 'M0-96V96'],
+    ['M0 90Q-20 26 0-88', 'M-62 34Q-8 6 58-40', 'M-50-34Q8-4 60 38'],
+    ['M-96 10Q-48-34 0 10T96 10', 'M-76-30Q0-66 76-30', 'M-68 48Q0 82 68 48'],
+    ['M0 84Q-68 34-34-28Q-10-66 0-94Q10-66 34-28Q68 34 0 84Z', 'M-44 48Q0-20 44 48', 'M-72 18L0-56 72 18'],
+    ['M-68-68H68V68H-68Z', 'M-92 44L-36-22 0 16 40-34 92 44', 'M-46-12H46']
+  ];
+ function sigil(id,art){
+   const strokes=STROKES[Math.floor(id/5)].map((d,i)=>
+     '<path pathLength="1" style="--i:'+i+'" d="'+d+'"/>').join('');
+   const count=5+id%5;
+   const orbit=Array.from({length:count},(_,i)=>drawGlyph(art[2],'rotate('+360*i/count+') translate(0 -123) scale(.38)')).join('');
+   return '<g class="sfSigil" transform="translate(300 175)">'+
+     '<g class="scScript"><circle r="122" pathLength="1" style="--i:0"/>'+strokes+'</g>'+
+     '<g class="scSatellites">'+orbit+'</g><g class="scHeart">'+drawGlyph(art[1],'scale(1.36)')+'</g></g>'
+ }
  function stage(id,hero,enemy){
    const art=ARTS[id];
    const impact=buildImpact(art,hero,enemy);
    return '<svg class="sfStage" viewBox="0 0 600 350" aria-hidden="true"><defs>'+DEFS+'</defs>'+
      '<g transform="translate(300 205)">'+buildMain(art)+'</g>'+
      '<g class="sfAscend">'+buildAscend(art)+
-       '<g transform="translate(300 8) scale(-1.15 1.15)">'+hero+'</g></g>'+
-     '<g class="sfImpact">'+impact+'</g></svg><strong class="sfCry">'+art[0]+'</strong>'
+       '<g transform="translate(300 8) scale(1.15)">'+hero+'</g></g>'+
+     '<g class="sfImpact">'+impact+'</g>'+sigil(id,art)+'</svg><strong class="sfCry">'+art[0]+'</strong>'
  }
  function style(layer,id){
-   if(!ARTS[id])return;
+   if(id===3)return 6580;
+   const contact=contacts[ARTS[id][6].k];
+   layer.style.setProperty('--contact',contact+'ms');
    const [p,bg]=pPal[Math.floor(id/5)];
    layer.classList.add('sfCustom');
    layer.style.setProperty('--sf-p',p);
    layer.style.setProperty('--sf-s',sPal[id%5]);
    layer.style.setProperty('--sf-bg',bg);
+   return contact
  }
 
  return {stage,style};

@@ -177,7 +177,7 @@ const Signature=(()=>{
  }
  function companionMark(branch,heal){
    if(branch==='fang'&&!heal)return '<g class="fang39" fill="#ff963b" stroke="#fff2a8" stroke-width="2"><path d="M-62 -50Q-33 -32 -38 43Q-43 -18 -62 -50ZM62 -50Q33 -32 38 43Q43 -18 62 -50Z"/><path d="M-70 -20L-52 -7L-48 18ZM70 -20L52 -7L48 18Z"/></g>';
-   if(branch==='guard'&&heal)return '<g class="guard39" fill="#39da9e" stroke="#c1ffe4" stroke-width="2"><path d="M0 51Q-54 42 -54 -16Q-36 21 0 51Q36 21 54 -16Q54 42 0 51Z"/><path d="M-47 -29Q-29 -50 -9 -46Q-33 -40 -47 -29ZM47 -29Q29 -50 9 -46Q33 -40 47 -29ZM0 -54L5 -46L0 -38L-5 -46Z"/></g>';
+   if(heal)return '<g class="guard39" fill="#39da9e" stroke="#c1ffe4" stroke-width="2"><path d="M0 51Q-54 42 -54 -16Q-36 21 0 51Q36 21 54 -16Q54 42 0 51Z"/><path d="M-47 -29Q-29 -50 -9 -46Q-33 -40 -47 -29ZM47 -29Q29 -50 9 -46Q33 -40 47 -29ZM0 -54L5 -46L0 -38L-5 -46Z"/></g>';
    return ''
  }
  function cast(stage,moving,id,x,y,heal=false,branch=''){
@@ -190,7 +190,7 @@ const Signature=(()=>{
    const pet=moving.classList.contains('a28-pet');
    effect.setAttribute('transform','translate('+(pet&&!heal?389:x)+' '+y+')'+(pet?' scale(.65)':''));
    effect.style.color=color;
-   const mark=companionMark(branch,heal);
+   const mark=pet?companionMark(branch,heal):'';
    effect.innerHTML=`<g class="flash39">
     <circle class="wave39" r="54" stroke="currentColor" stroke-width="1.6" fill="none" stroke-dasharray="56 9 14 6"/>
     ${Array.from({length:9},(_,i)=>'<g transform="rotate('+(40*i+9)+')"><path class="ray39" d="M-2-52L0-'+(i%2?63:76)+' 2-52Z" fill="currentColor"/></g>').join('')}

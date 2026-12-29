@@ -16,11 +16,12 @@ function campaignPick(){
  <small>Hai thiên truyện dùng chung ký ức luân hồi. Bấm Nhập thế sẽ thay lượt đang chơi. Có thể lưu mốc trước khi đổi truyện.</small></section></div>`;
 }
 function professionPick(){
+ const jobs=draft.campaign===3?Free.jobs():draft.campaign===2?wJobs():professions;
  return `<div class="shell">${header(draft.campaign===3?'Tu tiên tự do':draft.campaign===2?'Tứ Châu':'Biển Vong Triều')}<section class="sheet setup"><div class="spread"><div><div class="eyebrow">Bước 05 / 05</div><h2>Nghề mưu sinh</h2></div>${btn('random','Gieo ngẫu nhiên','dice')}</div>
- <div class="cards career">${(draft.campaign===3?Free.jobs():draft.campaign===2?wJobs():professions).map(([t,v],i)=>card('job:'+i,t,v,draft.job===i)).join('')}</div>
+ <div class="cards career">${jobs.map(([t,v],i)=>card('job:'+i,t,v,draft.job===i)).join('')}</div>
  ${Seasons.picker(draft)}
  ${difficultyPick()}
- <div class="spread bottom">${btn('back','Quay lại','back')}<small>${esc(draft.name)} · ${paths[draft.path][0]} · ${professions[draft.job][0]}</small>${btn('forward','Nhập thế','next','primary')}</div></section></div>`
+ <div class="spread bottom">${btn('back','Quay lại','back')}<small>${esc(draft.name)} · ${paths[draft.path][0]} · ${jobs[draft.job][0]}</small>${btn('forward','Nhập thế','next','primary')}</div></section></div>`
 }
 function talentText(i,v,d){if(BirthCatalog.current(d)&&BirthCatalog.talent(i))return BirthCatalog.talent(i)[1]+' · '+Stats.names[BirthCatalog.talent(i)[0]]+' +2';if(d.campaign===3)return ({25:'Người quen ở bến tặng thêm 16 linh thạch',26:'Bạn cũ tặng thêm 16 linh thạch',28:'Ghi địa chí thêm 9 linh thạch',17:'Thắng thú thêm '+xpGain(20)+' tu vi',30:'Thắng thú thêm 12 linh thạch'}[i]||v);if(d.campaign===2)return ({17:'Thắng trận thêm 10 tu vi',22:'Hộ tống thêm 17 linh thạch',23:'Tĩnh dưỡng tăng 5 sinh lực tối đa',25:'+25 hảo cảm với Mộc Miên',26:'+25 hảo cảm với Đỗ Khả',28:'Thăm và gửi thư thêm 4 hảo cảm',30:'Thắng trận thêm 12 linh thạch'}[i]||v);return !d.campaign?v:({17:'Thắng trận nhận thêm 10 tu vi',22:'Chở hàng thu thêm 17 linh thạch',25:'+2 tình nghĩa với Hải Đường',26:'+2 tình nghĩa với Nghi',30:'Thắng trận nhận thêm 12 linh thạch'}[i]||v)}
 function guideSea(){return `<h3>Biển Vong Triều · Đại triều năm 52 tuổi</h3><p>Nhập thế ở tuổi 16. Mở <b>Địa đồ</b> để chọn đảo; xem thời gian và điều kiện tuyến trước khi đi. Theo câu chuyện của từng đảo qua ba hồi để tìm hải ấn. Hành động làm phát sinh kết quả thường qua một năm; đi đảo mất số năm theo tuyến. Bế quan nhiều năm sẽ cho biết thời gian dự kiến. Đột phá, mua sắm, chế tạo, đổi trang bị và dùng đan ngoài trận không tốn năm.</p>
@@ -47,7 +48,7 @@ function oceanPlay(){
  <div class="grid">${oceanSide()}<section class="sheet scene"><div class="painting tidePic l${land}"><div class="stamp">${s.age} tuổi</div><div class="place"><small>${intro}</small><h2>${title}</h2></div></div>
  <div class="countdown">${btn('goals','Đích đến','crown','plain')}<div class="steps">${isles.map((x,i)=>`<span title="${x[0]} · ${z.steps[i]}/3" class="${z.steps[i]===3?'lit':''}">${z.steps[i]===3?'◆':'◇'}</span>`).join('')}</div><b>${alive()?'Còn '+(52-s.age)+' năm':'Đã khép lại'}</b></div>
  <div class="text">${inner}</div></section><aside class="sheet diary"><div class="spread"><h3>Nhật ký hải trình</h3>${ib('log','book','Đọc nhật ký')}</div>
- <div class="goal"><b>${isles[s.land][0]} · ${z.steps[s.land]===3?'Đã giữ ấn':z.steps[s.land]+'/3 hồi'}</b>${!alive()?'Mở Luân hồi các để nâng chỉ số.':b?'Thủ thế tích khí trước đòn lớn. Xem dự báo sát thương.':z.marks?'Chọn một tâm pháp cho kiếp này.':s.xp>=Stage27.need()?'Đã đủ tu vi. Hãy đột phá khi còn đủ máu.':z.steps[s.land]===3?'Chọn Địa đồ để thăm đảo khác hoặc xem Đích đến.':isles[s.land][3]+'.'}</div>
+ <div class="goal"><b>${isles[s.land][0]} · ${z.steps[s.land]===3?'Đã giữ ấn':z.steps[s.land]+'/3 hồi'}</b>${!alive()?'Mở Luân hồi các để nâng chỉ số.':b?'Thủ thế tích khí trước đòn lớn. Xem dự báo sát thương.':z.marks?'Chọn một tâm pháp cho kiếp này.':Stage27.next()&&s.xp>=Stage27.need()?'Đã đủ tu vi. Hãy đột phá khi còn đủ máu.':z.steps[s.land]===3?'Chọn Địa đồ để thăm đảo khác hoặc xem Đích đến.':isles[s.land][3]+'.'}</div>
  ${logs()}</aside></div></div>`;
 }
 function oceanDialog(type){

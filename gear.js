@@ -234,7 +234,7 @@ const Gear=(()=>{
  function mods(worn=init()?.worn||[]){
    const total=[0,0,0,0,0,0];
    for(const i of worn)if(i>=0){
-     items[i][3].forEach((x,k)=>total[k]+=x);
+     items[i][3].forEach((x,k)=>total[k]+=RealmGear.attribute(x,items[i]));
      const extra=s?.pack?.temper?.[i];
      if(extra!==undefined)total[extra]++
    }
@@ -263,17 +263,17 @@ const Gear=(()=>{
   73:[0,'Trấn hải',34,'Làm choáng, chặn đòn kế tiếp của địch','stun']
  };
  function weaponRound(b,action,m,hit,factor,visual){
-   const skill=weapons[init().worn[0]];
+   const id=init().worn[0],skill=weapons[id];
    if(skill&&action!==3&&hit>0&&Math.random()*100<skill[2]){
      if(visual)visual.weapon=s.pack.worn[0];
      const type=skill[4];m.notes.push(skill[1]);
      if(type==='stun'){factor=CombatEffects.block(m,skill[1])}
      if(type==='poison')b.poison=3;
-     if(type==='cut')hit+=12;
-     if(type==='fire')hit+=16;
-     if(type==='bolt')hit+=22;
+     if(type==='cut')hit+=RealmGear.scale(12,items[id]);
+     if(type==='fire')hit+=RealmGear.scale(16,items[id]);
+     if(type==='bolt')hit+=RealmGear.scale(22,items[id]);
      if(type==='wind')hit=Math.floor(hit*1.4);
-     if(type==='heal')apply({hp:14});
+     if(type==='heal')apply({hp:RealmGear.scale(14,items[id])});
      if(type==='drain')m.drain=(m.drain||0)+.25
    }
    ;[hit,factor]=Heirlooms.proc(s.pack.worn,b,action,m,hit,factor,visual);
@@ -281,7 +281,8 @@ const Gear=(()=>{
    return [hit,factor]
  }
  const secondary=id=>weapons[id]?.[0]??Heirlooms.secondary(id);
- function calc(it,v){
+ function calc(it,v){return RealmGear.calc(basePower(it,v),it)}
+ function basePower(it,v){
    if(it[1]===0){
      const second=secondary(items.indexOf(it));
      return [2,5,9,14][it[2]]+Math.floor((2*v[it[4]]+v[second])/6)
@@ -296,17 +297,21 @@ const Gear=(()=>{
      if(it[1]>=6)skill[1]+=' · '+bondSkill(id);
      return skill
    }
-   if(w)return [w[1],w[2]+'% khi tấn công · '+w[3]];
+   if(w){
+     const flat=['cut','fire','bolt','heal'].includes(w[4]);
+     return [w[1],w[2]+'% khi tấn công · '+(flat?w[3].replace(/\d+/,n=>RealmGear.scale(+n,it)):w[3])]
+   }
    if(it[1]===5){const a=ringId(id);return [arts[a][0],compatible(a)?'Mỗi 3 lượt của ngươi · '+arts[a][1]:'Chỉ hưởng chỉ số · '+(a===4?'Cần Người xuyên không':'Cần tộc '+races[a])]}
    if(it[1]>=6)return [it[0],bondSkill(id)];
-   if(id===28)return ['Lộc tức','Hồi thêm '+(s.bond?10:5)+' máu sau mỗi lượt địch'];
+   if(id===28)return ['Lộc tức','Hồi thêm '+RealmGear.deer()+' máu sau mỗi lượt địch'];
    return null
  }
 
  function bonus(worn=init().worn,v=Stats.values()){
    const sum=[0,0,0];
    for(const i of worn)if(i>=0){const it=items[i];sum[it[5]]+=calc(it,v)}
-   const petHeal=worn[5]===28?(s.bond?10:5):0;sum[2]+=petHeal;
+   if(s.level>=2&&worn[2]>=0&&worn[3]>=0)sum.forEach((value,k)=>sum[k]=Math.floor(value*112/100));
+   const petHeal=worn[5]===28?RealmGear.deer():0;sum[2]+=petHeal;
    return {attack:sum[0],defense:sum[1],heal:sum[2],petHeal}
  }
  const pathsSVG=[
@@ -332,9 +337,9 @@ const Gear=(()=>{
  }
  function desc(it){
    const id=items.indexOf(it),extra=s?.pack?.temper?.[id];
-   const pet=it[1]===4?Clash.petChance(id)+'% đánh tiếp nếu địch còn sống, gây 50% công · ':'';
-   const heal=it===items[28]?'Hồi thêm '+(s.bond?10:5)+' máu/lượt địch · ':'';
-   return pet+heal+it[3].map((v,k)=>v?stats[k]+' +'+v:'').filter(Boolean).join(' · ')+
+   const pet=it[1]===4?Clash.petChance(id)+'% đánh tiếp nếu địch còn sống, gây '+RealmGear.petRate()+'% công · ':'';
+   const heal=it===items[28]?'Hồi thêm '+RealmGear.deer()+' máu/lượt địch · ':'';
+   return pet+heal+it[3].map((v,k)=>v?stats[k]+' +'+RealmGear.attribute(v,it):'').filter(Boolean).join(' · ')+
      (extra===undefined?'':' · Rèn tay thêm '+stats[extra]+' +1')+GemArts.benefit(id)
  }
  const haloLine=id=>id<0?'Tìm cơ duyên khi du ngoạn':(compatible(id)?'Đã khai mở · ':'Chỉ hưởng chỉ số · ')+arts[id][0]+(compatible(id)?'':id===4?' cần Người xuyên không':' cần tộc '+races[id]);
@@ -443,7 +448,7 @@ const Gear=(()=>{
      const enemy=id>=0?(base+Number(slot===8))%3:empty&&slot===legacySlot?base:-1;
      const foeId=enemy<0?-1:empty?legacy:bondEnemies[slot][enemy],foe=items[foeId]?.[0];
      const edge=element<0||enemy<0||element===enemy?0:(element+2)%3===enemy?1:-1;
-     return {slot,id,foeId,element,power:it?bondPower[it[2]]:0,enemy,edge,title:it?.[0],foe}
+     return {slot,id,foeId,element,power:it?RealmGear.scale(bondPower[it[2]],it):0,enemy,edge,title:it?.[0],foe}
    })
  }
  function duel(b){
@@ -467,7 +472,7 @@ const Gear=(()=>{
    return {xp,coin,label:[xp&&xp+' tu vi',coin&&coin+' linh thạch'].filter(Boolean).join(' và ')||'0 tu vi'}
  }
  function bondSkill(id){
-   const it=items[id],e=it[6],n=bondPower[it[2]];
+   const it=items[id],e=it[6],n=RealmGear.scale(bondPower[it[2]],it);
    return elements[e]+' · Khắc '+elements[(e+2)%3]+' · Lần ra tay 1, 4, 7… '+['gây thêm '+n+' sát thương','giảm 60% sát thương của đòn tới','hồi '+n+' máu'][e]
  }
  function effect(id){return '<div class="skillNote">'+ability(id).join(' · ')+'</div>'}
@@ -559,6 +564,7 @@ const Gear=(()=>{
      <div class="gearName identity39"><span class="gearIcon quality${it[2]}">${gem(it[1],id)}</span><div><small>${Glossary.gear(it[2])}${worn?'':' · '+slotsList[j]}</small><h3>${it[0]}</h3>${worn?wornLabel(prev):''}${jewels.includes(id)?VanBao.seal():''}</div>${Signature.card(id)}</div>
      <div class="itemPower"><b>+${atk} ${effects[it[5]]}${arrow}</b><span>Theo ${Glossary.stat(it[4])}${it[1]===0?' và '+Glossary.stat(secondary(id)):''}</span></div>
      <p>${Glossary.equipment(desc(it))}</p>
+     ${RealmGear.detail(it,it[1]!==5||compatible(ringId(id)))}
      <div class="compareTitle">${dir}${!on&&old!==undefined?' · Thay '+items[old][0]:''}</div>
      <div class="changeList">${statRows||'<small>Chỉ số giữ nguyên</small>'}</div>
      ${skill}${loss}

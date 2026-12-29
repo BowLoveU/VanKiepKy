@@ -159,7 +159,7 @@ const Life=(()=>{
     c.oath=4;details.push('Lạc Ninh rời đài sau ba mùa mưa. Trong lá thư cuối, người ấy chúc ngươi đi hết con đường mình đã chọn.');
   }
   if(details.length)s.log[0].body+=' • '+details.join(' ');
-  SkyPractice.annual();
+  Frontier.annual();SkyPractice.annual();
   PetCare.annual();RiverJobs.annual();Orders.annual();Cloister.annual();SonMon.annual();Fate.annual();Haven.annual();Dao.year(healingYear);Kin37.annual();if(s.age>=c.limit)finish(outcome());
  }
  function outcome(){
@@ -240,7 +240,9 @@ const Life=(()=>{
    notify(Stage27.last()?(ImmortalRoad.next()?'Đã đầy tu vi. Mở Tiên lộ để xem điều kiện.':'Đã đạt kỳ cuối.'):'Đã đầy tu vi. Hãy đột phá trước khi bế quan.');
    return true
  }
+ function revivalDue(age=s.age){return age>=HeartAlly.deadline(s.fate?.active)}
  function confirmTraining(count,run,manual=null){
+   if(count>1&&revivalDue())return notify('Đến hạn hồi sinh đạo lữ. Mở Tình duyên ngay.');
    if(count<5){run();return}
    const owner=s,start=s.age,c=s.chron,limit=Stage27.need()-s.xp,notes=[],rates=[];
    const lifespan=Stats.life(),annual=manual?xpGain(annualPractice()):0;
@@ -253,7 +255,8 @@ const Life=(()=>{
      if(manual)rates.push(rate+'%');
      gain=Math.min(limit,gain+xp);
      const age=start+(++years);
-     if(age>=lifespan-1)stop='chỉ còn một năm để sống';
+     if(revivalDue(age))stop='đến hạn hồi sinh đạo lữ. Mở Tình duyên ngay';
+     else if(age>=lifespan-1)stop='chỉ còn một năm để sống';
      else if(upcoming(age))stop='có biến cố cốt truyện';
      else if(c.oath===1&&age===c.due)stop='đến hẹn với Lạc Ninh';
      else if(Haven.imminent(age))stop='còn một năm trước kiếp nạn';
@@ -270,7 +273,8 @@ const Life=(()=>{
    if(s.w?.cargo&&years>=s.w.cargo.left)notes.push('Trễ chuyến hàng, mất tiền đặt cọc.');
    if(q.busy)notes.push('Nhiệm vụ Hệ thống đến hạn năm '+q.due+' tuổi, có thể bị phạt nếu chưa xong.');
    if(Haven.imminent())notes.push('Qua năm sẽ gặp kiếp nạn Phúc địa. Có thể dựng trận trước.');
-   if(Fate.notice()||Fate.otherNotice())notes.push('Lời mời tình duyên vẫn chờ ngươi hồi đáp.');
+   if(s.fate?.active?.fallen!==undefined)notes.push(Fate.notice()+'.');
+   else if(Fate.notice()||Fate.otherNotice())notes.push('Lời mời tình duyên vẫn chờ ngươi hồi đáp.');
    if(end>=lifespan)notes.push('Năm tới bạn sẽ đến giới hạn tuổi thọ. Kiếp này sẽ kết thúc.');
    const description='Dự kiến +'+gain+' tu vi sau '+years+' năm ('+start+' → '+end+' tuổi).'+
     (stop?' Dừng khi '+stop+'.':'')+
@@ -312,11 +316,11 @@ const Life=(()=>{
        if(wMode()){s.w.area='train';wWork('train').options[0].cmd()}
        else if(seaMode())voyageYear('Bế quan','Gió biển tắt dần.',{xp:study(),pill:Number(s.path===1)});
        else action(0);
-       if(s.age===start||retreatFull()||Road.compulsory()||Dao.justResolved()||crossing()||s.age>=Stats.life()-1)break;
+       if(s.age===start||revivalDue()||retreatFull()||Road.compulsory()||Dao.justResolved()||crossing()||s.age>=Stats.life()-1)break;
      }
      if(alive()&&s.age>old){
        const delta=s.xp-points;
-       log('Xuất quan · '+(s.age-old)+' năm','Tu vi '+(delta>=0?'+':'')+delta+'. '+(retreatFull()?'Đã đầy tu vi.':crossing()?'Có tin mới, ngươi có thể xem hoặc tiếp tục tu luyện.':'Động phủ lại đón ánh sáng.'));
+       log('Xuất quan · '+(s.age-old)+' năm','Tu vi '+(delta>=0?'+':'')+delta+'. '+(revivalDue()?'Đến hạn hồi sinh đạo lữ. Mở Tình duyên ngay.':retreatFull()?'Đã đầy tu vi.':crossing()?'Có tin mới, ngươi có thể xem hoặc tiếp tục tu luyện.':'Động phủ lại đón ánh sáng.'));
      }
      Desk.refresh(s.age>old)
     });return true
@@ -328,5 +332,5 @@ const Life=(()=>{
    let v=tab==='oath'?['Lạc Ninh','Ngươi có nhớ tiếng khánh ngày đó không? Chúng ta khi ấy sợ mình chẳng thể tự quyết chuyện gì. Giờ thì ngay cả việc có về đây hay không cũng do ngươi chọn.']:tab==='study'?['Người giữ sân','Hôm qua ta thấy con chạy khắp bờ suối để đuổi theo bóng mình. Thử bước chậm lại xem. Khi mặt nước lặng, con sẽ nhìn thấy chỗ đặt chân.']:tab==='wander'?['Kẻ dẫn đường','Từng có người bỏ cả gia tài chỉ để tìm một vòng hào quang. Ta lại thấy nó hiện ra trên vai một khách lỡ đường. Chọn cách đi của mình, rồi xem trời đất đáp lời.']:null;
    return v?'<div class="speaker"><div><b>'+v[0]+'</b><p>“'+v[1]+'”</p></div></div>':''
  }
- return {campaignXP,roomAfterEvent,exercise,exercised,epilogue,voice,init,valid,year:yearOf,advance,rematchEnd,settings,go,extend,extension,lines,upcoming,crossing,pending,branches,ribbon,school:Practice.panel,oath,outcome,eventAt,confirmTraining,retreatFull,retreatBlocked};
+ return {nextStory:()=>calendar[s.campaign||0].find(n=>n>s.age&&upcoming(n)),campaignXP,roomAfterEvent,exercise,exercised,epilogue,voice,init,valid,year:yearOf,advance,rematchEnd,settings,go,extend,extension,lines,upcoming,crossing,pending,branches,ribbon,school:Practice.panel,oath,outcome,eventAt,revivalDue,confirmTraining,retreatFull,retreatBlocked};
 })();

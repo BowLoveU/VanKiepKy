@@ -12,15 +12,22 @@ Trò chơi tu tiên trên trình duyệt với bốn hành trình. Mở **Nhật
 
 ## Những điều nên biết
 
+- Chọn **Thú tu** để nhận trứng Hỏa Hồ khi nhập thế. Mở **Nuôi thú → Ổ ấp** để ấp trứng.
+- Học sao thứ ba ở một bên chòm trong **Đạo đồ** để mở thêm Tinh chiêu. Trong trận, tìm nhãn **Liên chiêu** để nối đòn. Từ lượt 30, **Bỏ qua trận** tự đánh tiếp theo cài đặt hiện tại.
+- Trong **Du ngoạn**, mở tên tuyến truyện để xem mục tiêu và việc nên làm tiếp. Xem nguy cơ phục kích trên **Địa đồ** trước khi đi qua đất đối địch.
+- Mở một món trong **Túi đồ → Kỹ năng cảnh giới** để xem mốc bậc 3, 5 và 7. Chỉ số tăng theo người mặc.
+- **Ủng hộ** nằm cạnh Nhật ký cập nhật. Bạn tự chọn số tiền trong ứng dụng ngân hàng. Đây là đóng góp tự nguyện, không kèm quyền lợi trong game.
+
 - Khi đi đường hoặc du ngoạn giang hồ, bạn có thể gặp dấu lạ. Mở tab **Bí cảnh** cạnh Du ngoạn hoặc **Địa đồ → Bí cảnh** để đọc lại manh mối và tìm đường vào.
 - Trong **Tu hành**, chắt dầu ở Đèn tâm. Đến Hậu kỳ bậc 7, kết đạo quả rồi qua cầu sao trên **Tiên lộ** để lên Tán Tiên, Địa Tiên và Thiên Tiên.
 - Mở **Phường thị → Chế tác** để canh lửa luyện đan, rèn vũ khí, chăm trứng hoặc vẽ phù. Trong trận, chọn **Dùng phù** để dùng một lá mà không mất lượt.
 - Chọn danh hiệu đã nhận trong **Nhân vật**. Xem cả bộ sưu tập tại **Luân hồi các → Sảnh danh vọng**.
-- Mở **Mưu sinh → Hội đèn trên sông** để thắp năm đèn và gửi lời chúc qua một kiếp. Trong **Tu tiên tự do**, ghé **Bến Sa Vân** để nhận việc, chia nước và truyền nghề.
+- Mở **Mưu sinh → Hội đèn trên sông** để thắp năm đèn và gửi lời chúc qua một kiếp. Trong **Tu tiên tự do**, ghé **Bến Sa Vân** để nhận việc, chia nước, đổi nghề hoặc truyền nghề cho A Tảo.
+- Trong **Cài đặt → Lời kể**, chọn **Thường**, **Nhanh** hoặc **Hiện ngay**. Khi đang đọc, bấm lần đầu để hiện hết lời kể, lần sau để chọn.
 - Chọn **Túi đồ → Giữ lại · Bán theo lô** để giữ đồ quý. Ở kết quả giao đấu, chọn một mốc trong **Diễn biến** để xem lại lượt đó.
 - Khi đủ điều kiện đột phá, chọn **Đấu thiên kiếp** để tự chống đỡ trong tối đa 12 lượt hoặc **Gieo nhanh** để thử vận.
 - Trong **Tu tiên tự do → Tình duyên**, chọn **Trò chuyện** để xem thư. Đạo lữ có thể song tu và cùng ra trận. Sau khi tử trận, đạo lữ chỉ chờ được ba năm.
-- **Cửa hàng trả phí** trên màn hình đầu cho thử 9 trang phục, 9 nền giao đấu và 6 Linh quang. Bản thử nghiệm dùng chung mảnh ký ức với Luân hồi các, không thu tiền thật.
+- **Cửa hàng trả phí** trên màn hình đầu cho thử 9 áo chung, 8 áo nữ, 9 nền giao đấu và 6 Linh quang. Bản thử nghiệm dùng chung mảnh ký ức với Luân hồi các, không thu tiền thật.
 - Từ bậc 5, chọn **Phường thị → Bến Vô Nhật**. Chèo đò một năm để kiếm viên Thiên ngọc đầu tiên và mở chuyện về chiếc chuông dưới đáy thuyền.
 - Xem thanh danh tại **Tông môn → Tán tu** hoặc **Ủy thác** nếu đã nhập phái. Điểm dương thuộc Chính đạo, điểm âm thuộc Ma đạo, 0 là Trung lập.
 - Mở chuyện **Thanh danh · 1 năm** trong **Tu hành** hoặc **Mưu sinh** để so phần thưởng và điểm thay đổi trước khi xác nhận. Khi du ngoạn hoặc giải quyết ủy thác, đọc mức tăng giảm cạnh lựa chọn.
