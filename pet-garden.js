@@ -26,7 +26,7 @@ const PetGarden=(()=>{
    const bond=c.bond<100?act('Play',c.played===s.age?'Đã chơi năm nay':'Chơi chuông gió · +4',c.played===s.age):'';
    return `<div class="petMenus"><div class="gardenHeadline"><h3>${title(id)}</h3><b>${Gear.tier[Gear.items[id][2]]}</b></div>
      <div class="gardenLine"><b>Thân thiết · ${c.bond}/100</b><progress aria-label="Thân thiết" max="100" value="${c.bond}"></progress></div>
-     <div class="gardenActions">${bond}${act('Care',c.bond<100?'Luyện phối hợp':'Kỹ năng',false)}${act('Gear',s.pack.worn[5]===id?'Xem trang bị':'Trang bị',false)}</div>
+     <div class="gardenActions">${bond}${act('Care',c.bond<100?'Luyện phối hợp':'Kỹ năng',false)}${act('Gear',PetSchool.busy(id)?'Tạm rời đội':s.pack.worn[5]===id?'Xem trang bị':'Trang bị',PetSchool.busy(id))}</div>
      <div class="gardenLine"><b>Tinh huyết · ${blood}/3</b><span>${need?'Dinh dưỡng '+points+'/'+need:'Đã viên mãn'}</span></div>
      <div class="gardenActions"><span>Mỗi bậc thêm 5% công khi đánh tiếp.</span>${promote}</div>
      <div class="gardenHeadline"><h3>Cho ăn</h3><b>${full?(need?'Chờ thăng bậc':'Đã nuôi đủ'):fed?'Đã ăn năm nay':'Một bữa mỗi năm tuổi'}</b></div>
@@ -44,25 +44,31 @@ const PetGarden=(()=>{
      <div class="gardenBody"><div>${yard}
       ${eggs?'<div class="gardenIncubator"><h3>Trứng trong ổ</h3><div class="gardenEggs">'+eggs+'</div></div>':''}
       ${ids.length?'':'<p>Chọn trứng để ấp. Trứng nở sau 10–50 năm tuổi tùy phẩm và sức mạnh. Nhận thú vào túi để cùng tu luyện.</p>'}
-     </div>${ids.length?menu(id,PetCare.read(id)):''}</div></section>`
+     </div>${ids.length?menu(id,PetCare.read(id)):''}</div>${ids.length?PetSchool.panel(id,ids):''}</section>`
  }
  function go(action,id,tab){
    if(!action.startsWith('garden'))return false;
    if(tab!=='pets'||!alive()||dlg.open||s.battle||s.outcome16||s.victory18||Road.compulsory()||!Gear.isPet(id)||!s.pack.bag.includes(id))return true;
-   if(action==='gardenPick')selected=id;
+   const opened=app.querySelector('.petGarden .seasonHome')?.open;
+   let greeting;
+   if(action==='gardenPick'){
+     selected=id;greeting=PetSchool.greet(id);save()
+   }
    else if(selected!==id)return true;
    else if(action==='gardenGear'||action==='gardenCare'){
      Gear.open(5,id);
      if(action==='gardenCare')Gear.go('petCare',id);
      return true
    }else{
-     const note=PetCare.tend(id,action);
+     const note=PetSchool.act(action,id)??PetCare.tend(id,action);
      if(!note)return true;
      save();notify(note)
    }
    const top=app.querySelector('.deskBody')?.scrollTop;
    const inner=app.querySelector('.paper')?.scrollTop;
    render();
+   const school=app.querySelector('.petGarden .seasonHome');if(school&&opened)school.open=true;
+   PetSchool.reunion(greeting);
    const body=app.querySelector('.deskBody'),paper=app.querySelector('.paper');
    if(body)body.scrollTop=top;
    if(paper)paper.scrollTop=inner;

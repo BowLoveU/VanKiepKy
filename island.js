@@ -1,6 +1,10 @@
 'use strict';
 // The landscape is drawn from the same crop, buildings and settlement state as the controls.
 const Island=(()=>{
+ // Detached tabs have no SVG. Pause all running island animations while the page is hidden.
+ function syncVisibility(){document.documentElement.toggleAttribute('data-island-asleep',document.hidden)}
+ document.addEventListener('visibilitychange',syncVisibility);
+ syncVisibility();
  function pine(x,y,k){
    return `<g transform="translate(${x} ${y}) scale(${k})"><path stroke="#6b5134" stroke-width="5" d="M0 0L3-24-4-47"/>
     <path fill="#164a42" d="M-25-11Q-14-19-13-26L-20-25Q-8-37-8-43L-14-42-2-67 13-44 8-45 20-29 14-30Q15-22 27-14L6-15 2-10Z"/>
@@ -39,7 +43,7 @@ const Island=(()=>{
    const built=(i,art)=>Haven.built(h,i)?`<g data-project="${i}">${art}</g>`:'';
    const houses=(h.world?.homes||[]).map((_,i)=>hall(245+36*i,143+i*5,.46)).join('');
    const status=[crop[0],beast[0],...projects].join(' · ');
-   return `<figure class="islandView">
+   return `<figure class="islandView" data-quarters="${h.clock.elapsed}" style="--tide:-${h.clock.elapsed%8/4}s">
     <svg role="img" aria-label="Đảo nổi · ${status}" viewBox="50 16 500 300" xmlns="http://www.w3.org/2000/svg">
      <defs>
       <linearGradient id="isleCliff" x2="0" y2="1"><stop stop-color="#6a8062"/><stop offset=".33" stop-color="#355556"/><stop offset="1" stop-color="#122d38"/></linearGradient>

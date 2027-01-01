@@ -35,6 +35,7 @@
 #dlg .daoWheel .crown{--size:5.8%}
 #dlg .daoWheel .minor{--size:3.35%;background:radial-gradient(circle,var(--ink) 0 15%,#0f2432 20% 100%)}
 #dlg .daoWheel .minor::after{inset:-35%}
+#dlg .daoWheel .daoMasterStar:not([aria-pressed=true])::before{inset:7%;border-radius:2px;transform:rotate(45deg);opacity:.86}
 #dlg .daoWheel .faint{opacity:.68;box-shadow:0 0 0 2px #04121d;filter:saturate(.74)}
 #dlg .daoWheel :is(.live,.lit){background:radial-gradient(ellipse at 30% 20%,white,var(--ink) 75%);border-color:#fff8d0;color:#071b22;box-shadow:0 0 12px var(--ink)}
 #dlg .daoWheel .live{outline:2px solid #ffd480;outline-offset:3px}
@@ -46,6 +47,7 @@
 .daoRead{padding-bottom:10px;border-bottom:1px solid #bba2735e}
 .daoCaption{align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;flex-direction:row-reverse}
 .daoCaption h4{margin:0;color:#ffe1a0;font:700 1.28rem/1.45 var(--serif)}
+.daoCaption h4:focus{outline:2px solid #f5fffe;outline-offset:3px}
 .daoChart :is(small,summary){color:#bad6ca;font-size:.8rem}
 .mount26 .daoChart p{color:#ebdfc8;font-size:.9rem;line-height:1.48;margin:8px 0}
 .daoChart .daoLearn,.daoChart .daoNext,.daoChart .daoReset{width:100%;min-height:40px;white-space:normal}
@@ -96,6 +98,11 @@
 .daoRoute>button{margin-top:4px}
 .daoRoute button[aria-pressed=true]{border-color:#ffdf99;color:#ffdf99;background:#493d28;outline:1px solid #ffdf99}
 .daoRoute button:focus-visible{outline:2px solid #f5fffe;outline-offset:2px}
+#dlg .daoRoute .daoMasterLink:not([aria-pressed=true]){border-color:#b49358}
+.daoChart .daoMasterIndex{padding:7px 8px;margin-block:8px;background:#12292d;border:1px solid #84683f;border-radius:6px}
+.daoChart .daoMasterIndex summary{font-size:14px;color:#ffdd98}
+.daoMasterIndex .daoSeek{min-height:42px;overflow-wrap:anywhere}
+#dlg .daoMasterIndex :is(button,summary):focus-visible{outline:2px solid #f5fffe;outline-offset:2px}
 .daoRead{scroll-margin-top:10px}
 .daoRead :is(.daoPlan,.daoCombos){margin-top:6px;padding:6px 8px;background:#142e33;border-radius:6px}
 .daoRead :is(.daoPlan,.daoCombos) summary{font:600 14px/1.45 "Segoe UI",sans-serif;color:#f3d69f;cursor:pointer;padding-block:5px}
@@ -106,3 +113,8 @@
 .daoRoute small,.daoPassive b{font-size:13px}
 #dlg .daoPassive p{font-size:14px}
 @media(min-width:791px){.daoScroll{position:sticky;top:0}}
+.daoLines .orbit{stroke:#79c4bc73;stroke-dasharray:6 7}
+#dlg .daoWheel .orbitStar{--size:4.8%;border-radius:30%;outline:1px solid var(--ink);outline-offset:2px}
+#dlg .daoWheel .orbitStar:focus-visible{outline:2px solid #fff8cf}
+.daoRoute>div.daoOrbits{grid-template-columns:repeat(3,minmax(0,1fr))}
+.daoOrbits button{font-size:13px;line-height:1.25;text-wrap:balance;color:#b3f5de;border-color:#498776;min-height:44px}

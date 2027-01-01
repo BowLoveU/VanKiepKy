@@ -46,7 +46,7 @@ const moves = {
  medicine:[[.6,10,0,2,2],[.85,8,6,3,2],[.55,20,0,4,3],[1.1,32,10,6,6]],
  wards:[[.7,0,14,2,2],[1.1,0,10,3,2],[1.3,0,18,4,3],[1.6,0,35,6,6]]
 };
-function cast(s,book,f) {
+function cast(s,book,f,battle) {
  const group=Object.keys(branches).find(k=>branches[k].indexOf(book)>0);
  if(!group||!s.books.includes(book))throw Error('Chưa lĩnh ngộ.');
  const level=branches[group].indexOf(book);
@@ -56,8 +56,9 @@ function cast(s,book,f) {
     || !hp || hp>maxHp || !enemyHp || !attack) throw Error('Trận đấu không hợp lệ.');
  if(f.lastCast===turn||qi<cost||turn<(ready[book]??0))throw Error('Thiếu Linh tức hoặc chưa hồi chiêu.');
  const hit=Math.round(attack*power);
- return {...f,lineage:group,hp:Math.min(maxHp,hp+Math.round(maxHp*heal/100)),
-   enemyHp:Math.max(0,enemyHp-hit),shield:Math.max(shield,Math.round(maxHp*guard/100)),
+ const gain=Math.round(maxHp*heal/100),ward=Math.round(maxHp*guard/100);
+ return {...f,lineage:group,hp:Math.min(maxHp,hp+(battle?SealLaw.heal(battle,0,gain):gain)),
+   enemyHp:Math.max(0,enemyHp-hit),shield:Math.max(shield,battle?SealLaw.shield(battle,0,ward):ward),
    qi:qi-cost,lastCast:turn,ready:{...ready,[book]:turn+delay+1}};
 }
 const ranks=['Ngoại môn','Nội môn','Chân truyền','Trưởng lão'];
@@ -345,7 +346,7 @@ function available(b,t){
 function technique(b,atk,m,normal,visual){
  const a=b.sonArt,t=a?.next;if(!t)return normal;
  a.next=null;if(!available(b,t))return normal;
- const result=cast(s.sonMon,t,{hp:s.hp,maxHp:s.max,attack:Math.max(1,Math.floor(atk)),qi:Spirit26.energy(),turn:Clash.state(b).hero,enemyHp:b.hp,shield:a.shield,ready:a.ready});
+ const result=cast(s.sonMon,t,{hp:s.hp,maxHp:s.max,attack:Math.max(1,Math.floor(atk)),qi:Spirit26.energy(),turn:Clash.state(b).hero,enemyHp:b.hp,shield:a.shield,ready:a.ready},b);
  if(!Spirit26.spend(skills[library.indexOf(t)][3]))return normal;
  s.hp=result.hp;a.ready=result.ready;a.shield=result.shield;
  if(visual){visual.lineage=result.lineage;visual.book=t}
@@ -394,6 +395,10 @@ function openPage(page){
 function commit(evt,msg){
  if((local()?.rank||s.sonMon?.retired)&&!['visit','reply','release'].includes(evt.type))throw Error('Hãy rời phái hiện tại trước.');
  const next=act(s.sonMon,evt);
+ if(Free.active()&&next.path==='founder'){
+   Houses.bind(next);
+   if(evt.type==='recruit'&&next.pupils.length>=Houses.caps[next.size])throw Error('Sơn môn đã đủ người. Hãy thăng bậc trước.')
+ }
  if(!valid({...s,sonMon:next}))throw Error('Không thể ghi thay đổi này.');
  s.sonMon=next;reconcile();log(next.name,msg);save();render()
 }
@@ -486,8 +491,8 @@ function manage(x){
    const lesson=n<3?'<div class="smBookCard smNextBook">'+bookLabel(branches[x.lineage][n+2])+'</div>':'';
    return '<div class="smGrid smMember"><article><h3>'+(n<3?'Tiến tới '+ranks[n+1]:'Tách phái')+'</h3>'+progress+lesson+rise+'</article><article><h3>Nhiệm vụ bản môn</h3>'+jobs(x)+'</article></div>'
  }
- const cap=2+Math.floor(x.rep/5);
- return '<div class="smGrid"><article><h3>Đệ tử · '+x.pupils.length+'/'+cap+'</h3><p>Mỗi 5 uy danh thêm một chỗ. Cử đệ tử đi làm việc để mở phân đường.</p>'+field('Tên đệ tử','Thanh Tùng')+control('Thu nhận',()=>{
+ const cap=Math.min(2+Math.floor(x.rep/5),Free.active()?Houses.caps[x.size??0]-1:Infinity);
+ return (Free.active()?Houses.founderPanel(x):'')+'<div class="smGrid"><article><h3>Đệ tử · '+x.pupils.length+'/'+cap+'</h3><p>Mỗi 5 uy danh thêm một chỗ. Cử đệ tử đi làm việc để mở phân đường.</p>'+field('Tên đệ tử','Thanh Tùng')+control('Thu nhận',()=>{
    const name=el('smName').value.trim();commit({type:'recruit',name},'Thu nhận đệ tử '+name)
  },x.pupils.length>=cap,'primary')+'</article>'+x.pupils.map(name=>'<article><h3>'+esc(name)+'</h3>'+jobs(x,name)+'</article>').join('')+'</div>'
 }
@@ -495,8 +500,8 @@ function scrolls(x){
  const cards=keys.flatMap((hall,b)=>{
    const learned=branches[hall].slice(1).filter(t=>x.books.includes(t)).length;
    if(!learned)return [];
-   return branches[hall].slice(1).map((t,grade)=>{
-     const {id,cost}=SchoolLibrary.lineage(b,grade);
+   return SchoolLibrary.lineageList(b).map(({id,cost,grade})=>{
+     const t=branches[hall][grade+1];
      const reason=()=>Dao.owned().includes(id)?'Đã sở hữu':!x.books.includes(t)?'Cần học '+t:x.stock<cost?'Thiếu '+(cost-x.stock)+' vật tư':'';
      const title=Dao.names[id]+' · '+Dao.grades[grade]+' phẩm';
      const claim=ask=>ask('Đổi '+title+'?', 'Dùng '+cost+' vật tư để lấy bí kíp. Có thể chọn tu chính hoặc tu phụ trong Công pháp.','Đổi bí kíp',()=>{
@@ -508,7 +513,7 @@ function scrolls(x){
      return '<article><h3>'+title+'</h3><p>'+esc(Dao.preview(id,grade))+'</p>'+control((reason()||'Đổi')+' · '+cost+' vật tư',claim,!!reason(),'primary')+'</article>'
    })
  });
- return '<h3>Bí kíp tu chính và tu phụ</h3><p>Học chiêu để mở bí kíp tương ứng. Mở vườn linh dược để tích vật tư.</p><div class="smGrid">'+cards.join('')+'</div>'
+ return '<h3>Bí kíp tu chính và tu phụ</h3><p>Mỗi chiêu mở 5 bí kíp cùng phẩm. Mở vườn linh dược để tích vật tư.</p><div class="smGrid">'+cards.join('')+'</div>'
 }
 function books(x){
  return (x.path==='founder'?'<div class="smGrid">'+keys.map(hall=>{
@@ -587,7 +592,7 @@ function panel(original){
      head+=control(icon('letter')+'<span>'+encounters[id][0]+' · '+(left>0?'Hẹn sau '+left+' năm':'Đã tới hẹn')+'</span>'+icon('next'),()=>{v.page=2;v.focus=people.indexOf(id);render()},false,'smAppointment')
    }
  }
- return '<section class="sm37"><nav class="smTabs" aria-label="Sơn môn">'+nav+'</nav>'+head+'<div role="alert" id="smError"></div>'+(!x?enlist():v.page===1?books(x):v.page===2?bonds(x):manage(x))+
+ return '<section class="sm37"><nav class="smTabs" aria-label="Sơn môn">'+nav+'</nav>'+head+'<div role="alert" id="smError"></div>'+(!x?enlist():v.page===1?books(x):v.page===2?bonds(x):(Free.active()&&x.path==='founder'?'':WarTable.panel())+manage(x))+
    (x?'<p class="smHint">Nhiệm vụ và cuộc hẹn vẫn tiến triển khi tu luyện hoặc đi đường.</p>'+(v.page===0?returnSeal(x):''):'')+'</section>'
 }
 function shortcut(heart=false){

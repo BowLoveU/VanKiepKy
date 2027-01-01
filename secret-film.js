@@ -48,45 +48,51 @@ const SecretFilm=(()=>{
    </svg>`
  }
  const trails='<linearGradient id="sfLight" x2="0" y2="1"><stop stop-color="#fff9d5"/><stop offset=".3" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>'+
-   '<g id="sfComet"><path fill="url(#sfLight)" d="M0-96L8 0 0 320-8 0Z"/><use href="#sfBlade"/></g>';
- function orbit(radius,count,size,reverse=false){
-   const blades=Array.from({length:count},(_,i)=>
-     '<use href="#sfBlade" transform="rotate('+360*i/count+') translate(0 -'+radius+') scale('+size+')"/>').join('');
-   return '<circle r="'+radius+'" fill="none" stroke="currentColor" stroke-dasharray="14 4 1 4"/>'+
-     '<g class="sfOrbit'+(reverse?' sfInner':'')+'">'+blades+'</g>'
+   '<g id="sfComet"><path fill="url(#sfLight)" d="M0-96L5 0 0 150-5 0Z"/><use href="#sfBlade"/></g>';
+ // The close-up and wide shot share the same five formations.
+ const waves=Array.from({length:5},(_,wave)=>Array.from({length:50},(_,i)=>wave*3.6+i*7.2));
+ function orbit(angles,wave){
+   const radius=100+wave*38,size=.19+wave*.016;
+   const blades=angles.map(a=>
+     '<use href="#sfBlade" transform="rotate('+a+') translate(0 -'+radius+') scale('+size+')"/>').join('');
+   return '<circle r="'+radius+'" fill="none" opacity=".45" stroke="currentColor" stroke-dasharray="11 4 1 4"/>'+
+     '<g class="sfOrbit'+(wave%2?' sfInner':'')+'" style="animation-duration:'+(2.8+wave*.35)+'s">'+blades+'</g>'
  }
  function swordStorm(){
-   // Each wave releases pairs from opposite sides, with the tips fading near the target.
-   const waves=[[26,.39,0,460],[22,.56,320,550],[12,.8,800,620]];
-   return waves.map(([count,size,delay,duration],wave)=>{
-     const blades=Array.from({length:count},(_,i)=>{
-       const angle=360*i/count+wave*19;
-       const radians=angle*Math.PI/180,x=-Math.sin(radians),y=Math.cos(radians);
-       const edge=Math.min((x>0?110:490)/Math.abs(x),(y>0?153:197)/Math.abs(y));
-       const start=Math.round(Math.max(240,edge+100));
-       const offset=delay+i%(count/2)*24;
-       return '<g transform="rotate('+angle.toFixed(2)+')"><use href="#sfComet" class="sfRush" style="--from:'+start+'px;--delay:'+offset+'ms"/></g>'
+   return waves.map((angles,wave)=>{
+     const radius=57+wave*14;
+     const blades=angles.map((a,i)=>{
+       const rad=a*Math.PI/180;
+       const x=119+radius*Math.sin(rad),y=121-radius*Math.cos(rad);
+       const dx=490-x,dy=197-y,angle=Math.atan2(dy,dx)*180/Math.PI+90;
+       // Each local negative Y axis points at the opponent.
+       const distance=Math.hypot(dx,dy)-42;
+       const turn=(a-angle+540)%360-180;
+       return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+angle.toFixed(2)+')">'+
+         '<use href="#sfComet" class="sfRush" style="--turn:'+turn.toFixed(2)+'deg;--end:-'+distance.toFixed(1)+'px;--flight:'+(260+i%10*10)+'ms"/></g>'
      }).join('');
-     return '<g transform="translate(490 197)" style="--size:'+size+';--duration:'+duration+'ms;--end:'+Math.round(93*size+12)+'px">'+blades+'</g>'
+     return '<g class="sfWave" style="--delay:'+(wave*240)+'ms">'+blades+'</g>'
    }).join('')
  }
  function swordStage(hero,enemy){
-   const ring=orbit(224,32,.46)+orbit(152,18,.36,true);
+   const ring=waves.map(orbit).join('');
    return '<svg class="sfStage" viewBox="0 0 600 350" aria-hidden="true"><defs><g id="sfBlade">'+blade+'</g>'+trails+'</defs>'+
-     '<g transform="translate(300 217) scale(2.05)"><use href="#sfBlade" class="sfMain"/></g>'+
+     '<g transform="translate(300 217) scale(1.68)"><use href="#sfBlade" class="sfMain"/></g>'+
      '<g class="sfAscend"><g transform="translate(300 175) scale(1 .57)">'+ring+'</g>'+
      '<g transform="translate(300 8) scale(1.15)">'+hero+'</g></g>'+
      '<g class="sfImpact"><g transform="translate(109 -19) scale(.85)">'+hero.replaceAll('filmSilk','launchSilk')+'</g><g transform="translate(490 57) scale(-1 1)">'+enemy+'</g>'+
-     swordStorm()+'<circle class="sfPulse" cx="490" cy="227" r="49" fill="none" stroke="currentColor" stroke-width="5"/></g></svg>'+'<strong class="sfCry">GIẾT!</strong>'
+     swordStorm()+SecretSignature.finale(3)+'<circle class="sfPulse" cx="490" cy="227" r="49" fill="none" stroke="currentColor" stroke-width="5"/></g></svg>'+'<strong class="sfCry">GIẾT!</strong>'
  }
  function scene(stage,id){
    const figure=side=>stage.querySelector('.a28-'+side+' .a28-model')?.innerHTML||'';
    // Keep the arena's orientation. The player model already faces the enemy.
    const face=closeUp(stage.querySelector('.a28-player .a28-model svg'));
    const hero=figure('player').replaceAll('arenaSilk28','filmSilk'),enemy=figure('enemy');
-   const words=SecretArts.names[id].toUpperCase().split(' ').map((w,i)=>'<b style="--i:'+i+'">'+Array.from(w.normalize('NFC'),ch=>'<span>'+ch+'</span>').join('')+'</b>').join('');
+   const words=SecretArts.title(id).toUpperCase().split(' ').map((w,i)=>'<b style="--i:'+i+'">'+Array.from(w.normalize('NFC'),ch=>'<span>'+ch+'</span>').join('')+'</b>').join('');
    const action=id===3?swordStage(hero,enemy):SecretChoreo.stage(id,hero,enemy);
-   return '<div class="sfMist"></div>'+face+action+'<div class="sfWords">'+words+'</div><strong class="sfDamage"></strong>'
+   const size=SecretSignature.design(id).size;
+   const roots='<span class="sfRoots" aria-hidden="true">Bí Pháp · '+size+' công pháp</span>';
+   return '<div class="sfMist"></div>'+SecretSignature.backdrop(id)+face+action+roots+'<div class="sfWords">'+words+'</div><strong class="sfDamage"></strong>'
  }
  // Source intervals in the SVG choreography. Each cut has its own screen time.
  const cuts={gaze:[0,900],title:[720,3060],rise:[2850,5700],cry:[5800,6420],impact:[6180,7950]};
@@ -117,11 +123,16 @@ const SecretFilm=(()=>{
    [gaze(690),title(1610),sigil(1050),cry(530),impact(1580)],
    [title(1720),rise(1530),sigil(830),cry(430),impact(1690)],
    [sigil(980),title(1460),rise(1210),cry(510),impact(1520)],
-   [gaze(920),sigil(1260),title(1850),rise(2270),cry(650),impact(1900)]
+   [gaze(920),sigil(1260),title(1850),rise(2270),cry(650),impact(1900)],
+   [title(1210),sigil(550),impact(1160)],
+   [sigil(670),title(1390),rise(1050),impact(1310)],
+   [gaze(500),title(1350),sigil(810),cry(400),impact(1440)],
+   [title(1580),rise(1280),sigil(860),impact(1590)],
+   [sigil(930),gaze(660),title(1820),rise(1590),cry(490),impact(1820)]
  ];
- function project(layer,id,hits,contact){
-   const score=scores[id],counter=layer.querySelector('.sfDamage');
-   const tracks=layer.querySelector('.sfCanvas').getAnimations({subtree:true})
+ function project(layer,id,hits,contact,ledger){
+   const score=scores[SecretSignature.design(id).score],counter=layer.querySelector('.sfDamage');
+   const tracks=id===3?[]:layer.querySelector('.sfCanvas').getAnimations({subtree:true})
      .filter(a=>a.effect.getTiming().iterations!==Infinity);
    const start=performance.now();
    let index=-1,begin=0,end=0,shown=0;
@@ -137,6 +148,7 @@ const SecretFilm=(()=>{
      if(previous!==index){
        layer.style.setProperty('--beat',duration+'ms');
        layer.dataset.frame=name;
+       for(const [i,beat] of layer.querySelectorAll('.sfBeats i').entries())beat.classList.toggle('lit',i<=index);
        // Only seek at cuts. Let the compositor run the intervening motion.
        if(name==='sigil'){
          for(const a of tracks)a.pause()
@@ -154,7 +166,10 @@ const SecretFilm=(()=>{
        const time=origin+phase*(cuts.impact[1]-origin);
        const count=Math.min(hits.length,1+Math.floor((time-contact)*hits.length/(7560-contact)));
        if(count>shown){
-         shown=count;counter.textContent='−'+hits.slice(0,count).reduce((v,n)=>v+n,0)
+         shown=count;
+         const [lost,cap]=ledger?.[count-1]||[];
+         if(cap)layer.classList.add('jadeClosed');
+         counter.textContent=cap?(lost?'−'+lost:'Đã chặn'):'−'+hits.slice(0,count).reduce((v,n)=>v+n,0)
        }
      }
      requestAnimationFrame(frame)
@@ -166,13 +181,15 @@ const SecretFilm=(()=>{
    if(id===undefined||mode===1||reduce.matches||document.hidden||mode===2&&move.b.secretShown||mode===3&&session===Accounts.session())return;
    const layer=document.createElement('dialog');
    layer.className='secretFilm';layer.classList.toggle('sfStorm',id===3);
-   layer.setAttribute('aria-label','Bí Pháp · '+SecretArts.names[id]);
+   layer.setAttribute('aria-label','Bí Pháp · '+SecretArts.title(id));
    layer.style.setProperty('--sf',hue[id%5]);
+   if(id===3)layer.style.setProperty('--contact','6700ms');
+   const beats=scores[SecretSignature.design(id).score].map(([,ms])=>'<i style="flex:'+ms+'"></i>').join('');
    const contact=SecretChoreo.style(layer,id);
-   layer.innerHTML='<div class="sfCanvas">'+scene(stage,id)+'</div><button type="button">Bỏ qua ›</button>';
+   layer.innerHTML='<div class="sfCanvas">'+scene(stage,id)+'</div><span class="sfBeats" aria-hidden="true">'+beats+'</span><button type="button">Bỏ qua ›</button>';
    document.body.append(layer);layer.showModal();
    active=layer;session=Accounts.session();move.b.secretShown=true;save();
-   project(layer,id,move.visual.hits,contact);
+   project(layer,id,move.visual.hits,contact,move.visual.ledger);
    layer.querySelector('button').onclick=()=>layer.close();
    layer.onclose=()=>{active=null;layer.remove();if(s?.victory18?.b===move.b)render();else Auto.tick()};
    return true

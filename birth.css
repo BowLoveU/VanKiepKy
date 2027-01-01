@@ -87,6 +87,14 @@ dialog:has(.archiveBox){width:min(860px,95vw);padding:0;overflow:hidden}
 .archiveBox article{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#a98955 transparent;overscroll-behavior:contain;margin-top:16px;padding:0 4px 3px}
 .archiveBox article h3{margin-bottom:10px;font-size:1.4375rem;display:flex;align-items:center;gap:12px}
 .archiveBox article h3:after{content:"";height:1px;background:var(--line);flex:1}
+.milestones{color:#392a1c;margin-block:16px}
+.milestones p{margin:6px 0 12px}
+.milestones details{border-top:1px solid #aa8857}
+.milestones summary{padding:12px 6px;min-height:44px;cursor:pointer;font-weight:600;touch-action:manipulation;font-variant-numeric:tabular-nums}
+.milestones summary:hover,.milestones details[open] summary{color:#114d42;background:#fff6dd80}
+.milestones summary:focus-visible{outline:2px solid #135e50;outline-offset:-3px}
+.milestones .shopGrid{margin-block:8px 14px}
+.milestones .bTile{overflow-wrap:anywhere;min-width:0}
 .archiveBox .shopGrid+h3{margin-top:18px}
 .archiveBox .shopGrid .bTile:not(.bLocked) strong{color:#18564b}
 .archiveBox article>p{font-size:0.9375rem;color:#5a4b39;margin:6px 0 14px}

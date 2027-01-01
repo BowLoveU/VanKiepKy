@@ -35,7 +35,7 @@ const Tribulation=(()=>{
    if(!is(b))return true;
    if(b.tag==='havenTrial')return !!t&&b.cut===t.cut;
    const d=r.dao,a=d?.books?.[b.book];
-   return sane(b.book,d?.books?.length||0)&&[d.main,d.second].includes(b.book)&&a?.g===3&&a.r<4&&[0,40].includes(b.cut)
+   return sane(b.book,d?.books?.length||0)&&Array.isArray(d.support??[])&&Dao.active(d).includes(b.book)&&a?.g===3&&a.r<4&&[0,40].includes(b.cut)
  }
  function settle(b,won){
    if(!is(b)||s.battle!==b)return false;

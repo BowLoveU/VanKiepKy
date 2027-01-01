@@ -45,7 +45,7 @@ const Desk=(()=>{
  function active(){
   if(tab==='study'||tab==='train'||tab==='map')return 'roam';return ['wander','oath','event','tales','node','deep','plot','last','duel','end'].includes(tab)?'roam':tab
  }
- function swap(to){
+ function swap(to,returning=false){
   if(to==='heart'&&!Free.active())return;
   if(!alive()||s.battle){if(to==='journal')pop('log');if(to==='hero')pop('profile');return}
   if(Road.compulsory()&&!['journal','market','hero','bag','map'].includes(to))to='event';
@@ -54,7 +54,8 @@ const Desk=(()=>{
   if(to==='oath'&&!s.chron.oath&&s.wander?.scene24!=='letter')to='roam';
   if(to==='roam')s.excursion=null;
   if(to==='map'&&tab!=='map'){previous=tab;Road.setLayer(0)}
-  if(to==='manual'){Dao.focus();RareLibrary.select(false)}if(to==='market'&&tab!==to){sub='buy';searchShop('');Stock.reset()}
+  if(to==='manual'&&!(returning&&tab===to)){Dao.focus();RareLibrary.select(false)}
+  if(to==='market'&&tab!==to){sub='buy';searchShop('');Stock.reset()}
   if(wMode()&&routes[to]){
    if(to==='guild'&&tab!=='guild')s.w.guild.view='hall';
    if(to==='folk'&&tab!=='folk')s.w.folk.view=-1;
@@ -73,13 +74,14 @@ const Desk=(()=>{
  const n=Stage27.need();
  const vital=(label,value,max,kind)=>{
   const complete=!(max>0);
-  return `<div class="hud27-vital ${kind}"><span>${Glossary.mark(kind==='health'?'hp':'xp',label)}</span><progress aria-label="${label}" max="${complete?1:max}" value="${complete?1:value}"></progress><b>${complete?'Viên mãn':`${value}/${max}`}</b></div>`;
+  const amount=max>=100000?combatNumber(value)+'/<wbr>'+combatNumber(max):value+'/'+max;
+  return `<div class="hud27-vital ${kind}${max>=100000?' largeVital':''}"><span>${Glossary.mark(kind==='health'?'hp':'xp',label)}</span><progress aria-label="${label}" max="${complete?1:max}" value="${complete?1:value}"></progress><b>${complete?'Viên mãn':amount}</b></div>`;
  };
- const brief=Stats.values().map((value,i)=>'<span class="hudStat"><span>'+['Thân','Pháp','Căn','Ngộ','Vận','Thức'][i]+'</span><b>'+value+'</b>'+Glossary.help('stat'+i,Stats.names[i])+'</span>').join('');
+ const brief=Stats.values().map((value,i)=>'<span class="hudStat"><span>'+['Thân','Pháp','Căn','Ngộ','Vận','Thức'][i]+'</span><b>'+(s.battle?value:'<button class="outfitTrace" data-do="traceStat:'+i+'" aria-label="Nguồn '+Stats.names[i]+' · '+value+'">'+value+'</button>')+'</b>'+Glossary.help('stat'+i,Stats.names[i])+'</span>').join('');
  return `<header class="hud hud27"><div class="crest row">${seal}<span><b>Vạn Kiếp Ký</b><small>${Road.at()} · Kiếp ${meta.lives+Number(alive())}</small></span></div>
  <button data-do="tab-hero" class="who" title="${esc(s.name)}"><b>${esc(s.name)}</b></button>
  <label class="hudStatsToggle"><input type="checkbox" aria-controls="hudAttributes">Chỉ số</label>
- <div class="hud27-stage"><span>${Glossary.mark('realm',esc(Stage27.title()))}</span><small>${Glossary.mark('age',s.age+' / '+Stats.life()+' tuổi')}</small></div>
+ <div class="hud27-stage"><span>${Glossary.mark('realm',esc(Stage27.title()))}</span><div class="ageCalendar22"><small>${Glossary.mark('age',s.age+' / '+Stats.life()+' tuổi')}</small>${SeasonDial.header()}</div></div>
  <div class="hud27-vitals">${vital('Sinh lực',s.hp,s.max,'health')}${vital('Tu vi',s.xp,n,'cultivation')}</div>
  <div class="spirit23" id="hudAttributes" aria-label="Căn cốt">${brief}</div><div class="purse">${icon('coin')} ${s.coin}<small>${Glossary.mark('coin','Linh thạch')}</small></div>
  <div class="tools">${ib('files','save','Bản lưu')+ib('help','help','Cách chơi')+(s.carry>=0?ib('echo','leaf','Tín vật'):'')+tools()}</div></header>`
@@ -141,7 +143,7 @@ const Desk=(()=>{
    const kind=x.gear!=null?Gear.groups[Gear.items[x.gear][1]]:'';
    const group=x.cat===7?'Trứng linh thú · '+Gear.eggYears(x.gear)+' năm':x.cat===9&&kind?'Bản vẽ · '+kind:Stock.categoryName(x.cat);
    const badge='<small class="shopKind">'+esc(group)+'</small>';
-   const body=`${badge}<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${skill?'<small class="productSkill">'+esc(skill.join(' · '))+'</small>':''}
+   const body=`${badge}${Mining.itemArt(x.name,x.gear,x.art)}<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${skill?'<small class="productSkill">'+esc(skill.join(' · '))+'</small>':''}
     <span><strong>${Ferry.costText(x.price,x.jade)}</strong><small>${esc(x.lock||x.tag)}</small></span>`;
    return '<article class="marketProduct kind'+x.cat+'" '+attr+'>'+btn('counter:'+i,body,'','productInfo')+(x.limit>1?btn('bulk:'+i,'Mua sỉ','','productBulk'):'')+'</article>'
  }
@@ -252,15 +254,16 @@ const Desk=(()=>{
    <div class="marketFunds">${Ferry.wallet(buy&&Ferry.active(),'money',true)}
     <div class="marketStock">${['pill',...(s.campaign?['herb','ore']:[])].map(k=>'<span><b>'+s[k]+'</b> '+Glossary.resource(labels[k])+'</span>').join('')}</div></div>
    <div role="status" class="cycle ${result?'dealDone':''}">${icon(buy?'store':'bag')} ${result?esc(result.t+' · '+result.body)+'　': ''}${buy?'Còn '+(t.next-s.age)+' năm đến đợt hàng mới':sell?'Đã bán '+s.fair.sales+'/2 lô năm nay · Nhận linh thạch ngay':sub==='relic'?'Rèn xong sẽ tự trang bị · Đổi lại trong Mô tả':'Tự tay luyện đan, rèn vũ khí, chăm trứng hoặc vẽ phù. Chọn một nghề để xem chi phí.'}</div>
-   ${sub==='forge'?'<div class="shopWorkshop">'+btn('artisan','Luyện đan','pill')+btn('forge:0','Rèn vũ khí và trang bị','store')+btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf')+btn('drawSeal','Vẽ phù','book')+btn('openSealBooks','Phù phổ','book')+'</div>':buy&&(Stock.filter()===7||s.pack.eggs.length)?btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf','openNest'):''}
+   ${sub==='forge'?'<div class="shopWorkshop">'+btn('artisan','Luyện đan','pill')+btn('forge:0','Rèn vũ khí và trang bị','store')+btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf')+btn('drawSeal','Vẽ phù','book')+btn('openSealBooks','Phù phổ','book')+btn('openWorkshop','Phường thợ','store')+'</div>':buy&&(Stock.filter()===7||s.pack.eggs.length)?btn('forge:4','Ổ ấp linh thú · '+s.pack.eggs.length,'leaf','openNest'):''}
    ${!options.length&&['forge','relic'].includes(sub)?Gear.emptyPlans():''}
    ${options.length?searchField(total,matches):''}${filters}<div id="shopGoods" class="merchandise ${buy?'productGrid':''}">${rows}</div>`;
  }
  function feed(){
-  return title('Nhật ký',s.log.length+' ghi chép')+`<div class="row wrap journalTools">${wMode()?btn('ledger','Sổ đời','book'):''}${btn('archive','Luân hồi các','crown')+btn('files','Bản lưu','save')}</div>`+logs();
+  return title('Nhật ký',s.log.length+' ghi chép')+`<div class="row wrap journalTools">${btn('fateHall','Kỳ duyên','book','primary')}${wMode()?btn('ledger','Sổ đời','book'):''}${btn('archive','Luân hồi các','crown')+btn('files','Bản lưu','save')}</div>`+logs();
  }
  function row(id,t,sub,shape='map',note='',disabled=false,cls=''){
-  return btn(id,`<span class="tileIcon">${icon(shape)}</span><span><b>${esc(t)}</b><small>${esc(sub)}</small></span>${note?'<em>'+esc(note)+'</em>':''}`,'','routeAction '+cls,disabled)
+  if(/^\d+ tháng/.test(note)){sub+=(sub?' · ':'')+note;note=''}
+   return btn(id,`<span class="tileIcon">${icon(shape)}</span><span><b>${esc(t)}</b><small>${esc(sub)}</small></span>${note?'<em>'+esc(note)+'</em>':''}`,'','routeAction '+cls,disabled)
  }
  function daybook(){
   const here=Road.here(),places=Road.all();
@@ -300,7 +303,7 @@ const Desk=(()=>{
    }
    return row('tab-map','Địa đồ','Đến vùng khác để tìm cơ duyên','map','0–6 năm')+
     row('act:1','Tìm kỳ ngộ',lands[s.land][1],'book','Khám phá')+
-    row('act:4','Tìm Miên','Kết giao · +1 công đức','pair','1 năm')+row('act:5','Gặp Kha','Kết giao · +1 công đức','pair','1 năm')
+    row('act:4','Tìm Miên','Kết giao · +1 công đức','pair','2 tháng')+row('act:5','Gặp Kha','Kết giao · +1 công đức','pair','2 tháng')
  }
  function routine(){
    const train=tab==='train';
@@ -309,7 +312,7 @@ const Desk=(()=>{
    if(Free.active()&&!train)data.splice(1,0,['act:7','Thu hái',gains(Free.gather()),'leaf']);
    const trip=!train&&Seasons.job();
    if(trip)data.splice(1,0,trip);
-   return title(train?'Chọn cách tu luyện':titles[tab],Stage27.title())+(trip?Seasons.panel():'')+`<div class="waypoints">${data.map(([id,n,d,k,lock])=>row(id,n,d,k,id.startsWith('tab-')?'Mở':'1 năm',lock||n==='Dưỡng thương'&&!!care().lock)).join('')}</div>`;
+   return title(train?'Chọn cách tu luyện':titles[tab],Stage27.title())+(trip?Seasons.panel():'')+`<div class="waypoints">${data.map(([id,n,d,k,lock])=>row(id,n,d,k,id.startsWith('tab-')?'Mở':Calendar22.label(({'act:2':Calendar22.cost.escort,'act:7':Calendar22.cost.gather,'act:9':Calendar22.cost.route})[id]||12),lock||n==='Dưỡng thương'&&!!care().lock)).join('')}</div>`;
  }
  // Only village story choices have direct effects here. Roll previews belong to Wander.
  function storyPreview(o){
@@ -330,7 +333,7 @@ const Desk=(()=>{
  function options(p){
   const member=tab==='guild'&&s.w.guild.rank,admission=tab==='guild'&&s.w.guild.view==='hall'&&!member;
   const friends=tab==='folk'&&s.w.folk.view===-1;
-  const badge=tab==='guild'?(member?Road.at():guildStatus()):tab==='event'?s.age+' tuổi':Road.at();
+  const badge=tab==='guild'?(member?Road.at():guildStatus()):tab==='event'?s.age+' tuổi'+(s.event!==null?' · 3 tháng':''):Road.at();
   return (['event','plot','tales','last','node','deep'].includes(tab)?'<div class="folioMeta23">'+esc(tag())+' · '+esc(Road.at())+'</div>':'')+title(p.title,badge)+`<div class="copy storyCopy">${Reading.html(p.body)}</div>
   ${['event','plot','tales','node','last'].includes(tab)?'<h3 class="prompt23">Ngươi sẽ làm gì?</h3>':''}<div class="decisionList ${friends?'contacts':admission?'schools':''}">${p.options.map((o,i)=>{
    if(wMode()&&o.t==='Về hành trình')return '';
@@ -344,14 +347,15 @@ const Desk=(()=>{
  }
  function main(p){
   if(tab==='guild'){
-   const member=wMode()?s.w.guild.rank:s.order20?.rank;
-   const directory=member||SonMon.active()?SchoolFinder.directory():'';
-   return Frontier.render()+directory+SonMon.panel(()=>{
+   const guild=wMode()?s.w.guild:s.order20,member=guild?.rank;
+   const reference=member||SonMon.active()?SchoolFinder.directory():'';
+   const content=SonMon.panel(()=>{
     if(!wMode())return Cloister.panel(()=>Orders.panel());
     const hall=s.w.guild.view==='hall';
     const filters=!member&&hall?Admission.ways()+SchoolFinder.controls():'';
     return filters+Cloister.panel(()=>options(member&&hall?{...p,title:'Đại điện',body:p.body.split('\n')[0]}:p))
-   })
+   });
+   return member&&guild.hall29?.page===5&&(!wMode()||guild.view==='hall')?content+reference:reference+content
   }
   if(tab==='haven')return Haven.panel();
   if(tab==='pets')return PetGarden.panel();
@@ -364,10 +368,10 @@ const Desk=(()=>{
    case 'market':return market();
    case 'map':return Road.chart();case 'manual':return SonMon.shortcut()+RareLibrary.panel();case 'bag':return Stock.panel();
    case 'roam':return daybook()+(s.age>=35?btn('restLife','Quy ẩn · Chọn đoạn kết','book','plain'):'' );
-   case 'end':return (typeof s.fatalTrial32==='string'?Stage27.effect('miss')+Ritual.report(s.fatalTrial32)+'<p>Ngươi không qua khỏi lôi kiếp.</p>':'')+title(ends[s.ending][0],'Kết cục '+(s.ending+1)+'/'+ends.length)+`<p class="copy finale">${Reading.html(ends[s.ending][1])}</p>${Life.epilogue()}${Fate.ending()}${Cloister.ending()}${Chronicle.earned(s.ending)}<p class="dedication">${s.age} tuổi · ${Stage27.title()} · +${s.reward} mảnh ký ức</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')+LifeReview.button()}</div>`;
+   case 'end':return (typeof s.fatalTrial32==='string'?Stage27.effect('miss')+Ritual.report(s.fatalTrial32)+'<p>Ngươi không qua khỏi lôi kiếp.</p>':'')+title(ends[s.ending][0],'Kết cục '+(s.ending+1)+'/'+ends.length)+`<p class="copy finale">${Reading.html(ends[s.ending][1])}</p>${Life.epilogue()}${btn('fateHall','Viết hồi ký','book')}${s.gate?.outro?'<p>'+esc(s.gate.outro)+'</p>':''}${Fate.ending()}${Cloister.ending()}${Chronicle.earned(s.ending)}<p class="dedication">${s.age} tuổi · ${Stage27.title()} · +${s.reward} mảnh ký ức</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Kiếp mới','leaf','primary')+LifeReview.button()}</div>`;
    case 'duel':return Auto.arena();
    case 'train':return title('Tu hành',Road.at())+QuietYears.panel()+Stage27.panel(p);
-   default:return options(p)+(tab==='event'&&s.event!==null?'<br>'+btn('passEncounter','Đi tiếp · 1 năm','back'):tab==='event'&&!Road.compulsory()?'<br>'+btn('leaveBranch','Để sau · Trở về du ngoạn','back'):'');
+   default:return options(p)+(tab==='event'&&s.event!==null?'<br>'+btn('passEncounter','Đi tiếp · 1 tháng','back'):tab==='event'&&!Road.compulsory()?'<br>'+btn('leaveBranch','Để sau · Trở về du ngoạn','back'):'');
   }
  }
  function page(p){
@@ -396,19 +400,22 @@ function confirmPage(t,msg,yes,op,details){
  function after(id,i,trial){
   const option=id==='choose'?current()?.options[i]:null;
   if(id==='seaRest'||id==='act'&&i===3||option?.cmd===treat)return Treatment.open();
+  const started=Calendar22.stamp();
   let origAge=s.age,old=tab,top=s.log[0],was=s.w?.guild?.rank;
   const retreat=id==='act'&&i===0||option?.t==='Bế quan';
   if(retreat&&Life.retreatBlocked())return;
   if(id==='act')action(i);
   const showDie=id==='choose'&&!s.campaign&&s.event!==null&&i<2?Wander.resolve(i):null;
   if(id==='choose'){if(!showDie)select(i,trial);if(tab!==old&&tab==='market')return}
+  if(id==='hit'&&Auto.commitTurn(i))return;
   if(id==='hit'){Auto.resolve(i);if(s.victory18){tab='duel';save();render();return}}
   if(id==='level'){levelUp();return}
   if(id==='heal')heal();
   if(id==='treatment'&&!treat(i))return;
-  const newTab=auto(),yearChanged=origAge!==s.age;
+  const newTab=auto(),elapsed=Calendar22.stamp()-started;
+  const timeLabel=elapsed%12?Calendar22.label(elapsed):origAge+' → '+s.age+' tuổi';
   if(!alive()||s.battle||Road.compulsory())tab=newTab;
-  else if(yearChanged){
+  else if(elapsed){
    if(old==='guild'&&wMode()){s.w.guild.view='hall';swap('guild')}
    else if(['train','work','folk','tales','node'].includes(old))swap(old);
    else tab=newTab;
@@ -418,11 +425,11 @@ function confirmPage(t,msg,yes,op,details){
     const x=s.log[0];
     let n=x.title;
     if(wMode()&&was!==s.w.guild.rank)n=s.w.guild.rank?(was?'Thăng chức · ':'Bái sư thành công · ')+Guild.summary().split(' • ')[0]:'Rời phái · Đã trở thành tán tu';
-    result={t:(yearChanged?origAge+' → '+s.age+' tuổi  ·  ':'')+n,body:x.body};
+    result={t:(elapsed?timeLabel+' · ':'')+n,body:x.body};
     s.lastNotice=null;
-    if(yearChanged&&!s.battle&&['act','choose','treatment','hit'].includes(id)){
+    if(elapsed&&!s.battle&&['act','choose','treatment','hit'].includes(id)){
      const logs=s.log.slice(0,Math.min(5,s.log.indexOf(top)<0?1:s.log.indexOf(top))).reverse();
-     s.outcome16=logs.length<2?result:{t:origAge+' → '+s.age+' tuổi · '+logs[0].title,body:logs.map((l,j)=>(j?l.title+' · ':'')+l.body).join(' • ')}
+     s.outcome16=logs.length<2?result:{t:timeLabel+' · '+logs[0].title,body:logs.map((l,j)=>(j?l.title+' · ':'')+l.body).join(' • ')}
      if(retreat){
        s.outcome16.t='Xuất quan · '+(s.age-origAge)+' năm';
        s.outcome16.retreat32=true
@@ -446,14 +453,15 @@ function confirmPage(t,msg,yes,op,details){
  function goDesk(id,i){
   if(mode!=='play'||!s)return false;
   sync();
+  if(Domains.go(id,i))return true;
   if(id==='rootChoice'){ManualRoot.choose(i);return true}
   if(id==='quietWait'){QuietYears.act(confirmPage);return true}
-  if(id==='borderWar'||id==='borderPeace'){Frontier.go(id,i);return true}
+  if(id.startsWith('border')){WarCouncil.go(id,i,confirmPage);return true}
   if(id.startsWith('village'))return VillageVisits.go(id,i);
   if(id.startsWith('skyBid'))return SkyAuction.go(id,i);
   if(id.startsWith('skyStory'))return SkyStory.go(id,i);
   if(id.startsWith('sky'))return SkyContest.go(id,i);
-  if(Vow.go(id,i)||RareArts.go(id,i,confirmPage))return true;
+  if(Vow.go(id,i)||RareArts.go(id,i,confirmPage)||LawInsight.go(id,i))return true;
   if(SonMon.onAction(id,i,tab,confirmPage)||Haven.go(id,i,tab)||PetGarden.go(id,i,tab)||Fate.go(id,i,tab,confirmPage)||Cloister.go(id,i,tab,confirmPage)||Chronicle.go(id,i,tab)||VanBao.go(id,i,tab)||Ferry.go(id,i,tab))return true;
   if((tab==='map'||tab==='roam'||tab==='realms')&&HiddenRealms.go(id,i))return true;
   if((tab==='map'||tab==='roam'&&['atlasPreview','atlasTake','atlasDark'].includes(id)&&i===Road.here())&&Atlas.go(id,i))return true;
@@ -477,14 +485,15 @@ function confirmPage(t,msg,yes,op,details){
     return true
   }
   if(id==='finishOutcome'||id==='breakAfterRetreat'){
-    const x=s.outcome16;if(!x)return true;
+    const x=s.outcome16;if(!x||x.roll212)return true;
     const breakthrough=id==='breakAfterRetreat';
     if(breakthrough&&!Receipt.retreatReady(x))return true;
     let dest=Receipt.target(x);
     if(roadResume()&&x.from21==='roam'&&tab==='map')dest='map';
     s.outcome16=null;result=null;s.lastNotice=null;
+    SeasonDial.resume(x);
     if(x.guard32&&alive()){Wander.confront(x.guard32);return true}
-    swap(dest);save();render();if(tab===dest)Receipt.restore(x);
+    swap(dest,true);save();render();if(tab===dest)Receipt.restore(x);
     if(breakthrough)Stage27.show();
     else if(x.rise26===s.level&&alive()&&!Road.compulsory())Spirit26.open(s.level,true);
     return true
@@ -508,7 +517,7 @@ function confirmPage(t,msg,yes,op,details){
   }
   if(id==='cancelRoute'){if(Free.active())s.free.half=null;s.hike=0;s.roadTarget=null;s.lastNotice=null;swap('roam');save();render();return true}
   if(id==='exercise'&&!s.battle&&alive()){
-    confirmPage('Thử sức với mộc nhân?',Gear.forecast({tag:'exercise'})+' Tỷ thí mất một năm. Dù thua, ngươi vẫn sống. Linh đan đã dùng sẽ trừ vào hành trang. Có thể tạm dừng để đổi chiến thuật.','Vào sân · 1 năm',Life.exercise);return true
+    confirmPage('Thử sức với mộc nhân?',Gear.forecast({tag:'exercise'})+' Tỷ thí mất 4 tháng. Dù thua, ngươi vẫn sống. Linh đan đã dùng sẽ trừ vào hành trang. Có thể tạm dừng để đổi chiến thuật.','Vào sân · 4 tháng',Life.exercise);return true
   }
   if(id==='restLife'&&alive()&&!s.battle&&s.age>=35){
     const n=Life.outcome();
@@ -534,8 +543,12 @@ function confirmPage(t,msg,yes,op,details){
       });
       return true
     }
-    result=id==='confirmBuy'?Bazaar.transact(sub,i,order.n,order):Bazaar.transact(sub,i);
-    order=null;if(result)s.lastNotice=result;save();render();
+    result=tradeOnce(()=>{
+      const receipt=id==='confirmBuy'?Bazaar.transact(sub,i,order.n,order):Bazaar.transact(sub,i);
+      if(receipt)s.lastNotice=receipt;
+      return receipt
+    });
+    order=null;render();
     document.querySelector('.paper').scrollTop=sc;
     if(result&&sc>90)notify(result.t+' · '+result.body);
     return true;
@@ -549,6 +562,7 @@ function confirmPage(t,msg,yes,op,details){
       const methodName=Road.methodName(method);
       const route=Road.walk(to,method);
       if(route){
+        if(from!==Road.at())route.body+=GatePaths.travel();
         s.excursion=null;dlg.close();tab=auto();save();render();
         showTransit(method,methodName,from,Road.all()[to],Road.here()===to,route.body);
       }
@@ -593,15 +607,18 @@ function confirmPage(t,msg,yes,op,details){
   // Navigation and opening the career prompt cannot spend a year. Settlement is guarded separately.
   if(click?.matches('.riverEntry [data-do="river"],.riverList [data-do^="riverView:"],.riverPage .careerChoice'))return;
   const b=e.target.closest?.('button[data-do]');if(!b||b.disabled||['confirmOutcome','revealRoll','finishOutcome','confirmFight'].includes(b.dataset.do)||mode!=='play'||!e.detail||/^(speed:|pauseFight|stepFight|remedy:|pillLimit:)/.test(b.dataset.do))return;
+  // A choice can appear under the button that opened the sheet. It only sets a preference.
+  if(dlg.open&&dlg.contains(b)&&/^(quickStyle:|quickArts:|adaptiveStar$|autoSecret:|autoArts:|battleStyle:)/.test(b.dataset.do))return;
   // The guide only marks navigation and preview controls, sometimes less than 60px apart.
   // Reading consumes reveal taps first. Turning a page never settles a reward.
   if(b.closest('.lifeReview')&&['reviewNext','reviewBack','reviewEnd'].includes(b.dataset.do))return;
   if(b.classList.contains('firstTarget')||b.dataset.do==='close')return;
   const now=performance.now(),xy=[e.clientX,e.clientY];
   // Let rapid puzzle inputs through. Each paid round and confirmation has its own state guard.
+  if(/^(lawStar:|lawUndo$|lawFilter:)/.test(b.dataset.do))return;
   if(/^(rareFlip:|secretFlip:|secretMode:|lampPage:|lampAct:(bell[23]|yin|yang|reset|rise)$|smithLeft:|smithRight:|smithCore:|smithUndo:|blueprint(Pick:|Undo$|Start$|Submit$)|mixStep:|craftFire:|inkPoint:|craftUndo$|craftReset$|craftType:|craftItem:|openCharms$|artisan$|drawSeal$)/.test(b.dataset.do))return;
   const dup=lastTap?.owner===s&&now-lastTap.t<475&&Math.hypot(lastTap.x-xy[0],lastTap.y-xy[1])<60;
-  if(/^(sky|hvSky|oFilter:|peerView:|fxQuality:|fxReplay|openEgg:|hallPage:|hvPage:|hvStarPick:|hvLawPick:|hvBack|spirit26|view26|daoStar:|daoZoom:|starView:|autoStar:|starTiming:|art26:|rareCast$|queueRare(?::|$)|rarePage:|rareEquip:|rareBackup:|rareRealm:|autoRare:|rareShelf:|gearShow:)/.test(b.dataset.do))return;
+  if(/^(sky|hvSky|oFilter:|peerView:|fxQuality:|fxReplay|openEgg:|hallPage:|hvPage:|hvStarPick:|hvLawPick:|hvLawGroup:|hvBack|spirit26|view26|daoStar:|daoZoom:|starView:|autoStar:|starTiming:|art26:|rareCast$|queueRare(?::|$)|rarePage:|rareTab:|rareSlot:|rarePick:|rareRemove$|autoRare:|rareShelf:|gearShow:)/.test(b.dataset.do))return;
   // Different star ids require a separate selection. Keep duplicate protection for the same purchase.
   const action=b.dataset.do;
   const star=b.classList.contains('daoLearn');
@@ -623,12 +640,17 @@ function confirmPage(t,msg,yes,op,details){
   const now=performance.now();if(now-lastKey<420)return;lastKey=now;
   const b=document.querySelectorAll('.paper .decision,.paper .choice')[Number(e.key)-1];if(b&&!b.disabled)b.click();
  }
- function remember(){if(s&&owner===s){Receipt.remember();pin();s.screen=tab;s.marketPage=sub}}
+ function remember(){
+   if(!s||owner!==s)return;
+   Receipt.remember();pin();s.screen=tab;s.marketPage=sub;
+   if(tab==='map'&&!dlg.open)ValleySeasons.prepareMap(s.chapters)
+   if(tab==='haven'&&!dlg.open)SeasonHome.preparePost(s.haven)
+ }
  function refresh(receipt=false,guard=0){
    if(!alive()||s.battle||Road.compulsory()||tab==='duel')tab=auto();
    const entry=s.log[0];result=alive()&&!s.battle&&entry?{t:entry.title,body:entry.body}:null;s.lastNotice=null;
    if(receipt&&result){
-      const a=s.log.findIndex(e=>e.age<s.age);
+      const a=Receipt.recent(s.log);
       const events=s.log.slice(0,Math.min(4,a<0?1:a+1)).reverse();
       s.outcome16=events.length>1?{t:events[0].title,body:events.map((e,j)=>(j?e.title+' · ':'')+e.body).join(' • ')}:result
      if(entry.title.startsWith('Xuất quan · ')){

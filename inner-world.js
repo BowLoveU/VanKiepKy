@@ -26,6 +26,7 @@ const InnerWorld=(()=>{
  }
  function valid(r,w){
    if(w===undefined)return true;
+   if(!LawStyles.valid(w?.style19))return false;
    const l=r.level,t=w?.trip,a=w?.law;
    return l>=3&&!!w&&Array.isArray(w.homes)&&w.homes.length<=3&&w.homes.every(i=>sane(i,4))&&sane(w.faith,31)&&
     (t===null||l>=4&&t&&sane(t.id,routes.length)&&sane(t.left,routes[t.id].years+1)&&t.left>0)&&
@@ -34,8 +35,7 @@ const InnerWorld=(()=>{
     (w.stars.length?w.stars.includes(w.primary):w.primary===-1)&&sane(w.aligned,11)&&(!w.aligned||w.stars.length===3)&&
     (l===6||!w.dust&&!w.stars.length)&&validForm(l,w)&&typeof w.report==='string'&&w.report.length<300
  }
- const running=w=>[w?.law,w?.secondLaw].filter(Boolean);
- const law=(i,years=1)=>s?.level>=5&&running(s.haven?.world).some(a=>a.id===i&&a.left>=years);
+ const {running,active:law}=RealmLaws;
  const star=(i,years=1)=>s?.level===6&&(s.haven?.world?.primary===i||s.haven?.world?.aligned>=years);
  const jobs=['Nghỉ','Đốn gỗ','Hái thuốc','Giữ trận'];
  const routes=[
@@ -43,11 +43,7 @@ const InnerWorld=(()=>{
    {title:'Mỏ ngọc Bắc Sơn',years:3,fee:[0,12,6,0],reward:'+10 linh tủy'},
    {title:'Tiếp tế sơn môn',years:3,fee:[20,0,4,0],reward:'+16 vào kho tông môn ngay khi gửi'}
  ];
- const laws=[
-   ['Tuế nguyệt','Cây trồng lớn nhanh gấp đôi. Linh thú và lịch độ kiếp vẫn như cũ.'],
-   ['Ngộ đạo','Bế quan thêm 20 tu vi mỗi năm. Chuyên tu thêm 8 kinh nghiệm cho mỗi bộ công pháp.'],
-   ['Hộ giới','Khi vỡ trận, giảm một nửa tỉ lệ mất vật phẩm và sinh lực. Tu sửa nhanh hơn 1 năm trong giới.']
- ];
+ const laws=RealmLaws.entries.map(e=>[e.name,e.text]);
  const stars=[
    ['Phá Quân','Tăng 12% sát thương ra đòn.'],
    ['Thiên Lương','Giảm 12% sát thương phải nhận trong giao đấu.'],
@@ -73,7 +69,7 @@ const InnerWorld=(()=>{
  const dustPerTrip=w=>w.cosmos>0?2:1;
  const homeCost=w=>[12+6*w.homes.length,8,0,2+w.homes.length];
  const lawCost=[0,0,0,4],starCost=[18,0,0,6];
- const needRice=w=>Math.max(0,w.homes.filter(Boolean).length-Number(!!Fate.ally()));
+ const needRice=w=>Math.max(0,w.homes.filter(Boolean).length-Number(!!Fate.ally())-Number(law(30)));
  const guild=()=>wMode()?s.w.guild:s.order20;
  function report(w,line){
    w.report=s.age+' tuổi · '+line;
@@ -90,10 +86,10 @@ const InnerWorld=(()=>{
        report(w,'Thiếu gạo linh. '+short+' thôn cuối trong số các thôn làm việc phải nghỉ.')
      }
      if(h.steward?.fair)s.coin+=workers.length*2;
-     else w.faith=Math.min(30,w.faith+workers.length+Number(workers.length>=2&&Haven.built(h,0)));
+     else w.faith=Math.min(30,w.faith+workers.length*(law(31)?2:1)+Number(workers.length>=2&&Haven.built(h,0)));
      for(const job of workers){
-       if(job===1&&(!h.hurt||years%2===0))h.store[0]++;
-       if(job===2&&years%(h.hurt?4:2)===0)h.store[2]++;
+       if(job===1&&(!h.hurt||years%2===0))h.store[0]+=law(32)?3:1;
+       if(job===2&&years%(h.hurt?4:2)===0)h.store[2]+=law(33)?3:1;
        if(job===3&&HavenClock.left()===1&&h.ward<3&&w.faith>=5){
          w.faith-=5;h.ward++;report(w,'Dân làng dựng thêm một tầng hộ trận · Nguyện lực −5.')
        }
@@ -107,11 +103,19 @@ const InnerWorld=(()=>{
      w.trip=null;
      if(i===0)s.coin+=48;
      if(i===1)h.store[3]+=10;
+     const extra=law(34);
+     if(extra){s.coin+=36;h.store[3]+=3}
      const dust=s.level===6?Math.min(30-w.dust,dustPerTrip(w)):0;
      w.dust+=dust;
      if(w.cosmos>0&&!w.voyages.includes(i))w.voyages.push(i);
-     report(w,routes[i].title+' · Thương đoàn trở về. '+(i===2?'Đã giao vật tư lúc khởi hành.':routes[i].reward+'.')+(dust?' Tinh sa +'+dust+'.':'')+HavenSteward.delivery(h))
+     report(w,routes[i].title+' · Thương đoàn trở về. '+(i===2?'Đã giao vật tư lúc khởi hành.':routes[i].reward+'.')+(extra?' Vân thương · +36 linh thạch và 3 linh tủy.':'')+(dust?' Tinh sa +'+dust+'.':'')+HavenSteward.delivery(h))
    }
+ }
+ function releaseLearned(id){
+   const w=s.haven?.world;
+   if(!w||!LawInsight.rank(id))return;
+   if(w.secondLaw?.id===id)w.secondLaw=null;
+   if(w.law?.id===id){w.law=w.secondLaw||null;w.secondLaw=null}
  }
  // Timers expire after settlement, including the last protected calamity.
  function endYear(w){
@@ -122,6 +126,7 @@ const InnerWorld=(()=>{
      if(a&&!--a.left){expired.push(laws[a.id][0]);w[key]=null}
    }
    if(!w.law&&w.secondLaw){w.law=w.secondLaw;w.secondLaw=null}
+   if(!LawStyles.available(w))delete w.style19;
    if(expired.length)report(w,'Pháp tắc '+expired.join(' và ')+' đã tan.');
    if(w.aligned&&!--w.aligned)report(w,'Trận Tam tài đã tan. Chủ tinh tiếp tục chiếu mệnh.')
  }
@@ -175,6 +180,11 @@ const InnerWorld=(()=>{
      w.report=s.age+' tuổi · '+step.story;
      return step.story+' '+step.benefit+' Tiêu hao '+feeText(step.fee)+' · Tinh sa '+step.dust+(step.faith?' · Nguyện lực '+step.faith:'')
     }
+    case 'hvStyle':return LawStyles.choose(w,i);
+    case 'hvShift':
+     if(!RealmLaws.canShift(w,i))return;
+     w.faith-=2;w.law.left--;w.law.id=i;
+     return 'Chuyển pháp · '+laws[i][0]+' · Nguyện lực −2 · Hiệu lực −1 năm';
     case 'hvLaw':
      if(!canCast(w,i))return;
      w.faith-=8;Haven.consume(lawCost);w[w.law?'secondLaw':'law']={id:i,left:5};
@@ -193,8 +203,8 @@ const InnerWorld=(()=>{
    }
  }
 
- function go(id,i,w){
-   if(!w)return false;
+ function go(id,i,w,page){
+   if(!w||(id==='hvShift'||id==='hvStyle')&&page!==2)return false;
    const result=perform(id,i,w);if(!result)return false;
    log(name(),result);notify(id==='hvEvolve'?'Đã khai mở '+name():result);return true
  }
@@ -203,18 +213,38 @@ const InnerWorld=(()=>{
  function village(w){
    const fee=homeCost(w),ally=Fate.ally();
    const v=s.haven.steward;
-   return `<p>Mỗi năm trong giới, một thôn làm việc dùng 1 gạo linh và góp ${v?.fair?'2 linh thạch':'1 nguyện lực'}. ${v?.share?'Khi thiếu gạo, chia theo thứ tự thôn.':'Nếu nuôi thú xong mà không đủ gạo, các thôn đều nghỉ.'} ${ally?esc(ally.name)+' giúp tiết kiệm 1 gạo linh mỗi năm.':''}</p>
+   return `<p>Mỗi năm trong giới, một thôn làm việc dùng 1 gạo linh và góp ${v?.fair?'2 linh thạch':law(31)?'2 nguyện lực':'1 nguyện lực'}. ${v?.share?'Khi thiếu gạo, chia theo thứ tự thôn.':'Nếu nuôi thú xong mà không đủ gạo, các thôn đều nghỉ.'} ${law(30)?'Túc thực giảm 1 gạo linh. ':''}${ally?esc(ally.name)+' giúp tiết kiệm 1 gạo linh mỗi năm.':''}</p>
      ${w.homes.map((job,k)=>'<div class="hvJobs"><b>Thôn '+(k+1)+'</b>'+jobs.map((v,j)=>'<button data-do="hvWork:'+(4*k+j)+'" aria-pressed="'+(j===job)+'">'+v+'</button>').join('')+'</div>').join('')}
      <small>Bình thường, mỗi thôn đốn gỗ được 1 vật tư mỗi năm. Thôn hái thuốc được 1 dược liệu vào năm chẵn. Khi còn 1 năm trong giới trước kiếp nạn, mỗi thôn giữ trận dùng 5 nguyện lực để dựng thêm 1 tầng hộ trận, tối đa 3 tầng.</small>
      ${w.homes.length<3?btn('hvSettle','Lập thôn · '+feeText(fee),'hall','',!enough(fee)):''}`
  }
  function trade(w){
-   return '<p>'+(w.trip?routes[w.trip.id].title+' · Còn '+w.trip.left+' năm bên ngoài là về tới nhà.':'Chọn đường đi buôn. Chuyến đi tính theo năm bên ngoài. Hàng đã gửi vẫn an toàn khi Phúc địa gặp kiếp.')+(s.level===6?' Mỗi chuyến trở về mang thêm '+dustPerTrip(w)+' tinh sa, kho chứa tối đa 30.':'')+'</p>'+
+   return '<p>'+(w.trip?routes[w.trip.id].title+' · Còn '+w.trip.left+' năm bên ngoài là về tới nhà.':'Chọn đường đi buôn. Chuyến đi tính theo năm bên ngoài. Hàng đã gửi vẫn an toàn khi Phúc địa gặp kiếp.')+(s.level===6?' Mỗi chuyến trở về mang thêm '+dustPerTrip(w) +' tinh sa, kho chứa tối đa 30.':'')+(LawInsight.rank(34)?' Vân thương đã ngộ · Khi về nhận thêm 36 linh thạch và 3 linh tủy.':law(34)?' Vân thương đang vận · Khi về trong '+running(w).find(a=>a.id===34).left+' năm tới, nhận thêm 36 linh thạch và 3 linh tủy.':'')+'</p>'+
     cards(routes.map((r,i)=>choice('hvSend:'+i,r.title+' · '+r.years+' năm'+(w.cosmos===1&&w.voyages.includes(i)?' · Đã về':''),feeText(r.fee)+' → '+r.reward+(i===2&&!guild()?.rank?' · Cần gia nhập tông môn':''),!canSend(w,i),w.trip?.id===i)).join(''))
  }
+ let readingWorld,group=0;
+ function chooseGroup(w,i){
+   if(!sane(i,RealmLaws.groups.length))return '';
+   readingWorld=w;group=i;return domain(w)
+ }
  function domain(w){
-   return '<p>'+(w.cosmos===2?'Vận hành tối đa hai pháp tắc khác nhau. Mỗi pháp tắc':'Chọn một pháp tắc. Hiệu lực')+' kéo dài 5 năm bên ngoài, tốn 8 nguyện lực và 4 linh tủy. Dùng Chuyển pháp nếu cần đổi sớm.</p>'+
-    cards(laws.map(([n,d],i)=>choice('hvLaw:'+i,n,d,!canCast(w,i),law(i))).join(''))
+   if(readingWorld!==w){readingWorld=w;group=0}
+   const active=running(w),limit=w.cosmos===2?2:1,open=active.length<limit;
+   const menu=RealmLaws.groups.map((label,i)=>{
+     const current=active.some(a=>RealmLaws.entries[a.id].group===i);
+     return '<button data-do="hvLawGroup:'+i+'" aria-pressed="'+(group===i)+'">'+label+(current?' · Đang vận':'')+'</button>'
+   }).join('');
+   const entries=LawMandate.catalog().filter(e=>e.id<36&&e.group===group);
+   const text=group===1||group===2?'<small>Đòn chính trong giao đấu và giải Tam vực. Đối thủ từ Động thiên cũng vận pháp, dùng thể lực thay máu khi thi đấu ở giải.</small>':'';
+   const intro=laws.every((_,i)=>LawInsight.rank(i))?'Đã ngộ cả 36 pháp tắc trong giới. Không cần vận tạm.':open?'Vận tạm · '+active.length+'/'+limit+' ô · 8 nguyện lực và 4 linh tủy cho 5 năm bên ngoài.':'Đang vận đủ '+limit+' pháp tắc.';
+   const shift=w.law?' Chuyển pháp thay '+laws[w.law.id][0]+', mất 2 nguyện lực và 1 năm hiệu lực. Cần còn ít nhất 2 năm.':'';
+   const list=entries.map(({name,id,text})=>{
+     const a=active.find(item=>item.id===id);
+     const cast=LawInsight.rank(id)?'<small>Đã ngộ · Tự vận</small>':open&&!a?btn('hvLaw:'+id,'Vận pháp','','primary',!canCast(w,id),'Vận pháp · '+name):'';
+     const swap=w.law&&!a&&!LawInsight.rank(id)?btn('hvShift:'+id,'Chuyển pháp','','',!RealmLaws.canShift(w,id),'Chuyển pháp · '+name):'';
+     return '<article data-law="'+id+'" tabindex="-1"><b>'+name+(a?' · Còn '+a.left+' năm':'')+'</b><small>'+text+'</small><div>'+cast+swap+'</div></article>'
+   }).join('');
+   return '<div class="lawShelf"><p>'+intro+shift+'</p>'+LawStyles.panel(w)+'<nav aria-label="Nhóm pháp tắc">'+menu+'</nav>'+text+'<div class="lawList">'+list+'</div></div>'
  }
  function evolution(w){
    const step=stages[w.cosmos];
@@ -264,8 +294,8 @@ const InnerWorld=(()=>{
    if(!w)return [];
    return [w.homes.length+'/3 thôn · '+w.faith+' nguyện lực',
     w.trip?'Còn '+w.trip.left+' năm':'Chưa xuất hành',
-    running(w).map(a=>laws[a.id][0]+' · '+a.left+' năm').join(' / ')||'Chưa vận hành',
+    running(w).map(a=>laws[a.id][0]+' · '+a.left+' năm').join(' / ')||(LawInsight.learned().length?'Đã ngộ '+LawInsight.learned().length:'Chưa vận hành'),
     w.aligned?'Tam tài · '+w.aligned+' năm':w.stars.length+'/3 sao · '+w.dust+' tinh sa']
  }
- return {available,summary,name,unlock,init,valid,law,lawNames:()=>laws.map(([name])=>name),star,tendVillage,annual,endYear,reward,go,panel,outlook}
+ return {available,summary,name,unlock,init,valid,law,chooseGroup,lawNames:()=>RealmLaws.names.slice(),star,tendVillage,annual,endYear,releaseLearned,reward,go,panel,outlook}
 })();

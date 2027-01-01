@@ -38,13 +38,13 @@ const DaoPassives=(()=>{
    43:['Hư thực','Lần đầu chịu đòn chí tử khi có ít nhất 3 khí, tiêu 3 khí để giữ 1 máu.'],
    44:['Ngũ khí triều tông','Tuyệt kỹ đầu tiên dùng đủ 5 khí ban đầu hoàn lại toàn bộ phí khí và chặn đòn địch kế. Dẫn khí tạo thêm khiên bằng 8% máu tối đa.'],
 
-   48:['Tàn hỏa','Đòn chính trúng có 50% gây Thiêu đốt trong 3 lượt địch. Mỗi tầng rút 2% máu tối đa mỗi lượt, tối đa 3 tầng.'],
+   48:['Tàn hỏa','Đòn chính trúng có 50% gây Thiêu đốt trong 3 lượt địch. Mỗi tầng rút 2% máu tối đa mỗi lượt. Tối đa 3 tầng, có Dung nham tăng lên 5.'],
    49:['Mồi lửa','Đòn trúng có 25% gây Hỏa diễm trong 3 lượt địch. Mỗi tầng giảm 5% sức đòn địch và rút 1% máu hiện tại mỗi lượt, tối đa 3 tầng.'],
-   50:['Dầu sôi','Tăng 10% sát thương khi địch đang chịu ít nhất một hiệu ứng xấu.'],
+   50:['Dầu sôi','Tăng 10% sát thương khi địch chịu hiệu ứng xấu. Nếu địch đã trúng cả Thiêu đốt và Hỏa diễm, mỗi đòn chính trúng trừ Tuyệt kỹ tích 1 Hỏa lực, tối đa 3. Tuyệt kỹ trúng tiêu hết, thêm 4% sát thương chuẩn mỗi tầng.'],
    51:['Phần giáp','Mỗi tầng Hỏa diễm trên địch tăng thêm 5% sát thương đòn đánh.'],
    52:['Bạo viêm','Tuyệt kỹ trúng đốt hết các tầng Thiêu đốt, gây thêm 16% sát thương chuẩn mỗi tầng.'],
    54:['Hỏa tâm','Dưới nửa máu, tăng 14% sát thương.'],
-   55:['Dung nham','Thủ thế nhóm thêm 1 tầng Thiêu đốt khi đánh trúng.'],
+   55:['Dung nham','Tích tối đa 5 tầng Thiêu đốt. Thủ thế trúng thêm 1 tầng. Nếu địch đã trúng Hỏa diễm, các tầng Thiêu đốt vẫn gây sát thương và không giảm thời hạn vào lượt địch kế.'],
    56:['Liều thân','Sát thương gây ra tăng 15%, sức đòn địch cũng tăng 10%.'],
    57:['Tị hỏa','Miễn phần công do Thiên cảnh của Thiên kiêu nhóm lửa cho đòn sau.'],
    58:['Tro ấm','Khi địch chịu Thiêu đốt, hồi 2% máu tối đa lúc đầu lượt địch.'],
@@ -85,14 +85,17 @@ const DaoPassives=(()=>{
  const state=b=>b.meridian??={};
  const rescues=[29,43,59,74,89];
  const flags=['opened','wounded','low','parry','full','echo'];
- const limits={shield:1000000,combo:10,hits:3,drain:8,spent:10,ults:1,frost:3,resist:3};
- const marks=['bleed','burn','flame'];
+ const limits={shield:Number.MAX_SAFE_INTEGER,combo:10,hits:3,drain:8,spent:10,ults:1,frost:3,resist:3};
+ const marks={bleed:3,burn:5,flame:3};
+ const limit=key=>key==='burn'&&!active(55)?3:marks[key];
  function valid(b){
    const a=b?.meridian;
    if(a===undefined)return true;
    if(!a||typeof a!=='object'||Array.isArray(a))return false;
    return Object.entries(a).every(([k,v])=>{
-     if(marks.includes(k))return Array.isArray(v)&&v.length<=3&&v.every(n=>n>0&&sane(n,4));
+     if(Object.hasOwn(marks,k))return Array.isArray(v)&&v.length<=marks[k]&&v.every(n=>n>0&&sane(n,4));
+     if(k==='heat')return v>0&&sane(v,4);
+     if(k==='holdBurn')return v===true&&a.burn?.length>0&&a.flame?.length>0;
      if(k==='saved')return v===true||Array.isArray(v)&&v.length>0&&v.length<=2&&new Set(v).size===v.length&&v.every(id=>rescues.includes(id));
      if(flags.includes(k))return v===true;
      return Object.hasOwn(limits,k)&&sane(v,limits[k]+1)
@@ -102,5 +105,5 @@ const DaoPassives=(()=>{
    const gain=Math.min(n,5-b.qi);
    if(gain){b.qi+=gain;lines.push(label+' +'+gain+' khí')}
  }
- return {info,active,state,valid,charge,rescues}
+ return {info,active,state,valid,charge,rescues,limit}
 })();

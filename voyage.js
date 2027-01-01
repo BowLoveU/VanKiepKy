@@ -19,7 +19,7 @@ function allowed(e){
  for(let [k,v] of Object.entries(e))if(v<0&&['pill','coin','ore','xp','herb'].includes(k)&&s[k]+v<0)return 'Cần '+(-v)+' '+labels[k].toLowerCase();
  return '';
 }
-function voyageYear(t,r,e={},flag=''){
+function voyageYear(t,r,e={},flag='',months=12){
  const z=island(),a=s.land;
  if(allowed(e))return;
  if(flag)z.flags.push(flag);if(flag==='deer')r+=' • '+(Gear.giveEgg(28)||'Ngươi đã có Bạch Lộc hoặc trứng trong ổ.');
@@ -31,7 +31,8 @@ function voyageYear(t,r,e={},flag=''){
   delete effects.bond;
  }
  z.route='port';
- year(t,r,addEffects(effects,{xp:Life.campaignXP(),hp:4*(s.job===4)+3*z.base[1]+4*affinity(1),herb:z.base[1]>=2?1:0}),art(5)*9+z.base[0]*8);
+ if(Calendar22.ageAfter(months)>s.age)effects=addEffects(effects,{xp:Life.campaignXP(),hp:4*(s.job===4)+3*z.base[1]+4*affinity(1),herb:z.base[1]>=2?1:0});
+ year(t,r,effects,art(5)*9+z.base[0]*8,months);
 }
 const mainYears=[16,20,25,30,36,43,49];
 function seaPage(){
@@ -123,9 +124,9 @@ function seaPage(){
  if(z.route==='life'){
  p.title='Đời sống ở '+place;p.body=bonus+'. '+seasons[season()][1];
  const [herb,ore]=harvest();
- c('Hái sen và đào quặng','+'+herb+' sen · +'+ore+' quặng',()=>voyageYear('Thu hái',place+' đón một mùa thu hoạch mới.',{herb,ore,xp:14}));
- c('Chở hàng','+'+income(earnings())+' linh thạch · +1 công',()=>{z.trade++;voyageYear('Chuyến tàu thứ '+z.trade,'Gió đưa buồm về '+place+'.',{coin:earnings(),atk:1,xp:14})});
- c('Gặp '+npc,'+'+(2+has(28)+Number(s.job===4))+' tình nghĩa · +1 công đức',()=>voyageYear('Thăm '+npc,role+' mời ngươi dùng trà.',{bond:2,xp:24+24*(s.path===4),good:1,hp:22}));
+ c('Hái sen và đào quặng','+'+herb+' sen · +'+ore+' quặng · 2 tháng',()=>voyageYear('Thu hái',place+' đón một mùa thu hoạch mới.',{herb,ore,xp:14},'',Calendar22.cost.gather));
+ c('Chở hàng','+'+income(earnings())+' linh thạch · +1 công · 4 tháng',()=>{z.trade++;voyageYear('Chuyến tàu thứ '+z.trade,'Gió đưa buồm về '+place+'.',{coin:earnings(),atk:1,xp:14},'',Calendar22.cost.escort)});
+ c('Gặp '+npc,'+'+(2+has(28)+Number(s.job===4))+' tình nghĩa · +1 công đức · 2 tháng',()=>voyageYear('Thăm '+npc,role+' mời ngươi dùng trà.',{bond:2,xp:24+24*(s.path===4),good:1,hp:22},'',Calendar22.cost.visit));
  c('Dưỡng thương tại quán trọ',care().label,treat,care().lock);
  back();return p;
  }

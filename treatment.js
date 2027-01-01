@@ -47,7 +47,7 @@ const Treatment=(()=>{
      </label>
      <div class="treatmentPreview">
        <p id="treatmentQuote" role="status"></p>
-       <small>Mỗi điểm sinh lực tốn 2 linh thạch · 1 năm · Nhận ${1+has(21)} linh đan</small>
+       <small>Mỗi điểm sinh lực tốn 2 linh thạch · 1 tháng · Nhận ${1+has(21)} linh đan</small>
      </div>
      <div class="treatmentActions">
        <button type="button" data-do="treatmentCancel">Hủy</button>

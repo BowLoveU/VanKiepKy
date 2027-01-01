@@ -8,7 +8,7 @@ function difficultyPick(village=false){
 function validSea(r){
  if(r.campaign===3)return Free.valid(r);if(r.campaign===2)return !r.sea&&wValid(r);if(r.w)return false;if(!r.campaign)return !r.sea&&r.age<2000;
  const z=r.sea,arr=(v,n,h)=>Array.isArray(v)&&v.length===n&&v.every(x=>sane(x,h));
- return r.campaign===1&&z&&sane(r.job,6)&&sane(r.diff,diffNames.length)&&sane(r.ore,10000)&&sane(r.herb,10000)&&arr(z.steps,4,4)&&arr(z.friends,4,5000)&&arr(z.base,3,3)&&sane(z.abyss,7)&&sane(z.marks,r.level+1)&&sane(z.comp+1,5)&&sane(z.gear+1,7)&&sane(z.trade,2000)&&sane(z.loot,2000)&&Array.isArray(z.flags)&&z.flags.every(x=>typeof x==='string')&&Array.isArray(z.arts)&&z.arts.every(i=>sane(i,12))&&Array.isArray(z.inv)&&z.inv.every(i=>sane(i,6))&&['port','life','plot','deep','last'].includes(z.route)&&!(z.route==='plot'&&z.steps[r.land]===3)&&(!r.battle||sane(r.battle.pattern,5)&&(['exercise','road24','promise30','realmKeeper','skyRival','bookTrial','havenTrial'].includes(r.battle.tag)||['seal','tower','last'].includes(r.battle.type)))
+ return r.campaign===1&&z&&sane(r.job,6)&&sane(r.diff,diffNames.length)&&materialsFit(r)&&arr(z.steps,4,4)&&arr(z.friends,4,60000)&&arr(z.base,3,3)&&sane(z.abyss,7)&&sane(z.marks,r.level+1)&&sane(z.comp+1,5)&&sane(z.gear+1,7)&&sane(z.trade,6000)&&sane(z.loot,2000)&&Array.isArray(z.flags)&&z.flags.every(x=>typeof x==='string')&&Array.isArray(z.arts)&&z.arts.every(i=>sane(i,12))&&Array.isArray(z.inv)&&z.inv.every(i=>sane(i,6))&&['port','life','plot','deep','last'].includes(z.route)&&!(z.route==='plot'&&z.steps[r.land]===3)&&(!r.battle||sane(r.battle.pattern,5)&&(['exercise','road24','promise30','realmKeeper','skyRival','bookTrial','havenTrial'].includes(r.battle.tag)||['seal','tower','last'].includes(r.battle.type)))
 }
 function campaignPick(){
  return `<div class="shell">${header('Chọn thiên truyện')}<section class="sheet chooser"><div class="spread"><div><div class="eyebrow">Khởi đầu · Kiếp ${meta.lives+1}</div><h2>Kiếp này, ngươi đi đâu?</h2></div>${btn('back','Quay lại','back')}</div>
@@ -103,18 +103,40 @@ function bookmarks(){
  }
  return '<div class="col"><h3>Ba mốc lưu thủ công</h3>'+rows+'<small>Mở mốc sẽ thay nhân vật trong ô hiện tại. Xuất JSON lưu cả 5 ô hành trình và ký ức chung.</small><h3>Bản tự lưu</h3></div>';
 }
+function restoreJourney(copy,i){
+ const run=Journeys.snapshot(copy.run,copy.book);
+ const resume=sutra=>restore26({...meta,run,sutra},'Đã trở về mốc '+i);
+ const books=Object.values(copy.sutra||{});
+ if(!books.length)return resume(meta.sutra);
+ // Early 1.5 bookmarks could contain several shelves with no source slot.
+ const possible=books.length===1?books:books.filter(b=>b.life===run.chapters?.life);
+ if(possible.length!==1){
+   askGame('Chưa rõ ký ức của mốc','Mốc cũ có nhiều hành trình. Giữ nguyên ký ức ô hiện tại và chỉ mở nhân vật '+run.name+'?', 'Chỉ mở nhân vật',()=>resume(meta.sutra));
+   return
+ }
+ return resume({...meta.sutra,[Journeys.index()]:possible[0]})
+}
 function slotAction(id,i){
  if(id==='mark'){
  if(!s)return true;
+ const owner=Accounts.session(),suffix='.slot.'+i;
+ let original;
+ try{original=Accounts.read(suffix)}catch{askGame('Không thể đọc mốc','Hãy xuất bản lưu để giữ tiến trình.');return true}
  const write=()=>{
-   try{localStorage.setItem(Accounts.scope()+'.slot.'+i,JSON.stringify({...meta,run:Journeys.snapshot(s,meta.book),journeys:undefined}));pop('files')}catch{askGame('Không thể ghi mốc','Hãy xuất bản lưu để giữ tiến trình.')}
+   if(owner!==Accounts.session())return;
+   try{
+     if(!ProfileLock.writable()){askGame('Không thể ghi mốc',ProfileLock.warning());return}
+     if(Accounts.read(suffix)!==original){askGame('Mốc lưu đã đổi','Hãy xem lại mốc trước khi ghi.');return}
+     const bookmark={...meta,run:Journeys.snapshot(s,meta.book),journeys:undefined,sutra:{0:NextLife.shelf()}};
+     localStorage.setItem(Accounts.scope()+suffix,JSON.stringify(bookmark));pop('files')
+   }catch{askGame('Không thể ghi mốc','Hãy xuất bản lưu để giữ tiến trình.')}
  };
  if(slotRead(i))askGame('Ghi đè mốc '+i+'?','Kiếp hiện tại sẽ thay thế nhân vật đã lưu ở mốc này.','Ghi đè',write);
  else write();
  return true;
  }
  if(id==='restore'){
- const copy=slotRead(i);if(copy?.run)askGame('Quay về mốc '+i+'?',meta.journeys?'Thay nhân vật trong ô '+(Journeys.index()+1)+' bằng '+copy.run.name+'. Các ô khác và ký ức chung vẫn được giữ.':'Thay tiến trình và ký ức bằng bản đã ghi.','Mở mốc',()=>restore26(meta.journeys?{...meta,run:Journeys.snapshot(copy.run,copy.book)}:copy,'Đã trở về mốc '+i));
+ const copy=slotRead(i);if(copy?.run)askGame('Quay về mốc '+i+'?',meta.journeys?'Thay nhân vật trong ô '+(Journeys.index()+1)+' bằng '+copy.run.name+' và khôi phục Chuyện ba đời nếu có trong mốc. Các ô khác và ký ức chung vẫn được giữ.':'Thay tiến trình và ký ức bằng bản đã ghi.','Mở mốc',()=>meta.journeys?restoreJourney(copy,i):restore26(copy,'Đã trở về mốc '+i));
  return true;
  }
  return false;

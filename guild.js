@@ -250,7 +250,7 @@ const Guild = (() => {
         body: 'Bốn tông môn tuyển người ở đây. Mỗi phái giữ một nghề, một địa bàn gốc và một đường tu.',
         options: [
           ...sects.map((sect, i) => ({
-            t: sect.name, sub: Admission.faction(i)+'\n'+lands[i]+' · '+benefit(i)+'\n'+Dao.names[Admission.book(i)]+' +3 · '+Admission.score(i)+'\n'+Admission.readiness(i),
+            t: sect.name, sub: Admission.faction(i)+'\n'+lands[i]+' · '+benefit(i)+'\n'+Dao.names[Admission.book(i)]+' +19 · '+Admission.score(i)+'\n'+Admission.readiness(i),
             cmd: () => { g().target = i; go('charter'); },
           })),
           link('Xem thế lực trong vùng', lands[s.land], 'council'),

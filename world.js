@@ -32,15 +32,17 @@ const wBonus=()=>addEffects(Folk.bonus(),Guild.bonus());
 function wAdjust(){
  const w=s.w;w.renown=Math.max(0,Math.round(w.renown));w.region=w.region.map(wClamp);
 }
-function wYear(title,body,e={}){
+function wYear(title,body,e={},months=12){
  const w=s.w,now=s.age,pass=wBonus(),region=w.region.slice();
  const carry=w.cargo;if(carry&&carry.to===s.land&&carry.left>0&&w.area==='deliver'){
    w.cargo=null;w.missions++;w.profit+=income(carry.pay);w.renown+=3;w.region[s.land]+=6;
  }
- const e2=addEffects({hp:(pass.hp||0)+4*(s.job===4)+w.estate[1]*3,xp:Life.campaignXP(pass)},e);
+ const e2=Calendar22.ageAfter(months)>now?
+   addEffects({hp:(pass.hp||0)+4*(s.job===4)+w.estate[1]*3,xp:Life.campaignXP(pass)},e):{...e};
  if(e.bond)delete e2.bond;
- w.area='main';year(title,body,e2,(pass.coin||0)+9*art(5)+5*w.estate[0]);
+ w.area='main';year(title,body,e2,(pass.coin||0)+9*art(5)+5*w.estate[0],months);
  if(!alive())return;
+ if(s.age===now){wAdjust();return}
  const result=s.log[0];
  if(w.cargo&&--w.cargo.left<=0){log('Trễ hẹn','Khách đã xuống thuyền khác. Chủ bến gạch tên ngươi, giữ lại tiền đặt cọc.');w.cargo=null}
  w.sales=0;w.weather=wRoll(6);

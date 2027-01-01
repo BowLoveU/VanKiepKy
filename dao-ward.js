@@ -1,20 +1,24 @@
 'use strict';
 const DaoWard=(()=>{
  const {active:on,state,charge}=DaoPassives;
- const initial=b=>on(18)&&!b.flow22?.foe?Math.floor(s.max*.1):0;
+ const initial=b=>on(18)&&!b.flow22?.foe?SealLaw.shield(b,0,s.max*.1):0;
  const reserve=b=>b.meridian?.shield??initial(b);
  function start(b){
-   if(initial(b)&&b.meridian?.shield===undefined)state(b).shield=initial(b)
+   if(on(18)&&!b.flow22?.foe&&b.meridian?.shield===undefined)state(b).shield=initial(b)
  }
  function shield(b,value,lines){
-   const before=reserve(b),after=Math.min(Math.floor(s.max/4),before+Math.floor(value));
-   if(after>before){state(b).shield=after;lines.push('Khiên +'+(after-before))}
+   const before=reserve(b),amount=SealLaw.shield(b,0,value);
+   const gain=Math.min(amount,Math.max(0,Math.floor(s.max/4)-before));
+   if(gain){state(b).shield=before+gain;lines.push('Khiên +'+gain)}
+   // Only permitted points beyond capacity can fuel overflow effects.
+   return amount-gain
  }
  function recover(b,value,lines,name,spring=false){
-   const amount=Math.floor(value*(spring&&on(80)?1.25:1));
+   const amount=SealLaw.heal(b,0,value*(spring&&on(80)?1.25:1));
    const gain=Math.min(s.max-s.hp,amount);
-   if(gain){s.hp+=gain;lines.push(name+' hồi '+gain)}
+   if(gain){s.hp+=gain;if(name)lines.push(name+' hồi '+gain)}
    if(spring&&on(81))shield(b,(amount-gain)/2,lines)
+   return amount-gain
  }
  function force(b,amount){
    let percent=100-5*(b.meridian?.flame?.length||0);
@@ -39,6 +43,7 @@ const DaoWard=(()=>{
    return candidates.length?[used??candidates[0]]:[]
  }
  function remaining(b){
+   if(LawMandate.blocked(b,0))return [];
    const used=spent(b);
    return DaoPassives.rescues.filter(id=>on(id)&&!used.includes(id))
  }
@@ -52,7 +57,7 @@ const DaoWard=(()=>{
    })||0
  }
  function forecast(b,amount){
-   if(on(22)&&!b.meridian?.parry||DaoAfflictions.loss(b)>=b.hp)return {damage:0,save:0};
+   if(on(22)&&!b.meridian?.parry||DaoAfflictions.loss(b)>=b.hp&&!HeavenWard.protects(b))return {damage:0,save:0};
    const damage=cap(Math.max(0,amount-reserve(b)));
    return {damage,save:damage>=s.hp?rescue(b):0}
  }
@@ -74,15 +79,14 @@ const DaoWard=(()=>{
    if(id===29)charge(b,2,lines,name);
    if(id===43){b.qi-=3;lines.push('Tiêu 3 khí');return s.hp-1}
    if(id===59||id===74){
-     if(id===59){delete a.burn;delete a.flame}else delete a.frost;
+     if(id===59){DaoAfflictions.remove(a,'burn');delete a.flame}else delete a.frost;
      const fullFrost=id===74&&b.qi>=2;
      if(fullFrost){b.qi-=2;lines.push('Tiêu 2 khí')}
      s.hp=Math.ceil(s.max*(id===59?.35:fullFrost?.4:.2));lines.push('Hồi sinh với '+s.hp+' máu')
    }
    if(id===89){
-     const heal=Math.floor(hit/2),room=s.max-s.hp;
-     recover(b,heal,lines,name);
-     if(heal>room)shield(b,heal-room,lines)
+     const excess=recover(b,Math.floor(hit/2),lines,name);
+     if(excess)shield(b,excess,lines)
    }
    return 0
  }

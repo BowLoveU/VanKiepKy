@@ -1,0 +1,285 @@
+/* Hiệu ứng Sơn Hà Theo Mùa (279–288, 374, 377) — hỗ trợ đầy đủ giảm chuyển động */
+.vs-tale {
+  display: grid;
+  gap: 10px;
+  color: inherit;
+}
+
+.vs-tale h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+
+.vs-tale p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.vs-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 0.86rem;
+  opacity: 0.92;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 125, 84, 0.35);
+  background: rgba(246, 239, 224, 0.08);
+}
+
+.vs-meta-chip {
+  white-space: nowrap;
+}
+
+.vs-panel {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 125, 84, 0.3);
+  background: rgba(20, 28, 26, 0.16);
+}
+
+.vs-risk {
+  border-left: 3px solid #c97a3a;
+  padding-left: 10px;
+}
+
+.vs-risk[data-level="safe"] {
+  border-left-color: #4f9a74;
+}
+
+.vs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.vs-table th[scope="row"] { font-weight: normal; }
+
+.vs-table th,
+.vs-table td {
+  padding: 4px 6px;
+  text-align: left;
+  border-bottom: 1px solid rgba(148, 125, 84, 0.22);
+}
+
+.vs-tale .fate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.vs-tale .fate-grid button[data-tale] {
+  min-height: 40px;
+  padding: 8px 10px;
+  text-align: left;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.vs-tale .fate-grid button[data-tale]:focus-visible {
+  outline: 2px solid #d4af6a;
+  outline-offset: 2px;
+}
+
+.vs-tale .fate-grid button[data-tale][disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.vs-tale details {
+  border-radius: 8px;
+  border: 1px dashed rgba(148, 125, 84, 0.35);
+  padding: 6px 10px;
+  font-size: 0.9rem;
+}
+
+.vs-tale details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Lớp phủ bản đồ: 374 (Bờ cát hiện đường) & 377 (Đàn hạc báo mùa) */
+.vs-map-effects {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.vs-map-layer {
+  position: relative;
+  border-radius: 8px;
+  padding: 6px 8px;
+  border: 1px solid rgba(148, 125, 84, 0.35);
+  background: rgba(18, 25, 24, 0.72);
+  color: #efe5cf;
+}
+
+.vs-map-caption {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  margin-top: 4px;
+  opacity: 0.92;
+}
+
+.vs-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 132px;
+  overflow: visible;
+}
+
+/* 374: Bờ cát hiện đường — luôn giữ 2 nét bờ cũ và mới */
+.vs-shore-old {
+  fill: none;
+  stroke: #7db4d8;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  opacity: 0.78;
+}
+
+.vs-shore-new {
+  fill: none;
+  stroke: #d7b67c;
+  stroke-width: 2.4;
+}
+
+.vs-mud-path {
+  fill: none;
+  stroke: #a87b4f;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: vsMudReveal .7s ease-out forwards;
+}
+
+.vs-footprint {
+  fill: #321e10;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: vsFootprintStep .18s ease-out forwards;
+}
+
+.vs-footprint-1 { animation-delay: 0.72s; }
+.vs-footprint-2 { animation-delay: 0.85s; }
+.vs-footprint-3 { animation-delay: 0.98s; }
+.vs-footprint-4, .vs-footprint-5 { animation-delay: 1.11s; }
+.vs-shore-reveal .vs-route-label { font: 600 15px system-ui; fill: #fff6e0; }
+
+.vs-route-node {
+  fill: #64b687;
+  stroke: #182320;
+  stroke-width: 1.5;
+}
+
+.vs-route-label {
+  fill: #efe5cf;
+  font-size: 10px;
+}
+
+/* 377: Đàn hạc báo mùa — tách đôi ở cửa sông rồi nhập lại về hồ mới */
+.vs-crane-guide {
+  fill: none;
+  stroke: rgba(239, 229, 207, 0.35);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+}
+
+.vs-crane-wing {
+  fill: none;
+  stroke: #f7eedc;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vs-crane-flock-north {
+  animation: vsCraneNorth 2.8s ease-in-out forwards;
+}
+
+.vs-crane-flock-south {
+  animation: vsCraneSouth 2.8s ease-in-out forwards;
+}
+
+.vs-crane-settled {
+  font-size: 0.82rem;
+  border-style: dashed;
+}
+
+@keyframes vsMudReveal {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes vsFootprintStep {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 0.95; transform: scale(1); }
+}
+
+@keyframes vsCraneNorth {
+  0% { transform: translate(0px, 0px); opacity: 0.25; }
+  38% { transform: translate(86px, -22px); opacity: 1; }
+  72% { transform: translate(172px, -10px); opacity: 1; }
+  100% { transform: translate(232px, 0px); opacity: 1; }
+}
+
+@keyframes vsCraneSouth {
+  0% { transform: translate(0px, 0px); opacity: 0.25; }
+  38% { transform: translate(86px, 22px); opacity: 1; }
+  72% { transform: translate(172px, 10px); opacity: 1; }
+  100% { transform: translate(232px, 0px); opacity: 1; }
+}
+
+/* Chế độ giảm chuyển động: tắt hoạt ảnh nhưng giữ đủ hai nét bờ (374) và vị trí đàn hạc (377) */
+@media (prefers-reduced-motion: reduce) {
+  .vs-mud-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .vs-footprint {
+    animation: none;
+    opacity: 0.95;
+  }
+  .vs-crane-flock-north,
+  .vs-crane-flock-south {
+    animation: none;
+    transform: translate(232px, 0px);
+    opacity: 1;
+  }
+}
+
+.reduced-motion .vs-mud-path,
+.reduce-motion .vs-mud-path,
+[data-reduced-motion="true"] .vs-mud-path,
+[data-motion="reduced"] .vs-mud-path {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+.reduced-motion .vs-footprint,
+.reduce-motion .vs-footprint,
+[data-reduced-motion="true"] .vs-footprint,
+[data-motion="reduced"] .vs-footprint {
+  animation: none;
+  opacity: 0.95;
+}
+
+.reduced-motion .vs-crane-flock-north,
+.reduced-motion .vs-crane-flock-south,
+.reduce-motion .vs-crane-flock-north,
+.reduce-motion .vs-crane-flock-south,
+[data-reduced-motion="true"] .vs-crane-flock-north,
+[data-reduced-motion="true"] .vs-crane-flock-south,
+[data-motion="reduced"] .vs-crane-flock-north,
+[data-motion="reduced"] .vs-crane-flock-south {
+  animation: none;
+  transform: translate(232px, 0px);
+  opacity: 1;
+}

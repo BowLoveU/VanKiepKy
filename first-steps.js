@@ -120,8 +120,7 @@ const FirstSteps=(()=>{
    if(visited.has(key))return;
    try{if(localStorage.getItem(key))return}catch{}
    meta.guideSeen=true;visited.add(key);
-   try{localStorage.setItem(key,'seen')}catch{}
-   save();
+   if(save())try{localStorage.setItem(key,'seen')}catch{}
    welcome.innerHTML=`<div class="firstSky">${mark}<div><small>HẠC GIẤY TRUYỀN THƯ</small>
       <h2 id="firstQuestion" tabindex="-1" autofocus>Lần đầu bạn tu tiên?</h2></div></div>
      <p>Kính gửi người chơi mới của Vạn Kiếp Tu Tiên, khuyến nghị các cảnh giới ban đầu cần phải đột phá càng nhanh càng tốt tránh để mất hết tuổi thọ mà tiêu vong</p>

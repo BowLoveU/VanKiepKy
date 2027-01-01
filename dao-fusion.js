@@ -47,7 +47,7 @@ const DaoFusion=(()=>{
    switch(id(z)){
      case 0:{
        const n=(a.bleed?.length||0)+(a.burn?.length||0);
-       if(n){delete a.bleed;delete a.burn;extra=s.atk*.35*n}
+       if(n){delete a.bleed;DaoAfflictions.remove(a,'burn');extra=s.atk*.35*n}
        else{mark('bleed',2);mark('burn',2)}
        break
      }
@@ -56,14 +56,12 @@ const DaoFusion=(()=>{
        if(a.frost){delete a.frost;extra=s.atk}else frost();
        break;
      case 2:{
-       const amount=Math.floor(s.max*(10+2*(a.combo||0))/100),missing=s.max-s.hp;
-       heal(amount);
-       if(amount>missing)shield(amount-missing);
+       const excess=heal(s.max*(10+2*(a.combo||0))/100);
+       if(excess)shield(excess);
        break
      }
      case 3:{
-       const before=DaoWard.reserve(b),amount=Math.floor(s.max*.15);
-       shield(amount);extra=amount+before-DaoWard.reserve(b);mark('flame',2);
+       extra=shield(s.max*.15);mark('flame',2);
        break
      }
      case 4:

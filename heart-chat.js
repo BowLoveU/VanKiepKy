@@ -11,6 +11,7 @@ const HeartChat=(()=>{
   ['Thủy quái quấn dây neo. Trên đò còn một đôi vợ chồng già chờ về ăn giỗ.','Cắt dây, ta cùng chèo vào bãi cạn.','Đôi cụ mời ở lại ăn cơm. Ta lỡ kể chuyện ngươi, suýt để nồi cơm bén cả đáy.','Thủy quái dưới đò','Dây neo đã gỡ. Cụ bà dúi cho ta hai miếng trầu, bảo người kia ngượng thì cứ để dành.'],
   ['Có một bóng mực cứ ăn dần tên ngươi trong sổ mộng. Đến sáng chắc chỉ còn họ.','Ta sẽ viết vào lòng tay ngươi.','Ta vừa tỉnh đã nắm chặt tay. Mực in cả lên má, vậy mà soi gương lại đọc được tên ngươi.','Mộng yêu nuốt chữ','Mực tan rồi. Trên giấy còn nét bút của ngươi, bên cạnh là tên ta viết lúc nào chẳng biết.']
  ];
+ visits.push(...HeartRoster.people.map(p=>p.visit));
  const limit=12;
  function valid(a,age){
    return (a.visit===undefined||[1,2].includes(a.visit))&&

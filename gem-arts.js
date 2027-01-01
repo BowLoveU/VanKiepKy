@@ -79,7 +79,8 @@ const GemArts=(()=>{
    drain:n=>'hút máu thêm '+n+'% sát thương',
    duo:n=>'thêm '+n+'% công và giảm '+Math.ceil(n/2)+'% sát thương đòn tới'
  };
- const describe=x=>x.skill+' · '+conditions[x.when][0]+', '+effects[x.effect](x.value)+'.';
+ const pairs=[[0,1],[0,2],[2,5],[3,5],[1,4],[2,4],[1,3],[0,5]];
+ const describe=x=>x.grade===0?pairs[x.id].map(k=>Stats.names[k]+' +1').join(' · '):x.skill+' · '+conditions[x.when][0]+', '+effects[x.effect](x.value)+'.';
  const belongs=(id,g)=>sane(id,catalog.length)&&catalog[id].grade===g;
  const first=g=>pools[g][0].id;
  const empty=()=>catalog.map(()=>0);
@@ -120,6 +121,10 @@ const GemArts=(()=>{
    const g=Gear.jewels.indexOf(id);
    if(g>=0&&s.vanBao?.inlays)s.vanBao.inlays[g]=-1
  }
+ function fixed(id){
+   const stone=equipped(id);
+   return stone?.grade===0?pairs[stone.id]:[]
+ }
  function benefit(id){
    const x=equipped(id);
    return x?' · '+x.name+' · '+describe(x):''
@@ -129,7 +134,7 @@ const GemArts=(()=>{
    const a={foe:b,turn:b.flow22.hero+1,move:i,critical:m.critical,hp,qi};
    for(const id of s.pack.worn){
      const x=equipped(id);
-     if(!x||!conditions[x.when][1](a))continue;
+     if(!x?.grade||!conditions[x.when][1](a))continue;
      const n=x.value,k=x.effect;
      if(k==='hit'||k==='duo')hit+=Math.ceil(atk*n/100);
      if(k==='guard'||k==='duo')factor*=1-(k==='duo'?Math.ceil(n/2):n)/100;
@@ -140,5 +145,5 @@ const GemArts=(()=>{
    }
    return [hit,factor]
  }
- return {catalog,pools,first,valid,inventory,change,equipped,bind,remove,describe,benefit,applyMove}
+ return {fixed,catalog,pools,first,valid,inventory,change,equipped,bind,remove,describe,benefit,applyMove}
 })();

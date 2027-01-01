@@ -1,6 +1,7 @@
 'use strict';
 // A realm-gated purse for the current life. Reading the balance never creates a grant.
 const Ferry=(()=>{
+ const rate=10000;
  const fmt=n=>n.toLocaleString("vi-VN");
  const active=()=>s.level>=4;
  const balance=()=>s.ferry?.jade??0;
@@ -25,8 +26,8 @@ const Ferry=(()=>{
    const premium=id===Stock.longevityId||Stock.remedies.includes(id)&&id!==0||id===204||
      gear!=null&&Gear.items[gear][2]>=3;
    if(!active()||!premium)return {coin:base,jade:0};
-   const jade=Math.max(1,Math.floor(base/1000));
-   return {coin:base<1000?0:base-jade*1000,jade}
+   const jade=Math.max(1,Math.floor(base/rate));
+   return {coin:base<rate?0:base-jade*rate,jade}
  }
  function survey(){
    if(!active())return '';
@@ -53,14 +54,14 @@ const Ferry=(()=>{
    if(action==='trip')return nextTrip()?'Còn '+nextTrip()+' năm':'';
    if(!started())return 'Hãy chèo chuyến đầu';
    if(nextTrade())return 'Còn '+nextTrade()+' năm';
-   return s.coin<1000?'Thiếu '+fmt(1000-s.coin)+' linh thạch':''
+   return s.coin<rate?'Thiếu '+fmt(rate-s.coin)+' linh thạch':''
  }
  function stand(){
    const trip=lock('trip'),trade=lock('trade');
    const first=!started()?'<div class="ferryText"><p>'+tint(FerryTale.intro)+'</p></div>':'';
    return first+'<div class="ferryActions">'+
      btn('ferryTrip','<b>Chèo đò · +1 Thiên ngọc</b><small>Đi 1 năm · '+(trip||'Mỗi '+(8-s.level)+' năm một chuyến')+'</small>','boat','',!!trip)+
-     btn('ferryTrade','<b>Đổi 1.000 linh thạch lấy 1 viên</b><small>'+(trade||'Mỗi 6 năm một lần · Đổi ngay')+'</small>','coin','',!!trade)+
+     btn('ferryTrade','<b>Đổi '+fmt(rate)+' linh thạch lấy 1 Thiên ngọc</b><small>'+(trade||'Mỗi 6 năm một lần · Đổi ngay')+'</small>','coin','',!!trade)+
      '</div><p class="ferryNote">'+survey()+' · Kỳ mới sau '+Atlas.left()+' năm.</p>'+
      '<details><summary>Dùng Thiên ngọc ở đâu?</summary><p>Vào Chuyện bến để khám phá bí cảnh. Chọn Đổi hàng để lấy trứng linh thú và tiếp tế Phúc địa. Ở Phường thị, dùng ngọc mua ba loại đan quý, nhẫn trữ vật Thiên phẩm và các món từ Thiên phẩm trở lên như trang bị, trứng, bản vẽ.</p></details>'
  }
@@ -148,8 +149,12 @@ const Ferry=(()=>{
      Desk.refresh(true);return true
    }
    if(page===0&&id==='ferryTrade'&&!lock('trade')){
-     s.coin-=1000;s.ferry.jade++;s.ferry.traded=s.age;
-     finish('Đổi ngọc ở Bến Vô Nhật','Chủ đò đếm đủ mười túi đá, ghi tuổi ngươi vào sổ rồi đặt một viên ngọc lên đĩa cân. • Linh thạch −1000 • Thiên ngọc +1')
+     const done=tradeOnce(()=>{
+       s.coin-=rate;s.ferry.jade++;s.ferry.traded=s.age;
+       const t='Đổi ngọc ở Bến Vô Nhật',body='Chủ đò cân đủ linh thạch, ghi tuổi ngươi vào sổ rồi đặt một viên ngọc lên đĩa cân. • Linh thạch −'+rate+' • Thiên ngọc +1';
+       log(t,body);s.outcome16={t,body};return true
+     });
+     if(done){dlg.close();render()}
    }
    if(page===2&&id==='ferryBuy'){
      const stock=goods();
@@ -165,5 +170,5 @@ const Ferry=(()=>{
    }
    return true
  }
- return {active,balance,topUp,valid,entry,price,costText,wallet,go,survey,surveyReward}
+ return {rate,active,balance,topUp,valid,entry,price,costText,wallet,go,survey,surveyReward}
 })();

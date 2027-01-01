@@ -29,7 +29,7 @@ const Chronicle=(()=>{
  const chapter=r=>r?.campaign??0;
  const rank=r=>r&&chapter(r)<3?progress(r):0;
  function valid(m){
-   if(!SnowPass.valid(m.run?.snowPass)||!m.book.every(row=>SnowPass.valid(row.snowPass)))return false;
+   if(!Milestones.valid(m)||!SnowPass.valid(m.run?.snowPass)||!m.book.every(row=>SnowPass.valid(row.snowPass)))return false;
    const r=m.run,ids=m.titles===undefined?[]:m.titles;
    if(!Array.isArray(ids)||ids.length>honours.length||new Set(ids).size!==ids.length||!ids.every(i=>sane(i,honours.length)))return false;
    if(m.title!==undefined&&m.title!==-1&&!ids.includes(m.title))return false;
@@ -37,6 +37,7 @@ const Chronicle=(()=>{
  }
  function claim(){
    if(!s)return;
+   Milestones.claim(meta,s);
    const i=chapter(s),t=tales[i];
    if(t&&progress(s)>=t[3])unlock(i)
  }
@@ -67,7 +68,7 @@ const Chronicle=(()=>{
    const ids=meta.titles||[],i=chapter(s),t=tales[i];
    const current=alive()?`<p>${t[0]} · Kiếp này đã có ${progress(s)}/${t[3]} ${t[2]}.</p>`:'';
    return `<p>Đã mở ${ids.length}/${honours.length} danh hiệu qua các kiếp. Vào Nhân vật để chọn danh hiệu.</p>${current}
-    <div class="shopGrid">${honours.map(({title,how},j)=>`
+    ${Milestones.hall(meta)}<h3>Danh hiệu</h3><div class="shopGrid">${honours.map(({title,how},j)=>`
       <div class="bTile ${ids.includes(j)?'':'bLocked'}"><b>${title}</b>
         <small>${how}</small><strong>${ids.includes(j)?(j===meta.title?'✓ Đang dùng':'✓ Đã mở'):icon('lock')+' Chưa mở'}</strong>
       </div>`).join('')}</div>`

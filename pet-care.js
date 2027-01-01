@@ -12,6 +12,7 @@ const PetCare=(()=>{
  const full=c=>c.bond>=100&&(c.nutrition||0)>=next(c);
  const read=id=>s?.pack?.care?.[id]??{bond:0,fed:-1,trained:-1,trip:-1,branch:'',awake:false};
  function valid(r){
+   if(!PetSchool.valid(r))return false;
    const care=r.pack.care;
    if(care===undefined)return true;
    if(!care||typeof care!=='object'||Array.isArray(care)||!Array.isArray(r.pack.bag))return false;
@@ -40,7 +41,7 @@ const PetCare=(()=>{
    const id=s.pack?.worn[5];
    if(!Gear.isPet(id))return;
    const c=read(id);
-   if(c.bond<100&&c.trip!==s.age)gain(id,'trip',12,'Cùng du ngoạn')
+   if(c.bond<100&&c.trip!==s.age)gain(id,'trip',c.skills?.[0]===3?16:12,'Cùng du ngoạn')
  }
  const rate=(branch,awake)=>branch==='fang'?(awake?25:15):(awake?5:3);
  function effect(branch,awake){
@@ -53,10 +54,10 @@ const PetCare=(()=>{
  }
  function strike(id,atk){
    const {branch,awake,blood=0}=read(id);
-   const bonus=Math.floor(atk*blood*5/100),name=[branches[branch],blood?'Tinh huyết '+blood:''].filter(Boolean).join(' · ');
+   const bonus=Math.floor(atk*blood*5/100)+PetSchool.guard(id,atk),name=[branches[branch],blood?'Tinh huyết '+blood:''].filter(Boolean).join(' · ');
    if(!branch)return {damage:bonus,heal:0,name};
    const fang=branch==='fang',amount=Math.floor((fang?atk:s.max)*rate(branch,awake)/100);
-   return {damage:bonus+(fang?amount:0),heal:fang?0:Math.min(s.max-s.hp,amount),name}
+   return {damage:bonus+(fang?amount:0),heal:fang?0:amount,name}
  }
  function options(id){
    const c=read(id),rice=Haven.active()?s.haven?.store[1]||0:0;
@@ -69,9 +70,10 @@ const PetCare=(()=>{
    ]
  }
  function annual(){
+   PetSchool.annual();
    for(const key of Object.keys(s.pack?.care||{})){
      const id=Number(key),c=read(id);
-     if(c.auto&&c.stock&&c.fed!==s.age&&!full(c)){
+     if(c.auto&&c.stock&&c.fed!==s.age&&!full(c)&&!PetSchool.resting(c)){
        c.stock--;gain(id,'fed',10,'Tự ăn',true)
      }
    }
@@ -120,7 +122,7 @@ const PetCare=(()=>{
    return '<h3>Cho ăn <small>'+(c.fed===s.age?'Đã ăn năm nay':'Chọn một món mỗi năm')+'</small></h3>'+
      '<div class="careFood">'+list.slice(0,3).map(row).join('')+'</div>'+
      '<h3>Đồng hành <small>Mỗi việc một lần mỗi năm</small></h3>'+row(list[3])+
-     '<div class="careTrip"><b>Du ngoạn</b> · '+(went?'Đã đi cùng năm nay':s.pack.worn[5]===id?'Cùng đi hết cuộc gặp để nhận +'+Math.min(12,100-c.bond)+'.':'Trang bị để đi cùng và nhận +'+Math.min(12,100-c.bond)+'.')+'</div>'
+     '<div class="careTrip"><b>Du ngoạn</b> · '+(went?'Đã đi cùng năm nay':s.pack.worn[5]===id?'Cùng đi hết cuộc gặp để nhận +'+Math.min(c.skills?.[0]===3?16:12,100-c.bond)+'.':'Trang bị để đi cùng và nhận +'+Math.min(c.skills?.[0]===3?16:12,100-c.bond)+'.')+'</div>'
  }
  function skills(id,c,kind){
    if(kind){

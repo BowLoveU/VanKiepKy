@@ -36,7 +36,7 @@ function wTrade(i){
 function wWork(area){
  const a=s.land,w=s.w,n=w.region[a],h=w.weather,options=[],p={title:'',body:'',options};
  const c=(...args)=>options.push(wNeutral(...args));
- const go=(t,body,e,mod,lock='')=>c(t,gains(e),()=>{mod?.();wYear(t,body,e)},lock||allowed(e));
+ const go=(t,body,e,mod,lock='',months=12)=>c(t,gains(e)+' · '+Calendar22.label(months),()=>{mod?.();wYear(t,body,e,months)},lock||allowed(e));
  if(area==='train'){
   const x=29+Stats.practice()+s.mind+16*has(14)+18*(a===3)+16*(h===1)+14*(s.job===5),tower=w.tower;
   p.title='Đường tu';p.body='Đủ tu vi thì đột phá trước khi tu tiếp. Từ bậc 4 phải vượt lôi kiếp. Tháp Cửu Vấn có chín tầng, mỗi ba tầng tăng mạnh công lực.';
@@ -49,9 +49,9 @@ function wWork(area){
  }else if(area==='craft'){
   p.title='Mưu sinh';p.body='Phồn thịnh '+n+'/100. '+(w.cargo?'Đơn hàng tới '+wTitles[w.cargo.to]+'. Còn '+w.cargo.left+' năm. '+(a===w.cargo.to?'Chọn Giao hàng tại '+wTitles[a]+'.':'Mở Địa đồ để di chuyển.'):'Tiền lãi tùy vùng. Nhận đơn mất một năm, giao hàng mất thêm một năm.');
   const pay=34+Math.floor(n/5)+18*(s.job===0)+22*(a===0)+25*(h===3)+22*has(22);
-  go('Hộ tống','Thuyền đến chợ khi trời vừa sáng.',{coin:realmPay(pay),xp:17,atk:1},()=>w.region[a]+=2);
+  go('Hộ tống','Thuyền đến chợ khi trời vừa sáng.',{coin:realmPay(pay),xp:17,atk:1},()=>w.region[a]+=2,'',Calendar22.cost.escort);
   const more=Number(n>=65)+gatheringBonus();
-  go('Thu hái và khai khoáng','Trước khi xuống núi, ngươi vẽ lại thế núi và đánh dấu từng mạch đá mới tìm được.',{herb:2+more+4*(a===1)+3*(h===2)+2*(s.job===1),ore:2+more+4*(a===2)+3*(h===4)+2*(s.job===2),xp:16});
+  go('Thu hái và khai khoáng','Trước khi xuống núi, ngươi vẽ lại thế núi và đánh dấu từng mạch đá mới tìm được.',{herb:2+more+4*(a===1)+3*(h===2)+2*(s.job===1),ore:2+more+4*(a===2)+3*(h===4)+2*(s.job===2),xp:16},null,'',Calendar22.cost.gather);
   if(w.cargo){
     const {to,pay}=w.cargo;
     go('Giao hàng tại '+wTitles[to],'Chủ kho ra tận cổng đón hàng. Trả đủ tiền xong, ông còn nấn ná, hai tay cầm một phong thư. “Lượt về, phiền ngươi ghé nhà ta một chút.”',{coin:pay,good:1,xp:22},()=>w.area='deliver',a!==to?'Hãy tới '+wTitles[to]:'');
@@ -79,7 +79,7 @@ function wWork(area){
  }return p;
 }
 function wValid(r){
- const w=r.w;if(!w||r.age<18||r.age>w.limit||!sane(w.limit,2000)||w.limit<78||!sane(r.diff,diffNames.length)||!sane(r.job,6)||!sane(r.herb,1e6)||!sane(r.ore,1e6)||!sane(w.seed,4294967296)||!sane(w.weather,6)||!sane(w.tower,10)||!sane(w.plus,4)||!sane(w.marks,r.level+1)||!sane(w.gear+1,7)||!sane(w.missions,2000)||!sane(w.renown,1e6))return false;
+ const w=r.w;if(!w||r.age<18||r.age>w.limit||!sane(w.limit,2000)||w.limit<78||!sane(r.diff,diffNames.length)||!sane(r.job,6)||!materialsFit(r)||!sane(w.seed,4294967296)||!sane(w.weather,6)||!sane(w.tower,10)||!sane(w.plus,4)||!sane(w.marks,r.level+1)||!sane(w.gear+1,7)||!sane(w.missions,2000)||!sane(w.renown,1e6))return false;
  const vector=(v,n,cap)=>Array.isArray(v)&&v.length===n&&v.every(x=>sane(x,cap));
  if(!['main','guild','folk','tales','node','train','craft','close'].includes(w.area)||!vector(w.region,4,101)||!vector(w.estate,3,4)||!vector(w.sites,4,2)||!vector(w.arts,r.level-w.marks,12)||!Array.isArray(w.inv)||w.inv.length>6||!w.inv.every(i=>sane(i,6))||!Array.isArray(w.flags)||!w.flags.every(k=>typeof k==='string'))return false;
  if(w.sales!==undefined&&!sane(w.sales,3))return false;

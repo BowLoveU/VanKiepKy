@@ -1,7 +1,10 @@
 'use strict';
 const EstatePaths=(()=>{
  const STARS=['Phá Quân','Thiên Lương','Thiên Cơ'];
- const LAWS=['Tuế nguyệt','Ngộ đạo','Hộ giới'];
+ const LAWS=RealmLaws.names;
+ // Keep legacy 0–8 commands. A later law inherits its root's seal but consumes its own slot.
+ const seal=(star,law)=>star*3+RealmLaws.entries[law].root;
+ const key=(star,law)=>law<3?star*3+law:law*3+star;
  const BUFFS=['Phì nhiêu','Hưng thịnh','Công cụ'];
  const CROPS=[[4,4,0],[4,1,3],[10,2,0]];
  let owner,selS=-1,selL=-1;
@@ -92,17 +95,26 @@ const EstatePaths=(()=>{
   if(s.level<5||!w)return '';
   if(owner!==s.haven){owner=s.haven;selS=-1;selL=-1}
   const si=sane(selS,3)?selS:w.primary>=0?w.primary:0;
-  const li=sane(selL,3)?selL:w.law?w.law.id:0;
+  const learned=LawInsight.learned().map(a=>a.id).filter(i=>i<LAWS.length);
+  const active=[...RealmLaws.running(w).map(a=>a.id),...learned];
+  const available=[...new Set([...active,0,1,2])];
+  const picks=available.slice(0,3);
+  if(available.includes(selL)&&!picks.includes(selL))picks[2]=selL;
+  if(active.every(i=>i<3))picks.sort((a,b)=>a-b);
+  const li=picks.includes(selL)?selL:active[0]??0;
+  const chosen=picks.indexOf(li);
   const cd=ep?.cd?.[10]||0,sOk=InnerWorld.star(si),lOk=InnerWorld.law(li);
   const can=s.level===6&&sOk&&lOk&&w.dust>=2&&w.faith>=4&&!cd;
-  const [title,eff]=FUSE[si*3+li];
+  const [title,eff]=FUSE[seal(si,li)];
   const hint=cd?'Hồi sau '+cd+' năm trong giới':s.level<6?'Mở ở Tinh vân':!sOk?'Cần sao này đang chiếu':!lOk?'Cần pháp tắc đang vận':w.dust<2||w.faith<4?'Thiếu tinh sa hoặc nguyện lực':'Tiêu 2 tinh sa · 4 nguyện lực';
   const ys=[16,48,80];
-  const lines=ys.map((y,i)=>`<path d="M4 ${y}Q22 ${y} 32 48" stroke="${i===si?(sOk?'#ffdc86':'#98daba'):'#6a7485'}" stroke-width="${i===si?2:1}" stroke-dasharray="${i===si?'':'2 2'}" opacity="${i===si?1:.35}"/><path d="M60 ${y}Q42 ${y} 32 48" stroke="${i===li?(lOk?'#7ee0b6':'#bac4d0'):'#6a7485'}" stroke-width="${i===li?2:1}" stroke-dasharray="${i===li?'':'2 2'}" opacity="${i===li?1:.35}"/>`).join('');
+  const lines=ys.map((y,i)=>`<path d="M4 ${y}Q22 ${y} 32 48" stroke="${i===si?(sOk?'#ffdc86':'#98daba'):'#6a7485'}" stroke-width="${i===si?2:1}" stroke-dasharray="${i===si?'':'2 2'}" opacity="${i===si?1:.35}"/><path d="M60 ${y}Q42 ${y} 32 48" stroke="${i===chosen?(lOk?'#7ee0b6':'#bac4d0'):'#6a7485'}" stroke-width="${i===chosen?2:1}" stroke-dasharray="${i===chosen?'':'2 2'}" opacity="${i===chosen?1:.35}"/>`).join('');
   const svg=`<svg class="threads09" preserveAspectRatio="none" viewBox="0 0 64 96" width="64" height="96" fill="none" aria-hidden="true">${lines}<circle cx="32" cy="48" r="11" fill="${can?'#28243d':'#1b1d28'}" stroke="${can?'#ffdc86':'#6a7485'}" stroke-width="1.5"/><path d="M32 39L35 45 41 48 35 51 32 57 29 51 23 48 29 45Z" fill="${can?'#ffdc86':'#8992a3'}"/></svg>`;
   const sBtns=STARS.map((n,i)=>`<button data-do="hvStarPick:${i}" aria-pressed="${i===si}" style="width:100%;padding:5px 7px;text-align:left;display:grid;gap:1px"><b>${n}</b><small>${InnerWorld.star(i)?'Đang chiếu':w.stars.includes(i)?'Đã thắp':s.level===6?'Chưa thắp':'Tinh vân'}</small></button>`).join('');
-  const lBtns=LAWS.map((n,i)=>`<button data-do="hvLawPick:${i}" aria-pressed="${i===li}" style="width:100%;padding:5px 7px;text-align:right;display:grid;gap:1px"><b>${n}</b><small>${InnerWorld.law(i)?'Đang vận':'Chưa vận'}</small></button>`).join('');
-  return `<div class="path09 fusion09"><b>Hợp ấn Tinh tú · Pháp tắc</b><small>2 tinh sa và 4 nguyện lực · Dùng lại sau 4 năm trong giới. Tu vi không vượt ngưỡng đột phá.</small><div class="weave09"><div style="display:grid;gap:4px">${sBtns}</div>${svg}<div style="display:grid;gap:4px">${lBtns}</div></div><div class="hvOptions"><button data-do="hvWeave:${si*3+li}" ${can?'':'disabled'}><b>${title} · ${STARS[si]} × ${LAWS[li]}</b><small>${eff} · ${hint}</small></button></div></div>`
+  const lBtns=picks.map(i=>`<button data-do="hvLawPick:${i}" aria-pressed="${i===li}" style="width:100%;padding:5px 7px;text-align:right;display:grid;gap:1px"><b>${LAWS[i]}</b><small>${InnerWorld.law(i)?'Đang vận':'Chưa vận'}</small></button>`).join('');
+  const others=active.filter(i=>!picks.includes(i));
+  const more=others.length?'<details><summary>Chọn pháp tắc khác · '+others.length+'</summary><div class="hvOptions">'+others.map(i=>btn('hvLawPick:'+i,LAWS[i])).join('')+'</div></details>':'';
+  return `<div class="path09 fusion09"><b>Hợp ấn Tinh tú · Pháp tắc</b><small>2 tinh sa và 4 nguyện lực · Dùng lại sau 4 năm trong giới. Tu vi không vượt ngưỡng đột phá.</small><div class="weave09"><div style="display:grid;gap:4px">${sBtns}</div>${svg}<div style="display:grid;gap:4px">${lBtns}</div></div>${more}<div class="hvOptions"><button data-do="hvWeave:${key(si,li)}" ${can?'':'disabled'}><b>${title} · ${STARS[si]} × ${LAWS[li]}</b><small>${eff} · ${hint}</small></button></div></div>`
  }
 
  function render(p){
@@ -123,12 +135,12 @@ const EstatePaths=(()=>{
    const w=h.world;
    if(page===2||page===3){
      if(id==='hvStarPick'&&sane(i,3)){selS=i;return true}
-     if(id==='hvLawPick'&&sane(i,3)){selL=i;return true}
-     const si=Math.floor(i/3),li=i%3;
-     if(id!=='hvWeave'||s.level!==6||!sane(i,9)||!InnerWorld.star(si)||!InnerWorld.law(li)||w.dust<2||w.faith<4||h.ep?.cd[10])return false;
+     if(id==='hvLawPick'&&sane(i,LAWS.length)){selL=i;return true}
+     const si=i<9?Math.floor(i/3):i%3,li=i<9?i%3:Math.floor(i/3);
+     if(id!=='hvWeave'||s.level!==6||!sane(i,3*LAWS.length)||!InnerWorld.star(si)||!InnerWorld.law(li)||w.dust<2||w.faith<4||h.ep?.cd[10])return false;
      const ep=epOf(h);
      w.dust-=2;w.faith-=4;ep.cd[10]=4;
-     const [title,eff,fn]=FUSE[i];
+     const [title,eff,fn]=FUSE[seal(si,li)];
      fn(h,w,ep);capXP();log(title,STARS[si]+' × '+LAWS[li]+' · '+eff);notify(title+' · '+eff);return true
    }
    const a=ACTS[i];

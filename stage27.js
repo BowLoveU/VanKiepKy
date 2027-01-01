@@ -18,21 +18,24 @@ const Stage27=(()=>{
  // The fixed grant is separate from the percentage growth so migrated and new
  // characters with the same history get exactly the same bonus.
  const grants=[
-   {max:40,atk:3,armor:2}, {max:95,atk:6,armor:4}, {max:200,atk:12,armor:7},
-   {max:450,atk:21,armor:11}, {max:950,atk:36,armor:16}, {max:1900,atk:60,armor:24}
+   {max:60,atk:5,armor:2}, {max:150,atk:10,armor:4}, {max:350,atk:20,armor:7},
+   {max:800,atk:36,armor:11}, {max:1700,atk:60,armor:16}, {max:3400,atk:105,armor:24}
  ];
- const cumulative=[{max:0,atk:0,armor:0}];
+ const cumulative=[{max:12,atk:2,armor:0}];
+ const previousHP=[0,40,135,335,785,1735,3635],previousAtk=[0,3,9,21,42,78,138];
  for(const g of grants){
    const last=cumulative[cumulative.length-1];
    cumulative.push({max:last.max+g.max,atk:last.atk+g.atk,armor:last.armor+g.armor})
  }
  const armor=()=>cumulative[s.level].armor;
  function init(){
-   if(!s.realmFoundation&&s.ending===null){
+   if((!s.realmFoundation||!s.realm18)&&s.ending===null&&!s.battle){
      const bonus=cumulative[s.level];
+     const hp=bonus.max-(s.realmFoundation?previousHP[s.level]:0);
+     const atk=bonus.atk-(s.realmFoundation?previousAtk[s.level]:0);
      // Keep the remaining health fraction, including a downed combatant at 0.
-     if(s.max>0)s.hp+=Math.round(s.hp/s.max*bonus.max);
-     s.max+=bonus.max;s.atk+=bonus.atk;s.realmFoundation=true
+     if(s.max>0)s.hp+=Math.round(s.hp/s.max*hp);
+     s.max+=hp;s.atk+=atk;s.realmFoundation=true;s.realm18=true
    }
    if(s.phase27!==undefined)return;
    // Pre-2.7 XP was an aggregate. Existing terminal lives keep their completed status.
@@ -63,6 +66,7 @@ const Stage27=(()=>{
  function valid(r){
    if(!sane(r.level,7)||!sane(r.phase27??0,3))return false;
    if(r.realmFoundation!==undefined&&r.realmFoundation!==true)return false;
+   if(r.realm18!==undefined&&r.realm18!==true)return false;
    const a=r.points27,budget=earned(r);
    if(a!==undefined&&(!Array.isArray(a)||a.length!==6||!Array.from(a).every(v=>sane(v,budget+1))||spent(a)>budget))return false;
    if(!Thunder.valid(r)||!ImmortalRoad.valid(r))return false;
@@ -173,6 +177,7 @@ const Stage27=(()=>{
  const cost=()=>has(16)?0:major()?8+4*s.level:2+s.level+s.phase27;
  function lock(){
    if(!alive()||s.battle||s.outcome16||s.victory18||Road.compulsory()||s.wander?.scene24)return 'Hãy hoàn tất việc đang làm';
+   if(s.gate?.press>s.age)return 'Đang nén cảnh giới';
    if(last())return 'Đã đạt kỳ cuối';
    if(s.xp<required())return 'Còn thiếu '+(required()-s.xp)+' tu vi';
    if(block())return s.dao.main<0?'Cần học một công pháp':'Cần nâng phẩm công pháp đang tu';
@@ -249,7 +254,7 @@ const Stage27=(()=>{
    forced=force;modal='break27';
    const assist=Haven.lock()?btn('tab-haven','Vào Phúc địa','mountain','primary'):block()?btn(s.dao.main<0&&!Dao.owned().length?'tab-guild':'dao',s.dao.main<0&&!Dao.owned().length?'Xem tông môn':'Mở công pháp','book','primary'):btn('close','Trở lại','back');
    dlg.innerHTML='<section class="trial27"><header><div><small>'+(Haven.rising()?'THĂNG PHÚC ĐỊA · '+Haven.title(Haven.grade()+1).toUpperCase():a.storm?'ĐỘ LÔI KIẾP':a.big?'ĐẠI ĐỘT PHÁ':'ĐỘT PHÁ TIỂU KỲ')+'</small><h2>'+next()+'</h2></div>'+ib('close','close','Đóng')+'</header>'+
-     Thunder.preview(a)+
+     (a.big&&!why?GatePaths.preview():'')+Thunder.preview(a)+
      '<p>'+title()+' → '+next()+'</p><p>Tu vi <strong>'+s.xp+' / '+required()+'</strong> · Sinh lực '+s.hp+' / '+s.max+'</p>'+
      (Haven.rising()?'<p>'+Haven.forecast()+'<br>Kho hiện có · '+(Haven.describe(Haven.init().store)||'Trống')+'<br>Chỉ tiêu hao khi thành công · '+Haven.describe(Haven.cost())+(a.big?'<br>Tiến hóa thành '+InnerWorld.unlock(s.level+1):'')+'</p>':'')+
      '<details><summary>Gieo nhanh · '+a.chance+'% thành công · '+a.perfect+'% hoàn mỹ</summary><p>Cơ bản '+a.base+'% · '+Glossary.stat(2)+' và '+Glossary.stat(5)+' +'+a.foundation+' điểm %'+(a.fail?' · Thử lại +'+a.retry*a.fail:'')+(a.support?' · Ấn hộ kiếp +12':'')+(s.refined27?' · Trọng tu +10':'')+(s.debt27?' · Bất ổn −10':'')+'.</p></details>'+
@@ -267,9 +272,16 @@ const Stage27=(()=>{
  function roll(){
    if(!dlg.open||modal!=='break27'||lock())return;
    const a=trial(forced),die=Ritual.test(a.chance);
-   resolveTrial(forced,die.win,die.face>100-a.perfect,die.text)
+   resolveTrial(forced,die.win,die.face>100-a.perfect,die.text,die.mark-die.face<3,GatePaths.armed())
  }
- function resolveTrial(forced,win,perfect,summary){
+ function passGate(summary){
+   if(dlg.open&&modal==='break27'&&major()&&!lock())resolveTrial(false,true,false,summary)
+ }
+ function resolveTrial(forced,win,perfect,summary,near=false,consent=false,lightning=false){
+   if(GatePaths.cross(win,near,consent,lightning)){
+     win=true;perfect=false;summary+=' · Nhận một vết nứt Kim Đan.'
+   }
+   if(lightning&&win&&s.gate?.flask)summary+=' · Bình tàn lôi ở Đường tu.'
    const a=trial(forced),target=next();
    ImmortalRoad.release();if(a.storm)Spirit26.useStorm();
    const retryNote=a.fail>=20?' · Đã nhận đủ hỗ trợ sau 20 lần thử.':' · Cơ hội lần sau tăng thêm '+a.retry+' điểm phần trăm, tối đa '+a.ceiling+'% thành công.';
@@ -280,19 +292,25 @@ const Stage27=(()=>{
      const delta=apply({hp:-a.wound,xp:-a.loss});
      log((forced?'Tẩu hỏa nhập ma':a.storm?'Lôi kiếp thất bại':'Chưa qua bình cảnh')+' · '+target,delta+retryNote+(forced?' Căn cơ bất ổn trong 3 năm.':''))
    }
-   dlg.close();modal='';
+   // The last lightning action commits the outcome and the spent stock together.
+   // Leave the current move visible if that write fails.
+   const reveal=()=>{
+     dlg.close();modal='';
+     if(!lightning)save();
+     render();chime(win?1:0)
+   };
    const row=s.log[0];
    row.body+=' · '+summary;
    const break32=win?perfect?'perfect':'pass':'miss';
    if(!win&&!s.hp){
      if(!check()){
        s.fatalTrial32=row.body.replace(retryNote,'');
-       save();render();chime(0);return
+       return lightning?reveal:reveal()
      }
      row.body+=' · '+s.log[0].title+' cứu mạng. Còn '+s.hp+' sinh lực.'
    }
    s.outcome16={t:row.title,body:row.body,break32,destination:Desk.is('haven')?'haven':'train',...(win&&a.big?{rise26:s.level}:{})};
-   save();render();chime(win?1:0)
+   return lightning?reveal:reveal()
  }
  function effect(result){
    const lost=result==='miss';
@@ -334,21 +352,27 @@ const Stage27=(()=>{
     '<div class="breath27"><i></i><i></i><i></i></div>'+
     (ready&&!terminal?btn('level',Haven.rising()?'Thăng cấp':'Đột Phá','','ascend27'):'')+
     '<div class="caption27"><b>'+esc(s.name)+'</b><small>'+esc(paths[s.path][0])+' · '+s.age+' / '+Stats.life()+' tuổi</small></div></section>'+
-    '<div class="practice27"><div class="realm27"><div><small>'+(ImmortalRoad.rank()?'TIÊN LỘ　'+ImmortalRoad.rank()+' / 3':'ĐẠI CẢNH GIỚI　'+(s.level+1)+' / 7')+'</small><h2>'+Glossary.mark('realm',ImmortalRoad.rank()?title():realm(s.level,s.phase27))+'</h2></div><div class="lampTools">'+btn('spirit26','Đạo đồ','shard','grimoire27')+LampPanel.button()+'</div></div>'+
+    '<div class="practice27"><div class="realm27"><div><small>'+(ImmortalRoad.rank()?'TIÊN LỘ　'+ImmortalRoad.rank()+' / 3':'ĐẠI CẢNH GIỚI　'+(s.level+1)+' / 7')+'</small><h2>'+Glossary.mark('realm',ImmortalRoad.rank()?title():realm(s.level,s.phase27))+'</h2></div><div class="lampTools">'+btn('spirit26','Đạo đồ','shard','grimoire27')+LampPanel.button()+GatePaths.act('book','Đường tu')+'</div></div>'+
     '<div class="steps27">'+chips+'</div><div class="dest27"><span>'+nextText+'</span><span>'+Glossary.mark('breath','Linh tức')+' <b>'+Spirit26.energy()+' / '+cap+'</b></span></div>'+
     '<div class="status27">'+(ready&&!terminal?lock()||(Haven.rising()?'Đã đủ điều kiện · Chọn Thăng cấp.':'Đã đầy tu vi · Chọn Đột Phá để đấu thiên kiếp.'):terminal&&ImmortalRoad.next()?ImmortalRoad.why(ImmortalRoad.current())||'Mở Tiên lộ để qua cầu sao.':badge)+'</div>'+
     (!s.level&&s.dao.main<0?'<div class="goal34"><span><b>Vượt đại cảnh đầu tiên</b><small>Qua ba kỳ và học một công pháp. '+(Dao.owned().length?'Bạn đã có bí kíp. Mở Công pháp và chọn bộ chính.':'Đổi bí kíp tại tông môn hoặc vượt thử thách Đại cơ duyên.')+'</small></span>'+btn(Dao.owned().length?'dao':'tab-guild',Dao.owned().length?'Học ngay':'Tông môn','next')+'</div>':'')+
     '<div class="retreat27"><h3>'+Glossary.mark('rest','Bế quan')+'</h3><small>'+(ready?'Đã đầy tu vi':'Năm tới +'+retreatGain()+' tu vi')+'</small><div>'+[1,3,5,10].map(n=>btn(n===1?(wMode()?'choose:0':seaMode()?'choose:2':'act:0'):'retreat:'+n,n+' năm','','',ready)).join('')+'</div></div>'+
-    '<div class="actions27">'+row('treatmentOpen','pill','Dưỡng thương',heal.label,!!heal.lock)+row('exercise','atk','Diễn võ','Mộc nhân bậc '+((s.chron.drills||0)+1)+' · 1 năm')+row('tab-study','leaf','Rèn căn cốt','Chọn một trong sáu chỉ số để rèn luyện')+row('dao','book','Công pháp',s.dao.main<0?'Chưa chọn bộ chính':Dao.names[s.dao.main])+
+    '<div class="actions27">'+row('treatmentOpen','pill','Dưỡng thương',heal.label,!!heal.lock)+row('exercise','atk','Diễn võ','Mộc nhân bậc '+((s.chron.drills||0)+1)+' · 4 tháng')+row('tab-study','leaf','Rèn căn cốt','Chọn một trong sáu chỉ số để rèn luyện')+row('dao','book','Công pháp',s.dao.main<0?'Chưa chọn bộ chính':Dao.names[s.dao.main])+
     (ready&&!terminal?row('refine27','back','Tán công trọng tu',s.refined27?'Đã trọng tu kỳ này':'Đổi tu vi kỳ này lấy +1 Căn cơ',s.refined27):'')+extra+'</div>'+Deeds.panel('train')+'</div></div></div>'
  }
  // Only new opponents are scaled, after their intrinsic realm is known.
+ function strengthen(b,l){
+   const health=[110,115,122,132,142,152,165],power=[110,114,118,122,125,128,132];
+   b.max=b.hp=Math.round(b.max*health[l]/100);
+   b.power=Math.round(b.power*power[l]/100);
+   return b
+ }
  function scale(b,l){
    if(b.turn||b.hp!==b.max||b.tag==='promise30'||l<2)return;
    const start=Math.min(l,s.legacy27||0);
    const hp=[1,1,1.15,1.6,2.4,3.7,6.4],atk=[1,1,1.2,1.8,2.8,4.6,8];
-   b.max=b.hp=Math.min(99999,Math.round(b.max*hp[l]/hp[start]));
-   b.power=Math.min(99999,Math.round(b.power*atk[l]/atk[start]))
+   b.max=b.hp=Math.round(b.max*hp[l]/hp[start]);
+   b.power=Math.round(b.power*atk[l]/atk[start])
  }
- return {init,valid,armor,need:required,goal,title,next,last,major,thunder,block,cost,lock,panel,handle,show,trial,scale,pointButton,pointsLeft,effect,formation}
+ return {passGate,init,valid,armor,need:required,goal,title,next,last,major,thunder,block,cost,lock,panel,handle,show,trial,scale,strengthen,pointButton,pointsLeft,effect,formation}
 })();

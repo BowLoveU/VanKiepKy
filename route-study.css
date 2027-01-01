@@ -1,0 +1,55 @@
+.routeProbe{display:none!important}
+.d-map .atlas23 .heading21 .askRoutes{
+ min-width:0;min-height:34px;white-space:normal;margin-right:auto;
+ background:#143733;color:#c6f1df;border:1px solid #6db59d;border-radius:6px;padding:5px 9px;
+ font:600 14px/1.35 var(--sans,sans-serif);touch-action:manipulation
+}
+.d-map .atlas23 .heading21 .askRoutes:hover{background:#26544d}
+#dlg:has(.routeQuestions){background:#181b1a;width:min(95vw,550px);color:#f4e7cc;overscroll-behavior:contain}
+#dlg:has(.routeQuestions) h2{color:#ffdc8b}
+.routeQuestions,.routeAnswers,.compareRows,.compareRows section{display:grid;gap:8px;min-width:0}
+.routeQuestions{grid-template-columns:minmax(0,1fr) auto}
+.routeAnswers,.routeWitness{grid-column:1/-1;min-width:0}
+.routeAnswers{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+#dlg .routeQuestions :is(select,button),#dlg .comparePaths select{
+ width:100%;min-width:0;max-width:100%;min-height:40px;white-space:normal;line-height:1.4;
+ background:#1b342e;color:#f8e6bb;border:1px solid #6e9c88;border-radius:5px;padding:6px 8px;
+ font:600 14px/1.4 var(--sans,sans-serif)
+}
+#dlg .routeQuestions button:hover{background:#2e5244}
+#dlg .routeAnswers button{display:grid;text-align:left;gap:2px}
+#dlg .routeAnswers small{font-size:13px;color:#c4e5d8;line-height:1.5}
+#dlg .routeQuestions p{color:#f8e6bb}
+.routeWitness{overflow-wrap:anywhere}
+.comparePaths{margin-block:10px;color:#f9e1af;text-align:left}
+.comparePaths summary,.pathWeather summary{padding-block:7px;cursor:pointer;font:600 14px/1.4 var(--sans,sans-serif)}
+.compareRows section{grid-template-columns:minmax(0,1fr);padding:8px;border:1px solid #6c6145;border-radius:6px;gap:4px}
+.compareRows progress{width:100%;height:10px;accent-color:#adffe4}
+.compareRows :is(small,b,strong){font:14px/1.4 var(--sans,sans-serif);white-space:normal;color:#ebddba;overflow-wrap:anywhere}
+.compareRows strong{font-weight:bold;color:#9eefd5}
+.d-map .atlas23 .askRoutes:focus-visible,#dlg :is(.comparePaths,.routeQuestions) :focus-visible,.pathWeather summary:focus-visible{outline:2px solid #ffe19a;outline-offset:1px}
+.d-map .atlas23 .scene21 button.routeMuted b{font-size:.76em;font-weight:400;color:#cabfae}
+.d-map .atlas23 .scene21 button.routeAnswer{outline:2px solid #fff8b7;outline-offset:1px}
+.d-map .atlas23 .scene21 button.pinRumor,.d-map .atlas23 .scene21 button.pinProved{border:2px dashed #bcf3e8}
+.d-map .atlas23 .scene21 button.pinProved{border-style:double;border-width:4px}
+.d-map .pinProved b:before{content:"✓ "}
+.d-map .pinRumor b:before{content:"? "}
+.pathWeather{position:absolute;bottom:3%;left:5%;right:5%;z-index:6;max-height:90%;overflow:auto;overscroll-behavior:contain;color:#fee3ac;background:#121d23f5;padding:5px 10px;border:1px solid #af9b73;border-radius:8px}
+.pathWeather:not([open]){left:auto;bottom:auto;top:1%}
+@media(max-width:520px){
+ .routeQuestions{grid-template-columns:minmax(0,1fr)}
+ .d-map .atlas23 .heading21 .askRoutes{font-size:12px;padding:4px 6px}
+ .d-map .atlas23 .heading21{gap:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .inkProvince{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;animation:inkFade .2s .76s ease-out forwards}
+ .inkStream,.inkRidge{transform-box:fill-box;transform-origin:left bottom}
+ .inkStream{animation:inkStream .36s ease-out both}
+ .inkRidge{transform-origin:center bottom;animation:inkRidge .4s .36s ease-out both}
+ .newShore :is(b,small){animation:shoreName .22s ease-out .8s backwards}
+}
+@media(prefers-reduced-motion:reduce){.inkProvince{display:none}}
+@keyframes inkStream{from{opacity:0;transform:scale(.05)}}
+@keyframes inkRidge{from{opacity:0;transform:scale(.7,.02)}}
+@keyframes inkFade{to{opacity:0}}
+@keyframes shoreName{from{opacity:0;transform:translateY(3px)}}

@@ -1,7 +1,7 @@
 'use strict';
 // The previous star remains in the battle log. Only an uninterrupted battle can produce a chain.
 const DaoChain=(()=>{
- const moves=[
+ const chains=[
   ['Kiếm hồi phong','Gây thêm 65% công. Sau Phong mạch hoặc Hàn triều, tăng thành 150%.',4],
   ['Thành đồng','Dựng khiên 12% máu tối đa. Sau Mầm xuân hoặc Diệp vũ, tăng thành 22%.',5],
   ['Hồi nguyên','Nạp 2 khí. Sau Đốt khí hoặc Hỏa vũ, nạp đầy và xóa chờ đan.',3],
@@ -15,15 +15,19 @@ const DaoChain=(()=>{
   ['Huyền băng ấn','Gieo Băng giá và dựng khiên 10% máu tối đa. Nối chiêu thêm 130% công và chặn đòn kế.',[1,3]],
   ['Xuân hồi cốc','Hồi 15% máu tối đa. Nối chiêu hồi 25%, nạp 2 khí và thêm 80% công.',[2,0]]
  ];
- const known=(z,k)=>sane(k,moves.length)&&(k<6?[2,8]:[4,10]).some(n=>z?.stars?.includes(15*(k%6)+n));
- // The first six skills keep their original pairs. New skills accept all three ranks.
+ const mastery=chains.length,moves=chains.concat(DaoMaster.moves);
+ const nodes=k=>k<6?[2,8]:k<mastery?[4,10]:k<mastery+6?[6,12]:[14];
+ const known=(z,k)=>sane(k,moves.length)&&nodes(k).some(n=>z?.stars?.includes(15*(k%6)+n));
+ // Only the original chain skills can be a link or start a link.
  function linked(k,previous){
-   const from=moves[k][2];
+   if(!sane(k,mastery))return false;
+   const from=chains[k][2];
    if(k<6)return previous===from||previous===from+7;
-   if(!sane(previous,7+moves.length)||previous===6)return false;
+   if(!sane(previous,7+mastery)||previous===6)return false;
    return from.includes(previous<6?previous:(previous-7)%6)
  }
  function cast(k,previous,b,m,hit,factor){
+   if(k>=mastery)return DaoMaster.cast(k-mastery,b,m,hit,factor);
    const name=moves[k][0],chain=linked(k,previous);
    m.notes.push((chain?'Liên chiêu · ':'Tinh chiêu · ')+name);
    const qi=n=>{b.qi=Math.min(5,b.qi+n)};
@@ -57,5 +61,5 @@ const DaoChain=(()=>{
    }
    return [hit+Math.floor(s.atk*power/100),factor]
  }
- return {moves,known,linked,cast}
+ return {moves,mastery,known,linked,cast}
 })();

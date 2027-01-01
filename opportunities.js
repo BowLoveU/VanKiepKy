@@ -5,6 +5,7 @@ const Opportunities=(()=>{
    const ids=new Map();
    function mark(id,why){ids.set(id,why)}
    if(!alive()||s.battle||s.victory18||s.outcome16||Road.compulsory()||s.wander?.scene24)return ids;
+   if(SkyAuction.unread())mark('skyBidOpen','Thương Hội vừa mở phiên đấu giá');
    if(Stage27.pointsLeft())mark('points27','Còn điểm tự do');
    const gear=[];
    Gear.slotsList.forEach((slot,j)=>{
@@ -15,6 +16,17 @@ const Opportunities=(()=>{
      mark('gearSlot:'+j,note)
    });
    if(gear.length)mark('tab-hero',gear.join(' · '));
+   for(const id of Gear.forgeNews()){
+     const [name,type]=Gear.items[id],egg=Gear.isPet(id);
+     const note=egg?'Có trứng có thể ấp':'Đủ vật tư chế tác';
+     mark('forge:0','Xưởng có món mới đủ điều kiện');
+     mark('forgeGroup:'+type,note);
+     mark('forgeItem:'+id,note+' · '+name);
+     if(egg){
+       mark('forge:4',note);
+       mark('openEgg:'+id,note+' · '+name)
+     }else mark('forge:'+type,note)
+   }
    if(!Stage27.lock()){
      mark('level','Đủ điều kiện đột phá');
      mark('roll27','Có thể thử đột phá');
@@ -70,7 +82,7 @@ const Opportunities=(()=>{
          mark('peerView:'+i,'Có thể mời đồng hành');
          mark('peerInvite:'+i,'Có thể mời đồng hành')
        }
-       if(!Peers.unlocked(hall,a.length)||s.age+1>=Stats.life())return;
+       if(!Peers.unlocked(hall,a.length)||Calendar22.ageAfter(Calendar22.cost.visit)>=Stats.life())return;
        mark('peerView:'+i,'Có thể gặp mặt');
        if(i===hall.peers.focus)for(let k=0;k<2;k++)mark('peerAct:'+(i*4+a.length*2+k),'Có thể gặp mặt')
      })
@@ -105,7 +117,7 @@ const Opportunities=(()=>{
    const canChoose=alive()&&!s.battle&&!s.victory18&&!s.outcome16&&!Road.compulsory();
    for(const button of document.querySelectorAll('#dlg[open] button[data-do],.desk button[data-do]')){
      if(button.closest('.dock,.hud'))continue;
-     const note=!button.disabled&&(ids.get(button.dataset.do)||canChoose&&button.classList.contains('pendingChoice')&&'Đã đủ điều kiện');
+     const note=!button.disabled&&(ids.get(button.dataset.op||button.dataset.do)||canChoose&&button.classList.contains('pendingChoice')&&'Đã đủ điều kiện');
      if(note){
        if(button.classList.contains('opReady'))continue;
        button.classList.add('opReady');

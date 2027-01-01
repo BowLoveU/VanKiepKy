@@ -3,30 +3,34 @@ const RareCombat=(()=>{
  const queued=(b,r=s)=>b.rareCast==='queued'?(b.rareIndex??ArtDeck.rare(r)[0]):-1;
  function delay(b,i){
    const art=RareArts.arts[i];
+   if(b.offsets?.[i+7]!==undefined)return Math.max(0,b.offsets[i+7]-(b.flow22?.hero||0));
    if(!b.rareReady&&b.rareCast==='spent')return art.cooldown;
    return Math.max(0,(b.rareReady?.[i]??art.wait)-(b.flow22?.hero||0))
  }
  function valid(r){
    if(r.auto?.rare!==undefined&&typeof r.auto.rare!=='boolean')return false;
    return [r.battle,r.victory18?.b].every(b=>{
+     if(b?.swordWill!==undefined&&!(sane(b.swordWill,6)&&b.swordWill>0&&b.flow22?.hero))return false;
      if(!b||b.rareCast===undefined&&b.rareReady===undefined&&b.rareIndex===undefined)return true;
      const main=ArtDeck.rare(r),hero=b.flow22?.hero||0;
-     if(!main.length||b.rareCast!==undefined&&!['queued','spent'].includes(b.rareCast))return false;
+     if(!main.length&&!b.exchange||b.rareCast!==undefined&&!['queued','spent'].includes(b.rareCast))return false;
      if(b.rareCast==='spent'&&!hero)return false;
      if(b.rareIndex!==undefined&&(b.rareCast!=='queued'||!main.includes(b.rareIndex)))return false;
      if(b.rareCast==='queued'&&delay(b,queued(b,r)))return false;
      if(b.rareReady===undefined)return true;
      return !!b.rareReady&&typeof b.rareReady==='object'&&!Array.isArray(b.rareReady)&&
-       Object.entries(b.rareReady).every(([k,n])=>String(+k)===k&&main.includes(+k)&&hero>0&&n>0&&sane(n,hero+RareArts.arts[k].cooldown+1))
+       Object.entries(b.rareReady).every(([k,n])=>String(+k)===k&&(main.includes(+k)||b.exchange&&r.rareArts.main[b.exchange[0]]===+k+7)&&hero>0&&n>0&&sane(n,hero+RareArts.arts[k].cooldown+1))
    })
  }
- const support=()=>ArtDeck.boost()?' Dự phòng tăng '+ArtDeck.boost()+'% phần công, hồi máu và giảm đòn của chiêu chính.':'';
+ const support=()=>ArtDeck.reserves().map(a=>' Phụ · '+a.text+'.').join('');
  function automatic(b,main,ctx){
    if(!s.auto?.rare)return -1;
    // Use the first eligible prepared spell, saving healing for actual wounds.
-   return main.find(i=>!delay(b,i)&&(i!==1||ctx.hp*100<=60*ctx.max)&&RareCatalog.favored(i,ctx))??-1
+   return main.find(i=>!delay(b,i)&&(i!==1||ctx.hp*100<=60*ctx.max)&&(i===24||RareCatalog.favored(i,ctx)))??-1
  }
- function modify(b,move,atk,hp,m,hit,factor,qi=b.qi){
+ function modify(b,move,atk,hp,m,hit,factor,qi=b.qi,realm){
+   // Spend only the sword intent held before the strike. New stacks carry forward.
+   if(move===2)hit+=RareResonance.release(b,atk,m.notes);
    const main=ArtDeck.rare();
    if(!main.length)return [hit,factor];
    const turn=(b.flow22?.hero||0)+1;
@@ -34,20 +38,28 @@ const RareCombat=(()=>{
      b.rareReady={[main[0]]:turn-1+RareArts.arts[main[0]].cooldown}
    }
    if(move===3)return [hit,factor];
-   const ctx={hp,max:s.max,foeHP:b.hp,foeMax:b.max,qi,turn,move,critical:m.critical,poison:b.poison};
+   const ctx={hp,max:s.max,foeHP:b.hp,foeMax:b.max,qi,turn,move,critical:m.critical,poison:m.poisonAtStrike??b.poison};
    const i=b.rareCast==='queued'?queued(b):automatic(b,main,ctx);
    if(!main.includes(i)||delay(b,i))return [hit,factor];
    const art=RareArts.arts[i],effect=RareCatalog.resolve(i,RareArts.rank(i),ctx);
    b.rareCast='spent';delete b.rareIndex;
+   if(b.offsets)delete b.offsets[i+7];
    (b.rareReady??={})[i]=turn+art.cooldown;
-   const bonus=100+ArtDeck.boost();
-   const extra=Math.floor(atk*effect.power*bonus/10000),guard=Math.min(100,Math.round(effect.guard*bonus/100));
-   if(effect.heal)apply({hp:Math.ceil(s.max*effect.heal*bonus/10000)});
+   m.rareUsed=true;
+   const mirror=b.flow22?.counter;
+   if(art.effect==='shatter'&&RareCatalog.favored(i,ctx)&&mirror?.ready&&!gearSealed(b)){
+     CombatEffects.lowerMirror(mirror);
+     m.notes.push('Phá một lớp Kính Hồi Quang')
+   }
+   const extra=Math.floor(atk*effect.power/100),guard=effect.guard;
+   const heal=Math.ceil(s.max*effect.heal/100);
+   const excess=heal?DaoWard.recover(b,heal,m.notes):0;
    const gain=effect.qi?Math.min(effect.qi,5-b.qi):0;
    if(gain)b.qi+=gain;
    m.notes.push([art.name,extra?'+'+extra+' sát thương gốc':'',guard?'giảm '+guard+'% đòn kế':'',gain?'+'+gain+' khí':''].filter(Boolean).join(' · '));
    if(guard===100)CombatEffects.block(m,art.name);
-   return [hit+extra,factor*(100-guard)/100]
+   const more=RareResonance.damage(i,{b,c:ctx,m,notes:m.notes,atk,excess,overflow:effect.qi-gain,realm});
+   return [hit+extra+more,factor*(100-guard)/100]
  }
  function button(b){
    const main=ArtDeck.rare();
@@ -63,7 +75,7 @@ const RareCombat=(()=>{
    if(!main.length)return '';
    return '<div class="autoField"><b>Tự dùng thần thông hiếm</b><span>'+main.length+' chiêu chính</span></div>'+
      '<div class="autoSet">'+option('autoRare:0','Tắt',!a.rare)+option('autoRare:1','Bật',!!a.rare)+'</div>'+
-     '<p>Ưu tiên theo thứ tự đã chọn khi đủ điều kiện nhận thêm hiệu quả. Tịnh Liên Hộ Thể chờ tới khi còn tối đa 60% máu. Chọn tay được ưu tiên.'+support()+'</p>'
+     '<p>Ưu tiên theo thứ tự đã chọn khi đủ điều kiện. Tam Châm Hóa Vụ có thể mở đầu chuỗi độc. Tịnh Liên Hộ Thể chờ tới khi còn tối đa 60% máu. Chọn tay được ưu tiên.'+support()+'</p>'
  }
  function go(id,i){
    if(id!=='rareCast'&&id!=='queueRare')return false;

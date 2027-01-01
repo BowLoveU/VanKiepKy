@@ -27,8 +27,8 @@ const SkyTrials=(()=>{
  }
  function stats({max,power,step}){
    if(Inferno.active())return {hp:max,max,power,step};
-   const hp=Math.min(99999,Math.round(max*1.25));
-   return {hp,max:hp,power:Math.min(99999,Math.round(power*1.15)),step}
+   const hp=Math.round(max*1.25);
+   return {hp,max:hp,power:Math.round(power*1.15),step}
  }
  const name=id=>list[id][0];
  function panel(r,enemy,lock){
@@ -38,12 +38,12 @@ const SkyTrials=(()=>{
    const {hp,power}=stats(enemy);
    const rows=list.map(([label,rule],i)=>owns(s,r.npc,i)?'<small>✓ '+label+' · Đã có ấn</small>':
      btn('skyTrial:'+i,'<b>'+label+'</b><small>'+rule+'</small>','','',lock)).join('');
-   return '<section class="skyTrials"><b>Tái đấu · '+progress+'/3 ấn</b><small>'+hp+' máu · '+power+' công · 1 năm mỗi trận</small>'+
+   return '<section class="skyTrials"><b>Tái đấu · '+progress+'/3 ấn</b><small>'+combatNumber(hp)+' máu · '+combatNumber(power)+' công · 1 năm mỗi trận</small>'+
     '<small>Thắng cả ba thử thách của cùng một người để mở thế Phục kích trong kiếp này.</small>'+rows+'</section>'
  }
  function prompt(id,enemy){
    const {hp,power}=stats(enemy);
-   return name(id)+' · '+hp+' máu · '+power+' công. '+list[id][1]+' '
+   return name(id)+' · '+combatNumber(hp)+' máu · '+combatNumber(power)+' công. '+list[id][1]+' '
  }
  function hint(b){
    if(!b.trial)return '';

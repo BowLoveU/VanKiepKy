@@ -57,7 +57,7 @@ const BattleInk=(()=>{
  }
  function clear(stage){
   delete stage.dataset.technique;
-  stage.querySelectorAll('.inkBack,.inkFront,.inkReadout').forEach(n=>n.remove());
+  stage.querySelectorAll('.inkBack,.inkFront,.inkReadout,.wardMotion').forEach(n=>n.remove());
   for(const a of stage.querySelector('.a28-fight').getAnimations({subtree:true}))if(a.id==='inkPulse')a.cancel()
  }
  function paint(stage,type,enemy,ms,still){
@@ -100,11 +100,13 @@ const BattleInk=(()=>{
   const note=document.createElement('div');
   note.className='inkReadout'+(targetRight?' rightInk':'');
   const title=main?move.title:'';
+  if(main)WardEffects.show(stage,move.visual,ms);
   const crit=main&&move.critical&&!still;
   const text=amount?(attack?'−':'+')+amount:'';
   let delay=0;
   if(main&&attack&&amount&&move.technique&&(level!=='low'||reduced.matches)){
-   delay=paint(stage,move.technique,isEnemy,ms,still)
+   delay=paint(stage,move.technique,isEnemy,ms,still);
+   if(move.visual?.weak)stage.querySelector('.inkFront')?.setAttribute('transform','translate(480 0) scale(-.78 1)')
   }
   if(title){
    const label=document.createElement('span');label.textContent=title;note.append(label)

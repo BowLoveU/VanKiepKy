@@ -25,13 +25,13 @@ const SkyPowers=(()=>{
    const a=b?.skyPower;
    if(a===undefined)return true;
    return !!a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).every(k=>
-     ['echo','wound'].includes(k)?sane(a[k],100000):['mist','deer','guard','bamboo','peak','orchid'].includes(k)&&a[k]===true)
+     ['echo','wound'].includes(k)?Number.isSafeInteger(a[k])&&a[k]>=0:['mist','deer','guard','bamboo','peak','orchid'].includes(k)&&a[k]===true)
  }
  const sleep=b=>has(11)&&b.flow22.foe===2;
  const mist=(b,attack,raw)=>attack>0&&has(1)&&!b.skyPower?.mist&&raw>=b.power*1.5;
  function receive(b,amount,dodge,lines){
    if(dodge&&has(6)){mark(b).bamboo=true;note(lines,6,'chờ phản kích')}
-   if(amount>=s.hp&&s.hp*2>=s.max&&has(2)&&!b.skyPower?.deer){
+   if(amount>=s.hp&&s.hp*2>=s.max&&has(2)&&!LawMandate.blocked(b,0)&&!b.skyPower?.deer){
      mark(b).deer=true;amount=s.hp-1;note(lines,2,'giữ 1 máu')
    }
    if(s.hp*2>=s.max&&(s.hp-amount)*2<s.max&&has(8)&&!b.skyPower?.peak){
@@ -80,9 +80,9 @@ const SkyPowers=(()=>{
    if(!has(4))return hit;
    const a=mark(b);
    if(a.echo===undefined){
-     a.echo=Math.floor(hit/2);note(m.notes,4,'giữ '+a.echo+' sát thương')
+     a.echo=Math.floor(Math.min(room,hit)/2);note(m.notes,4,'giữ '+a.echo+' sát thương')
    }else if(a.echo){
-     const extra=Math.min(room-hit,a.echo);hit+=extra;a.echo=0;
+     const extra=a.echo;hit+=extra;a.echo=0;
      note(m.notes,4,'dội âm +'+extra)
    }
    return hit

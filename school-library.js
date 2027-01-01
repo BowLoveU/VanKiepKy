@@ -57,16 +57,77 @@ const SchoolLibrary=(()=>{
  ];
  for(const row of branches)for(const [name,element,kind] of row)manuals.push([name,element,kind,base[kind]]);
  const lineage=(branch,grade)=>({id:lineageStart+branch*4+grade,grade,cost:6*(grade+1)});
+ // Alternate scrolls occupy a separate range, preserving every previous ID and lineage.
+ const branchStart=48+manuals.length;
+ const lostScrolls=[
+   ['Yến Về Vân Đài',2,11],['Bấc Đèn Không Tắt',3,7],['Mộc Ngư Chấn Tâm',1,6],['Ảnh Bộ Đạp Tuyết',2,4],
+   ['Kim Quế Trích Nguyệt',0,9],['Phật Thủ Khai Liên',1,2],['Bàn Cờ Tàn Cục',4,7],['Bạch Lộc Hàm Sương',2,1],
+   ['Hàn Chi Điểm Tuyết',1,10],['Một Nét Thành Sông',2,0],['Chuông Ngầm Đáy Biển',4,1],['Sen Tàn Rơi Ngọc',0,8],
+   ['Hỏa Vũ Truy Phong',3,11],['Vầng Trăng Trên Sóng',2,5],['Kình Vĩ Bạt Sơn',4,6],['Trai Già Nhả Ngọc',4,7],
+   ['Mây Hồng Cháy Biển',3,8],['Lưỡi Liềm Cắt Buồm',0,10],['Hải Thị Vô Tung',1,4],['Hạc Ẩn Sau Mây',4,1],
+   ['Hồi Phong Phá Lãng',2,4],['Cô Phàm Vọng Hải',2,2],['Vân Long Hàm Châu',2,5],['Thanh Trúc Trăm Đốt',1,11],
+   ['Thiết Hoa Vũ',3,6],['Bắc Đẩu Chỉ Đường',4,10],['Băng Hà Tan Vỡ',2,8],['Hỏa Hiệu Biên Thùy',3,3],
+   ['Ngọc Tỉnh Sinh Tuyền',2,2],['Quế Ảnh Hồi Phong',1,4],['Đào Chi Đoạt Phách',1,5],['Cát Vàng Lấp Biển',4,11],
+   ['Long Môn Nhất Dược',0,9],['Khai Nham Dẫn Mạch',1,2],['Lôi Cổ Liên Thanh',3,6],['Độc Thảo Hồi Tâm',1,5],
+   ['Huyết Ảnh Lăng Không',2,0],['Nghiên Mực Nuốt Trăng',2,8],['Sóng Vỗ Bờ Dâu',1,10],['Trúc Tiết Tàng Phong',4,1],
+   ['Búa Rơi Ba Nhịp',4,6],['Bình Minh Tỉnh Mộng',0,0]
+ ];
+ for(const [name,element,kind] of lostScrolls)manuals.push([name,element,kind,base[kind]]);
+ // IDs below this boundary belong to the beta 1.8 collection.
+ const legacyCount=48+manuals.length;
+ const seals='Vân Đài|Đăng Hà|Minh Đăng|Vô Ảnh|Quế Nguyệt|Kim Cương|Tam Tài|Bạch Lộc|Huyết Mai|Phù Sinh|Triều Âm|Liên Tâm|Xích Diệm|Kính Hải|Cự Kình|Tử Châu|Hỏa Vân|Dạ Phàm|Hải Lâu|Bạch Hạc|Đoạn Lãng|Trầm Châu|Vân Hải|Thanh Trúc|Huyền Thiết|Tinh La|Băng Hà|Thiết Quan|Ngọc Hư|Quảng Hàn|Đào Hoa|Hắc Sa|Long Uyên|Phá Sơn|Phong Lôi|Vạn Thảo|Xích Nguyệt|Thanh Mặc|Thủy Kính|Trúc Tâm|Lô Vân|Mộng Đăng|Thanh Vân|Xuân Linh|Tinh Thạch'.split('|');
+ // Each grade adds complementary styles. Reserve the fifth Heaven slot for the old lost scroll.
+ const styles=[
+   [['Tàng Phong',0],['Tức Tâm',2],['Hành Vũ',4],['Phục Kình',10]],
+   [['Hộ Mạch',1],['Đoạt Tức',5],['Liên Chấn',6],['Phục Ảnh',9]],
+   [['Xuyên Sơn',10],['Điệp Lãng',11],['Hồi Thiên',7],['Truy Tinh',8]],
+   [['Liệt Không',3],['Vạn Kiếp Sinh',7],['Trảm Hồn',0],['Cửu Khúc',11]]
+ ];
+ const additions=seals.map((seal,school)=>{
+   const local=school<scrolls.length,entries=[];
+   for(const [grade,row] of styles.entries()){
+     for(const [volume,[title,kind]] of row.entries()){
+       if(local&&grade===3&&volume===3)continue;
+       const id=48+manuals.length,element=(school+grade*4+volume)%5;
+       manuals.push([seal+' '+title,element,kind,base[kind]]);
+       entries.push({id,grade,volume:volume+1})
+     }
+   }
+   return entries
+ });
+ const marks=additions.flatMap((row,school)=>row.map(({grade,volume})=>({
+   source:school<42?school+6:[0,2,3][school-42],grade,volume
+ })));
+ // The five volumes of each grade have permanent positions, independent of the shop's order.
+ const positions=[];
+ for(const [school,row] of additions.entries()){
+   const place=(id,grade,volume)=>{positions[id]={school,slot:grade*5+volume}};
+   for(const {id,grade,volume} of row)place(id,grade,volume);
+   for(let grade=0;grade<4;grade++){
+     const id=school>=42?lineage(school-42,grade).id:grade?48+school*3+grade-1:6+school;
+     place(id,grade,0)
+   }
+   if(school<42)place(branchStart+school,3,4)
+ }
+ function lineageList(branch){
+   return [0,1,2,3].flatMap(grade=>{
+     const original=lineage(branch,grade);
+     return [original,...additions[scrolls.length+branch].filter(v=>v.grade===grade).map(v=>({...v,cost:original.cost}))]
+   })
+ }
  function list(first){
-   return [Orders.bookFee,96,152,240].map((cost,grade)=>({
+   const fees=[Orders.bookFee,96,152,240];
+   return fees.map((cost,grade)=>({
      id:grade?48+(first-6)*3+grade-1:first,cost,grade,rank:grade+1
-   }))
+   })).concat({id:branchStart+first-6,cost:240,grade:3,rank:4},additions[first-6].map(v=>({...v,cost:fees[v.grade],rank:v.grade+1})))
  }
  // Bind each later volume to its school's original seal. Marks on the rim indicate the volume.
  function emblem(id){
+   if(id>=legacyCount)return marks[id-legacyCount];
    if(id<lineageStart)return {source:6+Math.floor((id-48)/3),grade:1+(id-48)%3};
+   if(id>=branchStart)return {source:id-branchStart+6,grade:3,alternate:true};
    const n=id-lineageStart;
    return {source:[0,2,3][Math.floor(n/4)],grade:n%4}
  }
- return {manuals,list,lineage,emblem}
+ return {manuals,positions,list,lineage,lineageList,emblem,branchStart,legacyCount}
 })();

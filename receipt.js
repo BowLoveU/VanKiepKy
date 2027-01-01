@@ -12,13 +12,20 @@ const Receipt=(()=>{
      return !['wildPick','wanderPick','pledge','sound','theme','full','help','close'].includes(id);
    return pending()&&!['finishOutcome','breakAfterRetreat','confirmOutcome','revealRoll','confirmFight','close','sound','theme','full'].includes(id)
  }
+ const recent=entries=>{
+   if(before?.player!==s||!before.first)return entries.findIndex(e=>e.age<s.age);
+   return entries.indexOf(before.first)-1
+ };
  const scroll=()=>['.deskBody','.paper','.routeScroll21'].map(sel=>app.querySelector(sel)?.scrollTop||0);
  // Return to the top when membership changes and a different hall replaces the old page.
  const membership=()=>SonMon.active()?s.sonMon.name:(s.w?.guild?.member??s.order20?.id);
  function begin(id){
    if(blocked(id)){refuse();return false}
    if(mode==='play'&&s&&!pending()){
-     if(id!=='accept'&&id!=='roll27'||before?.player!==s)before={player:s,tab:Desk.currentTab(),at:scroll(),first:s.log[0],age:s.age,guild:membership()}
+     if(id!=='accept'&&id!=='roll27'||before?.player!==s){
+       const journey=!!s.wander?.scene24||id==='choose'&&s.event!=null;
+       before={player:s,tab:Desk.currentTab(),at:scroll(),first:s.log[0],time:Calendar22.stamp(),guild:membership(),journey}
+     }
    }
    return true
  }
@@ -29,10 +36,11 @@ const Receipt=(()=>{
    }
    const x=s?.outcome16;
    if(!x||x.from21||before?.player!==s)return;
+   if(before.journey)SeasonDial.defer(x);
    const tab=before.tab;
    x.from21=tab==='wander'?'roam':pages.includes(tab)?tab:'roam';x.at21=tab==='guild'&&membership()!==before.guild?[0,0,0]:before.at;
    const count=before.first?s.log.indexOf(before.first):s.log.length;
-   if(count>1&&s.age>before.age){
+   if(count>1&&Calendar22.stamp()>before.time){
      const rows=s.log.slice(0,Math.min(count,24)).reverse();
      if(/^(Xuất quan|Chuyên tu) · \d+ năm/.test(rows.at(-1).title))rows.pop();
      x.lines21=rows.map(l=>[l.age,l.title,l.body]);
@@ -110,7 +118,7 @@ const Receipt=(()=>{
    const canBreak=retreatReady(x);
    const choice=decision?'<p class="choice42">Ngươi đã chọn <b>'+esc(decision.option)+'</b></p>':'';
    const heading=decision?decision.title:x.t;
-   return `<section class="receipt21" ><small>${icon('book')} ${esc(Road.at())}　·　${s.age} tuổi</small><h2>${esc(heading)}</h2>${choice}${x.break32?Stage27.effect(x.break32):''}${dice}${story}
+   return `<section class="receipt21" ><small>${icon('book')} ${esc(Road.at())}　·　${s.age} tuổi · Tháng ${Calendar22.current()+1}${QuietYears.windowView(x)}</small><h2>${esc(heading)}</h2>${choice}${x.break32?Stage27.effect(x.break32):''}${dice}${story}
      ${summary}
      ${canBreak?'<p>Tu vi đã đầy. Bế quan dừng tại đây, hãy đến Đột phá.</p>'+btn('breakAfterRetreat','Đột phá','mountain','primary'):''}
      ${btn('finishOutcome',x.guard32?'Đối mặt hộ vệ':canBreak?'Để sau':'Xác nhận','next',canBreak?'':'primary')}</section>`
@@ -127,5 +135,5 @@ const Receipt=(()=>{
      }
    }else Reading.result(panel,s.outcome16)
  }
- return {begin,blocked,refuse,remember,restore,target,html,reveal,retreatReady}
+ return {recent,begin,blocked,refuse,remember,restore,target,html,reveal,retreatReady}
 })();

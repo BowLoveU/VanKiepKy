@@ -26,7 +26,7 @@ const Deeds=(()=>{
    ]
  };
  function scene(tab){
-   return scenes[tab][s.age%scenes[tab].length]
+   return scenes[tab][(s.age+Math.floor(Calendar22.current()/2))%scenes[tab].length]
  }
  function choice(tab,i){
    const [title,story]=scene(tab)[i+2],training=tab==='train';
@@ -39,7 +39,7 @@ const Deeds=(()=>{
  function panel(tab){
    const [name,story]=scene(tab);
    return `<div data-reading-frame="deeds-${tab}-${s.age}"><details class="deeds">
-     <summary>${name} <small>Thanh danh · 1 năm</small></summary>
+     <summary>${name} <small>Thanh danh · 2 tháng</small></summary>
      <p>${story}</p><small>${Admission.status()}</small><div>${[0,1].map(i=>{
        const a=choice(tab,i);
        return btn('deed:'+i,'<b>'+a.title+'</b><small>'+a.summary+'</small>')
@@ -51,11 +51,11 @@ const Deeds=(()=>{
    const ready=()=>player===s&&age===s.age&&Desk.is(tab)&&alive()&&!s.battle&&!s.victory18&&!s.outcome16&&!Road.compulsory();
    if(!ready())return;
    const a=choice(tab,i);
-   ask(a.title+'?',scene(tab)[1]+' '+a.summary+'.','Xác nhận · 1 năm',()=>{
+   ask(a.title+'?',scene(tab)[1]+' '+a.summary+'.','Xác nhận · 2 tháng',()=>{
      if(!ready())return;
      const change=reputationText(a.delta);
      changeReputation(a.delta);
-     Life.year(a.title,a.story+change+' · '+Admission.status()+'.',a.reward);
+     Life.year(a.title,a.story+change+' · '+Admission.status()+'.',a.reward,Calendar22.cost.good);
      Desk.refresh(true)
    })
  }

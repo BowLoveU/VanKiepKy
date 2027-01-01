@@ -29,15 +29,19 @@ const VanBao=(()=>{
    flower:[0,[9,'Hoa quý nở, thương lái đặt trước dược liệu.']],
    meteor:[2,[12,'Mẫu thiên thạch khiến giới luyện khí tìm mua quặng hiếm.']]
  };
- let expedition=null;
+
  const effect=e=>effects[e.key][e.miss?2:1];
- function adventure(key,won,title,story,gain){
-   if(!Object.hasOwn(effects,key)||!effects[key][won?1:2])return Life.year(title,story,gain);
+ function adventure(key,won,title,story,gain,months=12){
+   if(!Object.hasOwn(effects,key)||!effects[key][won?1:2])return Life.year(title,story,gain,months);
    const event={year:s.age+1,key,miss:!won},[pct,reason]=effect(event);
-   const note=companies[effects[key][0]][0]+' · '+reason+' Tác động dự kiến '+signed(pct)+'% năm đầu, giảm một nửa năm sau.';
-   expedition=event;
-   try{Life.year(title,story+' • Tin thương lộ · '+note,gain)}
-   finally{expedition=null}
+   const note=companies[effects[key][0]][0]+' · '+reason+' Sang năm, tin mới nhất mỗi ngành có tác động dự kiến '+signed(pct)+'% năm đầu, giảm một nửa năm sau.';
+   const v=init();
+   // Market prices settle once per year. Keep the latest bulletin for each company.
+   const notices=v.notices22??=[];
+   const index=notices.findIndex(e=>effects[e.key][0]===effects[key][0]);
+   if(index<0)notices.push(event);else notices[index]=event;
+   Life.year(title,story+' • Tin thương lộ · '+note,gain,months)
+
  }
  const impact=(e,year)=>effect(e)[0]*(year===e.year?1:.5);
  function reports(v){
@@ -153,12 +157,23 @@ const VanBao=(()=>{
    return new Set(ids).size===ids.length&&
      (v.surveyPractice===undefined||ids.length===samples.length&&sane(v.surveyPractice,samples.length))&&
      (v.engraved===undefined||typeof v.engraved==='boolean'&&canEngrave(v,ids.length))&&Number.isInteger(v.year)&&v.year>=16&&v.year<=r.age&&
-     (v.events===undefined||Array.isArray(v.events)&&v.events.length<=2&&v.events.every((e,i)=>e&&typeof e.key==='string'&&Object.hasOwn(effects,e.key)&&typeof e.miss==='boolean'&&!!effect(e)&&sane(v.year-e.year,2)&&Number.isInteger(e.year)&&(!i||v.events[i-1].year<e.year)))&&
+     validNews(v.events,v.year,2)&&validNews(v.notices22,v.year+1,1)&&
      Array.isArray(v.history)&&v.history.length>=8&&v.history.length<=Math.min(historyLimit,v.year-8)&&
      v.history.every(row=>list(row,4,(n,i)=>Number.isInteger(n)&&(i?sane(n-1,9999):sane(n-75,51))))&&
      list(v.holdings,3,p=>p&&sane(p.qty,limit+1)&&Number.isSafeInteger(p.cost)&&p.cost>=p.qty&&p.cost<=9999*p.qty)&&
      list(v.stones,4,n=>sane(n,limit+1))&&(v.pending===-1||sane(v.pending,4))&&
      (v.pending===-1||v.stones[v.pending]<limit)&&GemArts.valid(v,r)
+ }
+ function validNews(list,year,years){
+   if(list===undefined)return true;
+   const seen=new Set();
+   return Array.isArray(list)&&list.length<=years*companies.length&&list.every((e,i)=>{
+     if(!e||typeof e.key!=='string'||!Object.hasOwn(effects,e.key)||typeof e.miss!=='boolean'||!effect(e)||
+       !Number.isInteger(e.year)||!sane(year-e.year,years)||i&&list[i-1].year>e.year)return false;
+     const id=e.year+'-'+effects[e.key][0];
+     if(seen.has(id))return false;
+     seen.add(id);return true
+   })
  }
  function validSampleIds(ids,count){
    return ids===undefined||Array.isArray(ids)&&ids.length<=count&&[...ids].every(n=>sane(n,count))
@@ -176,7 +191,7 @@ const VanBao=(()=>{
      const power=year===16?100:Math.max(75,Math.min(125,Math.round(100+(prev[0]-100)*.72+shock(9))));
      const row=[power],news=bulletin(year);
      if(v.events)v.events=v.events.filter(e=>year-e.year<2);
-     if(expedition?.year===year)(v.events??=[]).push(expedition);
+     if(v.notices22){(v.events??=[]).push(...v.notices22);delete v.notices22}
      companies.forEach(([,,base,vol],i)=>{
        const real=prev[i+1]*prev[0]/100;
        const move=(v.events||[]).reduce((sum,e)=>sum+(effects[e.key][0]===i?impact(e,year):0),0);
@@ -303,8 +318,8 @@ const VanBao=(()=>{
  }
  function gemAction(g,x){
    const current=GemArts.equipped(Gear.jewels[g]),same=current?.id===x.id;
-   const label=current?same?'Đã gắn':'Thay kỹ năng':Stock.full()?'Túi đầy':'Chế tác';
-   const warning=current&&!same?'<small>Thay '+current.skill+' trên '+item(g)[0]+'. Dùng 1 viên, không hoàn đá cũ.</small>':'';
+   const label=current?same?'Đã gắn':g?'Thay kỹ năng':'Thay chỉ số':Stock.full()?'Túi đầy':'Chế tác';
+   const warning=current&&!same?'<small>Thay '+(g?current.skill:current.name)+' trên '+item(g)[0]+'. Dùng 1 viên, không hoàn đá cũ.</small>':'';
    return '<p class="gemSkill">'+esc(GemArts.describe(x))+'</p>'+warning+
      '<div class="vbActions">'+btn('vbSellGem:'+g,'Bán 1 viên')+btn((current?'vbReforge:':'vbMake:')+g,label,'','primary',same||!current&&Stock.full())+'</div>'
  }
@@ -338,7 +353,7 @@ const VanBao=(()=>{
        <small>Bán ${fmt(price)} linh thạch · Đã giữ ${n}</small></div></div>
        <strong>${item(i)[0]}</strong><small>${Gear.desc(item(i))}</small>
        ${picker(i,amounts)}</article>`
-   }).join('')}</div><small>Trang bị phụ kiện trong Túi đồ để kích hoạt kỹ năng. Uống đan và bị khóa trang bị không kích hoạt kỹ năng.</small>`
+   }).join('')}</div><small>Đá Linh cộng chỉ số cố định. Từ Huyền, trang bị phụ kiện trong Túi đồ để kích hoạt kỹ năng. Uống đan và bị khóa trang bị không kích hoạt kỹ năng.</small>`
  }
  function chart(v,i){
    const values=v.history.map(row=>row[i+1]),lo=Math.min(...values),hi=Math.max(...values);
@@ -508,7 +523,7 @@ const VanBao=(()=>{
          s.pack.bag.push(gear)
        }else if(!current||current.id===x.id)return true;
        GemArts.bind(v,x.id);
-       message=(current?'Đã đổi kỹ năng · ':'Đã chế tác ')+item(i)[0]+' · '+x.name+' · '+x.skill+'.'+(s.pack.worn.includes(gear)?' Đang trang bị.':' Mở Túi đồ để trang bị.')
+       message=(current?'Đã thay đá · ':'Đã chế tác ')+item(i)[0]+' · '+x.name+' · '+GemArts.describe(x)+' '+(s.pack.worn.includes(gear)?' Đang trang bị.':' Mở Túi đồ để trang bị.')
      }
      GemArts.change(v,x.id,-1)
    }else return true;

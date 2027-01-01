@@ -10,7 +10,7 @@
 .wornPainting .painted,.figure39 .painted{background-color:transparent}
 .atlas0{background-image:url(icons0.png)}.atlas1{background-image:url(icons1.png)}
 .atlas2{background-image:url(icons2.png)}.atlas3{background-image:url(icons3.png)}
-.gearIcon{display:block;width:54px;height:54px;box-shadow:0 0 0 2px #224e49}
+.gearIcon{width:54px;height:54px;box-shadow:0 0 0 2px #224e49}
 .gearCell .itemArt{width:93%;height:93%;border-radius:6px}
 .quality0{--gem:#acd5be}.quality1{--gem:#7ad7ff}.quality2{--gem:#e0acff}.quality3{--gem:#ffd57a}
 .gearDeck{--sq:clamp(42px,min(15cqw,calc(20vh - 99px)),78px);gap:7px;padding-block:7px}
@@ -89,6 +89,9 @@ dialog:has(.daoBox){width:min(820px,94vw);padding:20px 25px}
 .daoBox .bookTile17.on17,.daoBox .bookTile17:hover:not(:disabled){background:#145342;color:#ffefc7;border-color:#38765b}
 .bookTile17:hover small,.bookTile17.on17 small{color:#fff0ce}
 .bookTile17 .gearIcon,.manual .detailName>.gearIcon{flex:none;width:50px;height:50px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #c8ab6c}
+.bookDuo17 button{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.bookDuo17 button:focus-visible{outline:2px solid #ffd688;outline-offset:2px}
+@media(min-width:1050px){.library28 .bookDuo17:has(:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}}
 .bookDuo17,.shelf17{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .elem17,.levels17{display:grid;gap:5px}
 .elem17>div,.levels17>div{display:grid;align-items:center;grid-template-columns:68px 1fr 1fr 26px;gap:8px;padding:10px 14px;border-radius:9px;border:1px solid #d5c49e;background:#fff8e7a3;font-size:0.9375rem;line-height:1.35}
@@ -147,6 +150,8 @@ dialog:has(.daoBox){width:min(820px,94vw);padding:20px 25px}
  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;
 }
 .bookTile17 .daoBook{width:50px;height:60px;overflow:visible;box-shadow:none}
+.bookTile17 .bookEffect{font-size:.875rem;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.daoBox .bookTile17:has(>.daoBook)>span:nth-child(2){align-self:start;min-width:0;gap:2px}
 .bookTile17:has(>.daoBook) b{overflow-wrap:break-word;line-height:1.25}
 .bookTile17:has(>.daoBook) strong{color:inherit}
 .bookTile17:has(>.daoBook):focus-visible{outline:2px solid #9d6d2a;outline-offset:2px}
@@ -195,3 +200,25 @@ body .desk.d-manual .paper .library28 .upgradeLine button:disabled{opacity:1;col
 .desk.d-manual .paper .empty17{margin-top:0}
 .d-manual .paper .manualStatus:empty{display:none}
 .d-manual .paper .manualStatus{color:#a9e8cf;font-size:max(13px,.9rem)}
+.bookFilters{display:grid;grid-template-columns:minmax(200px,2fr) repeat(3,minmax(90px,1fr)) minmax(180px,1.55fr);gap:8px;align-items:end;padding:12px;background:#152521;border:1px solid #716044;border-radius:6px;margin-bottom:10px}
+#dlg .bookFilters label{display:grid;min-width:0;gap:4px;color:#ffe2a4;font-size:.9rem;line-height:1.3;text-align:left}
+#dlg .bookFilters :is(input,select){color-scheme:dark;box-sizing:border-box;margin:0;background:#0e1918;border:1px solid #9c8b61;padding:7px 8px;color:#fff1d0;border-radius:4px;font:inherit;min-width:0;width:100%;min-height:42px}
+#dlg .bookFilters input::placeholder{color:#c2c0b4}
+.bookCount{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;grid-column:1/-1;color:#b9eedb;font-size:.94rem}
+#dlg .bookCount button{min-width:86px;padding:6px 9px;min-height:38px;touch-action:manipulation}
+#dlg .bookCount button:disabled{color:#c4bba7;border-color:#685637}
+#dlg .bookFilters :is(button,input,select):focus-visible,#dlg .shelf17 .bookTile17:focus-visible{outline:2px solid #ffd687;outline-offset:2px}
+#dlg .shelf17 .bookTile17[hidden],.bookPair:empty{display:none}
+#dlg .shelf17 .bookPair{color:#9de6d0;line-height:1.4;overflow-wrap:anywhere}
+#dlg .shelf17 .on17 .bookPair{color:#fff4cd}
+@media(max-width:950px){
+ .bookFilters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .bookQuery{grid-column:span 2}
+}
+@media(max-width:640px){
+ .bookFilters{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:6px}
+ .bookQuery,.bookMatch{grid-column:1/-1}
+ .bookFilters .bookMatch{grid-row:4}
+ .bookFilters label:nth-child(4){grid-column:1/-1}
+ #dlg .bookFilters :is(input,select){font-size:16px}
+}

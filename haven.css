@@ -35,6 +35,26 @@ body .desk.d-haven .hvSteward button{margin:0}
 .hvStore div{text-align:center;background:#1f2d28;padding:8px 3px;border-radius:6px;color:#ffd38c;font-size:1.16rem}
 .hvDanger{border:1px solid #af855361;background:#262117;color:#ffd689;padding:10px 12px;border-radius:8px}
 .hvWorld summary{cursor:pointer}
+.lawShelf nav,.lawList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:10px}
+.lawShelf nav{grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:5px}
+body .desk.d-haven .lawShelf button{margin:0;line-height:1.35;padding:7px 9px;touch-action:manipulation}
+body .desk.d-haven .lawShelf :is(button,article):focus-visible{outline:2px solid #ffe0a0;outline-offset:2px}
+.lawStyles{border-block:1px solid #657466;padding:4px 0;margin-block:8px}
+.lawStyles summary{padding:10px 4px;line-height:1.45;color:#ffdc91;touch-action:manipulation}
+.lawStyles summary:is(:hover,:focus-visible){color:#fff2ce}
+.lawStyles summary:focus-visible{outline:2px solid #ffe0a0;outline-offset:2px}
+.lawStyles .lawList button{display:grid;align-content:start;gap:5px;white-space:normal;overflow-wrap:anywhere;text-align:left;min-width:0}
+.lawStyles button small{color:#d5e2da;line-height:1.5}
+.lawStyles button[aria-pressed=true] b:before{content:'✓ '}
+.lawList article{display:flex;flex-direction:column;gap:5px;background:#182824;border:1px solid #657466;border-radius:7px;padding:12px;min-width:0}
+.lawList article b{color:#ffdc91;font:700 1.05rem/1.35 var(--serif)}
+.lawList article>div{margin-top:auto;padding-top:4px;display:flex;gap:5px;flex-wrap:wrap}
+.lawList article>div:empty{display:none}
+.lawList article button{flex:1 1 auto}
+.lawOmen{display:grid;gap:3px;padding:8px 10px;background:#162925;border-left:2px solid #98daba;text-align:left}
+.lawOmen small{display:block;color:#aedcca;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:1100px){.lawList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.lawList{grid-template-columns:1fr}.lawShelf nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hvTime{height:5px;margin:9px 0;border-radius:5px;background:#090e10;overflow:hidden}
 .hvTime i{display:block;height:100%;background:linear-gradient(90deg,#71ceb2,#f6c067,#f07c48)}
 @media(prefers-reduced-motion:no-preference){
@@ -187,6 +207,5 @@ body .desk.d-haven .haven30 button:focus-visible{outline:2px solid #ffde94;outli
  .hvProject{padding:8px}
 }
 @media(prefers-reduced-motion:no-preference){
- .hvTabs button{transition:transform .18s,border-color .18s}
- .hvTabs button:hover{transform:translateY(-2px)}
+ .hvTabs button{transition:background-color .18s,border-color .18s}
 }

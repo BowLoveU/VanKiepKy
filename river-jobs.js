@@ -76,7 +76,7 @@ const RiverJobs=(()=>{
      ['Túi dược tán',overdue?'Nợ 30 linh thạch':'Còn '+(q.due-age)+' năm','Đã thanh toán','Đã giữ lời','Đã từ chối','Đã trả nợ'][q.promise||0]);
    if(!q.promise){
      trade('Trả đủ tiền','Cô hàng gói thuốc bằng lá khô và trả lại ngươi túi vải.',{coin:-40},{promise:2},{ware:2});
-     trade('Hứa hộ tống · hạn 2 năm','Nhận túi thuốc, ngươi hẹn trở lại vào năm tới. Còn một năm để khởi hành.',{coin:-10},{promise:1,due:age+2},{ware:2});
+     trade('Hứa hộ tống · hạn 2 năm','Nhận túi thuốc, ngươi hẹn trở lại trước năm '+(age+2)+' tuổi.',{coin:-10},{promise:1,due:age+2},{ware:2});
      trade('Nhường cho người sau','Người khách đi sau nhận lời đưa ông cụ về nhà.',{},{promise:4},{instant:true})
    }else if(q.promise===1){
      if(overdue)trade('Trả phần còn thiếu','Cô hàng xóa nợ. A Tảo vẫn nhớ lần lỡ hẹn.',{coin:-30},{promise:5},{instant:true});

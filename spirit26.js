@@ -71,6 +71,8 @@ const Spirit26=(()=>{
    }
  }
  function enterBattle(b){
+   // Rival and ordinary openings must freeze the same ward before the first HP change.
+   DaoWard.start(b);
    const z=s.spirit26;
    if(!z?.focus||s.battle!==b||b.turn)return;
    const lines=['Dẫn khí'];

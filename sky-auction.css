@@ -110,13 +110,17 @@
 #dlg .skyAuction .auctionRisk{color:#ffbe9f}
 .auctionFoot{font-size:.93em}
 .skyAuction summary{cursor:pointer;color:#f2ca86;font-weight:700;line-height:1.5;padding:9px 0}
+.marketBell17.bidding17{border:1px solid #a8834a;border-radius:10px;padding:10px 14px;margin-block:10px;background:linear-gradient(118deg,#47351f,#211d20)}
+.marketBell17.bidding17 p{color:#ffdd9a;margin:0 0 8px;line-height:1.55}
+.marketBell17.bidding17 .skyMarket{width:100%;margin:0}
+#dlg .auctionPedestal .oreGem17{width:74px;height:74px}
 .skyAuctionLots,.skyAuctionBids{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 #dlg .skyAuctionLots button{
  display:grid;grid-template-columns:42px 1fr;align-items:center;
  gap:8px;padding:6px 8px;width:100%;text-align:left;
  background:#102324;border-color:#53665b;font-size:.95em;
 }
-#dlg .skyAuctionLots button[aria-pressed=true]{background:#493a22;border-color:#e8b957}
+#dlg .skyAuctionLots button[aria-current=true]{background:#493a22;border-color:#e8b957}
 #dlg .skyAuctionLots button:disabled{opacity:1;cursor:default}
 #dlg .skyAuctionLots button small{display:block;font-size:.87em;font-weight:normal;color:#d7c8a8}
 .skyAuctionLots :is(svg,.gearIcon){width:40px;height:40px}
@@ -138,6 +142,7 @@
  .auctionSeat .skyMedal{width:35px;height:35px}
  .auctionSeat small{font-size:12px}
  .skyAuctionActions{flex-wrap:wrap}
+ .skyAuctionActions button:first-child{flex-basis:100%}
  .skyAuctionActions button{font-size:14px;padding:7px;flex:1 1 106px}
  .auctionTalk{grid-template-columns:1fr 1fr}
  .auctionTalk button:first-of-type{grid-column:1/-1}

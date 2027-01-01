@@ -53,7 +53,7 @@ const Cloister=(()=>{
  }
  function valid(r){
    const g=r.campaign===2?r.w?.guild:r.order20,x=g?.hall29;
-   if(!HallCouncil.valid(x,r))return false;
+   if(!Houses.valid(r)||!HallCouncil.valid(x,r))return false;
    if(r.spring41!==undefined&&(!Number.isSafeInteger(r.spring41)||r.spring41<1||r.spring41>=r.max))return false;
    if(r.battle?.contest29!==undefined&&(!x||r.battle.tag!=='exercise'||r.battle.contest29!==true))return false;
    if(x===undefined)return true;
@@ -77,6 +77,7 @@ const Cloister=(()=>{
    s.log[0].body+=' • '+text
  }
  function annual(){
+   Houses.annual();
    const x=init();if(!x)return;
    Valley.annual(x,credit,unit);
    if(x.build[0]){const d=apply({hp:3*HallCouncil.level(x,0)});if(d)s.log[0].body+=' • Dược viên · '+d}
@@ -134,6 +135,7 @@ const Cloister=(()=>{
    return foe
  }
  function settle(win){
+   if(s.battle.houseFight)return HouseArena.settle(win);
    const x=init(),foe=s.battle.name,challenge=s.battle.hallDuel;
    s.battle=null;s.hp=Math.max(1,s.hp);
    const champion=win&&x.round===2;
@@ -149,15 +151,15 @@ const Cloister=(()=>{
  // Build the same set of currently available actions for rendering and for dispatch.
  function section(x,actions){
    const g=member();
-   function action(key,title,desc,fn,blocked=false){
+   function action(key,title,desc,fn,blocked=false,style='threadChoice'){
      if(!blocked)actions.set(key,fn);
-     return btn('hallDo:'+key,'<b>'+title+'</b><small>'+desc+'</small>','','threadChoice',blocked)
+     return btn('hallDo:'+key,'<b>'+title+'</b><small>'+desc+'</small>','',style,blocked)
    }
    function quick(title,body){
      log(title,body);x.report=body;save();render();notify(title)
    }
-   function year(title,body,e={}){
-     Life.year(title,body,e);Desk.refresh(true)
+   function year(title,body,e={},months=12){
+     Life.year(title,body,e,months);Desk.refresh(true)
    }
    const cards=html=>'<div class="threadChoices">'+html+'</div>';
    const heading=(name,copy)=>'<h3>'+name+'</h3><p>'+copy+'</p>';
@@ -168,10 +170,13 @@ const Cloister=(()=>{
    }
    const tools=HallCouncil.tools(x,actions,quick,halls);
    if(x.page===1){
-     if(!x.task)return heading('Bảng treo thưởng','Hạn 3 năm · Nhận việc miễn phí, xử lý mất 1 năm. Thành công được tính một việc thăng chức.')+
-       cards(board(x).map(j=>action(100+j,row(jobs[j][0],duties[jobs[j][2]][4]),jobs[j].slice(3).map(a=>duties[a[1]][0]).join(' hoặc ')+' · +14 hoặc 22 '+unit(),()=>{
+     if(!x.task){
+       const terms='Hạn 3 năm · Nhận việc miễn phí, xử lý mất 1 năm. Thành công được tính một việc thăng chức.';
+       return (Free.active()?'<p>'+terms+'</p>':heading('Bảng treo thưởng',terms))+
+       cards(board(x).map(j=>action(100+j,(Free.active()?Lineage.portrait(j+Houses.mine().id):'')+row(jobs[j][0],duties[jobs[j][2]][4]),jobs[j].slice(3).map(a=>duties[a[1]][0]).join(' hoặc ')+' · +14 hoặc 22 '+unit(),()=>{
          x.task={job:j,prep:0,due:s.age+3};quick('Đã nhận ủy thác',jobs[j][0]+' · Hạn '+x.task.due+' tuổi.')
-       })).join(''))+tools;
+       },false,Free.active()?'houseTicket':'threadChoice')).join(''))+tools
+     }
      const t=x.task,j=t.job,job=jobs[j],ally=Fate.ally();
      const invite=ally?action(12,'Mời '+ally.name+' · +'+boost(x)+' điểm %','Đạo lữ · Thành công tăng 5 tin cậy, thất bại giảm 8',()=>{
        t.prep=3;quick('Đồng hành',ally.name+' sẽ cùng ngươi thực hiện ủy thác.')
@@ -182,26 +187,30 @@ const Cloister=(()=>{
        action(11,'Mời đồng môn','Kho −8 · +20 điểm %',()=>{x.stock-=8;t.prep=2;save();render()},x.stock<8)+invite)+'</div>')+
       heading('Chọn phương án · 1 năm','Thanh danh đổi cả khi trượt. Trượt nhận 2 '+unit()+', lòng người −4. Quá hạn, lòng người −6.'+(t.ward?'':' Có thể lập trận hộ mệnh bên dưới.'))+
       cards([0,1].map(k=>{
-       const [title,type,body,delta]=job[k+3],chance=odds(x,j,k),n=k?22:14,m=k?18:12;
+       const [title,type,body,delta]=job[k+3],chance=odds(x,j,k),n=k?22:14;
+       const supplies=(k?18:12)+(Free.active()&&x.mentor>=0?(x.innerHeir?6:3):0);
        const risk=t.ward?{damage:0,warning:' · Trượt không mất máu'}:Ritual.risk(k?100:50),fame=reputationText(delta);
-       return action(k,title+' · '+chance+'%'+fame,Ritual.hint(chance)+' · '+duties[type][0]+' · +'+n+' '+unit()+' · Kho +'+m+' · '+gains(reward(k))+risk.warning,()=>{
+       return action(k,title+' · '+chance+'%'+fame,Ritual.hint(chance)+' · '+duties[type][0]+' · +'+n+' '+unit()+' · Kho +'+supplies+' · '+gains(reward(k))+risk.warning,()=>{
          const die=Ritual.test(chance),win=die.win;
          const together=t.prep===3&&ally?Fate.assist(win):'';
          x.task=null;x.report='';changeReputation(delta);credit(win?n:2,win);adjust(x,win?6:-4);
-         if(win){HallCouncil.stock(x,m);x.jobs++;if(wMode())s.w.region[s.land]+=3}
-         year(title,die.text+' '+(win?body+' +'+n+' '+unit()+' · Kho +'+m+' · Lòng người +6':'Đội rút về trước khi trời tối. +2 '+unit()+' · Lòng người −4')+fame+'.'+together+(win?HallCouncil.stamp(x,type)+RareArts.discover('sect'):''),win?reward(k):{xp:12,hp:-risk.damage})
+         const before=x.stock;
+         if(win){HallCouncil.stock(x,supplies);x.jobs++;if(wMode())s.w.region[s.land]+=3}
+         year(title,die.text+' '+(win?body+' +'+n+' '+unit()+' · Kho +'+(x.stock-before)+' · Lòng người +6':'Đội rút về trước khi trời tối. +2 '+unit()+' · Lòng người −4')+fame+'.'+together+(win?HallCouncil.stamp(x,type)+RareArts.discover('sect'):''),win?reward(k):{xp:12,hp:-risk.damage})
        })
       }).join(''))+tools
    }
    if(x.page===2){
-     const mentor=x.mentor<0?heading('Chọn sư phụ','Mỗi lần học tăng 3 điểm phần trăm cơ hội thành công với ủy thác đúng sở trường. Ở phái này, ngươi chỉ theo một thầy.')+
+     const teacher=Free.active()?Lineage.roster().find(p=>p.k===x.teacher):null;
+     const mentor=x.mentor<0?Free.active()?'':heading('Chọn sư phụ','Mỗi lần học tăng 3 điểm phần trăm cơ hội thành công với ủy thác đúng sở trường. Ở phái này, ngươi chỉ theo một thầy.')+
       cards(duties.map(([type,name,way,,glyph,quote],i)=>action(i,row(name+' · '+type,glyph),way+' · “'+quote+'”',ask=>{
         ask('Bái '+name+' làm thầy?',way+'. Tăng 6 điểm phần trăm khi xử lý việc đúng sở trường. Muốn đổi thầy phải rời phái.','Bái sư',()=>{x.mentor=i;quick('Lễ bái sư',quote)})
       })).join('')):
-      heading(duties[x.mentor][1]+' · '+duties[x.mentor][0]+' · '+x.lessons+'/3 bài',duties[x.mentor][5])+
-      cards(action(3,x.lessons===3?'Đã xuất sư':'Học bài thứ '+(x.lessons+1),'1 năm · +6 '+unit()+' · +18 tu vi · +3 điểm % đúng nghề',()=>{
-        x.lessons++;credit(6);year('Sư phụ truyền nghề',duties[x.mentor][5]+' Học xong bài thứ '+x.lessons+'.',{xp:36})
+      heading((teacher?.name||duties[x.mentor][1])+' · '+duties[x.mentor][0]+' · '+x.lessons+'/3 bài',duties[x.mentor][5])+
+      cards(action(3,x.lessons===3?'Đã xuất sư':'Học bài thứ '+(x.lessons+1),'6 tháng · +6 '+unit()+' · +18 tu vi · +3 điểm % đúng nghề',()=>{
+        x.lessons++;credit(6);year('Sư phụ truyền nghề',duties[x.mentor][5]+' Học xong bài thứ '+x.lessons+'.',{xp:36},6)
       },x.lessons===3));
+     if(Free.active()&&Houses.seat(g)<3&&x.apprentice<0)return mentor;
      if(g.rank<2&&x.apprentice<0)return mentor+heading('Thu nhận đệ tử','Đạt Nội môn để nhận một đệ tử. Mở Đại điện để xem điều kiện thăng chức.')+btn('hallPage:0','Xem Đại điện','next');
      if(x.apprentice<0)return mentor+heading('Thu nhận đệ tử','Chọn một đệ tử để truyền nghề. Đi đúng sở trường tăng 16 điểm phần trăm khi phái đi làm việc.')+
       cards(students.map(([name,desc],i)=>action(i+4,name+' · '+duties[i][0],desc,ask=>{
@@ -210,8 +219,8 @@ const Cloister=(()=>{
      const [name,desc]=students[x.apprentice];
      const training=x.apprentice===x.mentor?24:18,travel=HallCouncil.travel(x);
      return mentor+heading(name+' · Học lực '+x.skill+'/100',desc)+(x.trip?'<p class="threadNote">Đang đi '+['hái thuốc','tìm sách','hộ tống'][x.trip.job]+' · Trở về năm '+x.trip.due+' tuổi.</p>':
-      cards(action(7,'Trực tiếp truyền nghề','1 năm · Học lực +'+training+' · +5 '+unit(),()=>{
-        x.skill=Math.min(100,x.skill+training);credit(5);year('Dạy '+name,'Học lực đạt '+x.skill+'/100.',{xp:26})
+      cards(action(7,'Trực tiếp truyền nghề','6 tháng · Học lực +'+training+' · +5 '+unit(),()=>{
+        x.skill=Math.min(100,x.skill+training);credit(5);year('Dạy '+name,'Học lực đạt '+x.skill+'/100.',{xp:26},6)
       },x.skill===100)+action(8,x.passed?'Đã truyền y bát':'Truyền y bát','Cần 80 học lực · 1 năm · +24 '+unit()+' · Thêm 6 điểm % khi đệ tử ở nhà',()=>{
         x.passed=true;credit(24);adjust(x,12);year('Truyền y bát',name+' nhận y bát rồi quay xuống hỏi đám đệ tử mới muốn học gì trước. Ngươi nhường ghế giảng cho trò. Lòng người +12.',{good:3})
       },x.passed||x.skill<80))+
@@ -306,8 +315,8 @@ const Cloister=(()=>{
  }
  function panel(original){
    const x=init();
-   if(!x||wMode()&&member().view!=='hall')return original();
-   const nav=`<div class="threadTabs">${tabs.map((t,i)=>'<button data-do="hallPage:'+i+'" aria-pressed="'+(x.page===i)+'">'+t+'</button>').join('')}</div>`;
+   if(!x||wMode()&&member().view!=='hall')return (Free.active()?Houses.directory(Domains.here()):'')+original();
+   const nav=`<div class="threadTabs">${(Free.active()?['Đại điện','Ủy thác','Thành viên','Nội vụ','Giải đấu','Đổi thưởng']:tabs).map((t,i)=>'<button data-do="hallPage:'+i+'" aria-pressed="'+(x.page===i)+'">'+t+'</button>').join('')}</div>`;
    const map=x.page===0||x.page===6?Valley.board(x,school):'';
    const peers=x.page===7?Peers.panel(x):x.page===0?Peers.entry(x):'';
    const support=x.page>=1&&x.page<=4&&x.peers?.ally>=0?'<div class="peerSupport">'+Peers.summary(x)+'</div>':'';
@@ -317,12 +326,14 @@ const Cloister=(()=>{
      const job=duty(),available=points(),urgent=x.valley?.blocked;
      const work='<div class="batch34"><span><b>'+esc(job.title)+'</b> · +'+job.rate+' '+unit()+'/năm</span>'+[1,3,5].map(n=>btn('hallWork:'+n,n+' năm','',n===1&&!urgent?'hallPrimary':'')).join('')+'</div>';
      const purse='<div class="hallBalance"><b>'+available+' '+unit()+'</b>'+(wMode()?'':'<span>'+member().total+' công trạng</span>')+'</div>';
-     return head+'<div class="hallHome">'+map+'<div class="hallActions">'+purse+HallCouncil.urgent(x,jobs)+work+peers+'</div></div></section>'+original()
+     return head+'<div class="hallHome">'+(Free.active()?Houses.hall():WarTable.panel()+map)+'<div class="hallActions">'+purse+HallCouncil.urgent(x,jobs)+work+peers+'</div></div>'+(Free.active()?'<details><summary>Sơn hà · Địa bàn môn phái</summary>'+map+'</details>':'')+'</section>'+original()
    }
-   const body=x.page===7?peers:x.page===6?map+Valley.chapter(x,unit):'<article'+(x.page===5?' class="rewardShop"':'')+'>'+section(x,new Map())+'</article>';
+   const extra=!Free.active()?'':x.page===2?Lineage.tree(x):x.page===3?Houses.notice():x.page===4?HouseArena.panel(x):'';
+   const body=x.page===7?peers:x.page===6?map+Valley.chapter(x,unit):'<article'+(x.page===5?' class="rewardShop"':'')+'>'+extra+(Free.active()&&x.page===1?'<div class="houseBoard"><h3>Ủy thác thường</h3>'+section(x,new Map())+'</div>'+HouseArena.board(x):section(x,new Map()))+'</article>';
    return head+support+body+'</section>'
  }
  function go(id,key,tab,ask){
+   if(Houses.go(id,key,tab,ask))return true;
    if(!['hallPage','hallDo','hallRead','hallWork','peerOpen','peerView','peerInvite','peerAct','valleySite','valleyAct','valleyPost','valleyListen'].includes(id))return false;
    if(tab!=='guild'||!alive()||s.battle||s.victory18||s.outcome16||dlg.open||Road.compulsory()||wMode()&&member().view!=='hall')return true;
    const x=init();if(!x)return true;

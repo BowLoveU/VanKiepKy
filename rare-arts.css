@@ -32,14 +32,19 @@
 .d-manual .rareTile .rareCost{padding-top:9px;border-top:1px solid #78623e}
 .d-manual .paper .rareTile button{min-height:40px;padding:6px 12px}
 .d-manual .paper .rareTile button:disabled{color:var(--ink-hint);opacity:1;background:#242420;border:1px dashed #7a6a52}
-.d-manual .rareActions,.d-manual .rareSlots,.d-manual .rareGroups {
+.d-manual .rareSummary,.d-manual .rareGroups {
  display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-block:6px
 }
-.d-manual .rareSlots b {color:var(--jade);font-size:.92rem}
-.d-manual .paper .rareShelf .rareSlots button,.d-manual .paper .rareGroups button {
+.d-manual .rareSummary{justify-content:space-between;padding-block:6px}
+.d-manual .rareSummary span {color:var(--jade,#094939);font-size:.95rem}
+.d-manual .paper .rareGroups button {
  font-size:max(.88rem,13px);min-height:36px;padding:6px 9px;white-space:normal
 }
-.d-manual .rareActions button,.d-manual .rareGroups button {flex:1 1 auto}
+.d-manual .rareGroups button {flex:1 1 auto}
+#dlg .rareSetup :is(h2,h3,p,small,button) {overflow-wrap:anywhere;white-space:normal;line-height:1.45}
+#dlg .rareSetup header h2 {font-size:clamp(1.2rem,4vw,1.55rem);margin:0}
+#dlg .rareSetup header button {flex:none}
+#dlg .rareSetup button:focus-visible,.d-manual .rareSummary button:focus-visible {outline:2px solid var(--jade,#094939);outline-offset:2px}
 .d-manual .paper .rareGroups [aria-pressed=true] {
  color:var(--jade);border-color:var(--jade-line);background:var(--jade-panel)
 }
@@ -47,3 +52,74 @@
 #dlg .rareMove {display:grid;gap:6px;padding:12px 0;border-top:1px solid #78623e}
 #dlg .rareMove :is(h3,p) {margin:0}
 #dlg .rareMove small {color:var(--jade)}
+#dlg:has(.rareSetup){
+ width:min(94vw,860px);padding:clamp(10px,2vw,20px);max-height:95dvh;
+ background:linear-gradient(135deg,#f6e1b4,#dfbe80);color:#392412;overscroll-behavior:contain
+}
+#dlg .rareSetup{
+ display:flex;flex-direction:column;gap:8px;height:min(calc(95dvh - 44px),830px);min-height:490px
+}
+#dlg .rareSetup .modalHead{margin:0;padding:0;border:0}
+#dlg .rareSetup .modalHead button,#dlg .formationTarget button{padding:6px 11px;min-width:40px;min-height:40px}
+#dlg .formationTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#dlg .formationTabs button{font-size:max(14px,1rem);min-height:42px;padding:5px;color:#503115;background:#f9ebcc;border-color:#99764e}
+#dlg .formationTabs button[aria-selected=true]{color:#ecffec;background:#184d46;border-color:#123a36}
+#dlg .formationBoard{
+ display:grid;grid-template-columns:1fr 2fr;border:1px solid #885d2d;border-radius:10px;padding:7px 0;
+ background:radial-gradient(ellipse at 66% 48%,#244c49,#132628 78%);color:#eee0c3
+}
+#dlg .rareSlots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 8px;padding:0 8px}
+#dlg .rareSlots.backup{grid-template-columns:minmax(0,1fr);border-right:1px solid #987a4b;align-content:space-evenly}
+#dlg .rareSlots button{
+ min-width:0;display:grid;justify-items:center;align-content:center;gap:2px;
+ border:1px solid transparent;padding:2px;color:#fff3d9;background:transparent;
+ box-shadow:none;font-size:max(13px,.84rem);font-weight:500
+}
+#dlg .rareSlots button[aria-pressed=true],#dlg .rareSlots button.drop{background:#624529;border-color:#ffdc8b;color:#fff6c7}
+#dlg .rareSlots button:hover,#dlg .rareSlots button.drop{background:#345f58;border-color:#b8fff0}
+#dlg .rareSlots button:focus-visible{outline-color:#fff3bf;outline-offset:0}
+#dlg .formationSeal{
+ display:grid;place-items:center;flex:none;width:42px;aspect-ratio:1;border:1px dashed #acb9a2;
+ border-radius:50%;background:#102021;color:#e8dfc3;font-size:20px;touch-action:none
+}
+#dlg .formationSeal:has(svg){border:1px solid #dbbe79;box-shadow:inset 0 0 0 3px #372e22}
+#dlg .formationSeal svg{width:80%;height:80%;pointer-events:none}
+#dlg .rareSlots.backup .formationSeal{border-color:#a3ddd1;background:#173936;width:48px}
+#dlg .rareSlots button[aria-pressed=true] .formationSeal{border:2px solid #ffd984}
+#dlg .formationTarget{font-size:max(14px,1rem);display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:40px}
+#dlg .formationTarget button{flex:none}
+#dlg .formationTarget b{color:#11473e}
+#dlg .formationHelp{margin:0;font-size:max(.86rem,13px)}
+#dlg .rareOptions{
+ overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:start;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;padding:3px 6px 3px 3px;
+ min-height:110px;flex:1;scroll-padding-block:4px
+}
+#dlg .rareOptions .formationCard{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;align-content:start;gap:6px 9px;
+ background:#fbefd3;color:#372414;border:1px solid #99764e;min-width:0;padding:10px;text-align:left;
+ cursor:grab;user-select:none;font-weight:400
+}
+#dlg .rareOptions .formationCard:hover,#dlg .rareOptions .formationCard[aria-pressed=true]{background:#e4efd9;border-color:#286359}
+#dlg .formationCard.moving{opacity:.65}
+#dlg .formationGhost{position:fixed;top:-21px;left:-21px;z-index:10;pointer-events:none}
+#dlg .formationInfo strong{font:700 1.07rem/1.3 var(--serif)}
+#dlg .formationInfo small{display:block;font-size:max(.8rem,13px);color:#655035}
+#dlg .formationPick{font-size:max(.86rem,13px);color:#124d42;font-weight:bold}
+#dlg .formationLocation,#dlg .formationWarning{grid-column:1/-1;font-size:max(.9rem,14px);line-height:1.35}
+#dlg .formationLocation{justify-self:start;padding:3px 7px;border-radius:4px;color:#fff4d4;background:#184d46;font-weight:600}
+#dlg .formationWarning{color:#823913;font-weight:600}
+#dlg .formationText{grid-column:1/-1;font-size:max(.9rem,14px)}
+@media(max-width:520px),(max-height:710px){
+ #dlg .rareSetup{gap:5px;height:calc(95dvh - 28px)}
+ #dlg .rareSetup .modalHead{position:sticky;top:0;z-index:2;background:#f9efda;box-shadow:0 -14px #f9efda}
+ #dlg:has(.rareSetup){scroll-padding-top:48px}
+ #dlg .rareSlots{gap:2px;padding:0 3px}
+ #dlg .rareSlots button{padding:1px;line-height:1.24}
+ #dlg .formationBoard{padding-block:4px}
+ #dlg .rareSlots .formationSeal{width:31px}
+ #dlg .rareSlots.backup .formationSeal{width:39px}
+ #dlg .rareOptions .formationCard{padding:8px;gap:5px 7px}
+ #dlg .formationTarget{font-size:max(.89rem,14px)}
+ #dlg .formationInfo strong{font-size:1rem}
+}

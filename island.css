@@ -9,7 +9,8 @@ body .desk.d-haven .haven30:not(.form7) .hvVista.hasIsland::after{content:none}
 .hvVista.hasIsland .hvTasks{margin-top:12px}
 .hvVista.hasIsland .hvIdentity{gap:3px 14px}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-fx=low]) .islandWater{animation:streamFlow 2s linear infinite}
+ html:not([data-fx=low]) .islandWater{animation:streamFlow 2s linear var(--tide,0s) infinite}
+ html[data-island-asleep] :is(.islandView,.hvVista,.islandView *,.hvVista *){animation-play-state:paused!important}
  @keyframes streamFlow{to{stroke-dashoffset:-46}}
 }
 @media(max-width:800px){

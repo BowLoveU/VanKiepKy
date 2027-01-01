@@ -27,8 +27,13 @@ const SkyContest=(()=>{
    const step=18+7*l+rank+2*(r.npc%3)+Number(!!r.wind);
    if(Inferno.active())return {...Inferno.opponent(true),step};
    const growth=1+(r.growth||0)/100;
-   const max=Math.min(99999,Math.round(hp*(2.5+l*.1)*growth));
-   return {hp:max,max,power:Math.round(power*(2+l*.08)*growth),step}
+   const max=Math.round(hp*(2.5+l*.1)*growth);
+   const stats=Stage27.strengthen({max,power:Math.round(power*(2+l*.08)*growth),step},l);
+   // Compare to a same-realm roaming encounter at maximum envy, not the player's gear.
+   const base=roamingStats(),foe=Clash.preview(base.max,base.power,'fixed',{level:l,score:100});
+   stats.hp=stats.max=Math.max(stats.max,Math.ceil(foe.max*(1.25+rank*.045+r.claims.length*.12)*growth));
+   stats.power=Math.max(stats.power,Math.ceil(foe.power*(1.15+r.claims.length*.1)*growth)+2*rank);
+   return stats
  }
  function display(html,keep=false){
    const y=keep?dlg.scrollTop:0;
@@ -45,7 +50,7 @@ const SkyContest=(()=>{
    const rivals=list.filter(r=>filter===7||r.level===filter).map((r,j)=>{
      const {hp,power}=stats(r);
      return '<article><button data-do="skyVisit:'+r.npc+'"><span class="rivalNo">'+(j+1)+'</span>'+SkyPortraits.mini(r.npc)+
-       '<span class="rivalWho"><b>'+r.name+'</b><small>'+realms[r.level]+' · '+r.merit+' điểm</small><small>'+hp+' máu · '+power+' công</small></span>'+
+       '<span class="rivalWho"><b>'+r.name+'</b><small>'+realms[r.level]+' · '+r.merit+' điểm</small><small>'+combatNumber(hp)+' máu · '+combatNumber(power)+' công</small></span>'+
        '<span class="rivalWhere">'+(here(r)?'Gặp tại đây':place(r.site))+'<small>'+(r.seeking?'Đang thu cảnh':r.defeated?'Đã mất danh hiệu':r.claims.length?r.claims.length+' Thiên cảnh':'Xem hồ sơ')+'</small></span></button></article>'
    }).join('');
    const news=(s.haven?.race?.news||[]).map(t=>'<p>'+esc(t)+'</p>').join('');
@@ -68,9 +73,9 @@ const SkyContest=(()=>{
    selected=r.npc;
    const n=r.npc,{hp,power,step}=stats(r);
    const goal=r.seeking?'Sắp thu cảnh · Còn '+SkyRace.left()+' năm':r.target?'Đang tranh '+esc(r.target):'Đang tìm '+SkyRace.wants[n].toLowerCase();
-   const info='<div class="skyVitals"><b>'+hp+' máu</b><b>'+power+' công</b><b>'+step+' thân pháp</b></div>'+
-    SkyPractice.study(n)+'<p><b>'+names[n]+'</b> · '+skills[n%5]+' vào lượt địch thứ '+(n<5?'2, 5, 8…':'3, 6, 9…')+'</p>'+
-    RivalArts.description(r,here(r))+'<p>Thế trận · Lượt 2, 6, 10… chọn đúng đòn để phá thế. Còn từ 40% máu trở xuống, đối thủ tăng 20% công.</p>'+'<small>'+goal+' tại '+place(r.site)+' · '+r.merit+' điểm</small>';
+   const info='<div class="skyVitals"><b>'+combatNumber(hp)+' máu</b><b>'+combatNumber(power)+' công</b><b>'+step+' thân pháp</b></div>'+
+    SkyPractice.study(n)+BattleChoices.hint(n)+'<p><b>'+names[n]+'</b> · '+skills[n%5]+' vào lượt địch thứ '+(n<5?'2, 5, 8…':'3, 6, 9…')+'</p>'+
+    SealLaw.preview(r.npc,r.level)+RivalArts.description(r,here(r))+'<p>Thế trận · Lượt 2, 6, 10… chọn đúng đòn để phá thế. Còn từ 40% máu trở xuống, đối thủ tăng 20% công.</p>'+'<small>'+goal+' tại '+place(r.site)+' · '+r.merit+' điểm</small>';
    const remote='<div class="skyTravel">'+btn('skySeek:'+n,'Đến '+place(r.site),'map','primary')+
      '<small>Gặp mặt để tương tác · '+r.claims.length+' Thiên cảnh. Kỳ di chuyển tới sau '+SkyRace.travelLeft()+' năm.</small></div>';
    display('<section class="skyProfile p'+n+'"'+SkyPortraits.palette(n)+'><header>'+btn('skyRace','Bảng Thiên kiêu','back')+ib('close','close','Đóng')+'</header>'+
@@ -85,7 +90,7 @@ const SkyContest=(()=>{
    const stance=opening;
    const prize=rematch?'ấn '+SkyTrials.name(trial):id<0?Chronicle.rivalTitle(r.npc):title(id);
    const rules=rematch?SkyTrials.prompt(trial,stats(r)):'';
-   askGame('Đoạt '+prize+' từ '+r.name+'?',rules+DuelTactics.openingText(stance)+' Tốn 1 năm. Thua vẫn sống nhưng mất máu và đan đã dùng.','Giao đấu · 1 năm',()=>{
+   askGame('Đoạt '+prize+' từ '+r.name+'?',rules+DuelTactics.openingText(stance)+' Tốn 1 năm. Thua vẫn sống nhưng mất máu và đan đã dùng. '+HeavenWard.warning,'Giao đấu · 1 năm',()=>{
      if(!active()||!ready()||selected!==r.npc||s.age+1>=Stats.life())return;
      const current=find(selected);
      if(!here(current)||!eligible(current))return;
@@ -93,20 +98,29 @@ const SkyContest=(()=>{
    })
  }
  function engage(r,id,stance=0,trial){
+   dlg.close();
+   prepareDuel(r,id,stance,trial);
+   Desk.refresh()
+ }
+ // The auction must persist payment and the pending duel before leaving its dialog.
+ function prepareDuel(r,id,stance=0,trial){
    const rematch=id===-2;
-   dlg.close();s.excursion=null;
+   s.excursion=null;
    if(s.haven)SkyRace.init();
    fight(r.name,false);
    const b=s.battle,enemy=stats(r),mine=Stats.values()[1];
    const {step,hp,power}=rematch?SkyTrials.stats(enemy):enemy;
    if(rematch)b.trial={id:trial};
-   Object.assign(b,{hp,max:hp,power,tag:'skyRival',prize:id,rival:r.npc,pattern:r.npc%5,rivalSky:r.claims.map(x=>x.id)});
+   Object.assign(b,{hp,max:hp,power,tag:'skyRival',daoRival:{},prize:id,rival:r.npc,pattern:r.npc%5,rivalSky:r.claims.map(x=>x.id)});
    delete b.newFoe28;
+   b.law18=RealmLaws.npc(r.name,r.level);
+   if(r.level>=5)b.seals24=SealLaw.rival(r.npc,r.level);
+   b.style19=LawStyles.current();
    DuelTactics.create(b,SkyRoster.stance(r.npc));
    DuelTactics.enter(b,stance);
    b.flow22={hero:0,foe:0,shield:1,mine,step,first:SkyLand.placed(7)||mine>=step&&!b.rivalSky.includes(7),level:r.level,counter:{tier:r.merit>=3||r.level>=3?3:2,ready:b.rivalSky.includes(3)}};
-   Spirit26.enterBattle(b);
-   Desk.refresh()
+   if(r.level>=4)b.wardQi=1;
+   Spirit26.enterBattle(b)
  }
  function counter(b,taken,lines){
    RivalArts.release(b,taken,lines);
@@ -124,7 +138,15 @@ const SkyContest=(()=>{
  }
  function finish(b,won){
    if(s.battle!==b)return;
+   BattleChoices.learn(b,won);
    s.battle=null;s.hp=Math.max(1,s.hp);
+   if(won){
+     const injury=Math.min(s.hp-1,Math.floor(s.max*.05));
+     const pupil=SkyPractice.init().pupils[b.rival];
+     const lost=Math.min(pupil.xp,40);
+     s.hp-=injury;pupil.xp-=lost;
+     log('Thiên Hộ · Lưỡng thương','Ngươi mất '+injury+' máu. '+b.name+' mất '+lost+' tu vi trước khi tu luyện tiếp.')
+   }
    if(b.trial){SkyTrials.finish(b,won);return}
    if(b.prize===SkyAuction.duelPrize){SkyAuction.settle(b,won);return}
    const honour=b.prize===-1,prize=honour?Chronicle.rivalTitle(b.rival):title(b.prize);
@@ -183,5 +205,5 @@ const SkyContest=(()=>{
    }
    return true
  }
- return {engage,preview,site,go,finish,counter,stats}
+ return {engage,prepareDuel,preview,site,go,finish,counter,stats}
 })();

@@ -83,6 +83,12 @@ body.play #dlg:has(>.destination25){width:min(1050px,95vw);max-width:95vw;max-he
 .facts25 em{display:block;color:#e3cdab;font:400 0.8125rem/1.48 system-ui}
 .journey25{background:linear-gradient(135deg,#192936,#101822 78%);border-left:1px solid #bd965753;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:var(--space)}
 .journey25 header{padding-right:29px}
+#dlg .journey25>button{margin-top:6px;background:#173b3e;color:#fff0bf;border:1px solid #76a99a;box-shadow:none;white-space:normal;line-height:1.4;text-shadow:none;min-height:40px}
+#dlg .journey25>button:enabled:hover{background:#275751;color:#fff}
+#dlg .journey25 button:focus-visible{outline:3px solid #ffe195;outline-offset:2px}
+#dlg .journey25 button:disabled{opacity:1;filter:none;color:#d3dfe7}
+#dlg .journey25 .ride25:disabled em{color:#ffd2b9}
+#dlg .journey25 :is(.ride25 small,.journeyHint25,.cost25){color:#d1e6f4;font-size:max(.84rem,12px)}
 .journey25 header small{color:#94c9e9}
 .journey25 h3{color:#f2e3c3;font:700 calc(clamp(19px,1.53vw,24px) * var(--text-scale))/1.48 var(--serif);margin-top:7px}
 .journey25 h3 span{color:#a8c4d6;margin-inline:3px}

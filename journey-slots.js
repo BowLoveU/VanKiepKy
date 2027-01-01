@@ -58,7 +58,7 @@ const Journeys=(()=>{
    return {...meta,run:at(i),journeys:{...j,others,active:i}}
  }
  function error(){
-   askGame('Không thể lưu hành trình','Dữ liệu và điểm cũ vẫn còn. Hãy kiểm tra dung lượng trình duyệt rồi thử lại.')
+   askGame('Không thể lưu hành trình',ProfileLock.warning()||'Dữ liệu và điểm cũ vẫn còn. Hãy kiểm tra dung lượng trình duyệt rồi thử lại.')
  }
  function unlock(i){
    if(meta.points<cost)return;

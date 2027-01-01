@@ -5,5 +5,35 @@
 .wandering .wanderPath p{font-size:0.875rem;margin:5px 0}.wandering .wanderPath>div{display:flex;flex-wrap:wrap;gap:4px 12px;color:#63563e;margin-bottom:6px;font-size:0.875rem}
 .wandering .wanderPath .isNear{color:#943818;font-weight:700}.wandering .wanderPath small{font-size:0.8125rem}
 .wandering.hasHalo{--a:#874321}.wandering.hasHalo .wanderPath{background:#ce8b221a;border-color:#b37b30}.wandering.hasHalo .sectionHead h2{color:#923c20}
+.shrineNotice{
+ position:relative;isolation:isolate;overflow:hidden;margin:0 0 16px;padding:16px 12px;
+ border:1px solid #6e411b;outline:1px solid #fddc8c88;outline-offset:-5px;
+ background:radial-gradient(ellipse at center,#71411c,#462711 62%,#27170f);
+ box-shadow:0 0 22px #f7ba4f88;color:#fff3cc;text-align:center;text-wrap:balance;
+ font:1rem/1.45 var(--serif)
+}
+.shrineNotice strong{display:block;font:700 clamp(1.24rem,3vw,1.85rem)/1.24 var(--serif);margin-bottom:5px}
+.shrineNotice strong span{color:#ffda72;white-space:nowrap;text-shadow:0 0 12px #e59339aa}
+.shrineNotice::before,.shrineNotice::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.shrineNotice::before{
+ inset:0;background:repeating-conic-gradient(from 5deg,#ffcc591f,transparent 4deg 13deg);
+ mask-image:radial-gradient(ellipse,transparent 30%,#000 95%)
+}
+.shrineNotice::after{
+ inset:0;--spark:#fff5c6 1px,#ffd97880 2px,transparent 5px;
+ background:radial-gradient(circle at 4% 55%,var(--spark)),radial-gradient(circle at 96% 55%,var(--spark)),
+   radial-gradient(circle at 13% 15%,var(--spark)),radial-gradient(circle at 87% 15%,var(--spark)),
+   radial-gradient(circle at 19% 86%,var(--spark)),radial-gradient(circle at 81% 86%,var(--spark))
+}
+@media(max-width:540px){
+ .shrineNotice strong{font-size:1.52rem}
+ .shrineNotice strong span{display:block}
+}
+@media(prefers-reduced-motion:no-preference){
+ .wandering:has(.readingPending)>.shrineNotice::before{animation:shrineLight 1.3s ease-out}
+ .wandering:has(.readingPending)>.shrineNotice::after{animation:shrineGather 1.25s ease-out}
+}
+@keyframes shrineLight{from{transform:scale(.4);opacity:0}45%{opacity:1}}
+@keyframes shrineGather{from{transform:scaleX(1.55);opacity:0}65%{opacity:1}}
 @media(max-width:1050px){.wandering .decision{gap:8px;padding:10px}.wandering .decision .number{width:22px;height:24px}.wandering .decision small{font-size:0.8125rem}.wandering .wanderOdds{padding:5px;font-size:0.875rem;min-width:42px}}
 @media(max-width:540px){.wandering .decision .number{display:none}.wandering .decision .wanderOdds{font-size:0.8125rem}.wandering .decision .wanderOdds{max-width:65px;white-space:normal}}

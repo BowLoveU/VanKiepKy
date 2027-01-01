@@ -156,7 +156,7 @@ const Signature=(()=>{
    </g>`
  }
  function card(id){
-   const it=Gear.items[id],active=id>=88||!!designs[id],title=active?'Xem chiêu':'Xem hoa văn';
+   const it=Gear.items[id],active=it[2]>0&&(id>=88||!!designs[id]),title=active?'Xem chiêu':'Xem hoa văn';
    const [color]=ink(id);
    const isBound=[4,6,7].includes(it[1]);
    const face=id>=83?Gear.gem(0,id):isBound?Avatar24.emblem(id):'';

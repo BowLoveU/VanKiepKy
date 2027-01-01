@@ -1,0 +1,37 @@
+.tradeArt17,.marketProduct .productInfo>.tradeArt17{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;padding:0;margin:0;border:0;color:#efcd87}
+.tradeArt17>:is(svg,.gearIcon){width:42px;height:42px}
+.oreEntry17{margin-block:6px;width:100%;white-space:normal}
+.oreEntry17 small,.oreMarket17 small{display:block}
+.oreWindow17{margin-inline:auto;max-width:680px;line-height:1.55;overflow-wrap:anywhere}
+.oreWindow17 .modalHead{align-items:center;gap:8px}
+.oreWindow17 h2{margin:0}
+.oreWindow17 .oreMessage17:empty{display:none}
+.oreMessage17{border-inline-start:3px solid #70daba;padding:7px 12px;background:#143935;color:#e0fff7}
+.oreBoard17{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px auto;max-width:470px;background:radial-gradient(ellipse at 50% 100%,#714d35,#382a26 65%,#191c25);border:1px solid #9b7648;border-radius:12px;padding:7px}
+#dlg .oreRock17{box-sizing:border-box;position:relative;display:grid;place-items:center;min-width:0;min-height:36px;padding:0;aspect-ratio:1.25;background:#1c171a;border:1px solid #77654d;border-radius:7px;font:700 clamp(14px,3vw,24px)/1 system-ui;color:#ffdf77;opacity:1}
+#dlg .oreRock17 span{position:absolute;inset:2px;pointer-events:none;clip-path:polygon(4% 20%,44% 1%,87% 10%,98% 56%,78% 97%,27% 94%,3% 76%);background:linear-gradient(150deg,#fff2c33d 0 31%,transparent 32%),linear-gradient(54deg,#241d2c40 24%,transparent 25% 60%,#f1dcc821 61%),linear-gradient(138deg,#73665a 0 52%,#504b51 53%);box-shadow:inset 0 -9px 15px #21161b8c}
+#dlg .oreRock17.rock1 span,#dlg .oreRock17.rock3 span{transform:scaleX(-1)}
+#dlg .oreRock17.rock2 span{transform:rotate(7deg)}
+#dlg .oreRock17.rock4 span{transform:rotate(-6deg);filter:brightness(.8)}
+#dlg .oreRock17:enabled:hover span{filter:brightness(1.35)}
+.oreWindow17 button:focus-visible,.oreEntry17:focus-visible,.oreVault17 summary:focus-visible{outline:3px solid #a4f5d7;outline-offset:2px}
+.oreGem17{width:38px;height:38px}
+.oreMarket17{display:grid;gap:8px}
+.oreMarket17 article,.oreList17 li,.oreVault17 li{display:flex;gap:9px;align-items:center;padding:6px 10px;background:#15282b;border:1px solid #3c5858;border-radius:8px;color:#ffeab6}
+.oreMarket17 article{flex-wrap:wrap}
+.oreMarket17 article>div:last-child{display:flex;flex-wrap:wrap;gap:5px;margin-inline-start:auto}
+.oreMarket17 article>small{color:#eac3ff}
+.oreList17,.oreVault17 ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin:10px 0;padding:0;gap:6px;list-style:none}
+.oreList17 li b{margin-inline-start:auto}
+.oreVault17{margin-block:8px}
+.oreVault17 summary{cursor:pointer;padding:10px 0}
+@media(max-width:460px){
+ .oreMarket17 article>div:last-child{width:100%}
+ .oreMarket17 button{flex:1;padding-inline:5px}
+ .oreMarket17 article>div:first-of-type{flex:1}
+ .oreBoard17{gap:3px;padding:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #dlg .oreRock17:disabled:not(:has(span)){animation:oreShine17 .35s ease-out}
+ @keyframes oreShine17{from{background:#866037;transform:scale(.93)}}
+}

@@ -240,3 +240,29 @@ body .desk.d-guild .paper .decisionList.schools>button.decision:is([hidden],.sch
 .schoolList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px;align-content:start}
 .schoolList article{border-top:1px solid #836f4a;padding-block:6px}
 @media(max-width:500px){.schoolElements{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.schoolLands,.schoolNearby{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:8px}
+.schoolLands label{display:flex;align-items:center;flex:1 1 240px;gap:10px;min-width:0}
+.schoolLands select{flex:1;min-width:0;min-height:40px;color-scheme:dark;background:#172e2c;color:#ffedc3;border:1px solid #92825d;border-radius:5px;padding:5px;font:inherit}
+body .desk.d-guild .paper .schoolFinder .schoolLands button{padding-inline:12px}
+body .desk.d-guild .paper .schoolFinder :is(button,select):focus-visible{outline:2px solid #b6ffec;outline-offset:2px}
+body.play #dlg:has(.houseDossier){width:min(660px,94vw);max-height:94dvh;background:#101b1c;color:#f6e4bf;overscroll-behavior:contain;overflow:auto;padding:clamp(10px,2vw,20px)}
+#dlg .houseDossier{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(228px,100%),1fr));gap:10px;margin-block:10px;overflow-wrap:anywhere}
+.houseDossier .houseScene{grid-column:1/-1;display:grid;align-content:end;gap:4px;min-height:clamp(90px,17vh,155px);padding:14px;background-size:202% auto;border-radius:6px;box-shadow:inset 0 -86px 64px -26px #05120ff5;text-shadow:0 1px 3px black;color:white}
+.houseScene.atlas{background-image:url(atlas.png)}
+.houseScene.tidePic{background-image:url(sea.png)}
+.houseScene.l1{background-position:100% 0}
+.houseScene.l2{background-position:0 100%}
+.houseScene.l3{background-position:100% 100%}
+#dlg .houseDossier section{padding:10px;background:#192b29;border:1px solid #76633d;border-radius:6px}
+#dlg .houseDossier section:nth-child(even):last-child{grid-column:1/-1}
+body.play #dlg:has(.houseDossier) button:not(.primary){background:#233b38;border-color:#957b51;color:#fff1cd}
+body.play #dlg:has(.houseDossier) button:not(.primary):hover{background:#32574f}
+#dlg .houseDossier b,#dlg:has(.houseDossier) h2{color:#ffdb90}
+#dlg .houseDossier p{font:400 .95rem/1.45 system-ui;color:#f3e2c3;margin:5px 0 0}
+#dlg:has(.houseDossier) button:focus-visible{outline:2px solid #b6ffec;outline-offset:2px}
+
+.houseDossier .schoolCatalogue{grid-column:1/-1}
+.houseDossier .schoolCatalogue small{display:block;color:#f3e2c3;line-height:1.5;padding:8px 0;border-top:1px solid #76633d}
+.houseDossier .schoolCatalogue b{display:block}
+.schoolCatalogue summary{cursor:pointer;padding:10px 0;font-weight:700}
+.schoolCatalogue summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}

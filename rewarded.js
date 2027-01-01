@@ -48,6 +48,7 @@ const Rewarded=(()=>{
      if(!showing||granted||!current())return;
      granted=true;
      try{
+       if(!ProfileLock.writable()){message=ProfileLock.warning();return}
        if(localStorage.getItem(key())===date()){message='Hồ sơ đã nhận quà hôm nay.';return}
        const rewardKey=key(),day=date();
        localStorage.setItem(rewardKey,day);

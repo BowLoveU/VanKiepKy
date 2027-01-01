@@ -1,0 +1,93 @@
+/* Echo the bronze and jade of the existing artisan dialogs. */
+#dlg:has(.workshop,.outfitSources){overscroll-behavior:contain}
+#dlg .workshop h3{margin:10px 0 0;padding-top:12px;border-top:1px solid #88632e75;font:700 1.26rem/1.3 var(--serif);color:inherit}
+#dlg .workshop .supplyTree,#dlg .workshop .supplyTree summary,#dlg .makerMarks b{color:inherit}
+#dlg :is(.workshop,.fateHall) .makerMarks>ol>li:first-child b{color:#822e23}
+#dlg .workshop .supplyTree summary{font-weight:700}
+#dlg .workshop .supplyTree button{width:100%}
+.desk .hud27 .hudStat .outfitTrace{display:inline-block;color:inherit;background:transparent;box-shadow:none;border:0;text-decoration:underline dotted;text-underline-offset:3px;font:inherit;min-width:0;min-height:22px;padding:0 2px;margin:0;line-height:1.2}
+.desk .hud27 .hudStat .outfitTrace:hover{background:#ba87403d}
+#dlg .workshop p{margin:0;line-height:1.5}
+#dlg .artisan label input{display:block;max-width:100%;color:#f5e6c3;background:#1c2826;border:1px solid #a58c5e;padding:8px}
+#dlg .workshop .tradeWallet{justify-content:start;margin:0}
+.pouchTabs,.supplyPlans{display:flex;gap:6px;flex-wrap:wrap}
+.pouchTabs button,.supplyPlans button{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.supplyPlans{max-height:16rem;overflow:auto;padding:4px}
+.supplyTree{font-size:1rem;color:#d8d1b9;text-align:left;margin:6px 0}
+.supplyTree details{padding-left:12px}
+.supplyTree summary,.pouchBar summary{cursor:pointer;padding-block:9px}
+.supplyTree summary{color:#efc987}
+.lotCompare,.scrapRow{display:flex;align-items:center;gap:6px;justify-content:space-between;font-variant-numeric:tabular-nums}
+.lotCompare{content-visibility:auto;contain-intrinsic-size:auto 26px}
+.lotCompare span{min-width:0}
+.lotCompare b{flex-shrink:0}
+.scrapRow span{margin-right:auto}
+.pouchBar{margin:0 0 10px}
+.pouchBar summary{font-size:1rem}
+.pouchBar button[aria-pressed=true]{border-color:#80d3b4;background:#224f43;color:#efffea}
+.pouchPins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.pouchPins button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:normal;overflow-wrap:anywhere;font-size:.9rem;line-height:1.35;padding:5px}
+.pouchPins .gearIcon,.pouchPins .gearIcon>*{height:36px;width:36px}
+.pouchPins .pouchEmpty .gearIcon{opacity:.45}
+.pouchBadge{margin-top:5px;display:flex;min-width:0}
+.bagCard .pouchBadge button{min-width:0;overflow-wrap:anywhere;white-space:normal;margin:0;padding:5px;font-size:.87rem;min-height:32px}
+.bagCard .pouchBadge svg{width:14px;height:14px}
+.bagCard:has(.pouchBadge)>div{min-width:0}
+.pouchBar button:focus-visible,.pouchBadge button:focus-visible,.outfitTrace:focus-visible,.supplyTree summary:focus-visible,.outfitSources button:focus-visible{outline:3px solid #e6ad5c;outline-offset:2px}
+body .values19 .valueHead .outfitTrace{font:inherit;line-height:1.15;min-width:25px;min-height:25px;border:none;color:inherit;background:transparent;margin:0;padding:1px;box-shadow:none;text-decoration:underline dotted;text-underline-offset:4px}
+body .values19 .valueHead .outfitTrace:hover{background:#bb995544}
+.outfitSources,.outfitSummary,.lotBill15{display:grid;gap:5px;padding:10px 0;font-variant-numeric:tabular-nums}
+.outfitSources p{display:flex;justify-content:space-between;margin:0}
+.outfitSources>div{display:grid;gap:3px}
+.outfitSources>div small{line-height:1.5}
+.duelSide .stats22 button.outfitTrace{display:inline;color:inherit;font:inherit;line-height:inherit;background:none;border:0;box-shadow:none;min-height:0;min-width:0;padding:0;margin:0;text-decoration:underline dotted;text-underline-offset:3px}
+.outfitSummary{border-top:1px solid #9e88597d;font-size:.93rem;line-height:1.4;text-align:left}
+#dlg .inventory15>.outfitSummary{font-size:max(.88rem,13px);padding:6px 0 0;border:0;gap:2px}
+#dlg .inventory15:has(>.outfitSummary) .columns15{height:clamp(245px,calc(90dvh - 306px),490px)}
+@media(max-width:640px){#dlg .inventory15:has(>.outfitSummary) .columns15{height:clamp(235px,calc(90dvh - 290px),430px)}}
+.swapPlan[open]~[data-do=supplyBuy],.swapPlan[open]~.supplyTree,.swapPlan[open]~p{display:none}
+.swapPlan>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:8px}
+.swapPlan>div:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}
+.swapPlan label,.swapPlan output,.makerMarks small{display:block}
+#dlg .workshop .swapPlan select{width:100%;min-height:44px;display:block;padding:8px;font:inherit;background:#fbedd3;color:#382516;border:1px solid #805937;border-radius:7px}
+.swapPlan output{padding:8px 0;font-variant-numeric:tabular-nums}
+#dlg .workshop .swapPlan button{width:100%}
+#dlg :is(.swapPlan,.makerMarks) summary{font-weight:bold;min-height:44px;padding:10px 0;color:inherit;cursor:pointer}
+#dlg :is(.swapPlan,.makerMarks) :focus-visible{outline:3px solid #8a371e;outline-offset:2px}
+.makerMarks{overflow-wrap:anywhere;line-height:1.4}
+.makerMarks ol{list-style:none;margin:0;padding:0}
+.makerMarks li{display:grid;grid-template-columns:minmax(0,5em) minmax(0,1fr);align-items:center;gap:12px;padding:6px 2px}
+.makerMarks li b{justify-self:start;text-align:center;min-width:0}
+.makerMarks li small{font-size:.87em;color:inherit}
+.makerMarks>ol>li:first-child{font-weight:700}
+.makerMarks>ol>li:first-child small{font-weight:400}
+.makerMarks>ol>li:nth-child(2),.makerMarks details li{opacity:.8}
+.makerMarks b,.auctionSeal15 b{display:inline-block;padding:2px 5px;border:2px double currentColor;color:#f8ab90;transform:rotate(-3deg)}
+
+.etching{display:grid;position:relative;place-items:center;height:63px;background:radial-gradient(ellipse at center,#805537,#412b25);border:1px solid #b48655;color:#f9d89e}
+.etching span{font:700 1.5rem var(--serif)}
+.smithHeat15,.quench15{display:flex;margin-top:6px;height:9px;gap:4px}
+.smithHeat15 span,.quench15{flex:1;position:relative;background:repeating-linear-gradient(105deg,#d6bf99 0 1px,#713923 1px var(--lines,5px));border-radius:4px}
+.smithHeat15 .hot15:after,.quench15:after{content:"";position:absolute;inset:0;background:#ff672a;border-radius:4px;opacity:0}
+.quench15{height:17px;background:repeating-linear-gradient(66deg,#accfca 0 1px,#1d5763 1px 5px)}
+.auctionSeal15{position:fixed;display:flex;align-items:center;gap:9px;justify-content:center;pointer-events:none;top:10vh;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;padding:8px 14px;background:#211b15;color:#f6d896;border:1px solid currentColor;box-shadow:0 4px 16px #0008;z-index:999}
+.gavel15{display:inline-block;width:8px;height:23px;background:#d1a15a;position:relative;transform:rotate(24deg);transform-origin:50% 80%;margin-inline:9px}
+.gavel15:after{content:"";position:absolute;height:11px;width:24px;left:-8px;top:-5px;background:#d1a15a;border-radius:2px}
+@media(max-width:450px){.pouchPins{grid-template-columns:repeat(2,minmax(0,1fr))}.scrapRow{flex-wrap:wrap}.lotCompare{font-size:.95rem}}
+@media(prefers-reduced-motion:no-preference){
+ .signedNow>ol>li:first-child b,.auctionSeal15 b{animation:maker15 .38s ease-out both}
+ .signedNow>ol>li:nth-child(2){animation:oldInk16 .42s ease-out both}
+ .auctionSeal15 b{animation-delay:.28s}
+ .gavel15{animation:hammer15 .3s ease-in both}
+ .delivered .lotParcel15{animation:parcel15 .45s .4s both}
+ .fleck i{position:absolute;width:5px;height:5px;background:#f8c680;box-shadow:9px 4px #b67245,19px -4px #f8c680;animation:rust15 .42s ease-in both}
+ .smithHeat15 .hot15:after{animation:forge15 .5s var(--lag) ease-out both}
+ .quench15:after{transform-origin:50% 0;animation:temper15 .7s both}
+}
+@keyframes oldInk16{from{opacity:1;transform:translateY(-8px)}to{opacity:.8;transform:translateY(0)}}
+@keyframes maker15{from{opacity:0;transform:rotate(-7deg) scale(1.35)}}
+@keyframes hammer15{from{transform:rotate(-62deg)}}
+@keyframes parcel15{from{opacity:0;transform:translateX(-16px)}}
+@keyframes rust15{from{transform:translate(-16px,-10px)}to{transform:translate(42px,20px) rotate(120deg);opacity:0}}
+@keyframes forge15{0%,100%{opacity:0}30%{opacity:.84}}
+@keyframes temper15{from{opacity:1;transform:scaleY(1)}to{opacity:.2;transform:scaleY(0)}}

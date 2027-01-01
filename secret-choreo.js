@@ -1,5 +1,5 @@
 'use strict';
-// Choreography definitions and SVG assembly for the 24 Secret Arts (excluding id 3).
+// Choreography definitions and SVG assembly for the Secret Arts (excluding id 3).
 const SecretChoreo=(()=>{
  const pPal=[
    ['#ffe59a','#2c2638'],['#74f5be','#112c24'],['#82dcff','#0c243a'],
@@ -34,26 +34,31 @@ const SecretChoreo=(()=>{
    1:['KHAI!','scBlade','scPetal','bloom','--sc-rot:45deg','orbit',{k:'pathBloom',n:9}],
    2:['ĐOẠN!','scBlade','scWave','slash','--sc-rot:-38deg;--sc-dx:-60px','orbit',{k:'cleave',ang:145}],
    4:['TRẤN!','scSeal','scRock','slam','--sc-dy:-110px','pillars',{k:'slam',seal:'scSeal'}],
-   5:['PHI!','scKnife','scBlade','spin','--sc-rot:540deg','orbit',{k:'dualArc',n:14}],
+   5:['PHI!','scKnife','scBlade','spin','--sc-rot:540deg','orbit',{k:'dualArc',n:24}],
    6:['SINH!','scVine','scLeaf','rise','--sc-dy:110px','cage',{k:'vineGrow',n:10}],
    7:['TỊNH!','scLotus','scDrop','bloom','--sc-rot:20deg','orbit',{k:'dewLotus',n:8}],
    8:['NIẾT!','scLotus','scFeather','flare','--sc-dy:60px','orbit',{k:'arcLotus',n:9}],
    9:['CỐ!','scVine','scRock','rise','--sc-dy:90px','cage',{k:'rootLock',n:10}],
   10:['TÀNG!','scBlade','scRing','pulse','--sc-rot:180deg','mirror',{k:'mirrorUp',n:11}],
-  11:['TẨY!','scDrop','scLeaf','rise','--sc-dy:85px','orbit',{k:'spiralFlow',n:12}],
+  11:['TẨY!','scDrop','scLeaf','rise','--sc-dy:85px','orbit',{k:'spiralFlow',n:20}],
   12:['PHÚC!','scWave','scDrop','pulse','--sc-dx:55px','vortex',{k:'doubleWave',n:6}],
-  13:['OANH!','scBolt','scDrop','slash','--sc-rot:22deg;--sc-dx:35px','crown',{k:'rainBolt',n:14}],
+  13:['OANH!','scBolt','scDrop','slash','--sc-rot:22deg;--sc-dx:35px','crown',{k:'rainBolt',n:24}],
   14:['NGƯNG!','scRing','scRock','pulse','--sc-dx:45px','mirror',{k:'shieldPush',n:6}],
   15:['TRẢM!','scCrow','scMoon','slash','--sc-rot:-28deg;--sc-dx:-75px','crown',{k:'crowMoon',n:7}],
   16:['PHẦN!','scFeather','scLeaf','flare','--sc-rot:30deg','orbit',{k:'sSweep',n:12}],
   17:['CHUYỂN!','scRing','scFeather','spin','--sc-rot:360deg','vortex',{k:'twinWheel',n:6}],
   18:['THIÊU!','scSun','scFeather','orb','--sc-rot:24deg','crown',{k:'nineSuns',n:9}],
   19:['PHÁ!','scRock','scFurnace','rise','--sc-dy:95px','cage',{k:'lavaErupt',n:12}],
-  20:['XUẤT!','scBlade','scRock','rise','--sc-dy:120px','pillars',{k:'earthSwords',n:8}],
+  20:['XUẤT!','scBlade','scRock','rise','--sc-dy:120px','pillars',{k:'earthSwords',n:16}],
   21:['HỘ!','scSeal','scVine','slam','--sc-dy:-95px','pillars',{k:'woodGate',n:6}],
   22:['ĐẢO!','scRock','scWave','spin','--sc-rot:180deg','vortex',{k:'invertCrash',n:8}],
   23:['LUYỆN!','scFurnace','scFeather','slam','--sc-dy:-90px','cage',{k:'furnaceClamp',n:10}],
-  24:['TỊNH!','scRock','scSeal','slam','--sc-dy:-100px','pillars',{k:'stupaDrop',n:5}]
+  24:['TỊNH!','scRock','scSeal','slam','--sc-dy:-100px','pillars',{k:'stupaDrop',n:5}],
+  25:['HỒI!','scFeather','scSun','split','--sc-dx:64px','orbit',{k:'swallows'}],
+  26:['DẪN!','scDrop','scWave','rise','--sc-dy:125px','mirror',{k:'springs'}],
+  27:['KHÓA!','scSeal','scRock','slam','--sc-dy:-84px','pillars',{k:'fourPillars'}],
+  28:['PHẦN!','scLotus','scSun','bloom','--sc-rot:72deg','crown',{k:'fiveLights'}],
+  29:['HỢP!','scMoon','scBlade','spin','--sc-rot:720deg','vortex',{k:'sixGates'}]
  };
 
  // Position the glyph separately from its animated transform.
@@ -130,13 +135,49 @@ const SecretChoreo=(()=>{
    vineGrow:6460,dewLotus:6600,arcLotus:6670,rootLock:6450,mirrorUp:6650,
    spiralFlow:6680,doubleWave:6630,rainBolt:6590,shieldPush:6540,crowMoon:6550,
    sSweep:6660,twinWheel:6708,nineSuns:6740,lavaErupt:6460,earthSwords:6590,
-   woodGate:6530,invertCrash:6400,furnaceClamp:6580,stupaDrop:6740
+   woodGate:6530,invertCrash:6400,furnaceClamp:6580,stupaDrop:6740,
+   swallows:6600,springs:6530,fourPillars:6630,fiveLights:6680,sixGates:6750
  };
  function buildImpact(art,hero,enemy){
    const [,g,sub,,,,impact]=art,tx=490,ty=210;
    let back='',front='',burst='<circle class="scBurstRing" r="44" fill="none" stroke="currentColor" stroke-width="4"/>';
 
    switch(impact.k){
+     case 'swallows':
+       // Two mirrored flocks cross at the lantern, then turn back.
+       back=drawGlyph(sub,'translate(490 210) scale(2.4)','scErupt','--delay:320ms;color:var(--sf-s)');
+       front=[-1,1].map(sign=>[0,1,2,3].map(k=>
+         proj(125+22*k,ty+sign*(140-k*15),tx,ty-sign*8,g,.58,55*k,420,sign===1)+
+         proj(tx,ty,300+k*37,ty-sign*(105+k*8),g,.32,490+40*k,380,sign<0,false)).join('')).join('');
+       break;
+     case 'springs':
+       front=[240,360,490].map((x,i)=>
+         drawGlyph(sub,'translate('+x+' 276) scale(1.45)','scErupt','--delay:'+i*125+'ms')+
+         [-1,0,1].map(j=>proj(x,274,x+52*j,64+Math.abs(j)*58,g,.63,i*125,490,true,false)).join('')).join('');
+       back=drawGlyph(sub,'translate(490 204) scale(2.1)','scWaveBand','--dx:-390px;--delay:125ms;color:var(--sf-s)');
+       break;
+     case 'fourPillars':
+       back=drawGlyph(g,'translate(490 202) scale(2.6)','scClamp','--dy:-210px;--delay:40ms');
+       front=[-76,-38,38,76].map((x,i)=>drawGlyph(sub,'translate('+(490+x)+' 230) scale(.64 2.4)','scClamp',
+         '--dy:'+(i%2?-330:210)+'px;--delay:'+i*90+'ms;color:var(--sf-s)')).join('');
+       break;
+     case 'fiveLights':
+       front=['scBlade','scLeaf','scDrop','scSun','scRock'].map((item,i)=>{
+         const x=160+i*76,y=48+Math.abs(i-2)*34,color=['#ffda85','#65edb4','#75caff','#ff785a','#e8ad68'][i];
+         return '<g style="color:'+color+'">'+drawGlyph(item,'translate('+x+' '+y+') scale(.88)','scCrown','--delay:'+i*45+'ms')+
+           proj(x,y,tx,ty,item,.74,180+i*96,320)+'</g>'
+       }).join('');
+       burst+=drawGlyph(g,'scale(2.2)','scErupt','--delay:590ms');
+       break;
+     case 'sixGates':
+       back='<g transform="translate(490 203)">'+ringArr(83,6,g,.52,true,sub)+'</g>';
+       front=Array.from({length:6},(_,i)=>{
+         const theta=Math.PI*i/3,x=tx+85*Math.cos(theta),y=ty+94*Math.sin(theta);
+         return proj(x,y,tx,ty,sub,.85,70*i,570,i%2===0)+
+           proj(115,190,x,y,g,.45,24*i,350,false,false)
+       }).join('');
+       burst+=[65,92,125].map((r,i)=>'<circle class="scBurstRing" r="'+r+'" style="--delay:'+135*i+'ms" stroke="var(--sf-s)" fill="none" stroke-width="2"/>').join('');
+       break;
      case 'splitDrop':
        front=proj(tx,0,tx,ty,g,.95,0,420,false)+
          Array.from({length:impact.n},(_,i)=>{
@@ -163,7 +204,7 @@ const SecretChoreo=(()=>{
      case 'dualArc':
        front=Array.from({length:impact.n},(_,i)=>{
          const top=i%2===0,sy=top?55:315;
-         return proj(135,sy,tx,ty+(top?-12:12),i%3?g:sub,.52,i*36,480,i%3===0);
+         return proj(135,sy,tx,ty+(top?-12:12),i%3?g:sub,.47,i*20,480,i%3===0);
        }).join('');
        break;
      case 'vineGrow':
@@ -194,7 +235,7 @@ const SecretChoreo=(()=>{
      case 'spiralFlow':
        front=Array.from({length:impact.n},(_,i)=>{
          const sy=45+Math.sin(i*.9)*75;
-         return proj(155+i*14,sy,tx,ty,i%2?g:sub,.54,i*36,500,i%2===1);
+         return proj(155+i*9,sy,tx,ty,i%2?g:sub,.49,i*21,500,i%2===1);
        }).join('');
        break;
      case 'doubleWave':
@@ -203,7 +244,7 @@ const SecretChoreo=(()=>{
          Array.from({length:impact.n},(_,i)=>proj(130,170+i*18,tx,ty,sub,.45,90+i*50,480,true,false)).join('');
        break;
      case 'rainBolt':
-       front=Array.from({length:impact.n},(_,i)=>proj(160+i*24,-30,405+(i%5)*42,270,sub,.4,i*26,380,true)).join('')+
+       front=Array.from({length:impact.n},(_,i)=>proj(160+i*14,-30,405+(i%5)*42,270,sub,.37,i*15,380,true)).join('')+
          [-26,0,28].map((dx,i)=>proj(tx+dx,-30,tx+dx,ty+15,g,1.15,120+i*90,290,false,false)).join('');
        break;
      case 'shieldPush':
@@ -240,8 +281,8 @@ const SecretChoreo=(()=>{
      case 'earthSwords':
        back='<path class="scStreak" d="M125 276H490" stroke="var(--sf-s)" stroke-width="5" stroke-dasharray="28 12" fill="none"/>';
        front=Array.from({length:impact.n},(_,i)=>{
-         const ox=425+i*18;
-         return proj(ox,345,ox,155+(i%2)*25,g,.68,140+i*40,400,i%2===1);
+         const ox=421+i*9;
+         return proj(ox,345,ox,155+(i%2)*25,g,.56,140+i*19,400,i%2===1);
        }).join('');
        break;
      case 'woodGate':
@@ -280,32 +321,43 @@ const SecretChoreo=(()=>{
     ['M0 84Q-68 34-34-28Q-10-66 0-94Q10-66 34-28Q68 34 0 84Z', 'M-44 48Q0-20 44 48', 'M-72 18L0-56 72 18'],
     ['M-68-68H68V68H-68Z', 'M-92 44L-36-22 0 16 40-34 92 44', 'M-46-12H46']
   ];
+ function palette(id){
+   if(id<25)return Math.floor(id/5);
+   return id<30?[3,2,4,1,0][id-25]:Math.floor(SecretSignature.design(id).pair/5)
+ }
+ function direction(id){
+   if(id<30)return ARTS[id];
+   const {pair,glyph,route}=SecretSignature.design(id);
+   const [cry,,sub,motion,vars,formation]=ARTS[pair===3?18:pair];
+   const shape=ARTS[route][6];
+   return [cry,glyph,sub,motion,vars,formation,shape]
+ }
  function sigil(id,art){
-   const strokes=STROKES[Math.floor(id/5)].map((d,i)=>
+   const strokes=STROKES[palette(id)].map((d,i)=>
      '<path pathLength="1" style="--i:'+i+'" d="'+d+'"/>').join('');
-   const count=5+id%5;
+   const count=id<25?5+id%5:SecretSignature.design(id).size;
    const orbit=Array.from({length:count},(_,i)=>drawGlyph(art[2],'rotate('+360*i/count+') translate(0 -123) scale(.38)')).join('');
    return '<g class="sfSigil" transform="translate(300 175)">'+
      '<g class="scScript"><circle r="122" pathLength="1" style="--i:0"/>'+strokes+'</g>'+
      '<g class="scSatellites">'+orbit+'</g><g class="scHeart">'+drawGlyph(art[1],'scale(1.36)')+'</g></g>'
  }
  function stage(id,hero,enemy){
-   const art=ARTS[id];
+   const art=direction(id);
    const impact=buildImpact(art,hero,enemy);
    return '<svg class="sfStage" viewBox="0 0 600 350" aria-hidden="true"><defs>'+DEFS+'</defs>'+
-     '<g transform="translate(300 205)">'+buildMain(art)+'</g>'+
+     '<g transform="translate(300 205) scale(.78)">'+buildMain(art)+'</g>'+
      '<g class="sfAscend">'+buildAscend(art)+
        '<g transform="translate(300 8) scale(1.15)">'+hero+'</g></g>'+
-     '<g class="sfImpact">'+impact+'</g>'+sigil(id,art)+'</svg><strong class="sfCry">'+art[0]+'</strong>'
+     '<g class="sfImpact" data-approach="'+art[6].k+'">'+impact+SecretSignature.finale(id)+'</g>'+sigil(id,art)+'</svg><strong class="sfCry">'+art[0]+'</strong>'
  }
  function style(layer,id){
-   if(id===3)return 6580;
-   const contact=contacts[ARTS[id][6].k];
+   if(id===3)return 6700;
+   const contact=contacts[direction(id)[6].k];
    layer.style.setProperty('--contact',contact+'ms');
-   const [p,bg]=pPal[Math.floor(id/5)];
+   const [p,bg]=pPal[palette(id)];
    layer.classList.add('sfCustom');
    layer.style.setProperty('--sf-p',p);
-   layer.style.setProperty('--sf-s',sPal[id%5]);
+   layer.style.setProperty('--sf-s',sPal[id<30?id%5:SecretSignature.design(id).pair%5]);
    layer.style.setProperty('--sf-bg',bg);
    return contact
  }

@@ -17,39 +17,49 @@ const BattleIcons=(()=>{
    charge:'M4 19L12 11L20 19M4 11L12 3L20 11',
    guard:'M3 5L21 5L20 15L12 22L4 15ZM8 12L11 15L17 9'
  };
+ const amount=row=>[row.count?'×'+row.count:'',row.turns?row.turns+' '+row.unit:''].filter(Boolean).join(' · ');
+ const label=row=>[row.name,amount(row)].filter(Boolean).join(' ');
  function symbol(row,small){
-   const tag=row.count||row.turns;
-   return '<span class="battleSigil '+(row.harm?'bane':'boon')+'" title="'+esc(row.name)+'">'+
-     '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(paths[row.kind]||paths[row.harm?'wound':'charge'])+'"/></svg>'+
-     (small&&tag?'<sub>'+tag+'</sub>':'')+'</span>'
+   const elapsed=row.turns?Math.max(0,100*(1-row.turns/row.duration)):0;
+   const timer=row.turns?'<span class="sigilTimer"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l3 2"/></svg>'+row.turns+'</span>':'';
+   const path=paths[row.kind==='heaven'?'guard':row.kind];
+   const fire=row.kind==='burn'&&row.count;
+   const glyph=fire?Array.from({length:row.count},(_,i)=>'<path transform="translate('+(12+(i-(row.count-1)/2)*7)+' 12) scale(.43 .85) translate(-12 -12)" d="'+path+'"/>').join(''):'<path d="'+path+'"/>';
+   return '<span aria-hidden="true" class="battleSigil '+(row.kind==='lock'||row.kind==='charge'?'waiting':row.harm?'bane':'boon')+(elapsed?' fading':'')+'" title="'+esc(label(row))+'" style="--elapsed:'+elapsed+'%">'+
+     '<svg viewBox="0 0 24 24">'+glyph+'</svg>'+
+     timer+(small&&row.count?'<sub>×'+row.count+'</sub>':'')+'</span>'
  }
  function rail(rows,enemy){
    if(!rows.length)return '';
-   const side=rows.filter(row=>!!row.enemy===enemy);
+   const side=rows.filter(row=>!!row.enemy===enemy).sort((a,b)=>Number(!!b.turns)-Number(!!a.turns));
    if(!side.length)return '<div class="sigilRail"></div>';
    const extra=n=>side.length>n?'<span class="sigilMore at'+n+'">+'+(side.length-n)+'</span>':'';
    return btn(enemy?'enemyEffects':'heroEffects',side.slice(0,6).map(row=>symbol(row,true)).join('')+extra(3)+extra(6),'','sigilRail',false,
-     (enemy?'Hiệu ứng của đối thủ':'Hiệu ứng của ngươi')+' · '+side.map(r=>r.name).join(', '))
+     (enemy?'Hiệu ứng của đối thủ':'Hiệu ứng của ngươi')+' · '+side.map(label).join(', '))
  }
- function entry(row){
-   const info=[row.count?'×'+row.count:'',row.turns?row.turns+' lượt':''].filter(Boolean);
+ function entry(row,b){
+   const info=amount(row);
+   const detail=row.kind==='heaven'?
+     '<p>Mỗi lượt mất tối đa 30% máu tối đa. Nếu chạm trần, địch gây ít hơn 50% sát thương ở lượt kế.</p>'+
+     '<details><summary>Xem từng lớp Thiên Hộ</summary>'+HeavenWard.list(HeavenWard.rank(b),b)+'</details>':
+     '<p>'+esc(row.detail)+'</p>';
    return '<li>'+symbol(row,false)+'<div><b>'+esc(row.name)+'</b>'+
-     (info.length?' <em>'+info.join(' · ')+'</em>':'')+'<p>'+esc(row.detail)+'</p></div></li>'
+     (info?' <em>'+info+'</em>':'')+'</div>'+detail+'</li>'
  }
- function side(rows,enemy,name){
+ function side(rows,enemy,b){
    const own=rows.filter(r=>!!r.enemy===enemy);
    const list=harm=>{
      const selected=own.filter(r=>!!r.harm===harm);
-     return selected.length?'<h4 class="'+(harm?'bane':'boon')+'">'+(harm?'Bất lợi':'Có lợi')+'</h4><ul>'+selected.map(entry).join('')+'</ul>':''
+     return selected.length?'<h4 class="'+(harm?'bane':'boon')+'">'+(harm?'Bất lợi':'Có lợi')+'</h4><ul>'+selected.map(row=>entry(row,b)).join('')+'</ul>':''
    };
-   return '<section><h3>'+(enemy?'Địch':'Ngươi')+' · '+esc(name)+'</h3>'+
+   return '<section><h3>'+(enemy?'Địch':'Ngươi')+' · '+esc(enemy?b.name:s.name)+'</h3>'+
      (own.length?list(false)+list(true):'<p>Chưa có hiệu ứng.</p>')+'</section>'
  }
- function panel(b,enemyFirst){
+ function panel(b){
    const rows=CombatEffects.rows(b);
-   const hero=side(rows,false,s.name),enemy=side(rows,true,b.name);
    return '<div class="spread modalHead"><h2>Hiệu ứng · Lượt '+(b.turn||1)+'</h2>'+ib('close','close','Đóng')+'</div>'+
-    '<div class="effectSheet">'+(enemyFirst?enemy+hero:hero+enemy)+'</div>'
+    (HeavenWard.rank(b)?WardEffects.describe(b):'')+
+    '<p class="sigilKey">◯ Có lợi · □ Bất lợi · ⬚ Nét đứt là đang chờ</p><div class="effectSheet">'+side(rows,false,b)+side(rows,true,b)+'</div>'
  }
  return {rail,panel}
 })();

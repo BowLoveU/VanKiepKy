@@ -31,14 +31,23 @@ const StarTiming=(()=>{
    'Gieo Băng giá ngay khi sẵn sàng.',
    'Chờ khi thiếu ít nhất 15% máu hoặc có thể nối chiêu.'
  ];
+ const ready=['Ghép ngay khi sẵn sàng.',()=>true];
+ const threatened=['Chờ đòn tới có thể lấy ít nhất 15% máu tối đa.',b=>Clash.threat(b)*100>=s.max*15];
+ const steady=['Chờ khi còn trên nửa máu.',(b,hp)=>hp*2>s.max];
+ const mastery=[ready,threatened,ready,steady,threatened,
+   ['Chờ khi thiếu ít nhất 20% máu.',(b,hp)=>hp*5<=s.max*4],
+   ['Chờ khi địch còn tối đa một phần ba máu.',b=>b.hp*3<=b.max],
+   threatened,ready,ready,threatened,
+   ['Chờ khi còn tối đa nửa máu.',(b,hp)=>hp*2<=s.max]];
  const index=skill=>skill>6?skill+8:skill<6?skill:6+s.spirit26.base*3+s.spirit26.field;
  const valid=a=>a?.starTiming===undefined||sane(a.starTiming,choices.length);
- function trigger(skill,b,i,hp,qi){
-   const mode=s.auto?.starTiming||0;
+ function trigger(skill,b,i,hp,qi,mode=s.auto?.starTiming||0){
    if(!mode)return true;
    if(mode===2)return hp*2<=s.max;
    if(mode===3)return i===2;
    if(mode===4)return qi>=3;
+   const rule=mastery[skill-StarSkills.masterId];
+   if(rule)return rule[1](b,hp);
    const hurt=hp*100<=s.max*65;
    switch(index(skill)){
      case 0:return i===2;
@@ -62,7 +71,8 @@ const StarTiming=(()=>{
    }
  }
  function text(skill){
-   return ['Ghép vào đòn đánh đầu tiên khi sẵn sàng.',conditions[index(skill)],'Chờ khi bắt đầu lượt với tối đa nửa máu.',
+   const rule=mastery[skill-StarSkills.masterId];
+   return ['Ghép vào đòn đánh đầu tiên khi sẵn sàng.',rule?.[0]??conditions[index(skill)],'Chờ khi bắt đầu lượt với tối đa nửa máu.',
      'Ghép vào tuyệt kỹ kế tiếp.','Chờ khi bắt đầu lượt với ít nhất 3 khí.'][s.auto?.starTiming||0]
  }
  function settings(skill,option){

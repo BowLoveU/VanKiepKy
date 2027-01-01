@@ -160,7 +160,8 @@ const Life=(()=>{
   }
   if(details.length)s.log[0].body+=' • '+details.join(' ');
   Frontier.annual();SkyPractice.annual();
-  PetCare.annual();RiverJobs.annual();Orders.annual();Cloister.annual();SonMon.annual();Fate.annual();Haven.annual();Dao.year(healingYear);Kin37.annual();if(s.age>=c.limit)finish(outcome());
+  if(typeof Festivals!=='undefined')Festivals.annual();
+  PetCare.annual();RiverJobs.annual();Orders.annual();Cloister.annual();Domains.annual();SonMon.annual();Fate.annual();Haven.annual();Dao.year(healingYear);Kin37.annual();if(s.age>=c.limit)finish(outcome());
  }
  function outcome(){
    if(Free.active()&&Free.count()===Free.sites.length)return offset+6;
@@ -174,7 +175,11 @@ const Life=(()=>{
  function roomAfterEvent(raw){
    return Stage27.need()-s.xp-xpGain(raw+campaignXP())-(s.insight27||0)-xpGain(annualPractice())
  }
- function yearOf(t,d,e){(wMode()?wYear:seaMode()?voyageYear:year)(t,d,e)}
+ function yearOf(t,d,e,months=12){
+   if(wMode())wYear(t,d,e,months);
+   else if(seaMode())voyageYear(t,d,e,'',months);
+   else year(t,d,e,0,months)
+ }
  function rematchEnd(win){
   const c=s.chron;c.oath=win?2:3;s.battle=null;s.hp=Math.max(1,s.hp);
   if(win)s.won++;
@@ -193,7 +198,7 @@ const Life=(()=>{
    const meet=c.oath===1;
    const meeting=Fate.notice()||Fate.otherNotice();
    return Kin37.row(row)+(meeting?row('tab-heart','Tình duyên · '+meeting,'Những người ngươi đã gặp','pair','Hồi đáp',false,'event212'):'')+
-     row('tab-wander','Du ngoạn giang hồ',Wander.hint(),'compass','1 năm',false,'prominent')+
+     row('tab-wander','Du ngoạn giang hồ',Wander.hint(),'compass','3 tháng – 1 năm',false,'prominent')+
      row('tab-train','Tu hành',canBreak?'Đã đủ tu vi để đột phá':'Bế quan, dưỡng thương, rèn căn cốt','leaf',canBreak?'Đột phá':'Vào tu luyện',false,canBreak?'event212':'')+
      (c.oath?row('tab-oath','Hẹn ước', 'Lạc Ninh · Thư dưới gốc mai'+(meet?' · '+c.due+'–'+(c.due+2)+' tuổi':''),'book',meet?(ready?'Đã tới hẹn':('Còn '+wait+' năm')):oaths[c.oath],false,'promise24'+(ready?' event212':'')):'')
  }
@@ -223,7 +228,7 @@ const Life=(()=>{
   const n=(s.chron.drills||0)+1;
   if(win){s.chron.drills=n;s.won++}
   s.battle=null;s.hp=Math.max(1,s.hp);
-  yearOf('Diễn võ · Bậc '+n,win?'Mộc nhân thu tay, thả xuống một tấm thẻ gỗ. Trên thẻ là dấu mực của người đã vượt qua bậc này trước ngươi.':'Chuông vang trước khi đòn cuối chạm tới. Người giữ sân đặt một bát nước ấm vào tay ngươi. “Hãy thử đổi trang bị hoặc chiến thuật rồi quay lại.”',win?{xp:46,coin:realmPay(22),hp:25}:{hp:42,xp:14})
+  yearOf('Diễn võ · Bậc '+n,win?'Mộc nhân thu tay, thả xuống một tấm thẻ gỗ. Trên thẻ là dấu mực của người đã vượt qua bậc này trước ngươi.':'Chuông vang trước khi đòn cuối chạm tới. Người giữ sân đặt một bát nước ấm vào tay ngươi. “Hãy thử đổi trang bị hoặc chiến thuật rồi quay lại.”',win?{xp:46,coin:realmPay(22),hp:25}:{hp:42,xp:14},Calendar22.cost.drill)
  }
  function epilogue(){
   const c=s.chron,words=[null,'Lạc Ninh chờ bên gốc mai. Người mang tin tới chỉ đem theo nửa chiếc khánh.','Khánh ngọc đã liền. Lạc Ninh thay ngươi mở cửa lớp mỗi mùa xuân.','Sau trận tỷ thí, Lạc Ninh còn cùng ngươi chép lại những thế võ cũ.','Nơi đặt đài năm xưa, một gốc mai mọc xuyên qua kẽ đá.','Hai nhà đã thôi nhắc đến hôn ước. Sách ngươi tặng ngày ấy vẫn được truyền tay.'];
@@ -241,9 +246,18 @@ const Life=(()=>{
    return true
  }
  function revivalDue(age=s.age){return age>=HeartAlly.deadline(s.fate?.active)}
- function confirmTraining(count,run,manual=null){
+ function retreatReasons(watch,age,full){
+   const reasons=QuietYears.stops(watch,age,full);
+   if(revivalDue(age))reasons.push('đến hạn hồi sinh đạo lữ. Mở Tình duyên ngay');
+   if(age>=Stats.life()-1)reasons.push('chỉ còn một năm để sống');
+   if(upcoming(age))reasons.push('có biến cố cốt truyện');
+   if(s.chron.oath===1&&age===s.chron.due)reasons.push('đến hẹn với Lạc Ninh');
+   if(Haven.imminent(age))reasons.push('còn một năm trước kiếp nạn');
+   return reasons
+ }
+ function confirmTraining(count,run,manual=null,watch=null){
    if(count>1&&revivalDue())return notify('Đến hạn hồi sinh đạo lữ. Mở Tình duyên ngay.');
-   if(count<5){run();return}
+   if(count<5&&!watch){run();return}
    const owner=s,start=s.age,c=s.chron,limit=Stage27.need()-s.xp,notes=[],rates=[];
    const lifespan=Stats.life(),annual=manual?xpGain(annualPractice()):0;
    const base=manual?18+campaignXP():0;
@@ -255,7 +269,8 @@ const Life=(()=>{
      if(manual)rates.push(rate+'%');
      gain=Math.min(limit,gain+xp);
      const age=start+(++years);
-     if(revivalDue(age))stop='đến hạn hồi sinh đạo lữ. Mở Tình duyên ngay';
+     if(watch)stop=retreatReasons(watch,age,limit>0&&gain===limit).join(' · ');
+     else if(revivalDue(age))stop='đến hạn hồi sinh đạo lữ. Mở Tình duyên ngay';
      else if(age>=lifespan-1)stop='chỉ còn một năm để sống';
      else if(upcoming(age))stop='có biến cố cốt truyện';
      else if(c.oath===1&&age===c.due)stop='đến hẹn với Lạc Ninh';
@@ -266,6 +281,7 @@ const Life=(()=>{
      if(stop)break
    }
    const end=start+years;
+   if(watch&&Haven.active())notes.push('Trong giới đến năm '+HavenClock.fmt((s.haven.clock.elapsed+years*HavenClock.quality().rate)/4)+'.');
    if(!c.read&&upcoming())notes.push('Bỏ lỡ biến cố năm '+start+' tuổi. '+miss[s.campaign||0][calendar[s.campaign||0].indexOf(start)]);
    if(c.oath===1&&end>c.due+2)notes.push('Lỡ hẹn tái đấu với Lạc Ninh.');
    if(s.order20?.parcel&&end>s.order20.parcel.due)notes.push('Thư tông môn quá hạn, mất tối đa 4 cống hiến.');
@@ -278,8 +294,9 @@ const Life=(()=>{
    if(end>=lifespan)notes.push('Năm tới bạn sẽ đến giới hạn tuổi thọ. Kiếp này sẽ kết thúc.');
    const description='Dự kiến +'+gain+' tu vi sau '+years+' năm ('+start+' → '+end+' tuổi).'+
     (stop?' Dừng khi '+stop+'.':'')+
-    (manual?'\n\nHiệu suất tu vi chuyên tu từng năm: '+rates.join(' → ')+'. Bế quan và chuyên tu nối tiếp làm giảm phần tu vi từ chuyên tu 15 điểm phần trăm mỗi năm, tối thiểu 40%. Tu vi qua năm và kinh nghiệm công pháp giữ mức riêng. Làm việc khác một năm để về 100%.'+
-     '\nMỗi bộ đang luyện nhận khoảng '+manual.perYear+' kinh nghiệm mỗi năm, đến khi đủ đột phá.':'')+
+    (manual?'\n\nHiệu suất tu vi chuyên tu từng năm: '+rates.join(' → ')+'. Bế quan và chuyên tu nối tiếp làm giảm phần tu vi từ chuyên tu 15 điểm phần trăm mỗi năm, tối thiểu 40%. Tu vi qua năm và kinh nghiệm công pháp giữ mức riêng. Làm một việc khác có tốn thời gian để về 100%.'+
+     (manual.perYear[0]===manual.perYear[years-1]?'\nMỗi bộ đang luyện nhận khoảng '+manual.perYear[0]+' kinh nghiệm mỗi năm, đến khi đủ đột phá.':
+      '\nKinh nghiệm từng năm của mỗi bộ đang luyện, đến khi đủ đột phá · '+manual.perYear.slice(0,years).join(' → ')+'.'):'')+
     '\n\n'+(notes.join('\n')||'Chưa có việc nào đã biết sẽ quá hạn.')+
     '\n\nƯớc tính theo chỉ số hiện tại. Biến cố hoặc nhiệm vụ có thể khiến ngươi xuất quan sớm.';
    askGame((manual?'Chuyên tu':'Bế quan')+' '+count+' năm?',description,'Bắt đầu',()=>{
@@ -293,7 +310,7 @@ const Life=(()=>{
    const c=s.chron;
    
    if(Kin37.go(id,i))return true;
-   if(id==='passEncounter'&&s.event!==null&&!s.campaign){s.event=null;yearOf('Rời bước','Ngươi đi tiếp, để lại một đoạn nhân duyên cho người đến sau.',{xp:8});Desk.go('tab-roam');return true}
+   if(id==='passEncounter'&&s.event!==null&&!s.campaign){s.event=null;yearOf('Rời bước','Ngươi đi tiếp, để lại một đoạn nhân duyên cho người đến sau.',{xp:8},Calendar22.cost.pass);Desk.go('tab-roam');return true}
    if(id==='pledge'){
     s.excursion=null;
     if(!c.oath&&s.wander?.scene24==='letter'&&(i===0||i===1)){
@@ -306,24 +323,28 @@ const Life=(()=>{
     Desk.refresh(!s.battle);return true;
    }
    if(Practice.go(id,i))return true;
-   if(id==='retreat'&&[3,5,10].includes(i)){
+   if(id==='retreat'&&[3,5,10].includes(i)||id==='untilRetreat'){
     if(retreatBlocked())return true;
-    confirmTraining(i,()=>{
+    const selected=id==='untilRetreat'?QuietYears.until():null;
+    if(id==='untilRetreat'&&!selected)return true;
+    const watch=selected?.o,count=selected?.years??i;
+    confirmTraining(count,()=>{
      if(retreatBlocked())return;
      const old=s.age,points=s.xp;
-     for(let j=0;j<i&&alive();j++){
+     for(let j=0;j<count&&alive();j++){
        const start=s.age;
        if(wMode()){s.w.area='train';wWork('train').options[0].cmd()}
        else if(seaMode())voyageYear('Bế quan','Gió biển tắt dần.',{xp:study(),pill:Number(s.path===1)});
        else action(0);
-       if(s.age===start||revivalDue()||retreatFull()||Road.compulsory()||Dao.justResolved()||crossing()||s.age>=Stats.life()-1)break;
+       if(s.age===start||QuietYears.stops(watch,s.age,retreatFull()).length||revivalDue()||retreatFull()||Road.compulsory()||Dao.justResolved()||crossing()||s.age>=Stats.life()-1)break;
      }
      if(alive()&&s.age>old){
        const delta=s.xp-points;
-       log('Xuất quan · '+(s.age-old)+' năm','Tu vi '+(delta>=0?'+':'')+delta+'. '+(revivalDue()?'Đến hạn hồi sinh đạo lữ. Mở Tình duyên ngay.':retreatFull()?'Đã đầy tu vi.':crossing()?'Có tin mới, ngươi có thể xem hoặc tiếp tục tu luyện.':'Động phủ lại đón ánh sáng.'));
+       const reasons=watch?retreatReasons(watch,s.age,retreatFull()):[];
+       log('Xuất quan · '+(s.age-old)+' năm','Tu vi '+(delta>=0?'+':'')+delta+'. '+(reasons.length?'Dừng vì '+reasons.join(' · ')+'.':revivalDue()?'Đến hạn hồi sinh đạo lữ. Mở Tình duyên ngay.':retreatFull()?'Đã đầy tu vi.':crossing()?'Có tin mới, ngươi có thể xem hoặc tiếp tục tu luyện.':'Động phủ lại đón ánh sáng.'));
      }
      Desk.refresh(s.age>old)
-    });return true
+    },null,watch);return true
    }
    return false
  }

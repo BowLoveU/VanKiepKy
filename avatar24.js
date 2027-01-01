@@ -208,7 +208,7 @@ const Avatar24=(()=>{
    const entry=pets[id]||Companions.entry(id)||boundArt[id];
    if(!entry?.box)return '';
    const [x,y,side]=entry.box;
-   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${side} ${side}">${artwork(entry)}</svg>`
+   return `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${side} ${side}">${artwork(entry)}</svg>`
  }
  function painting(id,x,y,size){
    return `<foreignObject x="${x-size/2}" y="${y-size/2}" width="${size}" height="${size}" class="wornPainting">${Gear.gem(0,id)}</foreignObject>`

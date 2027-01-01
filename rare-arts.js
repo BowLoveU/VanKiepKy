@@ -5,7 +5,13 @@ const ArtDeck=(()=>{
  const known=(n,r)=>Number.isInteger(n)&&n>0&&(n<=6?n<=r.level:RareArts.combat(n-7)&&RareArts.rank(n-7,r)>0);
  function slots(r=s){
    const x=r.rareArts;
-   if(x?.main)return x;
+   if(x?.main){
+     const swapped=(r.battle||r.victory18?.b)?.exchange;
+     if(!Array.isArray(swapped)||!Array.isArray(x.main)||!Array.isArray(x.backup))return x;
+     const [i,j]=swapped,main=x.main.slice(),backup=x.backup.slice();
+     if(sane(i,6)&&sane(j,2))[main[i],backup[j]]=[backup[j],main[i]];
+     return {main,backup}
+   }
    const main=Array.from({length:r.level},(_,i)=>i+1);
    const i=RareArts.arts.findIndex(a=>a.id===x?.equipped);
    if(i>=0){
@@ -15,29 +21,58 @@ const ArtDeck=(()=>{
    }
    return {main,backup:[]}
  }
- const realm=(r=s)=>slots(r).main.filter(n=>n<=6);
+ const realm=(r=s)=>slots(r).main.filter(n=>n&&n<=6);
  const rare=(r=s)=>slots(r).main.filter(n=>n>6).map(n=>n-7);
- const bonus=n=>n<=6?8:6+2*RareArts.rank(n-7);
- const boost=()=>slots().backup.reduce((v,n)=>v+bonus(n),0);
+ const count=keys=>keys.filter(Boolean).length;
+ const reserves=()=>slots().backup.filter(Boolean).map(RareCatalog.support);
+ function assist(b,move,atk,hp,m,hit,factor,qi,realmArt){
+   if(!realmArt.note&&!m.rareUsed)return [hit,factor];
+   const ctx={hp,max:s.max,foeHP:b.hp,foeMax:b.max,qi,turn:(b.flow22?.hero||0)+1,move,critical:m.critical,poison:m.poisonAtStrike??b.poison};
+   const rates={power:0,guard:0,heal:0};
+   const winners={};
+   slots().backup.forEach((key,i)=>{
+     if(!key)return;
+     const {kind,rate,condition}=RareCatalog.support(key);
+     if(rate>rates[kind]&&(!condition||condition[1](ctx))){
+       rates[kind]=rate;winners[kind]=i+1
+     }
+   });
+   const damage=Math.floor(atk*rates.power/100),before=s.hp;
+   if(rates.heal)apply({hp:Math.ceil((s.max-before)*rates.heal/100)});
+   const heal=s.hp-before;
+   const effects=[damage?'+'+damage+' sát thương gốc':'',heal>0?'hồi '+heal+' máu':'',rates.guard?'giảm '+rates.guard+'% đòn kế':''].filter(Boolean);
+   if(effects.length){
+     m.support=[damage&&[winners.power,'+'+damage+' công'],heal&&[winners.heal,'+'+heal+' máu'],
+       rates.guard&&[winners.guard,'−'+rates.guard+'% đòn']].filter(Boolean);
+     m.notes.push('Trợ lực · '+effects.join(', '))
+   }
+   return [hit+damage,factor*(100-rates.guard)/100]
+ }
  function valid(r){
    const x=r.rareArts;
    if(x.main===undefined&&x.backup===undefined)return x.equipped===null||RareArts.arts.some((a,i)=>a.id===x.equipped&&known(rareKey(i),r));
    if(!Array.isArray(x.main)||!Array.isArray(x.backup)||x.main.length>6||x.backup.length>2)return false;
-   const all=[...x.main,...x.backup];
-   return new Set(all).size===all.length&&all.every(n=>known(n,r))&&x.equipped===(RareArts.arts[rare(r)[0]]?.id??null)
+   const all=[...x.main,...x.backup].filter(key=>key!==null);
+   return new Set(all).size===all.length&&all.every(n=>known(n,r))&&x.equipped===(RareArts.arts[x.main.find(n=>n>6)-7]?.id??null)
  }
- function toggle(n,target){
-   if(!known(n,s))return;
-   const {main,backup}=slots(),group=target==='main'?main:backup;
-   const on=group.includes(n);
-   if(!on&&group.length>=(target==='main'?6:2)){notify('Đã đủ ô. Gỡ một chiêu trước.');return}
-   const x=RareArts.state();
-   x.main=main.filter(i=>i!==n);x.backup=backup.filter(i=>i!==n);
-   if(!on)x[target].push(n);
+ // Preserve empty positions between arts. Legacy saves have dense arrays.
+ function place(key,group,index){
+   if(!known(key,s)||!['main','backup'].includes(group)||!sane(index,group==='main'?6:2))return;
+   const deck=slots(),x=RareArts.state();
+   x.main=deck.main.slice();x.backup=deck.backup.slice();
+   move(x,key,group,index);
    x.equipped=RareArts.arts[rare()[0]]?.id??null;
    save();render()
  }
- return {slots,realm,rare,rareKey,valid,toggle,bonus,boost}
+ function move(x,key,group,index){
+   const target=x[group],from=target.indexOf(key),other=x[group==='main'?'backup':'main'];
+   while(target.length<=index)target.push(null);
+   if(from>=0)target[from]=target[index];
+   if(other.includes(key))other[other.indexOf(key)]=null;
+   target[index]=from===index?null:key;
+   for(const keys of [x.main,x.backup])while(keys.at(-1)===null)keys.pop()
+ }
+ return {slots,realm,rare,rareKey,valid,count,place,move,reserves,assist}
 })();
 
 const RareArts=(()=>{
@@ -59,7 +94,7 @@ const RareArts=(()=>{
  const restBonus=()=>cultivation(rank(2));
  const airCost=energy=>Math.max(1,energy-rank(3));
  function describe(i,n){
-   if(combat(i))return RareCatalog.describe(i,n);
+   if(combat(i))return RareCatalog.describe(i,n)+RareResonance.describe(i);
    return i===2?'Bế quan thêm '+cultivation(n)+' tu vi mỗi năm.':'Ngự không bớt '+n+' linh tức mỗi chuyến, tối thiểu 1.'
  }
  function equipped(r=s){
@@ -97,23 +132,24 @@ const RareArts=(()=>{
  }
  const available=()=>unlocked()&&alive()&&!s.battle&&Desk.is('manual')&&!Road.compulsory()&&!s.outcome16&&!s.victory18;
  function go(id,i,confirm){
-   if(!['rareShelf','rareEquip','rareRaise','rareBackup','rareRealm','rarePage','rareLearn','rareFlip'].includes(id))return false;
+   if(!['studyOpen','studyApply','studyClose','studySide','rareSetup','rareShelf','rarePick','rareRaise','rareTab','rareSlot','rareRemove','rarePage','rareLearn','rareFlip'].includes(id))return false;
    if(!available())return true;
    if(id==='rareFlip'){
      if(RareLibrary.active())RareTrial.press(i);
      return true
    }
-   if(dlg.open)return true;
+   if(dlg.open){
+     if(modal!=='rareSetup'||!RareLibrary.active())return true;
+     RareFormation.command(id,i);return true
+   }
    if(id==='rareShelf'){
-     RareLibrary.select(i===1);render();return true
+     RareLibrary.select(i===1,false,i===2&&s.level>=5);render();return true
    }
    if(!RareLibrary.active())return true;
+   if(id==='rareSetup')RareFormation.open();
    if(id==='rarePage')RareLibrary.page(i);
    if(id==='rareLearn')RareTrial.start(i,confirm);
    if(id==='rareRaise'&&rank(i))raise(i,confirm);
-   if(id==='rareBackup')ArtDeck.toggle(i,'backup');
-   if(id==='rareRealm'&&i<=6)ArtDeck.toggle(i,'main');
-   if(id==='rareEquip'&&combat(i))ArtDeck.toggle(ArtDeck.rareKey(i),'main');
    return true
  }
  return {unlocked,label,arts,combat,rank,valid,equipped,discover,restBonus,airCost,describe,price,go,state,available}

@@ -11,13 +11,27 @@ function askGame(title,message,label='Đóng',accept=null){
  yes.textContent=label;
  function finish(agreed){
    if(!gamePrompt.open)return;
-   back.onclick=yes.onclick=gamePrompt.oncancel=null;
+   back.onclick=yes.onclick=gamePrompt.oncancel=gamePrompt.onpointerdown=gamePrompt.onclick=null;
    gamePrompt.close();
    if(agreed)accept?.()
  }
  back.onclick=()=>finish(false);
  gamePrompt.oncancel=e=>{e.preventDefault();finish(false)};
  yes.onclick=()=>finish(true);
+ if(dlg.open&&modal==='skyAuction'){
+   // A drag from the card to the dimmed floor must not dismiss the card.
+   let pressedOutside=false;
+   function outside(e){
+     if(e.target!==gamePrompt)return false;
+     const r=gamePrompt.getBoundingClientRect();
+     return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom
+   }
+   gamePrompt.onpointerdown=e=>{pressedOutside=outside(e)};
+   gamePrompt.onclick=e=>{
+     if(!pressedOutside||!outside(e))return;
+     e.preventDefault();e.stopPropagation();finish(false)
+   }
+ }
  gamePrompt.showModal()
 }
 window.addEventListener('keydown',e=>{
@@ -63,15 +77,17 @@ try{sound=localStorage.getItem('vankiepky.effects')!=='off'}catch{}
 const names=['Lâm Hoài An','Tạ Vân Chi','Lục Trường Ca','Diệp Thanh Hà','Tô Mộ Vũ','Tần Nhất Diệp','Thẩm Dạ Lan','Vân Tịch','Hứa Minh Nguyệt','Bạch Vô Trần'];
 const rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],sane=(n,max)=>Number.isInteger(n)&&n>=0&&n<max;
 function valid(m){
- if(!m||!Journeys.valid(m,valid)||m.guideSeen!==undefined&&typeof m.guideSeen!=='boolean')return false;
+ if(!m||!NextLife.valid(m)||!GatePaths.valid(m.run)||!Journeys.valid(m,valid)||m.guideSeen!==undefined&&typeof m.guideSeen!=='boolean')return false;
  if(m?.beta26)return false;
  const r=m?.run;
  if(m?.keys!==undefined&&(!Array.isArray(m.keys)||m.keys.length>180||!m.keys.every(v=>typeof v==='string'&&/^(origin|tal|path)\d{1,2}$/.test(v))))return false;
  if(m?.v!==1||(m.unlocked!==undefined&&(!Array.isArray(m.unlocked)||!m.unlocked.every(i=>sane(i,ends.length))))||!Array.isArray(m.book)||m.book.length>200||!sane(m.lives,1e7)||!sane(m.points,1e8)||!Array.isArray(m.gift)||m.gift.length!==3||!m.gift.every(i=>sane(i,6))||!m.book.every(x=>x&&ImmortalRoad.validMemory(x)&&sane(x.n,ends.length)&&sane(x.age,2000)&&typeof x.name==='string'))return false;
  if(!Lanterns.valid(m)||!RiverJobs.valid(m)||!Chronicle.valid(m)||!VanityShop.valid(m))return false;
  if(r===null)return true;
+ if(r&&!LawInsight.valid(r))return false;
+ if(r&&!Calendar22.valid(r))return false;
  if(r?.gender!==undefined&&!['Nam','Nữ'].includes(r.gender))return false;
- if(!r||(r.birthSet!==undefined&&r.birthSet!==1)||(r.stormMiss!==undefined&&!sane(r.stormMiss,21))||(r.battle?.poison!==undefined&&!sane(r.battle.poison,4))||(r.carry!==undefined&&!sane(r.carry+1,9))||typeof r.name!=='string'||r.name.length>40||!sane(r.origin,origins.length)||!sane(r.path,paths.length)||!sane(r.root,5)||!sane(r.land,4)||!sane(r.sect,4)||!sane(r.level,7)||!sane(r.age,2000)||r.age<16||!Array.isArray(r.talents)||r.talents.length!==3||!r.talents.every(i=>sane(i,talents.length))||!Array.isArray(r.seen)||!Array.isArray(r.log)||r.log.length>180||!r.log.every(x=>sane(x.age,2000)&&typeof x.title==='string'&&typeof x.body==='string'))return false;
+ if(!r||(r.birthSet!==undefined&&r.birthSet!==1)||(r.stormMiss!==undefined&&!sane(r.stormMiss,21))||(r.battle?.poison!==undefined&&!sane(r.battle.poison,4))||(r.carry!==undefined&&!sane(r.carry+1,9))||typeof r.name!=='string'||r.name.length>40||!sane(r.origin,origins.length)||!sane(r.path,paths.length)||!sane(r.root,5)||!sane(r.land,4)||!sane(r.sect,4)||!sane(r.level,7)||!sane(r.age,2000)||r.age<16||!Array.isArray(r.talents)||r.talents.length!==3||!r.talents.every(i=>sane(i,talents.length))||!Array.isArray(r.seen)||!Array.isArray(r.log)||r.log.length>180||!r.log.every(x=>sane(x.age,2000)&&Calendar22.valid(x)&&typeof x.title==='string'&&typeof x.body==='string'))return false;
  if(![...Object.keys(labels).filter(k=>!['bond','ore','herb'].includes(k)),'weapon','robe','won'].every(k=>Number.isSafeInteger(r[k]))||(r.event!==null&&!sane(r.event,24))||(r.ending!==null&&(!sane(r.ending,ends.length)||!sane(r.reward,1000))))return false;
  if(BirthCatalog.current(r)){
    const allowed=BirthCatalog.list('tal',r);
@@ -79,11 +95,53 @@ function valid(m){
  }
  if(r.excursion!=null&&(!['wander','oath','event','tales','node','plot','deep','last'].includes(r.excursion.tab)||!sane(r.excursion.age,2000)||!sane(r.excursion.site,r.campaign===3?16:4)))return false;
  if(r.pendingStory!=null&&(typeof r.pendingStory.t!=='string'||typeof r.pendingStory.body!=='string'))return false;
- if(!Frontier.valid(r)||!VillageVisits.valid(r)||!SecretArts.valid(r)||m.secretMotion!==undefined&&!sane(m.secretMotion,4)||!Tribulation.valid(r)||!RareArts.valid(r)||!Artisan.valid(r)||!Seasons.valid(r)||!Vow.valid(r,m.book)||!FirstSteps.valid(r)||!SonMon.valid(r)||!Haven.valid(r)||!SkyRace.valid(r)||!SkyBonds.valid(r)||!Fate.valid(r)||!Cloister.valid(r)||!VanBao.valid(r)||!Ferry.valid(r)||!Stage27.valid(r)||!Spirit26.valid(r)||!Ritual.validRoll(r.outcome16?.roll212)||!Atlas.valid(r)||!Orders.valid(r)||!Stock.valid(r)||!validSea(r)||!Bazaar.valid(r)||!Life.valid(r)||!Auto.valid(r)||!Dao.valid(r)||!Gear.valid(r)||!Wander.valid(r))return false;const b=r.battle;return b===null||!!b&&['hp','max','qi','turn','power'].every(k=>sane(b[k],1e5))&&typeof b.note==='string'&&typeof b.name==='string';
+ if(!Domains.valid(r)||!Mining.valid(r)||!Festivals.valid(r))return false;
+ if(!Frontier.valid(r)||!VillageVisits.valid(r)||!SecretArts.valid(r)||m.secretMotion!==undefined&&!sane(m.secretMotion,4)||!Tribulation.valid(r)||!RareArts.valid(r)||!Artisan.valid(r)||!Seasons.valid(r)||!Vow.valid(r,m.book)||!FirstSteps.valid(r)||!SonMon.valid(r)||!Haven.valid(r)||!SkyRace.valid(r)||!SkyBonds.valid(r)||!Fate.valid(r)||!Cloister.valid(r)||!VanBao.valid(r)||!Ferry.valid(r)||!Stage27.valid(r)||!Spirit26.valid(r)||!Ritual.validRoll(r.outcome16?.roll212)||!Atlas.valid(r)||!Orders.valid(r)||!Stock.valid(r)||!validSea(r)||!Bazaar.valid(r)||!Life.valid(r)||!Auto.valid(r)||!Dao.valid(r)||!Gear.valid(r)||!Wander.valid(r))return false;const b=r.battle;return b===null||!!b&&['qi','turn'].every(k=>sane(b[k],1e5))&&typeof b.note==='string'&&typeof b.name==='string';
 }
 
-function save(){if(s){FirstSteps.track();Chronicle.claim();capXP();Orders.init();Road.mark()}Desk.remember();return persistProfile(meta)}
-function persistProfile(profile){try{localStorage.setItem(Accounts.scope(),JSON.stringify(profile));storage=true;return true}catch{storage=false;notify("Không thể tự lưu. Hãy xuất bản lưu JSON.");return false}}
+// A purchase can update inventory, ledger and the current panel in nested calls.
+let trading=false;
+function tradeOnce(work,failure='Chưa thể lưu giao dịch. Đã hoàn lại tiền và hàng.'){
+ if(trading)return;
+ const before=structuredClone(meta),run=s;
+ const previousNotice=el('notice').textContent;
+ trading=true;
+ let cancelled=false;
+ try{
+   const receipt=work();
+   trading=false;
+   cancelled=receipt===false;
+   if(!cancelled&&save())return receipt
+ }catch(error){
+   console.warn('Giao dịch bị hủy',error.name)
+ }finally{trading=false}
+ // A rejected quote has not changed anything. Keep pending offers and their identities.
+ if(!cancelled){
+   // Open panels and the desk use the current run as their ownership token.
+   for(const key of Object.keys(run))if(!Object.hasOwn(before.run,key))delete run[key];
+   s=Object.assign(run,before.run);
+   meta=before;meta.run=s;
+   notify(ProfileLock.warning()||failure)
+ }
+ if(dlg.open&&(!cancelled||el('notice').textContent!==previousNotice)){
+   const message=dlg.querySelector('.saveWarning')||document.createElement('p');
+   message.className='saveWarning';message.setAttribute('role','alert');
+   message.textContent=el('notice').textContent;
+   if(!message.isConnected&&message.textContent)dlg.prepend(message);
+   message.scrollIntoView({block:'nearest'})
+ }
+ return null
+}
+function save(){if(trading)return true;if(s){FirstSteps.track();Chronicle.claim();capXP();Orders.init();Road.mark()}Desk.remember();return persistProfile(meta)}
+function persistProfile(profile){
+ 
+ try{
+   const raw=JSON.stringify(profile);
+   if(!ProfileLock.writable())return false;
+   localStorage.setItem(Accounts.scope(),raw);
+   ProfileLock.remember(raw);storage=true;return true
+ }catch{storage=false;notify('Không thể tự lưu. Hãy xuất bản lưu JSON.');return false}
+}
 function notify(t,duration=2600){el('notice').textContent=t;el('notice').className='on';clearTimeout(timer);timer=setTimeout(()=>el('notice').className='',duration)}
 function chime(start=0){Soundscape.chime(start)}
 const textSizes={small:'Nhỏ',medium:'Vừa',large:'To'};
@@ -169,13 +227,13 @@ function scene(){
  if(!alive())content=`<div class="ending"><div class="eyebrow">Kết cục ${String(s.ending+1).padStart(2,'0')} / 26 · +${s.reward} mảnh ký ức</div><p class="story">${ends[s.ending][1]}</p><p>${s.age} tuổi · ${Stage27.title()} · Thắng ${s.won} trận</p><div class="row wrap">${btn('archive','Luân hồi các','book')+btn('new','Bắt đầu kiếp mới','leaf','primary')}</div></div>`;
  else if(b)content=arena();
  else if(p)content=`<p class="story">${p.body}</p><div class="row eyebrow">${s.event!==null?'Kỳ ngộ':'Lựa chọn của ngươi'}<span class="line"></span></div><div class="choices">${p.options.map((c,i)=>choice('choose',i,c.t,'',c.lock)).join('')}</div>`;
- else content=`<p class="story">Năm nay ngươi muốn làm gì? <br><small>${lands[s.land][1]} tại đây. Mỗi hành động mất một năm.</small></p>
+ else content=`<p class="story">Năm nay ngươi muốn làm gì? <br><small>${lands[s.land][1]} tại đây. Mỗi việc có thể mất vài tháng hoặc nhiều năm.</small></p>
  <div class="choices two">${[['Bế quan','+'+retreatGain()+' tu vi'],['Du ngoạn','Kỳ ngộ hoặc giao đấu'],['Làm việc','+'+income(wage())+' linh thạch · +1 công'],['Dưỡng thương',care().label],['Tìm Miên','Kết giao · +1 công đức'],['Gặp Kha','Kết giao · +1 công đức']].map(([t,v],i)=>choice('act',i,t,v)).join('')}</div>`;
  return `<section class="sheet scene"><div class="painting l${l}"><div class="stamp">${s.age} tuổi</div><div class="place"><small>${!alive()?'HỒI KẾT':p||b?lands[l][0].toUpperCase():'TU HÀNH'}　·　${missions[Math.min(3,Math.floor((s.age-16)/6))].toUpperCase()}</small><h2>${title}</h2></div></div><div class="text">${content}</div></section>`;
 }
 const logs=()=>'<div class="log">'+s.log.map((x,i)=>{
  const {cards,rest}=Ritual.unpack(x.body);
- return `<article><b><span class="journalAge">${x.age} tuổi</span> · ${esc(x.title)}</b>${cards}<p ${i===0?'data-reading-log':''}>${Reading.html(rest)}</p></article>`
+ return `<article><b><span class="journalAge">${x.age} tuổi${x.month22===undefined?'':' · Tháng '+(x.month22+1)}</span> · ${esc(x.title)}</b>${cards}<p ${i===0?'data-reading-log':''}>${Reading.html(rest)}</p></article>`
 }).join('')+'</div>';
 function play(){if(wMode())return wScreen();if(seaMode())return oceanPlay();
  return `<div class="shell">${header('Kiếp thứ '+(meta.lives+Number(alive()))+'　·　Căn cứ '+lands[s.land][0],true)}<div class="grid">${side()}${scene()}<aside class="sheet diary"><div class="spread"><h3>Nhật ký tu hành</h3>${ib('log','book','Đọc toàn bộ nhật ký')}</div>${logs()}<div class="goal"><b>${!alive()?'Kiếp này đã khép':s.battle?'Thiên cơ':'Lời nhắc'}</b>${!alive()?'Vào Luân hồi các để dùng ký ức.':s.battle?'Thủ thế trước đòn mạnh, dùng tuyệt kỹ khi đủ khí.':s.hp<=breakCost()&&s.xp>=Stage27.need()?'Hồi máu trước khi đột phá.':s.xp>=Stage27.need()?'Đã đủ tu vi. Hãy đột phá khi còn đủ máu.':'Cổng mở năm 39 tuổi. Tìm mảnh chuông, kết giao và tăng cảnh giới.'}</div></aside></div></div>`
@@ -262,6 +320,7 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <p>Trên đường đi hoặc khi <b>Du ngoạn giang hồ</b>, đôi khi bạn sẽ thấy một dấu lạ. Mở tab <b>Bí cảnh</b> hoặc chọn Bí cảnh trên Địa đồ để đọc lại. Chọn Lần theo để dành manh mối tiếp theo cho một cửa. Vào Hành trang trước khi trả lời để xem các lựa chọn. Sau khi khép cửa, Luyện lại không tốn năm và không nhận thêm quà. Có dấu chỉ hiện rõ sau vài lần gặp. Khi lối vào đã mở, hãy tới nơi ghi trong sổ.</p>
  <p>Trong Bí cảnh, chọn ô sáng nối với chỗ bạn đứng. Đáp sai một câu chuyện sẽ tắt một đèn. Tắt cả hai thì buộc phải rời đi với phần quà nhỏ. Rời hẳn để nhận thưởng mất một năm.</p>
  <p>Từ Vườn Trà Mưa, bạn sẽ gặp ải thắp đèn, ghép cầu đá và giao đấu. Xem máu, công và thưởng trước khi chọn lối. Tinh anh mạnh hơn quái thường, cũng giữ nhiều thạch hơn. Thắng trận giữa đường thì mở lại Bí cảnh để đi tiếp. Được rút sớm, nhưng nếu thua trận sẽ khép cửa và mất phần thưởng tích lũy.</p>
+ <p><b>Lịch tháng</b> · Mỗi ô dưới tuổi là một tháng. Ba ô liền màu tạo thành một mùa. Qua tháng 12, ngươi thêm một tuổi và Phúc địa vận hành theo tốc độ trong giới. Dưỡng thương mất 1 tháng, thu hái 2 tháng, hộ tống 4 tháng. Bế quan vẫn tính bằng năm.</p>
  <p><b>Du ngoạn</b> · Mở một nhánh rồi xem Túi đồ hoặc Nhân vật. Bấm Du ngoạn để trở lại đúng chỗ. Dùng nút Về Du ngoạn để rời nhánh. Qua năm vẫn có thể lỡ hẹn.</p>
  <p>Vào Du ngoạn → Du ngoạn giang hồ. Mỗi chuyến có thể gặp người lạ, nhận thư hoặc bị phục kích. Có trận buộc phải đánh. Nếu nhận lời Lạc Ninh, xem thời hạn trong Hẹn ước. Nơi lập ấn hào quang cực hiếm, không có mốc đảm bảo. Thu hái ở Mưu sinh khi chơi Tu tiên tự do. Tên màu xanh là chỉ số dùng để thử vận. Lựa chọn trung tính không cần gieo. Tổng bằng hoặc cao hơn mức yêu cầu là thành công. Mỗi vùng có một vòng hào quang. Khác tộc vẫn nhận mọi chỉ số, cùng tộc mở thêm kỹ năng mỗi ba lượt.</p>
  <p>Mở Du ngoạn → Địa đồ. Chấm son đánh dấu nơi đang đứng, phong thư chỉ nơi giao nhiệm vụ. Rê chuột để xem đường, bấm vào địa danh để chọn cách đi. Mở Thế lực để xem các phái đóng ở mỗi miền. Mở Chuyện để xem loại sự kiện, phần thưởng và lịch sáu năm tới. Tại Du ngoạn, khung dưới các lối đi cho biết sự kiện đang diễn ra và kỳ tiếp theo ở nơi ngươi đứng. Bấm Tham gia để xem lựa chọn trước khi dành một năm cho sự kiện. Thưởng tăng theo cảnh giới. Tu vi vượt mức có thể nhận từ sự kiện được quy đổi thành linh thạch. Mở Nhật ký để xem những việc vừa xảy ra.</p>
@@ -273,17 +332,17 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <p><b>Rèn vũ khí.</b> Chọn vũ khí đã có bản vẽ rồi chọn <b>Tự tay rèn</b>. Mỗi nhát búa cũng làm phần bên cạnh đổi theo. So độ dày với mẫu bạn muốn trước khi tôi phôi.</p>
  <p><b>Ấp linh thú.</b> Mua trứng ở Phường thị hoặc tìm khi du ngoạn. Vào <b>Nuôi thú</b> để ấp tự nhiên hoặc <b>Tự tay ấp</b> tăng thân thiết. Cả hai cách đều cần 10–50 năm tuổi tùy phẩm bậc và sức mạnh của thú. Hãy chừa chỗ trong túi cho linh thú.</p>
  <p><b>Vẽ phù.</b> Nối các điểm sáng cạnh nhau, kể cả theo đường chéo. Qua đủ điểm bắt buộc trước khi về đích. Với phù từ bậc 2, đi theo thứ tự ghi dưới khẩu quyết. Khi giao đấu, chọn <b>Dùng phù</b> để tạm dừng và chọn một lá. Bạn chỉ được dùng một lá mỗi trận, không mất lượt.</p>
- <p><b>Bản vẽ</b> · Mua ở Phường thị, đổi bằng cống hiến hoặc công trạng tại tông môn phù hợp, hoặc tìm khi du ngoạn. Xưởng chỉ hiện công thức đã học. Khi chế tác, nhớ mẫu rồi dập dấu theo thứ tự từng hàng từ trái sang phải. Phẩm càng cao càng nhiều dấu. Trong chợ, chọn món để xem chi tiết và chọn Mua sỉ nếu quầy còn nhiều món cùng loại.</p>
+ <p><b>Bản vẽ</b> · Mua ở Phường thị, đổi bằng cống hiến hoặc công trạng tại tông môn phù hợp, hoặc tìm khi du ngoạn. Xưởng chỉ hiện công thức đã học. Khi chế tác, nhớ mẫu rồi dập dấu theo thứ tự từng hàng từ trái sang phải. Phẩm càng cao càng nhiều dấu. Trong Tu tiên tự do, vào Du ngoạn → Đào khoáng để tìm vật liệu. Kỳ trân còn có ở sàn đấu giá và sự kiện Sao băng. Đúng dấu vẫn có thể hỏng. Đọc lượng hao trước khi chốt. Trong chợ, chọn món để xem chi tiết và chọn Mua sỉ nếu quầy còn nhiều món cùng loại.</p>
  </details>
  <details><summary>Tu hành, đột phá và tuổi thọ</summary>
  <p>Bế quan giúp bạn tăng tu vi. Khi thanh tu vi đầy, mở <b>Tu hành</b> để xem điều kiện đột phá và nguy cơ bị thương. Nếu cần, hãy chữa thương trước.</p>
- <p><b>Tu hành</b> · Bế quan nhận 20–25 tu vi cơ bản mỗi năm, đã tính cả phần nhận khi sang năm mới. Bế quan và chuyên tu liên tiếp làm giảm phần thưởng thêm. Khi chuyên tu liên tiếp, phần tu vi do chuyên tu mang lại lần lượt còn 100%, 85%, 70%, 55% rồi 40%. Tu vi qua năm và kinh nghiệm công pháp giữ mức riêng. Làm việc khác một năm để về 100%. Bế quan dừng khi đầy tu vi. Chuyên tu 1, 5 hoặc 10 năm có thể dừng sớm khi có tin mới hoặc đủ điểm đột phá.</p>
+ <p><b>Tu hành</b> · Bế quan nhận 20–25 tu vi cơ bản mỗi năm, đã tính cả phần nhận khi sang năm mới. Bế quan và chuyên tu liên tiếp làm giảm phần thưởng thêm. Khi chuyên tu liên tiếp, phần tu vi do chuyên tu mang lại lần lượt còn 100%, 85%, 70%, 55% rồi 40%. Tu vi qua năm và kinh nghiệm công pháp giữ mức riêng. Làm một việc khác có tốn thời gian để về 100%. Bế quan dừng khi đầy tu vi. Chuyên tu 1, 5 hoặc 10 năm có thể dừng sớm khi có tin mới hoặc đủ điểm đột phá.</p>
  <p><b>Đèn tâm</b> · Trong Tu hành, chắt dầu hoặc gõ chuông. Dùng dầu để vận mạch, giảm phần tu vi mất khi trượt đột phá hoặc gửi di thư cho kiếp sau. Trong Hộ thân, bật Đan phòng thân nếu muốn tự dùng đan khi còn dưới 40% sinh lực lúc qua năm.</p>
  <p><b>Tiên lộ</b> · Tới Hậu kỳ bậc 7, kết đạo quả trong Đạo đồ. Từ Phúc địa, vào Tiên lộ thắp 3 nến mỗi tiểu cảnh. Đủ 9 nến, đầy tu vi và đủ dầu đèn thì qua Cầu sao. Ba bến là Tán Tiên, Địa Tiên và Thiên Tiên. Đi lại trên cầu miễn phí. Bậc mới giữ nguyên đạo quả và Phúc địa.</p>
- <p><b>Trắc linh căn</b> · Khi chọn đường tu, bạn được xem linh căn miễn phí một lần và thử lại tối đa ba lần. Mỗi lần thay kết quả trước đó. Kỹ năng công pháp cùng hệ tăng 100% uy lực, thêm 10 điểm phần trăm mỗi bậc. Khác hệ giảm 50%. Nghiên cứu đúng cặp chính và phụ trong ba năm rồi giải trận đồ để học Bí Pháp.</p>
+ <p><b>Trắc linh căn</b> · Khi chọn đường tu, bạn được xem linh căn miễn phí một lần và thử lại tối đa ba lần. Mỗi lần thay kết quả trước đó. Kỹ năng công pháp cùng hệ tăng 100% uy lực, thêm 10 điểm phần trăm mỗi bậc. Khác hệ giảm 50%. Nghiên cứu đúng cặp chính và phụ trong ba năm rồi giải trận đồ để học Bí Pháp. Nâng cả hai bộ rồi vượt 10 đợt, mỗi đợt trên 400/500 điểm, để tăng một cấp Bí Pháp.</p>
  <p><b>Rủi ro đột phá</b> · Trượt tiểu kỳ mất một nửa tu vi kỳ này. Trượt đại cảnh giới mất 60% tu vi kỳ này, làm tròn lên, và chịu thương tổn bằng 50–70% máu tối đa. Mỗi lần trượt giúp lần sau dễ hơn. Tỉ lệ thành công tăng thêm 2–8 điểm phần trăm tùy bậc, tối đa 20 lần và không vượt giới hạn của kỳ đó. Xem ước tính số năm bế quan để lấy lại tu vi đã mất ngay trong bảng đột phá. Từ bậc 4/7, lôi kiếp đủ sức đoạt mạng khi còn ít sinh lực. Dưỡng thương hoặc kết Ấn hộ kiếp trước khi thử.</p>
- <p><b>Độ kiếp công pháp</b> · Vượt 400/500 điểm sau 5 nhịp để giảm 40% máu và công của lôi ảnh. Luôn cần thắng trận để đột phá Thiên phẩm. Chạm khi hai viền trùng nhau. Chạm sớm mất điểm, chạm trễ nhận ít điểm hơn. Bỏ dở hoặc thất bại mất 15% kinh nghiệm của bậc đang luyện.</p>
- <p><b>Thần thông hiếm</b> · Từ bậc 5/7, mục Công pháp đổi thành Thần thông. Mở mục này để chuyển giữa hai ngăn. Chọn tối đa 6 chiêu chính và 2 dự phòng từ các phép đã học và chiêu cảnh giới. Dự phòng chỉ trợ lực. Trong trận, xem lượt mở và hồi của từng chiêu. Mở Khai thông để học phép mới. Phép tu luyện và đi đường luôn có hiệu lực khi đã học.</p>
+ <p><b>Độ kiếp công pháp</b> · Linh, Huyền và Địa cần 300/500 điểm sau 5 nhịp. Trượt hoặc bỏ dở mất 5% ngưỡng kinh nghiệm. Với Thiên phẩm, vượt 400/500 điểm để giảm 40% máu và công của lôi ảnh. Luôn cần thắng trận để đột phá Thiên phẩm. Chạm khi hai viền trùng nhau. Chạm sớm mất điểm, chạm trễ nhận ít điểm hơn. Bỏ dở hoặc thất bại mất 15% kinh nghiệm của bậc đang luyện.</p>
+ <p><b>Thần thông hiếm</b> · Từ bậc 5/7, mục Công pháp đổi thành Thần thông. Trong ngăn Thần thông, bấm Thiết lập ra trận. Chọn tối đa 6 chiêu chính và 2 dự phòng từ các phép đã học và chiêu cảnh giới. Chọn nhóm Chính hoặc Phụ. Kéo thẻ vào ô, hoặc chọn ô rồi chạm thẻ. Mỗi chiêu phụ có trợ lực riêng. Cùng loại chỉ tính mức cao nhất đủ điều kiện. Trong trận, xem lượt mở và hồi của từng chiêu. Mở Khai thông để học phép mới. Phép tu luyện và đi đường luôn có hiệu lực khi đã học.</p>
  <p><b>Lôi kiếp</b> · Tu vi dừng ở ngưỡng cảnh giới. Từ khi lên bậc 4/7 (tương đương Kim Đan), phải vượt lôi kiếp. Hai bậc đầu chia ba kỳ với 30%, 30% và 40% tu vi. Từ 3/7 đến 6/7, chọn Thăng Phúc địa để lên bậc. Ở bậc 7/7, đột phá hai tiểu kỳ trong Tu hành. Vượt kiếp mở Lôi Kiếm, tự gây thêm sát thương sau mỗi 4 lần ngươi ra tay.</p>
  <p>Mở Nhân vật → Mô tả để so sánh điểm cơ bản (nét đứt) với tổng điểm khi mặc trang bị (nét liền). Nhấn dấu hỏi khoanh tròn bên cạnh thuật ngữ để xem giải thích. Nhục thân tăng công khi giao đấu. Thân pháp giúp né đòn. Căn cơ thêm tu vi mỗi năm. Ngộ tính giúp bế quan. Khí vận tăng cơ hội tìm hào quang và bạo kích. </p><p>Ở hai bậc đầu, đột phá từ Sơ kỳ lên Trung kỳ được thêm 2 năm, từ Trung kỳ lên Hậu kỳ thêm 3 năm. Đột phá từ bậc 1 lên bậc 2 kéo dài thọ nguyên thêm 100 năm. Năm lần đột phá đại cảnh giới tiếp theo lần lượt thêm 200, 260, 320, 380 và 440 năm. Từ bậc 2 trở đi, cứ 5 điểm Thần thức cho thêm 1 năm khi vượt đại cảnh giới, tối đa 6 năm mỗi lần. Có thể rèn từng chỉ số ở Du ngoạn → Tu hành. Bế quan dài sẽ dừng khi có tin mới hoặc vừa đủ tu vi đột phá.</p>
  <p>Đọc tin ở đầu trang để gặp người và xem chuyện trong năm. Ngươi có thể trở về Du ngoạn mà chưa cần quyết định. Khi qua năm, lựa chọn bỏ qua cũng để lại dấu vết trong Nhật ký. Từ năm 35 tuổi, có thể quy ẩn tại Du ngoạn. Hết thọ nguyên thì đời này khép lại.</p>
@@ -299,27 +358,27 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <details><summary>Công pháp và trang bị</summary>
  <p><b>Thanh danh</b> · Thanh danh từ −100 đến +100. Số âm thuộc Ma đạo, số dương thuộc Chính đạo, 0 là trung lập. Thanh danh thay đổi theo cách ngươi tu hành, mưu sinh, xử trí chuyện trên đường và giải quyết ủy thác. </p><p><b>Học công pháp.</b> Vượt thử thách của phái rồi tích 64 cống hiến (công trạng ở Tứ Châu) để đổi bí kíp riêng tại Đổi thưởng. Khi du ngoạn, chỉ vượt thử thách trong Đại cơ duyên mới có thể nhận bí kíp. Vào Công pháp → Công pháp sở hữu để chọn học. Lần đầu học miễn phí. Đổi bộ cùng hệ mất 10% tu vi hiện có, khác hệ mất 20%. Bấm Xem 5 cấp để cân nhắc trước khi học. </p><p>Khi đầy kinh nghiệm, tự bấm Đột phá. Thiên phẩm phải vượt lôi kiếp. Du ngoạn cho ít kinh nghiệm hơn chuyên tu. Công pháp Linh phẩm chỉ giúp bạn lên đến bậc ba. Dùng linh thạch để nâng phẩm và giữ độ tinh thông. Thiên phú Song thức hoặc thể chất Song mạch cho phép song tu với chi phí kinh nghiệm gấp ba. Ở kiếp mới, Song thức còn nhân đôi kinh nghiệm nhận được khi song tu.</p>
  <p><b>Bản mệnh</b> · Bạn có thể gắn với nhân vật cùng lúc một pháp bảo và một pháp khí. Mỗi món chỉ so hệ với món cùng loại của đối thủ. Khắc đúng hệ sẽ khóa kỹ năng của riêng món đó. Gỡ món nào chỉ trả phí cho món ấy.</p>
- <p>Trong Nhân vật, bấm ô vuông và cuộn danh sách bên trái để chọn đồ. Màu xanh chỉ phần tăng, màu đỏ chỉ phần giảm, tên gạch ngang là kỹ năng sẽ mất. Vào Xưởng chế tác để làm đồ. Linh thú nở từ trứng. Túi đồ có 30 ô. Mua nhẫn ở Phường thị để mở rộng. Phi chu đi một năm mỗi chặng, bộ hành gấp đôi, truyền tống mất nửa thời gian làm tròn xuống. Phường thị nhập hàng theo lịch riêng từng nơi sau 1–3 năm. Mỗi năm có thể bán hai lô.</p>
+ <p>Trong Nhân vật, bấm ô vuông và cuộn danh sách bên trái để chọn đồ. Màu xanh chỉ phần tăng, màu đỏ chỉ phần giảm, tên gạch ngang là kỹ năng sẽ mất. Vào Xưởng chế tác & ấp trứng. Chọn từng món có chấm đỏ để xem và tắt báo riêng của món đó. Linh thú nở từ trứng. Túi đồ có 30 ô. Mua nhẫn ở Phường thị để mở rộng. Phi chu đi một năm mỗi chặng, bộ hành gấp đôi, truyền tống mất nửa thời gian làm tròn xuống. Phường thị nhập hàng theo lịch riêng từng nơi sau 1–3 năm. Mỗi năm có thể bán hai lô.</p>
  <p>Nguyên Thọ Đan kéo dài thọ nguyên thêm 10 năm. Có thể mua ở Phường thị hoặc đổi tại Tông môn với 240 cống hiến hay công trạng. Mở Túi đồ ngoài trận để dùng. Nếu còn chưa đầy 10 năm trước khi chạm trần 1.999 tuổi, ngươi vẫn giữ được viên đan.</p>
- <p>Từ bậc 5/7, Bến Vô Nhật trong Mưu sinh và Phường thị mở cửa. Chèo đò kiếm Thiên ngọc, đổi linh thạch hoặc hoàn thành hai sự kiện Địa đồ cùng kỳ. Dùng ngọc để mua đan quý, trang bị cao cấp và chọn lối đi trong Chuyện bến.</p>
+ <p>Từ bậc 5/7, Bến Vô Nhật trong Mưu sinh và Phường thị mở cửa. Chèo đò kiếm Thiên ngọc, đổi 10.000 linh thạch lấy một viên hoặc hoàn thành hai sự kiện Địa đồ cùng kỳ. Dùng ngọc để mua đan quý, trang bị cao cấp và chọn lối đi trong Chuyện bến.</p>
  </details>
  <details><summary>Tông môn và tình duyên</summary>
  <p>Vào Tông môn → Đổi thưởng để xem chức vụ và đổi vật phẩm. Vật tư, dược liệu và linh tủy vào kho Phúc địa. Túi dược tán, Hồi xuân đan và Tụ khí đan vào Túi đồ. Bí kíp đã đổi có thể học ở Công pháp.</p>
- <p>Khi gia nhập phái, ngươi được cộng 2 điểm vào sở trường của phái, thêm 1 điểm ở một chỉ số khác và bị trừ 2 điểm ở chỉ số còn lại ghi trên thẻ. Mỗi lần thăng chức tăng thêm 1 điểm sở trường. Rời phái sẽ gỡ cả ba thay đổi. Tứ Châu dùng quy tắc riêng. </p><p>Tại Làng Dâu, Biển Vong Triều và Tu tiên tự do, hoàn thành việc của phái để có công trạng xét thăng chức và cống hiến nộp khi khảo hạch hoặc đổi vật phẩm. Khi nhận thư, hãy đến nơi rồi mở Tông môn để giao. Tứ Châu có nghị sự, khảo hạch và kế vị riêng.</p>
- <p>Trong Tông môn, mở Sư đồ để chọn thầy và nhận đệ tử từ Nội môn. Gửi đệ tử đi hai năm, một năm nếu đã xây xong Cầu Qua Khe, hoặc giữ ở nhà sau khi truyền lại nghề để giúp việc. Ủy thác có hạn và hai cách giải quyết. Dùng vật tư trong Nội vụ để xây dựng. Luận kiếm có ba vòng, thua vẫn được thử lại.</p>
- <p>Ở Đại điện, bấm tên việc để trở lại Ủy thác. Trong Hậu viện có thể gia hạn một lần hoặc lập trận giữ máu. Xem kho trước khi đổi bảng việc. Luận kiếm cho phép gửi chiến thư và lĩnh phần thưởng chuỗi thắng sớm.</p>
+ <p>Khi gia nhập phái, ngươi được cộng 2 điểm vào sở trường của phái, thêm 1 điểm ở một chỉ số khác và bị trừ 2 điểm ở chỉ số còn lại ghi trên thẻ. Mỗi lần thăng chức tăng thêm 1 điểm sở trường. Rời phái sẽ gỡ cả ba thay đổi. Tứ Châu dùng quy tắc riêng. </p><p>Tại Làng Dâu và Biển Vong Triều, hoàn thành việc của phái để có công trạng xét thăng chức và cống hiến nộp khi khảo hạch hoặc đổi vật phẩm. Khi nhận thư, hãy đến nơi rồi mở Tông môn để giao. Tứ Châu có nghị sự, khảo hạch và kế vị riêng.</p>
+ <p>Trong Tu tiên tự do, vào Tông môn → Thành viên. Nội môn xin học, Trưởng lão và Tông chủ nhận đệ tử. Quan môn nhận chức Trưởng lão dự bị hoặc Tông chủ dự bị theo sư phụ. Chức dự bị mở thêm quyền đổi thưởng. Vào Giải đấu để tranh ghế mỗi 10 năm, riêng ghế Tông chủ mỗi 50 năm. Ở các hành trình khác, mở Sư đồ. Gửi đệ tử đi hai năm, một năm nếu đã xây xong Cầu Qua Khe, hoặc giữ ở nhà sau khi truyền lại nghề để giúp việc. Ủy thác có hạn và hai cách giải quyết. Dùng vật tư trong Nội vụ để xây dựng. Luận kiếm có ba vòng, thua vẫn được thử lại.</p>
+ <p>Tại bản đồ Thế lực trong Đại điện, Trưởng lão bỏ phiếu và Tông chủ ra lệnh. Chọn mỏ hoặc cửa ải để xem chi phí, chọn đất mình để điều quân bảo vệ. Bấm tên việc để trở lại Ủy thác. Trong Hậu viện có thể gia hạn một lần hoặc lập trận giữ máu. Xem kho trước khi đổi bảng việc. Luận kiếm cho phép gửi chiến thư và lĩnh phần thưởng chuỗi thắng sớm.</p>
  <h3>Tình duyên trong Tu tiên tự do</h3><p>Từ 18 tuổi, mỗi năm bạn có thể gặp người mới. Khí vận, lòng tin và quà tặng giúp tăng cơ hội thành công. Một lựa chọn mạo hiểm thất bại hoặc ba lần thất bại liên tiếp sẽ khép hẳn mối duyên đó. Sau hai năm, có thể gặp một người khác. Đạo lữ có thể giúp ngươi giải quyết ủy thác.</p>
  </details>
  <details><summary>Phúc địa và thời gian trong giới</summary>
  <p>Đạt 3/7 sẽ mở Phúc địa. Linh điền và linh thú tự sản xuất theo năm. Chọn giống, dùng Công phòng để luyện đan, bán hàng hoặc dựng trận. Cần tu vi, vật tư và linh tủy để thăng cấp. Chỉ trừ vật tư và linh tủy khi thành công.</p>
- <p>Chạm dòng phẩm để so tuổi với năm trong giới. Luân canh, chum ủ đan và chợ phiên chạy theo năm trong giới. Thương đoàn và pháp tắc tính theo tuổi nhân vật. Chăm sóc nhiều năm sẽ dừng khi đến hạn giao thư hoặc giải quyết ủy thác. Chọn Vào Tông môn để xử lý trước khi qua năm. Nếu đang nhận việc của Hệ thống, lượt dài chừa một năm cho mỗi lần còn thiếu. Tìm dấu lạ trên Địa đồ rồi đưa cảnh đã thu về Phúc địa. Vào Hộ trận để chọn ấn kho hoặc xem rủi ro trước khi hứng lôi.</p>
+ <p>Chạm dòng phẩm để so tuổi với năm trong giới. Luân canh, chum ủ đan và chợ phiên chạy theo năm trong giới. Thương đoàn và pháp tắc vận tạm tính theo tuổi nhân vật. Pháp tắc đã ngộ dùng suốt kiếp. Chăm sóc nhiều năm sẽ dừng khi đến hạn giao thư hoặc giải quyết ủy thác. Chọn Vào Tông môn để xử lý trước khi qua năm. Nếu đang nhận việc của Hệ thống, lượt dài chừa một năm cho mỗi lần còn thiếu. Tìm dấu lạ trên Địa đồ rồi đưa cảnh đã thu về Phúc địa. Vào Hộ trận để chọn ấn kho hoặc xem rủi ro trước khi hứng lôi.</p>
  <p>Tư chất, phẩm của công pháp chính và Đan điển quyết định tốc độ thời gian trong Phúc địa. Sơ và Trung kỳ mỗi kỳ có một tiểu kiếp sau 50 năm trong giới. Hậu kỳ có đại kiếp sau 100 năm. Vượt kiếp mới được thử thăng cấp. Trượt kiếp phải đợi kỳ sau. Nếu chỉ trượt thăng cấp thì được giữ kết quả vượt kiếp. Dựng tối đa ba tầng hộ trận để giảm máu và công của lôi linh trong trận tiểu kiếp hoặc tăng cơ hội qua đại kiếp. Thất bại có thể tu sửa ngay hoặc chờ động thiên tự hồi phục.</p>
  <p>Từ bậc 3 đến 6, mỗi bậc có ba kỳ. Mỗi lần vượt tiểu cảnh giới ở bốn bậc này lần lượt thêm 10, 15, 20, 25 năm. Thọ nguyên tối đa là 1.999 năm.</p>
  <p>Đột phá đại cảnh giới sẽ mở thêm chức năng, giữ nguyên kho và dân cư, bắt đầu kỳ mới. Các mốc tiến hóa tính theo đại cảnh giới.</p>
  <ul>${[3,4,5,6].map(l=>'<li><b>Bậc '+(l+1)+'/7</b> · '+InnerWorld.unlock(l)+'.</li>').join('')}</ul>
  <p>Gạo linh là gạo chứa linh khí, dùng nuôi thú và nuôi dân trong Phúc địa. Đàn thú ăn trước dân làng. Nếu thiếu gạo linh, chuyển sang trồng lúa hoặc cho thôn nghỉ. Đạo lữ có từ 40 tin cậy giúp tiết kiệm 1 gạo linh mỗi năm. Thương đoàn có thể tiếp tế thẳng vào kho tông môn. Nguyện lực dùng để giữ trận, vận chuyển pháp tắc và kết trận Tam tài.</p>
  <p><b>Sau Tinh vân</b> · Mở Phúc địa → Tinh tú ở bậc 7/7. Thắp ba sao rồi kết trận Tam tài. Khi trận còn hiệu lực, dùng 6 tinh sa, 36 vật tư và 12 linh tủy để mở Tinh hà. Từ đây, mỗi chuyến thương đoàn về đem theo 2 tinh sa.</p>
- <p>Để mở <b>Vũ trụ</b>, hãy lập đủ ba thôn và đón thương đoàn từ hai tuyến khác nhau kể từ khi có Tinh hà. Cần thêm 12 tinh sa, 24 nguyện lực, 72 vật tư và 24 linh tủy. Có thể dùng hai pháp tắc khác nhau cùng lúc, mỗi pháp tắc có thời hạn riêng. Ở bậc 7 vẫn phải chống đại kiếp mỗi 100 năm trong giới.</p>
+ <p>Để mở <b>Vũ trụ</b>, hãy lập đủ ba thôn và đón thương đoàn từ hai tuyến khác nhau kể từ khi có Tinh hà. Cần thêm 12 tinh sa, 24 nguyện lực, 72 vật tư và 24 linh tủy. Có thể vận tạm hai pháp tắc cùng lúc, mỗi pháp tắc có hạn riêng. Số pháp tắc đã ngộ không bị giới hạn. Ở bậc 7 vẫn phải chống đại kiếp mỗi 100 năm trong giới.</p>
  </details>
  <details><summary>Tin báo, gieo điểm và kết quả</summary>
  <p><b>Gieo xúc xắc</b> · Gieo cao hơn mốc thì thành công. Bằng hoặc thấp hơn mốc thì thất bại. Ví dụ, với mốc 19 trên xúc xắc 100 mặt, từ 20 đến 100 là đạt. Vạch sáng đánh dấu kết quả, phần xanh là khoảng thắng.</p>
@@ -328,8 +387,8 @@ function pop(type){if(mode==='play'&&['shop','map'].includes(type)){Desk.go(type
  <p><b>Chấm đỏ</b> · Theo dấu từ thanh dưới tới nút đang sẵn sàng. Hạc giấy sẽ hỏi trước khi chỉ dẫn tính năng mới. Sau giao đấu, bấm Xác nhận để rời diễn biến trận.</p>
  </details>
  <details><summary>Hành trình và các mốc truyện</summary>
- <p>Vào <b>Du ngoạn → Địa đồ</b> để chọn một miền. Rê chuột lên địa danh để xem đường đi và số năm dự kiến. Chọn cách đi để xem chi phí, thời gian và điều kiện. Số năm tính theo số chặng và cách di chuyển. Khi đủ cảnh giới, có thể mở thêm cách ngự không. Có thể ghi địa chí mỗi miền một lần để nhận thưởng. Kiếp tự do không buộc theo một tuyến truyện.</p>
- <p><b>Tu hành và tuổi thọ</b> · Phần lớn công việc tốn một năm. Khi đi xa hoặc tu luyện lâu, hãy xem trước số năm ghi trên lựa chọn. Đột phá, xem thông tin, mua sắm, chế tạo và dùng đan ngoài trận không tự cộng tuổi. Khi tuổi thọ tăng theo cảnh giới hoặc nhờ sự kiện, giới hạn sống cũng đổi theo. Hãy xem số năm còn lại trước khi theo đuổi một kết cục.</p>${wHelp()}${guideSea()}<h3>Làng Dâu · Cổng đồng năm 39 tuổi</h3><p>Đến gặp Miên và Kha hoặc tìm mảnh chuông để mở đoạn truyện này. Bạn có thể bỏ qua cánh cổng. Câu chuyện vẫn có kết thúc riêng và nhân vật còn sống để tiếp tục đến hết thọ nguyên.</p>
+ <p>Vào <b>Du ngoạn → Địa đồ</b> để chọn một lãnh thổ. Mở Lộ trình để xem đường đi và số năm dự kiến. Chọn cách đi để xem chi phí, thời gian và điều kiện. Số năm tính theo số chặng và cách di chuyển. Khi đủ cảnh giới, có thể mở thêm cách ngự không. Có thể ghi địa chí mỗi miền một lần để nhận thưởng. Kiếp tự do không buộc theo một tuyến truyện.</p>
+ <p><b>Tu hành và tuổi thọ</b> · Các việc ngắn tính bằng tháng. Bế quan, rèn căn cốt và đi đường dài vẫn tính bằng năm. Khi đi xa hoặc tu luyện lâu, hãy xem trước số năm ghi trên lựa chọn. Đột phá, xem thông tin, mua sắm, chế tạo và dùng đan ngoài trận không tự cộng tuổi. Khi tuổi thọ tăng theo cảnh giới hoặc nhờ sự kiện, giới hạn sống cũng đổi theo. Hãy xem số năm còn lại trước khi theo đuổi một kết cục.</p>${wHelp()}${guideSea()}<h3>Làng Dâu · Cổng đồng năm 39 tuổi</h3><p>Đến gặp Miên và Kha hoặc tìm mảnh chuông để mở đoạn truyện này. Bạn có thể bỏ qua cánh cổng. Câu chuyện vẫn có kết thúc riêng và nhân vật còn sống để tiếp tục đến hết thọ nguyên.</p>
  </details>
  <details><summary>Giữ bản lưu, phím tắt và cài đặt</summary>
  <p><b>Hồ sơ</b> · về trang chủ để đổi hồ sơ. Hồ sơ và các ô lưu nằm trong trình duyệt trên máy này. Hãy mở lại đúng trang và đúng hồ sơ để chơi tiếp. Dùng Sao lưu hồ sơ để chuyển năm ô hành trình và ba mốc thủ công sang máy khác.</p>
@@ -366,6 +425,7 @@ function go(a){
  if(Rewarded.go(a))return;
  if(a==='resumeTask'){ResumeTask.open();return}
  if(gamePrompt.open||el('haloAward')?.open||el('termCard').open)return;
+ if(a==='fateHall'){FateHall.open();return}
  if(a==='firstGuide'){FirstSteps.begin();return}
  if(a==='settings'){pop(a);return}
  if(dlg.open&&modal==='settings'&&a==='close'){dlg.close();return}
@@ -393,7 +453,7 @@ function go(a){
  if(!Receipt.begin(a.split(":")[0]))return;
  if(Accounts.handle(a)||ProfileVault.go(a)||VanityShop.go(a)||Journeys.go(a))return;
  if(s&&!alive()&&LifeReview.go(a))return;
- let [id,v]=a.split(':'),i=Number(v);if(Treatment.go(id,i)||Stage27.handle(id,i,v)||Spirit26.go(id,i)||Ritual.go(id)||Birth.go(id,i,v)||mode==='play'&&(Artisan.go(id,i)||PaperCharms.go(id,i)||Stock.go(id,i)||SecretArts.go(id,i)||SecretStudy.go(id,i)||Dao.go(id,i)||Auto.go(id,i)||Life.go(id,i)||Gear.go(id,i)||Wander.go(id,i))||Desk.go(id,i)||echoGo(id,i)||slotAction(id,i)||navAction(id,i)||wUI(id,i))return;
+ let [id,v]=a.split(':'),i=Number(v);if(Treatment.go(id,i)||Stage27.handle(id,i,v)||Spirit26.go(id,i)||Ritual.go(id)||Birth.go(id,i,v)||mode==='play'&&(typeof Festivals!=='undefined'&&Festivals.go(id,i)||typeof Mining!=='undefined'&&Mining.go(id,i)||Artisan.go(id,i)||PaperCharms.go(id,i)||Stock.go(id,i)||SecretArts.go(id,i)||SecretStudy.go(id,i)||Dao.go(id,i)||Auto.go(id,i)||Life.go(id,i)||Gear.go(id,i)||Wander.go(id,i))||Desk.go(id,i)||echoGo(id,i)||slotAction(id,i)||navAction(id,i)||wUI(id,i))return;
  if(id==='close'){dlg.close();return}
  if(id==='full'){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>notify('Hãy dùng phím F11'));return}
  if(['help','profile','archive','log','files','map','shop'].includes(id)){pop(id);return}
@@ -434,7 +494,13 @@ function go(a){
  }
  render();
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-do]');if(b&&!b.disabled){if(e.detail>1&&/^(buyKey:|gift:|unlockBirth:)/.test(b.dataset.do))return;go(b.dataset.do)}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-do]');
+ if(!b||b.disabled||e.detail>1&&/^(buyKey:|gift:|unlockBirth:)/.test(b.dataset.do))return;
+ const restore=WorkspacePosition.remember(b);
+ go(b.dataset.do);
+ restore?.()
+});
 document.addEventListener('keydown',e=>{if(mode!=='play'||dlg.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!/^([1-9])$/.test(e.key))return;document.querySelectorAll('.scene .choice')[Number(e.key)-1]?.click()});
 document.addEventListener('input',e=>{if(e.target.id==='hero')draft.name=e.target.value});
 dlg.addEventListener('input',e=>{
@@ -460,7 +526,7 @@ function restore26(copy,success){
    if(!save())throw Error('write');
  }catch{
    meta=prior.meta;s=prior.s;mode=prior.mode;render();
-   askGame('Không thể mở hoặc ghi bản lưu','Tiến trình cũ được giữ nguyên. Hãy kiểm tra dung lượng trình duyệt.');
+   askGame('Không thể mở hoặc ghi bản lưu',ProfileLock.warning()||'Tiến trình cũ được giữ nguyên. Hãy kiểm tra dung lượng trình duyệt.');
    return false
  }
  notify(success);return true

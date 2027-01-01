@@ -19,6 +19,18 @@ body .d-heart .paper :is(.heartVisit,.heartSoul) button{margin:3px 3px 3px 0}
 body .d-heart .paper .heartVisit .visitReply{display:block;width:100%;text-align:left}
 body .d-heart .paper :is(.heartVisit,.heartSoul) h3{margin:12px 0 6px}
 .heartVisit{padding-top:5px;border-top:1px solid #956c535c}
+.fatePortrait.heartWomen{background-image:url(heart-women.png);background-size:400% 300%}
+.fatePortrait.heartMen{background-image:url(heart-men.png);background-size:400% 300%}
+.heartTrips{border-top:1px solid #956c535c;margin-top:12px;min-width:0;overflow-wrap:anywhere}
+.heartTrips :is(.tripRoute,.tripLearned){border-block-end:1px solid #956c535c;margin-block:6px;padding:4px 0}
+.heartTrips summary{padding:6px 2px;line-height:1.5;cursor:pointer;color:#ffe0ac;touch-action:manipulation}
+.heartTrips summary:hover{color:#fff0d6}
+.heartTrips small{display:block;color:#ebd8c1;font:400 .9rem/1.5 system-ui}
+.heartTrips button[aria-pressed=true] small{color:#c8efdf}
+.heartTrips summary:focus-visible,.heartTrips button:focus-visible{outline:2px solid #ffdf92;outline-offset:2px}
+body .d-heart .paper .heartSoul .heartTrips button{width:100%;min-height:44px;text-align:left;margin-inline:0;touch-action:manipulation}
+body .d-heart .paper .heartTrips .tripChoice{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;justify-items:start}
+body .d-heart .paper .heartTrips .tripChoice small{font-weight:400;color:#ebd8c1}
 .heartSoul button:disabled{opacity:.66}
 .allyBattle{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#173834;color:#c6ffec;font:500 .9rem/1.45 system-ui;border-radius:6px}
 .allyBattle .fatePortrait{width:34px;border-radius:50%;margin-right:3px}

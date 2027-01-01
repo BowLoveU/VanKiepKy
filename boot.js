@@ -8,9 +8,9 @@ const Accounts=(()=>{
    const key=lockKey(user.id);
    return {key,exists:localStorage.getItem(key)!==null}
  }
- function scope(){
-  if(!user)throw Error('Chưa chọn hồ sơ');
-  return 'vankiepky.pages.v1.'+user.id+'.life'
+ function scope(person=user){
+  if(!person)throw Error('Chưa chọn hồ sơ');
+  return 'vankiepky.pages.v1.'+person.id+'.life'
  }
  const read=(suffix='')=>localStorage.getItem(scope()+suffix);
  function screen(){
@@ -53,26 +53,30 @@ const Accounts=(()=>{
        if(!pass.isConnected||mode!=='auth')return;
        if(lock.proof!==proof||raw!==localStorage.getItem(lockKey(id))){el('authError').textContent='Sai mật khẩu hồ sơ.';return}
      }
-     enter({id,name})
+     await enter({id,name})
    }catch{el('authError').textContent='Không mở được hồ sơ. Kiểm tra quyền lưu trên trình duyệt.'}
    finally{busy=false}
   }
  }
- function enter(person){
-  user=person;storage=true;let raw;
-  try{raw=read()}catch{storage=false}
+ async function enter(person){
+  busy=true;
+  const lock=await ProfileLock.acquire(person,scope(person));
+  busy=false;
+  if(lock===false){el('authError').textContent=ProfileLock.conflict;return}
+  user=person;storage=!!lock;let raw;
+  try{raw=read();ProfileLock.remember(raw)}catch{storage=false;ProfileLock.release()}
   try{
    const copy=raw==null?fresh():JSON.parse(raw);
    if(!valid(copy))throw Error();
    meta=copy;s=meta.run;mode='home';render()
   }catch{
-   user=null;s=null;meta=fresh();screen();el('authError').textContent='Không đọc được bản lưu. Dữ liệu gốc vẫn được giữ.';return
+   ProfileLock.release();user=null;s=null;meta=fresh();screen();el('authError').textContent='Không đọc được bản lưu. Dữ liệu gốc vẫn được giữ.';return
   }
-  if(!storage)notify('Không tự lưu được. Hãy xuất JSON trước khi thoát.')
+  if(!storage)notify(ProfileLock.warning()||'Không tự lưu được. Hãy xuất JSON trước khi thoát.')
  }
  function handle(a){
   if(mode==='auth'){
-   if(a==='guest')enter({id:'guest',name:'Khách',guest:true});
+   if(!busy&&a==='guest')enter({id:'guest',name:'Khách',guest:true});
    return true
   }
   if(a!=='logout')return false;
@@ -81,6 +85,7 @@ const Accounts=(()=>{
   return true
  }
  function leave(){
+  ProfileLock.release();
   if(dlg.open)dlg.close();dlg.innerHTML='';modal='';el('notice').textContent='';
   user=null;s=null;draft=null;meta=fresh();screen();Auto.tick();return true
  }

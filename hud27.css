@@ -60,6 +60,16 @@ body .desk .hud27 .who {
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+.hud27-vital.largeVital b { min-width:0;white-space:normal;overflow-wrap:anywhere }
+@media(max-width:760px) {
+  body .desk .hud27-vitals:has(.largeVital) { grid-template-columns:minmax(0,1fr) }
+  body .desk .hud27-vitals:has(.largeVital) .hud27-vital {
+    grid-template-columns:auto minmax(0,1fr) minmax(0,max-content);
+    column-gap:6px;
+  }
+  body .desk .hud27-vitals:has(.largeVital) progress { grid-area:1/2 }
+  body .desk .hud27-vitals:has(.largeVital) b { grid-area:1/3 }
+}
 
 .hud27-vital progress {
   appearance: none;

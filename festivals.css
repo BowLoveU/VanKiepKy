@@ -1,0 +1,51 @@
+.festLinks,.festWindow .festNav{display:flex;flex-wrap:wrap;gap:8px}
+.festLinks{margin-block:10px;min-width:0}
+.festLinks button,.festNav button{flex:1 1 144px;min-width:0;min-height:44px}
+.festLinks button{display:grid;grid-template-columns:22px 1fr;align-items:center;gap:3px 7px;text-align:left}
+.festLinks svg{grid-row:span 2}
+.festLinks small,.festPeople small,.festMoves small{display:block;color:inherit;font-size:.86em}
+.festLinks button.festLive{color:#ffde8c;background:#412718;border:1px solid #d09450}
+.festWindow{--ink:#382412;--line:#956538;--flame:#822d26;overflow-wrap:anywhere;color:var(--ink)}
+.festWindow h2,.festWindow h3,.festWindow b,.festWindow small{color:inherit;margin:0}
+.festWindow h2{font-size:clamp(1.04rem,2.1vw,1.46rem);flex:1}
+.festWindow h2:focus{outline:none}
+.festWindow .modalHead{flex-wrap:nowrap;gap:8px;margin-bottom:12px}
+.festWindow .modalHead button{flex:none}
+.festWindow p{margin:12px 0;color:var(--ink);line-height:1.55}
+.festWindow details{border-top:1px solid var(--line);margin:14px 0}
+.festWindow summary{cursor:pointer;padding:12px 4px;min-height:44px;color:#5e2619}
+.festWindow li{margin:6px 0}
+.festWindow button,.festLinks button{white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+.festWindow :is(button,summary):focus-visible,.festLinks button:focus-visible{outline:3px solid #228779;outline-offset:2px}
+.festWindow :is(button,summary):not(:disabled):hover{box-shadow:inset 0 0 0 2px #bb8842}
+.festCards,.festPeople{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:10px}
+.festCup{display:flex;flex-direction:column;gap:10px;padding:16px 12px;border-top:5px solid var(--color);color:#ffedce;background:radial-gradient(ellipse at 100% 0,var(--wash),transparent 75%),#192b2a;box-shadow:inset 0 0 0 1px #6a4d2c}
+.festWindow .festCup :is(p,small,b){margin:0;color:#fff3d6}
+.festWindow .festCup h3{line-height:1.24;color:#ffdf95;font-size:1.14rem}
+.festWindow .festCup button{margin-top:auto;min-height:44px}
+.fest0{--color:#dfad49;--wash:#97612b}
+.fest1{--color:#e96e55;--wash:#89312d}
+.fest2{--color:#c79af5;--wash:#5f3c78}
+.festWindow .festPeople button{display:grid;gap:2px;align-content:start;text-align:left;justify-content:stretch;padding:11px 12px;border:1px solid #996535;background:#ffe9bc88;color:var(--ink)}
+.festWindow .festPeople span{justify-self:end;color:#6a2619;font-size:.88em}
+.festPeople button strong{font-family:Georgia,serif}
+.festPortrait,.festRing{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-evenly;gap:8px;padding:14px 8px;background:radial-gradient(ellipse at top,var(--wash,#784e36),transparent 75%),#142c2e;color:#ffeabe;border-block:3px double #ac7842}
+.festWindow .festPortrait p{color:#efe5cf;margin:6px 0}
+.festWindow .festPortrait h3{font-size:1.23rem;color:#ffcf77}
+.festPortrait>span{width:clamp(70px,25%,160px);flex:none}
+.festWindow .festLine{padding-left:12px;margin:18px 0;border-left:3px solid #a05034;font-style:italic}
+.festRing{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;text-align:center;overflow:hidden}
+.festRing:before{content:"";position:absolute;inset:45% -12% 21%;z-index:-1;border:4px double #be8c57;border-radius:50%;background:repeating-radial-gradient(ellipse,#3a3c39 0 9px,#514739 10px 11px)}
+.festRing>strong{writing-mode:vertical-rl;text-orientation:upright;font:700 .93rem/1.3 Georgia,serif;padding:8px 3px;align-self:start;background:#742b24;border:1px solid #efc980}
+.festRing section{display:grid;align-self:stretch;grid-template-rows:auto 1fr auto auto;gap:4px;align-items:end;justify-items:center}
+.festRing section>span{display:grid;place-items:center;height:clamp(102px,20vh,180px);width:100%;min-width:0}
+.festWindow .festRing section>span>svg,.festWindow .festRing .skyMedal,.festPortrait>span>svg{display:block;width:100%;height:100%;max-height:clamp(102px,20vh,180px);object-fit:contain}
+.festWindow .festRing .skyMedal>svg{width:100%;height:100%}
+.festRing meter{width:100%;min-width:0;height:14px}
+.festRing b{font-size:clamp(.82rem,2vw,1rem);text-shadow:0 1px 3px #0d1718}
+.festIntent{text-align:center}
+.festMoves{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.festWindow .festMoves button{display:block;min-width:0;min-height:48px;padding:8px 4px}
+.festWindow .festMoves button:disabled{opacity:.7}
+@media(max-width:550px){.festMoves{grid-template-columns:1fr 1fr}.festRing{padding-inline:5px}.festWindow .festPeople{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}.festWindow ol{padding-inline-start:24px}}
+@media(prefers-reduced-motion:no-preference){.festRing section>span{animation:festEnter .25s ease-out}@keyframes festEnter{from{opacity:.6;transform:translateY(-5px)}}}

@@ -13,7 +13,7 @@ const Atlas=(()=>{
  const cycle=()=>Math.floor((s.age-16)/6);
  const left=()=>6-(s.age-16)%6;
  function valid(r){
-   if(!HiddenRealms.valid(r))return false;
+   if(!HiddenRealms.valid(r)||!RouteStudy.valid(r))return false;
    const m=r.atlas21;
    return (r.asc21===undefined||r.asc21===true)&&(m==null||sane(m.cycle,Math.floor((r.age-16)/6)+1)&&Array.isArray(m.taken)&&m.taken.length<=4&&m.taken.every(i=>sane(i,r.campaign===3?16:4))&&new Set(m.taken).size===m.taken.length)
  }
@@ -89,7 +89,11 @@ const Atlas=(()=>{
    shard:'Sau đồi còn sáng vệt lửa. Tìm mảnh đá trời rồi nhìn xem các vì sao đi đến đâu.'
  };
  const fame=x=>x.e.good?Math.min(100-s.reputation,2*x.e.good):0;
- const prize=x=>gains(x.e)+(fame(x)?' · Thanh danh +'+fame(x):'');
+ const mineral=x=>x.glyph==='shard'?Mining.meteor(x.i):null;
+ const prize=x=>{
+   const stone=mineral(x);
+   return gains(x.e)+(fame(x)?' · Thanh danh +'+fame(x):'')+(stone?' · '+stone.label:'')
+ };
  const dark={
    hall:['Bán gạo cứu tế','Ngươi cuộn chiếu giấu bao gạo, đợi vắng mới giao cho lái buôn. Trời chưa tối bếp đã nguội. Đứa bé áo nâu còn cầm thìa xếp hàng thì có người nhận ra dấu kho trên bao gạo ngoài chợ.',{coin:28}],
    moon:['Đánh tráo chén cổ','Ngươi để chiếc chén giả vào chỗ cũ, giấu chén thật trong tay áo. Lão chủ đuổi người học việc ngay đêm ấy. Sáng ra, cậu mang chén đi hỏi khắp chợ. Dưới đáy còn nét mực ghi tên người đặt làm, chính là tên ngươi.',{coin:38}]
@@ -107,7 +111,7 @@ const Atlas=(()=>{
  const darkReward=x=>reward(dark[x.glyph][2],x.id);
  function preview(i){
    const x=news().find(a=>a.i===i);if(!x)return;
-   const local=i===Road.here(),back=modal==='province'&&dlg.open;
+   const stone=mineral(x),local=i===Road.here(),back=modal==='province'&&dlg.open;
    const hunt=SkyRace.pursuit();
    const deadline=x.done?'Đã hoàn thành':'Còn '+left()+' năm · Bắt đầu trước tuổi '+(s.age+left());
    const travel=local?'':Road.length(Road.here(),i)+' chặng · '+route(x);
@@ -121,12 +125,33 @@ const Atlas=(()=>{
     ${travel&&!x.done?'<p>'+travel+'</p>':''}
     ${local&&!x.done&&dark[x.glyph]?'<div class="dark34"><small>Ma đạo · '+esc(gains(darkReward(x)))+' · Thanh danh −'+loss()+'</small>'+btn('atlasDark:'+i,dark[x.glyph][0]+' · 1 năm','moon','',Road.compulsory())+'</div>':''}
     <footer>${Desk.is('roam')?btn('close','Quay lại','back'):btn('trip:'+i,local?'Xem địa điểm':'Xem đường đi',local?'pin':'map')}
-    ${local&&!x.done?btn('atlasTake:'+i,'Tham gia · 1 năm','next','primary',Road.compulsory()):''}</footer>
+    ${local&&!x.done?btn('atlasTake:'+i,stone?.full?'Kho kỳ trân đầy · Dùng bớt trước khi nhận':'Tham gia · 1 năm','next','primary',Road.compulsory()||stone?.full):''}</footer>
    </section>`;
    if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
    dlg.querySelector('header button').focus({preventScroll:true})
  }
+ function settle(x,alt,stone){
+   if(stone&&!Mining.grant(stone.id))return false;
+   if(s.atlas21?.cycle!==cycle())s.atlas21={cycle:cycle(),taken:[]};
+   s.atlas21.taken.push(x.i);s.excursion=null;
+   const jade=Ferry.surveyReward();
+   if(alt){
+     const delta=changeReputation(-loss());
+     Life.year(alt[0],alt[1]+' · Thanh danh '+delta+jade,darkReward(x))
+   }else{
+     const delta=changeReputation(fame(x));
+     const legacy=x.category==='Truyền thừa'?RareArts.discover('legacy'):'';
+     const market={boat:'festival',leaf:'flower',shard:'meteor'};
+     const bonus=stone?' · Nguyên liệu chế tác · '+stone.label:'';
+     VanBao.adventure(market[x.glyph],true,x.action,x.story+(delta?' · Thanh danh +'+delta:'')+jade+legacy+bonus,x.e)
+   }
+   Desk.refresh(true);return true
+ }
  function go(id,i){
+   if(id==='routeQuestion'&&!dlg.open){
+     if(Free.active()&&!Domains.onRoad())Domains.go('domRoad');
+     RouteStudy.ask();return true
+   }
    if(id==='atlasPreview'){preview(i);return true}
    if(id==='atlasList'){
      const body=app.querySelector('.d-map .deskBody');
@@ -147,21 +172,21 @@ const Atlas=(()=>{
    const x=news().find(a=>a.i===i&&!a.done);if(!x)return true;
    const alt=id==='atlasDark'&&dark[x.glyph];
    if(id==='atlasDark'&&!alt)return true;
-   dlg.close();if(s.atlas21?.cycle!==cycle())s.atlas21={cycle:cycle(),taken:[]};
-   s.atlas21.taken.push(i);s.excursion=null;
-   const jade=Ferry.surveyReward();
-   const market={boat:'festival',leaf:'flower',shard:'meteor'};
-   if(alt){
-     const delta=changeReputation(-loss());
-     Life.year(alt[0],alt[1]+' · Thanh danh '+delta+jade,darkReward(x));Desk.refresh(true);return true
+   const stone=mineral(x);
+   if(stone){
+     if(stone.full)return true;
+     // Keep the preview open on failure. The event, year and all prizes share one write.
+     if(tradeOnce(()=>settle(x,alt,stone),'Chưa lưu được Sao băng. Hãy thử lại.'))dlg.close();
+     else render()
+   }else{
+     dlg.close();settle(x,alt,null)
    }
-   const delta=changeReputation(fame(x));
-   const legacy=x.category==='Truyền thừa'?RareArts.discover('legacy'):'';
-   VanBao.adventure(market[x.glyph],true,x.action,x.story+(delta?' · Thanh danh +'+delta:'')+jade+legacy,x.e);Desk.refresh(true);return true
+   return true
  }
- const view=layer=>Landscape.view(layer,news());
+ const view=layer=>Free.active()?Domains.view(layer,news()):Landscape.view(layer,news());
  const dist=i=>Road.length(Road.here(),i);
  function board(layer){
+   if(Free.active()&&!Domains.onRoad())return "";
    const here=Road.here(),a=Road.all(),ev=news();
    const row=(i,title,note,badge,glyph,cmd='trip')=>`<button data-do="${cmd}:${i}" data-site="${i}" class="dest21 ${i===here?'local21':''}">${icon(glyph)}<span><b>${title}</b><small>${note}</small></span><strong>${badge}</strong></button>`;
    const sorted=a.map((_,i)=>i).sort((i,j)=>dist(i)-dist(j));
@@ -174,7 +199,7 @@ const Atlas=(()=>{
    else rows=sorted.map(i=>{
      const q=Road.quote(i,0),mail=Orders.target()===i;
      if(layer===1)return row(i,a[i],Orders.near(i).join(' · '),Orders.near(i).length+' phái','hall');
-     return row(i,a[i],mail?'Giao thư tại đây':i===here?Frontier.owner(i).name:q.years+' năm · '+q.cost+' linh thạch',i===here?'Ở đây':dist(i)+' chặng',mail?'letter':i===here?'pin':s.places20.includes(i)?'compass':'map')
+     return row(i,a[i],mail?'Giao thư tại đây':i===here?Frontier.owner(i).name:q.years+' năm · '+q.cost+' linh thạch',i===here?'Ở đây':dist(i)+' chặng',mail?'letter':i===here?'pin':RouteStudy.seen(i)?'compass':'map')
    }).join('');
    if(s.haven&&(layer===0||layer===2))rows=SkyRace.wild().map(x=>row(x.site,SkyLand.names[x.id],'Thiên cảnh · '+a[x.site],SkyRace.left()+' năm','mountain')).join('')+rows;
    const local=ev.find(x=>x.i===here&&!x.done);

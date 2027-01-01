@@ -74,6 +74,9 @@ button.termHelp:focus-visible{
  gap:2px 16px;
 }
 .desk .hud27 .spirit23 .hudStat{justify-content:flex-start}
+@media(min-width:761px) and (max-width:1100px){
+ .desk .hud27 .spirit23{column-gap:8px;flex-wrap:wrap}
+}
 @media(max-width:760px){
  .desk .hud27 .spirit23{display:grid;width:100%;max-width:100%;grid-template-columns:repeat(3,minmax(0,1fr));flex-wrap:wrap;gap:2px 5px}
  .desk .hud27 .spirit23 .hudStat{justify-content:flex-start;gap:4px}

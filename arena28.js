@@ -36,8 +36,8 @@ const Arena28=(()=>{
     .replaceAll('silk24','arenaSilk28')
     .replace('<svg ','<svg x="-56" y="69" width="112" height="164.27" ');
  }
- function enemy(name){
-   if(/lang\b|sói|hồ ly|thú|lộc|hổ|báo/i.test(name)){
+ function enemy(name,outfit){
+   if(!outfit&&/lang\b|sói|hồ ly|thú|lộc|hổ|báo/i.test(name)){
      const deer=/lộc/i.test(name);
      const coat=deer?'#d4bb8b':/hồ ly/i.test(name)?'#409890':'#667590';
      return `<g fill="${coat}" stroke="#111625" stroke-width="2" stroke-linejoin="round">
@@ -48,7 +48,7 @@ const Arena28=(()=>{
       <path d="M42 137L56 141 52 145 46 143Z" fill="#ffb876"/><path d="M72 148L80 150 77 155Z"/>
       ${deer?'<path d="M49 130Q20 109 26 74M30 102L11 94 4 82M25 87L39 75M58 126L70 99 69 81M71 97L85 82" stroke="#f5d596" stroke-width="5" fill="none"/>':''}</g>`;
    }
-   if(/hạc|ưng|nha tinh|điểu|chim/i.test(name)){
+   if(!outfit&&/hạc|ưng|nha tinh|điểu|chim/i.test(name)){
     return `<g fill="${/lửa/i.test(name)?'#db7950':'#8394ab'}" stroke="#1d1e30" stroke-width="2">
      <path d="M-12 154Q-9 87 34 67L31 90 45 78 32 135M-36 154L-82 200 0 175"/>
      <path d="M-62 161Q-6 159 26 123Q47 106 61 128L40 137Q12 193 -62 161Z"/>
@@ -56,24 +56,25 @@ const Arena28=(()=>{
      <path stroke="#d8dbca" stroke-width="3" fill="none" d="M-54 101L-11 132M-30 127L-4 145M15 172L8 192 22 190"/>
      <path fill="#ffc06c" d="M51 124L79 136 49 134Z"/><circle cx="43" cy="124" fill="#fff2cf" r="3"/></g>`;
    }
-   if(/xà|long|ngư|rắn|giao/i.test(name)){
+   if(!outfit&&/xà|long|ngư|rắn|giao/i.test(name)){
     return `<path d="M-78 156Q-73 206 26 196Q-96 172 21 125" fill="none" stroke="#4e9797" stroke-width="28" stroke-linecap="round"/>
      <path d="M-75 164Q-52 211 21 205Q-86 177 21 132" stroke="#f6db9e" stroke-width="6" fill="none"/>
      <path d="M-22 137L-44 99 5 107 -18 73 34 109 60 116 79 141 54 146 30 139 12 148Z" fill="#4e9797" stroke="#153448" stroke-width="2"/>
      <path d="M23 116L48 123 42 129ZM64 146L61 156 57 144Z" fill="#ffdd94"/>`;
    }
-   if(/khôi|mộc nhân|cự thần|thạch/i.test(name)){
+   if(!outfit&&/khôi|mộc nhân|cự thần|thạch/i.test(name)){
     return `<g stroke="#171827" stroke-width="4" fill="#95765e">
       <path d="M-31 169L-43 220H-16L0 178 16 220H44L33 169ZM-27 124L-46 152 -65 134 -51 111ZM42 131L71 109 75 141 54 157Z"/>
       <path d="M-48 111L-17 95 28 95 52 121 31 176H-29ZM-23 96L-18 66 31 66 36 96Z"/>
       <path d="M2 111L17 139 2 164 -14 139ZM0 79H32V86H4Z" fill="#ffce73"/></g>`;
    }
    const blossom=/đào/i.test(name),wood=/trúc|tùng/i.test(name);
-   const cloak=blossom?'#bf6076':wood?'#428274':'#824353';
+   const cloak=outfit?.cloak||(blossom?'#bf6076':wood?'#428274':'#824353');
+   const cap=outfit?.cap||'M-26 107L-31 78 -8 92 35 100 21 123 2 130Z';
    return `<g stroke="#161b2c" stroke-width="2" stroke-linejoin="round">
      <path d="M-34 214L-28 181H28L41 219H11L2 191 -12 220H-39Z" fill="#101527"/>
      <path d="M-25 124Q-37 95 -6 74Q28 72 36 111L22 129 37 139 56 177 36 176 48 206 14 213 0 173 -56 199 -35 167 -55 171Z" fill="${cloak}"/>
-     <path d="M-26 107L-31 78 -8 92 35 100 21 123 2 130Z" fill="#182032"/>
+     <path d="${cap}" fill="#182032"/>
      <path d="M-12 100L33 105 12 115 9 123 4 109Z" fill="#f7d4a2"/>
      <path d="M-15 128L18 151 30 130M-21 157L27 154M-40 188L-17 174" stroke="#d6a765" fill="none" stroke-width="4"/>
      ${blossom||wood?`<path d="M-30 129L-53 94 -46 62M-48 99L-69 92M-51 80L-30 65" stroke="#6e4734" stroke-width="6" fill="none"/>
@@ -132,14 +133,16 @@ const Arena28=(()=>{
    const ally=SkyRace.names.findIndex(name=>b.note?.includes(name+' trợ chiến +'));
    const assist=ally<0?'':'<div class="skyAssist">'+SkyPortraits.mini(ally)+'Hợp kích</div>';
    const scene=VanityShop.equipped(0);
+   const guildFight=Free.active()&&b.contest29;
    return `<div class="arena28" data-scene="${scene}" aria-hidden="true">
-     ${VanityArt.background(scene)}
+     ${VanityArt.background(scene)}${LawDuel.opening(b)}
      <div class="a28-haze"></div>${SkyArt.presence(b)}
      <svg class="a28-fight" viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet">
+       ${guildFight&&!b.houseFight?.hunt?HouseArena.stage():''}
        ${terrace}
        ${HeartAlly.figure(b)}
        ${fighter('player','<g transform="scale(-1 1)">'+player()+'</g>',s.pack.worn[0])}
-       ${fighter('enemy',rival?SkyPortraits.fighter(b.rival):enemy(b.name),'claw')}
+       ${fighter('enemy',rival?SkyPortraits.fighter(b.rival):enemy(b.name,guildFight?HouseArena.fighterStyle(b):null),'claw')}
        ${boundActors(b)}
        <g class="a28-aid" stroke-linejoin="round" stroke-width="3">
         <g class="a28-heal" fill="#54eaa5" stroke="#e1ffdf"><path d="M-7 -23H7V-7H23V7H7V23H-7V7H-23V-7H-7Z"/><circle r="33" fill="none" stroke="#70fdb6" stroke-dasharray="43 9"/></g>
@@ -277,9 +280,11 @@ const Arena28=(()=>{
    const simple=FxQuality.tier()==='low';
    if(simple)layer.querySelector('.fxStrike')?.remove();
    const fan=simple?'':Array.from({length:12},(_,k)=>'<path transform="rotate('+k*30+')" d="M-1 -50Q-6 -68 1 -'+(k%3?78:102)+'L2 -62Z"/>').join('');
+   const spacing=Math.min(96,344/ids.length);
+   const scale=ids.length===1?1.05:spacing/123;
    const group=ids.map((id,j)=>{
-     const x=ids.length===1?240:192+96*j;
-     return `<g transform="translate(${x} 133) scale(${ids.length===1?1.05:.78})" data-seal="${id}" style="color:${Dao.color(id)}">
+     const x=240+spacing*(j-(ids.length-1)/2);
+     return `<g transform="translate(${x} 133) scale(${scale})" data-seal="${id}" style="color:${Dao.color(id)}">
       <g class="seal37">
        ${simple?'':'<g class="seal37-rays" fill="currentColor" opacity=".45">'+fan+'</g>'+Dao.flourish(id)}
        <g class="seal37-ink" transform="translate(-60 -60)">

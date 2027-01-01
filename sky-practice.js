@@ -36,19 +36,21 @@ const SkyPractice=(()=>{
    const seed=(s.fairSeed>>>0)+n*17;
    if(!p.books.length)return learn(p.books,[1,2,5,0,3,4][(seed+3)%6]);
    const last=p.books.at(-1).id;
-   if(last>=6){
+   if(last>=6&&last<SchoolLibrary.legacyCount){
      const grade=last<48?0:SchoolLibrary.emblem(last).grade;
      if(grade<3){
        if(grade<p.level)learn(p.books,last<48?SchoolLibrary.list(last)[1].id:last+1);
        return
      }
    }
-   const first=SchoolLibrary.lineage(0,0).id;
+   const first=SchoolLibrary.lineage(0,0).id,read=new Set(p.books.map(x=>x.id));
    for(let i=0;i<45;i++){
      const school=(seed+i)%45,id=school<42?school+6:first+4*(school-42);
-     if(!knows(p.books,id)){learn(p.books,id);return}
+     if(!read.has(id)){learn(p.books,id);return}
    }
-   for(let id=0;id<6;id++)if(!knows(p.books,id)){learn(p.books,id);return}
+   if(p.level>=3)for(let id=SchoolLibrary.branchStart;id<SchoolLibrary.legacyCount;id++)if(!read.has(id)){learn(p.books,id);return}
+   for(let id=0;id<6;id++)if(!read.has(id)){learn(p.books,id);return}
+   if(p.level>=3)for(let id=SchoolLibrary.legacyCount;id<Dao.names.length;id++)if(!read.has(id)){learn(p.books,id);return}
  }
  // Chase lit squares row by row, varying the opening row until the seven-move limit is met.
  function solve(board){
@@ -131,7 +133,15 @@ const SkyPractice=(()=>{
     (knows(p.spells,3)?'<small>Đạp Phong · +1 thân pháp.</small>':'')+
     '<small>Tư trang · '+p.coin+' linh thạch · '+p.jade+' Thiên ngọc</small></details>'
  }
- return {valid,init,annual,student,progress,study,loadout}
+ function sharing(n){
+   const p=student(n),goal=goals[p.level];
+   return {goal,xp:p.xp,gain:Math.min(80,goal-Number(p.level<6)-p.xp)}
+ }
+ function share(n){
+   const p=init().pupils[n];
+   if(p)p.xp+=sharing(n).gain
+ }
+ return {share,sharing,valid,init,annual,student,progress,study,loadout}
 })();
 
 

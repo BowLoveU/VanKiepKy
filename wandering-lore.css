@@ -1,0 +1,8 @@
+.inkChapter{display:grid;gap:8px;overflow-wrap:anywhere;line-height:1.7;text-align:left;background:#f2dfb1;color:#362311;padding:14px 22px;border-inline:4px double #885f32}
+.fateHall .inkChapter strong{color:#722c19;border-bottom:1px dashed #875c32}
+@media(prefers-reduced-motion:no-preference){
+ .inkPage.freshInk:not([data-vkk36-wait]) em{animation:moveOldInk .45s ease-out both}
+ .inkPage.freshInk:not([data-vkk36-wait]) strong span{background-image:linear-gradient(90deg,#722c19 94%,#a75722 98%,transparent);background-size:110% 100%;background-repeat:no-repeat;background-clip:text;animation:brushLine .66s .12s ease-out backwards}
+}
+@keyframes moveOldInk{from{transform:translateX(8px)}}
+@keyframes brushLine{from{color:transparent;background-position:1100% 0}to{color:transparent;background-position:0 0}}

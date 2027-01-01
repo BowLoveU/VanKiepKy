@@ -1,0 +1,72 @@
+.lawEntry,.lawInsight header,.lawNorth,.lawActions{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px
+}
+.lawEntry{margin:12px 0;padding:12px;border:1px solid var(--jade-line);background:var(--jade-panel);border-radius:10px}
+.d-manual .paper .lawInsight{max-width:72rem;margin:auto;line-height:1.48;color:var(--ink-copy)}
+.d-manual .paper .lawInsight p{margin:.55em 0;color:var(--ink-copy);font-size:max(.94rem,14px);line-height:1.48}
+.d-manual .paper .lawInsight p[role=status]:empty{display:none}
+.d-manual .paper .lawInsight p[role=status]{color:#fff1bf;border-left:3px solid #daa859;padding-left:.65em}
+.lawInsight>header b,.lawInsight summary,.lawInsight .lawNorth b,.lawEntry b{color:var(--jade)}
+.lawInsight h2{margin:0;font-size:1.18rem}
+.lawInsight details{margin:.6rem 0 1rem}
+.lawInsight ul{padding-left:20px;margin:6px 0}
+.d-manual .paper .lawInsight small{color:var(--ink-hint);font-size:max(.9rem,13px)}
+.lawInsight nav,.lawActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:5px}
+.d-manual .paper .lawInsight button,.d-haven .paper .lawEntry button{
+ margin:0;padding:6px 8px;min-width:0;min-height:44px;touch-action:manipulation;white-space:normal;line-height:1.28
+}
+.d-manual .paper .lawInsight button[aria-pressed=true]{
+ border-color:var(--jade-line);background:var(--jade-panel);color:var(--jade);box-shadow:inset 0 -2px var(--jade)
+}
+.d-manual .paper .lawInsight button:disabled{opacity:1;background:#292a2b;color:#c9c6bf;border:1px dashed #968a77}
+.d-manual .paper .lawInsight button:enabled:hover{border-color:#ffdb84;color:#ffebb2;background:#413820}
+.desk .paper :is(.lawInsight,.lawEntry) :is(button,summary,h2):focus-visible{outline:2px solid #ffe29a;outline-offset:-2px}
+.lawRoster{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));margin-top:12px}
+.lawRoster article{
+ display:flex;flex-direction:column;min-width:0;padding:12px;
+ border:1px solid #786544;border-radius:10px;background:linear-gradient(127deg,#162e2b,#192426)
+}
+.lawRoster header b,.lawCipher blockquote{color:#ffda86;font-family:Georgia,serif;font-size:1.08em}
+.lawRoster p{flex:1}
+.lawCipher{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:center;
+ gap:clamp(10px,2vw,24px);padding:12px 0
+}
+.lawCipher>div{min-width:0}
+.lawNorth{justify-content:start}
+.lawNorth b{padding:4px 9px;border-radius:5px;background:var(--jade-panel);border:1px solid var(--jade-line)}
+.lawCipher blockquote{margin:.45em 0}
+.lawCipher ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0;counter-reset:step}
+.lawCipher li{padding:4px 7px;border-radius:5px;background:#2d2c29;font-size:max(.9rem,13px);counter-increment:step}
+.lawCipher li::before{content:counter(step) '. ';color:#ffe4af}
+.lawCipher [aria-current=step]{background:#224943;color:#e7fff7;box-shadow:inset 0 -2px var(--jade)}
+.lawSky{
+ position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-auto-rows:1fr;aspect-ratio:1/1;max-width:26rem;margin:auto auto 10px;
+ background:radial-gradient(circle,#194543 0%,#0e202a 68%,#121719);
+ box-shadow:0 0 0 1px #887044;border-radius:14px;overflow:hidden
+}
+.lawSky::before{
+ content:"";position:absolute;inset:4%;border:1px dashed #97836266;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,transparent 38%,#77d7c644 38.5%,transparent 39.5%)
+}
+.lawSky>svg{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
+.desk.d-manual .paper .lawInsight .lawSky button{
+ display:grid;place-items:center;align-content:center;position:relative;padding:1px;gap:3px;background:none;
+ color:var(--ink-strong);box-shadow:none;border:none;font-size:max(.91rem,13px);font-weight:500
+}
+.lawSky b{
+ display:grid;place-items:center;border-radius:50%;color:#ffe295;line-height:1;
+ min-width:1.45em;min-height:1.45em;text-shadow:0 0 10px #edba6b;background:#1d3036
+}
+.lawSky [aria-pressed=true] b{background:#ffe2a0;color:#3a240b;box-shadow:0 0 8px #efaf63}
+.lawSky span{background:#112530;padding:1px 3px;border-radius:4px}
+.desk.d-manual .paper .lawInsight .lawSky button:hover span{color:#ffe2a0;text-decoration:underline}
+.lawActions{max-width:26rem;margin:auto;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+@media(max-width:640px){
+ .d-manual .manualSwitch.withLaws{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lawCipher{padding-top:5px}
+ .lawNorth{font-size:max(.88rem,13px);gap:4px}
+ .lawInsight nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lawInsight nav button:last-child{grid-column:1/-1}
+}

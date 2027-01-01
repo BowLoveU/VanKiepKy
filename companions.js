@@ -47,7 +47,7 @@ const Companions=(()=>{
  const ability=id=>get(id)?.slice(5,7);
  const ink=id=>[get(id)[8],get(id)[9],'M-5-14Q-17-31 0-49Q17-31 5-14L0-25Z','',3+id%5];
  function strike(id,b,atk){
-   const row=get(id),rate=RealmGear.petRate(),base=Math.floor(atk*rate/100);
+   const row=get(id),rate=RealmGear.petRate(id),base=Math.floor(atk*rate/100);
    if(!row)return {damage:base,technique:''};
    const effect=row[7](b,b.flow22.hero+1,atk,rate);
    return {damage:base+effect,technique:' dùng '+row[5]}

@@ -26,7 +26,7 @@ const GuideTopics=(()=>{
  }
  function work(){
    return [
-     inspect('.d-work .waypoints .routeAction, .d-work .decision','Xem tiền công trước khi nhận việc','Xem tiền công, điều kiện và số năm phải bỏ ra. Mỗi vùng có việc riêng. Đi một năm thì tuổi cũng tăng một năm.'),
+     inspect('.d-work .waypoints .routeAction, .d-work .decision','Xem tiền công trước khi nhận việc','Xem tiền công, điều kiện và thời gian mỗi việc. Thu hái mất 2 tháng, hộ tống mất 4 tháng. Đủ 12 tháng, ngươi tăng một tuổi.'),
      open('vbSurvey','Học cách nhận biết đá','Chưa có vốn? Mở Sổ giám thạch. Mẫu học miễn phí, chẳng cần đập viên đá nào trong túi.'),
      inspect('#dlg .vbSampleChoices','Nhìn vân, đoán tên','Đọc gợi ý cạnh hình rồi đối chiếu bốn cái tên. Nhận ra mẫu mới sẽ có thưởng. Luyện lại không nhận thêm tiền.'),
      close('Đóng sổ để xem hai cách dùng vốn. Lần sau ngươi có thể tự thử sức.'),
@@ -79,7 +79,7 @@ const GuideTopics=(()=>{
    if(id==='battle')return battle();
    if(id==='peers')return [
      inspect('.peerRoster','Ba người bạn','Mỗi người có hai hồi. Chọn một cái tên để đọc chuyện của họ.'),
-     inspect('.peerStory','Một năm cho một lần gặp','Đọc chi phí trước khi nhận lời. Muốn mở hồi sau, hãy học một bài, nâng công trình hoặc làm xong một ủy thác.'),
+     inspect('.peerStory','Hai tháng cho một lần gặp','Đọc chi phí trước khi nhận lời. Muốn mở hồi sau, hãy học một bài, nâng công trình hoặc làm xong một ủy thác.'),
      inspect('.peerBond','Chọn người đồng hành','Sau hồi đầu, ngươi có thể mời một người. Chỉ người đang đồng hành mới giúp sức. Mỗi năm được đổi một lần.'),
      end('Hẹn dưới mái đình','Hạc chỉ dẫn đường. Ngươi chưa mất năm nào, cũng chưa tiêu vật tư.')];
    if(id==='work')return work();
@@ -92,9 +92,9 @@ const GuideTopics=(()=>{
    if(id.startsWith('land'))return land(Number(id.slice(4)));
    if(id.startsWith('dao'))return dao();
    if(id==='points')return [entry('hero','Nhân vật'),open('points27','Mở Cộng điểm','Tiểu kỳ cho 3 điểm, đại cảnh giới cho 6 điểm. Mở bảng để xem sáu chỉ số.'),inspect('.pointRow27','Cân nhắc trước khi cộng','Chạm + hoặc − để phân bổ từng điểm. Giữ lâu để tăng tốc. Sau khi xác nhận, bạn không thể chia lại số điểm này trong kiếp hiện tại.'),end('Có thể để dành','Ta để nguyên số điểm. Ngươi có thể cộng ngay hoặc chọn Để sau.')];
-   if(id==='manual')return [entry('manual',RareArts.label()),inspect('[data-do^="bookBreak:"]','Nâng cấp công pháp','Bấm Đột phá khi đủ kinh nghiệm. Với Thiên phẩm, chạm vào tâm ấn lúc hai viền trùng nhau. Cần trên 400 điểm sau 5 nhịp.'),end('Chọn bộ muốn luyện','Nếu luyện hai bộ cùng lúc, hãy xem cả bộ chính lẫn bộ phụ. Dấu đỏ cho biết bộ nào đã đủ điểm.')];
+   if(id==='manual')return [entry('manual',RareArts.label()),inspect('[data-do^="bookBreak:"]','Nâng cấp công pháp','Bấm Đột phá khi đủ kinh nghiệm. Chạm khi hiện Bấm trong 5 nhịp. Ba phẩm đầu cần 300 điểm. Thiên phẩm phải thắng lôi ảnh, trên 400 điểm sẽ làm yếu đối thủ.'),end('Chọn bộ muốn luyện','Sau khi chọn Tu phụ, mở Công pháp sở hữu để thêm tối đa bốn bộ trợ tu. Dấu ◆ cho biết bộ nào đã đủ điểm.')];
    return [entry('market','Phường thị'),open('ferryOpen','Mở Bến Vô Nhật','Bậc 5 mở thêm Thiên ngọc. Hãy đến bến xem cách kiếm viên đầu tiên.'),
-     inspect('#dlg [data-do="ferryTrip"]','Chuyến đò đầu tiên','Chèo đò một năm được một viên. Sau chuyến đầu, mỗi sáu năm có thể đổi 1.000 linh thạch lấy một viên.'),
+     inspect('#dlg [data-do="ferryTrip"]','Chuyến đò đầu tiên','Chèo đò một năm được một viên. Sau chuyến đầu, mỗi sáu năm có thể đổi 10.000 linh thạch lấy một viên.'),
      open('ferryPage:1','Chuyện bến','Mỗi bậc từ 5 đến 7 mở thêm một hồi. Hãy xem phí trước khi chọn lối đi.'),
      open('ferryPage:2','Đổi hàng','Đọc giá từng món và nhìn số Thiên ngọc còn lại ở đầu bảng.'),
      end('Đừng tiêu vội','Đan quý ở Phường thị cũng cần Thiên ngọc. Hãy chừa đủ cho món ngươi định mua.')]

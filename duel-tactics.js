@@ -63,6 +63,7 @@ const DuelTactics=(()=>{
      (b.tactic.broken?'':' · '+effect)+(flags.length?' · '+flags.join(' · '):'')+'</div>'
  }
  function advice(b){
+   if(HeavenWard.waiting(b))return 'Mượn Mệnh · Phá bằng '+HeavenWard.response(b)+' ở lượt của ngươi, nếu lỡ địch hồi 20% máu.';
    if(!enabled(b))return '';
    const f=b.flow22;
    if(due(b)){
@@ -75,6 +76,7 @@ const DuelTactics=(()=>{
    return b.tactic.guard?'Hộ trận · Chắn 55%':enraged(b)?'Quyết tử · Địch tăng 20% công':''
  }
  function recommend(b,style){
+   if(HeavenWard.waiting(b))return b.wardAnswer;
    if(!due(b)||style===1||b.tactic.broken)return -1;
    const move=stances[stance(b)][1];
    if(move===2&&b.qi<ult())return -1;
@@ -118,7 +120,7 @@ const DuelTactics=(()=>{
    }
    if(id===3){
      delete b.poison;delete b.burn37;
-     if(b.meridian)for(const key of ['bleed','burn','flame','frost'])delete b.meridian[key];
+     if(b.meridian)for(const key of ['bleed','burn','flame','frost'])DaoAfflictions.remove(b.meridian,key);
      lines.push('Gột sạch dấu trên người')
    }
    if(id===4)f.pillWait=2

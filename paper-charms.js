@@ -57,9 +57,10 @@ const PaperCharms=(()=>{
  function legal(i,path){
   return sane(i,patterns.length)&&Array.isArray(path)&&path.length<=patterns[i].size&&path.every((n,j)=>can(i,path.slice(0,j),n))
  }
+ const solved=(i,path)=>legal(i,path)&&path.length===patterns[i].size&&ordered(i,path);
  function finish(i,path){
   const p=patterns[i];
-  if(!legal(i,path)||!learned(s,i)||path.length!==p.size||!ordered(i,path)||s.coin<p.cost||count(s,i)>=3)return;
+  if(!solved(i,path)||!learned(s,i)||s.coin<p.cost||count(s,i)>=3)return;
   s.coin-=p.cost;
   s.charms??=[0,0,0];
   if(i>=3&&s.charms.length===3)s.charms=patterns.map((_,k)=>count(s,k));
@@ -99,6 +100,7 @@ const PaperCharms=(()=>{
  }
  function locked(i,b){
   if(!count(s,i))return 'Đã hết';
+  if((i===2||i===7)&&SealLaw.state(b,0).heal===100)return 'Cấm hồi máu · Giữ lại phù';
   if(i===1&&b.qi>=5)return 'Đã đủ khí';
   if(i===2&&s.hp>=s.max)return 'Đã đầy máu';
   if(i===3&&!Clash.state(b).pillWait)return 'Đan đã sẵn sàng';
@@ -116,16 +118,16 @@ const PaperCharms=(()=>{
   if(i===2||i===7){
    const hp=s.hp;
    if(i===7)b.qi-=2;
-   s.hp=Math.min(s.max,hp+Math.ceil(s.max*(i===7?.4:.2)));
+   apply({hp:Math.ceil(s.max*(i===7?.4:.2))});
    return (i===7?'Đổi 2 khí để hồi ':'Hồi ')+(s.hp-hp)+' máu.'
   }
   if(i===3){Clash.state(b).pillWait=0;return 'Đan đã sẵn sàng.'}
   if(i===4){CombatEffects.lowerMirror(Clash.state(b).counter,true);return 'Kính Hồi Quang đã hạ.'}
   if(i===5){timely(b,1);return 'Chặn trọn sát thương trực tiếp đòn địch kế.'}
   if(i===6){
-   const hit=Math.min(b.hp-1,3*(s.level+1)+Math.floor(s.atk/2));
-   b.hp-=hit;
-   return 'Trảm ảnh gây '+hit+' sát thương.'
+   const notes=[];
+   const hit=HeavenWard.receive(b,Math.min(b.hp-1,3*(s.level+1)+Math.floor(s.atk/2)),notes);
+   return ['Trảm ảnh gây '+hit+' sát thương.',...notes].join(' ')
   }
   timely(b,2);
   return 'Trang bị địch bị khóa 2 lượt.'
@@ -183,5 +185,5 @@ const PaperCharms=(()=>{
   const text=spendEffect(i,b);
   log(patterns[i].name,text);target=null;dlg.close();save();render();notify(patterns[i].name+' · '+text);return true
  }
- return {patterns,learned,valid,legal,finish,panel,button,go,freeze,sealed}
+ return {patterns,learned,valid,legal,solved,finish,panel,button,go,freeze,sealed}
 })();

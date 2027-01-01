@@ -63,6 +63,8 @@ body .desk.d-duel.wide21 .paper.sheet {
   display:flex;flex-wrap:wrap;gap:6px;margin:.8rem 0;
 }
 .starOptions button,.starActions button {min-height:42px;white-space:normal}
+#dlg .starAuto .autoOption{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#dlg :is(.starOptions,.starActions,.starAuto) button:focus-visible{outline:2px solid #91d3bf;outline-offset:2px}
 .starOptions [aria-pressed=true] {
   background:#204946;color:#dcfff2;border-color:#91d3bf;
 }
@@ -276,6 +278,7 @@ body .desk.d-duel.wide21 .paper.sheet {
 .manualTurn.queued svg{display:none}
 #dlg .clearOrder{display:flex;margin:0 auto 12px;min-height:40px}
 .score28 .duelSide .meter .spread{gap:3px 6px;font-variant-numeric:tabular-nums}
+.score28 .duelSide .meter .spread>span{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .score28 .meter .spread>b{margin-right:auto}
 .duelSide .wardValue{display:inline-flex;align-items:center;gap:3px;color:#c4eeff;font:inherit;font-weight:700}
 .duelSide .wardValue::before{
@@ -299,13 +302,14 @@ body .desk.d-duel.wide21 .paper.sheet {
 .d-duel .effectStrip .showEffects{margin-left:auto;flex:none;color:#ffdfa6;background:#24201c;border-color:#83623d}
 .effectStrip button:is(:hover,:focus-visible){border-color:#ffdc91}
 .d-duel .duelSide .sigilRail{
- display:flex;align-items:center;justify-content:start;gap:6px;min-height:32px;
- background:none;border:none;box-shadow:none;padding:1px 4px 1px 0;margin:2px 0 0;width:100%;
+ display:flex;align-items:center;justify-content:start;gap:7px;min-height:39px;
+ background:none;border:none;box-shadow:none;padding:6px 4px 4px;margin:2px 0 0;width:100%;
+ touch-action:manipulation;
 }
 .d-duel .other .sigilRail{justify-content:end}
 .d-duel .duelSide:has(.sigilRail) .trait18{display:none}
 .battleSigil{
- display:inline-grid;place-items:center;width:25px;height:25px;position:relative;flex:none;
+ display:inline-grid;place-items:center;width:29px;height:29px;position:relative;flex:none;
  border:1px solid currentColor;background:radial-gradient(ellipse at bottom,#214744,#0e282b);
 }
 .battleSigil.boon{color:#8fead4;border-radius:9px 9px 4px 4px}
@@ -313,14 +317,25 @@ body .desk.d-duel.wide21 .paper.sheet {
 .battleSigil svg{
  width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round
 }
-.battleSigil sub{
- position:absolute;right:-4px;bottom:-3px;background:#101319;color:#fff;border-radius:4px;
- font:700 11px/1.2 "Segoe UI",sans-serif;padding-inline:2px
+.battleSigil.fading::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:#989da673;backdrop-filter:grayscale(1);clip-path:inset(0 0 calc(100% - var(--elapsed)) 0)
 }
+.battleSigil sub,.battleSigil .sigilTimer{
+ position:absolute;z-index:1;background:#101319;color:#fff;border-radius:4px;
+ font:700 11px/1.15 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;padding-inline:2px
+}
+.battleSigil sub{right:-4px;bottom:-3px}
+.battleSigil .sigilTimer{
+ display:inline-flex;align-items:center;gap:1px;left:-4px;top:-6px;color:#ffdc90;background:#191813;
+ border:1px solid #775f35;border-radius:5px
+}
+.battleSigil .sigilTimer svg{width:10px;height:10px}
+.d-duel .sigilRail:focus-visible{outline:2px solid #ffe1a2;outline-offset:1px}
 .sigilRail:hover .battleSigil,.sigilRail:focus-visible .battleSigil{box-shadow:0 0 0 1px currentColor}
-.sigilMore{color:#ffde96;font:600 12px/1 "Segoe UI",sans-serif}
+.sigilMore{flex:none;white-space:nowrap;color:#ffde96;font:600 12px/1 "Segoe UI",sans-serif}
 .sigilMore.at3{display:none}
-#dlg:has(.effectSheet){width:min(94vw,780px);padding:0;background:#11191e;color:#f5e4ca;border-color:#977346}
+#dlg:has(.effectSheet){width:min(94vw,780px);padding:0;background:#11191e;color:#f5e4ca;border-color:#977346;overscroll-behavior:contain}
 #dlg:has(.effectSheet,.turnMoves) .modalHead{
  position:sticky;top:0;z-index:1;background:#201f1a;color:#ffd88c;padding:10px 14px;margin:0
 }
@@ -332,9 +347,20 @@ body .desk.d-duel.wide21 .paper.sheet {
 #dlg .effectSheet h4{font:600 .875rem/1.5 "Segoe UI",sans-serif;margin:6px 0}
 #dlg .effectSheet .boon{color:#8fead4}
 #dlg .effectSheet .bane{color:#ffab90}
-.effectSheet ul{padding:0;list-style:none;margin:0}
-.effectSheet li{display:flex;gap:10px;align-items:start;padding:9px 0;border-top:1px solid #8b8c7547;font:600 .95rem/1.45 "Segoe UI",sans-serif}
-#dlg .effectSheet p{margin:2px 0 0;font:400 .9rem/1.45 "Segoe UI",sans-serif;color:#d7dbd4}
+.effectSheet section>ul{padding:0;list-style:none;margin:0}
+.effectSheet section>ul>li{
+ display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 9px;align-items:start;padding:9px 0;
+ border-top:1px solid #8b8c7547;font:600 .95rem/1.45 "Segoe UI",sans-serif
+}
+.effectSheet .battleSigil{grid-row:1/3}
+.effectSheet details{grid-column:1/-1;min-width:0;font-weight:400}
+.effectSheet summary{
+ color:#a6e5d8;cursor:pointer;min-height:40px;padding-block:10px;touch-action:manipulation;
+ font-weight:600;scroll-margin-top:70px
+}
+.effectSheet summary:hover{color:#dbfff8}
+.effectSheet summary:focus-visible{outline:2px solid #ffe1a2;outline-offset:1px}
+#dlg .effectSheet section>ul>li>p{margin:2px 0 0;font:400 .9rem/1.45 "Segoe UI",sans-serif;color:#d7dbd4}
 .effectSheet em{font:600 .85rem "Segoe UI",sans-serif;color:#f6c67a}
 @media(max-width:840px){
  .desk.d-duel .duelBox:is(:has(.effectStrip),.finishing28){grid-template-rows:clamp(95px,17dvh,155px) auto}
@@ -344,9 +370,18 @@ body .desk.d-duel.wide21 .paper.sheet {
  .duelSide.other .spread{justify-content:flex-end}
 }
 @media(max-width:620px){
- .effectSheet{grid-template-columns:1fr}
+ .effectSheet{padding:10px;gap:12px}
+ #dlg .effectSheet h3{font-size:1rem}
+ .effectSheet section>ul>li{align-items:center;gap:5px;font-size:.9rem}
+ .effectSheet .battleSigil{grid-row:1;width:24px;height:24px}
+ .effectSheet section>ul>li>p{grid-column:1/-1}
+ .effectSheet em{display:block}
  .sigilRail .battleSigil:nth-child(n+4),.sigilMore.at6{display:none}
  .sigilMore.at3{display:inline}
  .effectStrip .stanceBrief:nth-child(2){display:none}
  .d-duel .effectStrip button{font-size:max(11px,.86rem);padding:4px 6px}
+}
+@media(max-width:360px),(min-width:841px) and (max-width:1100px){
+ .d-duel .duelSide .sigilRail{gap:6px}
+ .sigilRail .battleSigil{width:26px;height:26px}
 }

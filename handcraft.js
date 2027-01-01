@@ -42,7 +42,9 @@ const Handcraft=(()=>{
    return {
      match,canFinish:match>=0&&!cost.lock,
      html:'<header>'+art+'<div><h3>'+name+'</h3>Đã nện '+hits.length+'/'+limit+' nhát</div></header>'+
-       '<div class="handRow">'+parts+'</div><p role="status">'+feedback+'</p>'+
+       '<div class="handRow">'+parts+'</div><div class="smithHeat15" aria-hidden="true">'+
+       heat.map((n,k)=>'<span class="'+(hits.length?'hot15':'')+'" style="--lines:'+Math.max(2,11-n)+'px;--lag:'+Math.abs(k-(hits.at(-1)??0))*100+'ms"></span>').join('')+'</div>'+
+       '<p role="status">'+feedback+'</p>'+
        '<h4>Độ rèn cần đạt từ trái sang phải</h4><ul>'+models+'</ul>'+
        '<p>Chi phí khi tôi phôi · '+cost.text+(cost.lock?' · '+cost.reason:'')+'</p>'+
        '<footer>'+btn('forge:0','Về xưởng','back')+btn('smithUndo:'+id,'Lùi 1 nhát','','',!hits.length)+

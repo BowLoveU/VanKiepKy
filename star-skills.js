@@ -1,5 +1,7 @@
 'use strict';
 const StarSkills=(()=>{
+ const burnRate=()=>10+5*s.level;
+ const burnDamage=()=>12+Math.floor(s.atk*burnRate()/100);
  const skills=[
    ['Lưu ảnh','Đòn đánh sau nhận thêm 50% sát thương thực của đòn chính hiện tại.',
     'Chiết trúc · Phá Kính Hồi Quang đang dựng khi xuất chiêu.',
@@ -10,7 +12,7 @@ const StarSkills=(()=>{
    ['Quy khí','Nạp đầy 5 khí sau khi ra đòn.',
     'Nhập định · Chặn trọn đòn tới nếu đòn ghép đã tự nạp đủ 5 khí.',
     'Nạp khí · Nhận lại 1 khí sau tuyệt kỹ tiếp theo.'],
-   ['Đốt khí','Đổi tối đa 2 khí còn lại sau đòn. Mỗi khí thêm 12 sát thương gốc.',
+   ['Đốt khí',()=> 'Đốt tối đa 2 khí còn lại sau đòn. Mỗi khí thêm '+burnDamage()+' sát thương gốc (12 + '+burnRate()+'% công cơ bản). Mỗi đại cảnh giới tăng thêm 5 điểm phần trăm.',
     'Đốt huyết · Hồi 6 máu mỗi khí nếu còn tối đa nửa máu lúc ra đòn.',
     'Dẫn lôi · Thu lại 1 khí khi đã đốt đủ hai.'],
    ['Phong mạch','Chặn trọn đòn địch kế và khóa trang bị địch trong 2 lượt địch.',
@@ -22,6 +24,7 @@ const StarSkills=(()=>{
  ];
  const fusion=skills.length;
  const size=fusion+1+DaoChain.moves.length;
+ const masterId=fusion+1+DaoChain.mastery;
  const cooldown=b=>b.starCast?.used===undefined?0:Math.max(0,(b.starCast.at??1)+3-(b.flow22?.hero||0));
  const name=i=>i>fusion?DaoChain.moves[i-7][0]:i===fusion?DaoFusion.name():skills[i][0];
  const owns=(z,i)=>i>fusion?DaoChain.known(z,i-7):i===fusion?DaoFusion.ready(z):sane(i,skills.length)&&z?.stars?.includes(i*15);
@@ -49,21 +52,56 @@ const StarSkills=(()=>{
        (a.bloom===undefined||a.used===5&&sane(a.bloom,4))
    })
  }
+ // Score the choices after the attack and its other techniques have changed qi.
+ function adaptivePick(b,move,hp,qi,style){
+   const available=known();
+   if(!available.length)return -1;
+   const previous=b.starCast?.used;
+   const low=hp*100<=s.max*(style===2?70:45);
+   const danger=Clash.threat(b)>=hp*(style===2?.12:.25);
+   function score(id){
+     const branch=id===fusion?-1:id<fusion?id:(id-7)%6;
+     const attack=branch===0||branch===3,guard=branch===1||branch===4;
+     const linked=DaoRings.link(id,previous)||id>fusion&&DaoChain.linked(id-7,previous);
+     let value=StarTiming.trigger(id,b,move,hp,qi,1)?9:0;
+     if(low&&branch===5)value+=16;
+     if(danger&&guard)value+=18;
+     if(attack)value+=style===1?9:3;
+     if(branch===2&&b.qi<2)value+=5;
+     if(linked)value+=8;
+     if(id===fusion)value+=5;
+     if(id>=masterId)value+=4;
+     if(id===previous)value-=3;
+     return value
+   }
+   let best=-1,top=-Infinity;
+   for(const id of available){
+     const weight=score(id);
+     if(weight>top){best=id;top=weight}
+   }
+   return best
+ }
  function applyMove(b,i,m,hit,factor,hpBefore,qiBefore){
    if(i===3)return [hit,factor];
    if(b.starCast?.nextUlt&&i===2){
      delete b.starCast.nextUlt;
      refill(b,m,'Nạp khí')
    }
-   const id=b.starCast?.next??((s.auto?.star??0)-1);
-   if(cooldown(b)||!knows(id))return [hit,factor];
-   if(b.starCast?.next===undefined&&!StarTiming.trigger(id,b,i,hpBefore,qiBefore))return [hit,factor];
+   if(cooldown(b))return [hit,factor];
+   const adaptive=s.auto&&s.auto.star===undefined;
+   const id=b.starCast?.next??(adaptive?adaptivePick(b,i,hpBefore,qiBefore,s.auto.style):(s.auto?.star??0)-1);
+   if(!knows(id))return [hit,factor];
+   if(!adaptive&&b.starCast?.next===undefined&&!StarTiming.trigger(id,b,i,hpBefore,qiBefore))return [hit,factor];
    const pending=b.starCast,previous=pending?.used,f=Clash.state(b),a=b.starCast={used:id,at:f.hero+1};
    if(pending?.nextUlt)a.nextUlt=true;
-   const [left,right]=variants(id),low=hpBefore*2<=s.max;
    m.star=id;
-   if(id>fusion)return DaoChain.cast(id-7,previous,b,m,hit,factor);
    if(id===fusion)return DaoFusion.cast(b,m,hit,factor,qiBefore);
+   const result=id>fusion?DaoChain.cast(id-7,previous,b,m,hit,factor):basic(id,b,m,hit,factor,hpBefore,qiBefore);
+   return DaoRings.cast(id,previous,b,m,result,hpBefore,qiBefore)
+ }
+ function basic(id,b,m,hit,factor,hpBefore,qiBefore){
+   const f=b.flow22,a=b.starCast;
+   const [left,right]=variants(id),low=hpBefore*2<=s.max;
    m.notes.push('Tinh chiêu '+name(id));
    if(id===0&&left&&f.counter?.ready){
      CombatEffects.lowerMirror(f.counter,true);
@@ -83,7 +121,8 @@ const StarSkills=(()=>{
      if(right)a.nextUlt=true;
    }
    if(id===3){
-     const fuel=Math.min(2,b.qi),extra=fuel*12;
+     const fuel=Math.min(2,b.qi),extra=fuel*burnDamage();
+     m.fuel=fuel;m.refund=right&&fuel===2;
      b.qi-=fuel;
      hit+=extra;
      if(fuel)m.notes.push('Đốt '+fuel+' khí · +'+extra+' sát thương gốc');
@@ -107,11 +146,11 @@ const StarSkills=(()=>{
  function refill(b,m,label){
    if(b.qi<5){b.qi++;m.notes.push(label+' hồi 1 khí')}
  }
- function follow(b,i,m,hit,available){
+ function follow(b,i,m,hit){
    const a=b.starCast;
    if(i===3||!hit||!a)return hit;
    if(m.star===0){
-     a.echo=Math.floor(Math.min(available,hit)/2);
+     a.echo=Math.floor(Math.min(b.hp,hit)/2);
      if(a.echo)m.notes.push('Lưu ảnh giữ '+a.echo+' sát thương cho đòn sau');
      return hit
    }
@@ -121,8 +160,7 @@ const StarSkills=(()=>{
    if(a.echo&&DaoTree.has(8))refill(b,m,'Khai phong');
    delete a.echo;
    delete a.borrow;
-   const sent=Math.min(extra,Math.max(0,available-hit));
-   if(sent)m.notes.push(name(a.used)+' cộng '+sent+' sát thương');
+   m.notes.push(name(a.used)+' cộng '+extra+' sát thương');
    return hit+extra
  }
  function enemyEnd(b,lines){
@@ -130,21 +168,31 @@ const StarSkills=(()=>{
    if(!a?.bloom||!s.hp)return;
    a.bloom--;
    const heal=Math.floor((s.max-s.hp)/3);
-   if(heal){apply({hp:heal});lines.push('Mầm xuân hồi '+heal)}
+   if(heal)DaoWard.recover(b,heal,lines,'Mầm xuân')
  }
  function describe(i,showLocked=false){
+   return skillNote(i,showLocked)+DaoRings.describe(i)
+ }
+ function skillNote(i,showLocked){
+   if(i>=masterId)return '<p>'+DaoChain.moves[i-7][1]+'</p>';
    if(i>=13){
      const [,effect,from]=DaoChain.moves[i-7];
      return '<p>'+effect+'</p><small>Nối sau một trong các chiêu sau</small>'+
        from.map(n=>'<small>'+[n,n+7,n+13].map(name).join(' · ')+'</small>').join('')
    }
-   if(i>fusion)return '<p>'+DaoChain.moves[i-7][1]+'</p><small>Ghép theo tinh chiêu đã dùng ngay trước đó.</small>';
+   if(i>fusion)return '<p>'+DaoChain.moves[i-7][1]+'</p><small class="starOn">Ghép theo tinh chiêu đã dùng ngay trước đó.</small>';
    if(i===fusion)return '<small class="starOn">Hợp chiêu · Dùng chung lượt Tinh chiêu</small>'+DaoFusion.describe();
    const [left,right]=variants(i);
-   return '<p>'+skills[i][1]+'</p>'+[left,right].map((on,k)=>on||showLocked?
+   const effect=skills[i][1];
+   return '<p>'+(typeof effect==='function'?effect():effect)+'</p>'+[left,right].map((on,k)=>on||showLocked?
      '<small class="'+(on?'starOn':'')+'">'+skills[i][k+2]+(on?'':' · Chưa học')+'</small>':'').join('')
  }
  function tree(i,k){
+   if(k===6||k===12||k===14){
+     const crown=k===14,id=masterId+i+(crown?6:0);
+     const status=knows(id)?'Đã mở':crown?'Học đỉnh mạch để mở chiêu':'Học sao thứ 5 ở một trong hai chòm để mở chiêu';
+     return '<div class="daoSkill"><b>'+name(id)+'</b><small>'+status+'</small>'+describe(id)+'</div>'
+   }
    if(k===4||k===10){
      const id=i+13;
      return '<div class="daoSkill"><b>'+name(id)+'</b><small>'+(knows(id)?'Đã mở':'Học sao này để mở chiêu')+'</small>'+describe(id)+'</div>'
@@ -164,19 +212,27 @@ const StarSkills=(()=>{
    const available=known(),next=b.starCast?.next,auto=(s.auto?.star||0)-1;
    const wait=next===undefined&&knows(auto)&&s.auto.starTiming?'Tự dùng '+name(auto)+' · '+StarTiming.text(auto):'Sau khi dùng, chờ 3 lượt của mình. Uống đan giữ chiêu chờ.';
    const connects=i=>i>fusion&&DaoChain.linked(i-7,b.starCast?.used);
-   const options=available.map(i=>'<button data-do="starView:'+i+'" aria-pressed="'+(i===selected)+'">'+(i===fusion?'Hợp chiêu · ':connects(i)?'Liên chiêu · ':'')+name(i)+'</button>').join('');
+   const options=available.map(i=>'<button type="button" data-do="starView:'+i+'" aria-pressed="'+(i===selected)+'">'+(i===fusion?'Hợp chiêu · ':connects(i)?'Liên chiêu · ':'')+name(i)+'</button>').join('');
    dlg.innerHTML='<div class="spread modalHead"><h2>Tinh chiêu</h2>'+ib('close','close','Đóng')+'</div>'+
      (available.length?'<p class="artHint26">'+wait+'</p>'+
        '<div class="starOptions" aria-label="Chọn tinh chiêu">'+options+'</div><div class="starPick" aria-live="polite">'+
-       '<h3>'+(connects(selected)?'Nối sau '+name(b.starCast.used)+' → ':'')+name(selected)+'</h3>'+describe(selected)+'</div><div class="starActions">'+
+       '<h3>'+(connects(selected)?'Nối sau '+name(b.starCast.used)+' → ':'')+name(selected)+'</h3>'+describe(selected)+DaoRings.preview(selected,b.starCast?.used)+'</div><div class="starActions">'+
        btn('starQueue',next===selected?'Đã ghép vào đòn kế':'Ghép vào đòn kế tiếp','','primary',next===selected)+
        (next===undefined?'':btn('starCancel','Hủy chọn','',''))+'</div>':
        '<p class="artHint26">Học một sơ tinh trong Đạo đồ để mở tinh chiêu đầu tiên.</p>');
    if(open){dlg.showModal();dlg.scrollTop=0}
  }
  function go(id,i){
-   if(!['starSkills','starView','starQueue','starCancel','autoStar','starTiming'].includes(id))return false;
+   if(!['starSkills','starView','starQueue','starCancel','autoStar','starTiming','adaptiveStar'].includes(id))return false;
    if(!alive())return true;
+   if(id==='adaptiveStar'){
+     if(dlg.open&&modal==='battleSettings'){
+       delete s.auto.star;delete s.auto.starTiming;
+       save();render();Life.settings();
+       dlg.querySelector('[data-do="adaptiveStar"]')?.focus({preventScroll:true})
+     }
+     return true
+   }
    if(id==='starTiming'){
      if(dlg.open&&modal==='battleSettings'&&s.auto?.star&&Number.isInteger(i)&&StarTiming.valid({starTiming:i})){
        s.auto.starTiming=i;save();render();Life.settings();
@@ -187,7 +243,8 @@ const StarSkills=(()=>{
    if(id==='autoStar'){
      if(dlg.open&&modal==='battleSettings'&&(i===0||knows(i-1))){
        s.auto.star=i;
-       save();render();Life.settings()
+       save();render();Life.settings();
+       dlg.querySelector('[data-do="autoStar:'+i+'"]')?.focus({preventScroll:true})
      }
      return true
    }
@@ -213,11 +270,11 @@ const StarSkills=(()=>{
  function settings(a,option){
    const learned=known();
    if(!learned.length)return '';
-   const active=knows((a.star??0)-1)?a.star:0;
+   const active=knows((a.star??0)-1)?a.star:0,adaptive=a.star===undefined;
    return '<div class="autoField"><b>Tự dùng tinh chiêu</b><span>Chờ 3 lượt của mình</span></div>'+
-     '<div class="autoSet">'+option('autoStar:0','Tắt',!active)+
+     '<div class="autoSet starAuto">'+option('adaptiveStar','Linh hoạt',adaptive)+option('autoStar:0','Tắt',!adaptive&&!active)+
      learned.map(i=>option('autoStar:'+(i+1),name(i),active===i+1)).join('')+'</div>'+
-     (active?StarTiming.settings(active-1,option):'<p>Chọn chiêu bằng tay trong trận. Uống đan giữ chiêu chờ.</p>')
+     (adaptive?'<p>Tự chọn theo máu, khí và thế nối chiêu. Chọn tên một chiêu để chỉ dùng chiêu đó. Lệnh tay luôn được ưu tiên.</p>':active?StarTiming.settings(active-1,option):'<p>Chọn chiêu bằng tay trong trận. Uống đan giữ chiêu chờ.</p>')
  }
- return {name,applyMove,follow,enemyEnd,locked,frost,valid,tree,button,go,settings}
+ return {name,masterId,applyMove,follow,enemyEnd,locked,frost,valid,tree,button,go,settings}
 })();

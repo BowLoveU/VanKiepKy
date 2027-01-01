@@ -33,7 +33,7 @@ const SkyBonds=(()=>{
    const sell=!qty?'Chưa có':s.storage.kept?.includes(-1-id)?'Đã giữ lại':'';
    return {id,item,qty,price,resale:Math.floor(price*.65),buy,sell}
  }
- const buyPrice=1200,sellPrice=800;
+ const buyPrice=Ferry.rate,sellPrice=Ferry.rate;
  function jadeQuote(n){
    const p=SkyPractice.student(n),wait=(s.skyPractice?.traded??-1);
    const lock=!Ferry.active()||p.level<4?'Cả hai cần đạt bậc 5.':

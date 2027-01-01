@@ -1,0 +1,32 @@
+.lawFlash{position:absolute;top:21%;z-index:8;transform:translateX(-50%);opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent,#132627ed 14% 86%,transparent);padding:6px 12px;color:#ffe29a;text-shadow:0 2px 3px #140e07;white-space:nowrap;font:700 clamp(11px,3.8cqw,21px)/1.4 var(--serif);animation:lawRise var(--beat) ease-out var(--delay) both}
+.lawFlash.side0{left:24%}.lawFlash.side1{left:76%;color:#fff2db}
+@keyframes lawRise{0%{opacity:0;transform:translate(-50%,10px)}20%,75%{opacity:1}100%{opacity:0;transform:translate(-50%,-24px)}}
+@media(prefers-reduced-motion:reduce){.lawFlash{display:none;animation:none}}
+#dlg:has(.lawDuel){width:min(95vw,940px)}
+.lawDuel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.lawDuel article{background:#123330;color:#ffdc94;border:1px solid #967348;border-radius:7px;margin:6px 0;padding:10px;overflow-wrap:anywhere}
+#dlg .lawDuel article p{margin:4px 0;color:#f1ead7;line-height:1.5}
+#dlg .lawDuel article small{display:block;color:#9fe7ce;margin:4px 0}
+#dlg .lawDuel .mutedLaw{background:#382824}
+#dlg .lawDuel .mutedLaw small{color:#ffbd97}
+.d-duel .score28 .duelNotes>div.lawOmen{display:grid;gap:3px;padding:4px 6px;background:#112823;border-inline-start:2px solid #c8a15f}
+.duelNotes .lawOmen button{min-height:40px;white-space:normal;color:#ffdd99;background:#14312d;border:1px solid #bf9b58;touch-action:manipulation}
+.duelNotes .lawOmen button:hover{background:#255349}
+.duelNotes .lawOmen button:has(.sealBrief){text-align:left;justify-content:flex-start;padding:5px 8px;line-height:1.25}
+.duelNotes .lawOmen button:has(.sealBrief) svg{flex-shrink:0}
+.duelNotes .lawOmen button>span{min-width:0}
+.duelNotes .lawOmen button:focus-visible{outline:2px solid #ffe8ae;outline-offset:1px}
+.duelNotes .lawOmen .sealBrief{font-size:.875rem;line-height:1.35;color:#ffebc2}
+@media(max-width:565px) and (max-height:720px){
+ .duelNotes .lawOmen button:has(.sealBrief){padding:2px 5px}
+ .duelNotes .lawOmen button:has(.sealBrief) svg{display:none}
+}
+#dlg:has(.lawDuel){overscroll-behavior:contain}
+#dlg .sealLedger{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:6px 14px;border-bottom:1px solid #a58147;padding-bottom:8px;overflow-wrap:anywhere}
+#dlg .sealLedger h3{grid-column:1/-1;margin:0}
+#dlg .sealLedger h4{margin:0;color:#175343}
+#dlg .sealLedger ul{list-style:none;padding:0;margin:0;line-height:1.5}
+#dlg .sealLedger li+li{margin-top:4px}
+#dlg .sealLedger+p{margin:8px 0}
+
+@media(max-width:540px){.lawFlash{top:30%;font-size:11px}.lawFlash.side1{left:72%}.lawFlash.side0{left:28%}}

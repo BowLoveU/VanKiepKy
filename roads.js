@@ -31,11 +31,11 @@ const Free=(()=>{
  function move(to){s.free.site=to;s.land=sites[to][1];s.free.half=null;s.hike=0}
  function init(){
    s.free={site:0,half:null,marks:[]};s.herb=3;s.ore=3;s.coin+=income(40+20*(has(25)+has(26)));s.atk+=5*(s.job===3);
-   log('Mười sáu miền trên giấy','Ở Bến Sa Vân, ông lái đò trải địa đồ lên đầu gối ngươi. Mười sáu miền, mỗi miền chừa một khoảng để ghi chuyện ngươi tận tay làm. “Ở đây cũng được, đi cho thoả rồi chọn chỗ quy ẩn cũng được. Bút đây, tự ngươi viết lấy.”');
+   log('Trung tâm · Bến Sa Vân','Từ vùng đất tím giữa hai bờ Đông Tây, ngươi đặt bước đầu tiên lên đường tu. Ở Bến Sa Vân, ông lái đò trải địa đồ lên đầu gối ngươi. Mười sáu miền, mỗi miền chừa một khoảng để ghi chuyện ngươi tận tay làm. “Ở đây cũng được, đi cho thoả rồi chọn chỗ quy ẩn cũng được. Bút đây, tự ngươi viết lấy.”');
  }
  function valid(r){
    const z=r.free;
-   return !r.w&&!r.sea&&z&&sane(r.job,6)&&sane(r.diff,diffNames.length)&&sane(r.ore,1e5)&&sane(r.herb,1e5)&&r.event===null&&sane(z.site,sites.length)&&sites[z.site][1]===r.land&&
+   return !r.w&&!r.sea&&z&&sane(r.job,6)&&sane(r.diff,diffNames.length)&&materialsFit(r)&&r.event===null&&sane(z.site,sites.length)&&sites[z.site][1]===r.land&&
     (z.half===null||sane(z.half,sites.length)&&distance(z.site,z.half)===1)&&Array.isArray(z.marks)&&z.marks.every(i=>sane(i,sites.length))&&new Set(z.marks).size===z.marks.length;
  }
  const jobs=()=>['Hộ tống thêm 14 linh thạch, bán nguyên liệu được giá hơn.','Mỗi lần thu hái thêm 2 sen và 1 linh đan.','Mỗi lần thu hái thêm 3 quặng.','Thêm 5 công lực ban đầu. Thắng thú giữ vùng nhận 2 sen và 2 quặng.','Hồi thêm 4 sinh lực mỗi năm, ghi địa chí nhận thêm 14 linh thạch.','Bế quan thuận lợi hơn (tối đa 25 tu vi cơ bản/năm).'].map((text,i)=>[professions[i][0],text]);
@@ -54,10 +54,12 @@ const Free=(()=>{
    if(i===10||i===11)return Seasons.travel(i-10);
    const n=s.free.site,site=sites[n];
    if(i===6&&!stamped(n)){
+     const found=Houses.encounter(Domains.here());
      s.free.marks.push(n);
-     year(site[4],site[5]+' • Địa chí '+count()+'/16',gift());
+     if(found)log('Đường khuất sau thác',found);
+     year(site[4],site[5]+' • Địa chí '+count()+'/16',gift(),0,Calendar22.cost.record);
    }
-   if(i===7)year('Thu hái ở '+site[0],'Giỏ vừa đầy, ngươi quay lại theo những nút cỏ đã thắt dọc đường.',gather());
+   if(i===7)year('Thu hái ở '+site[0],'Giỏ vừa đầy, ngươi quay lại theo những nút cỏ đã thắt dọc đường.',gather(),0,Calendar22.cost.gather);
    if(i===8){
      const foe=encounter();fight(foe.name,false);
      Object.assign(s.battle,{tag:'wild17',hp:foe.hp,max:foe.hp,power:foe.power})
@@ -68,8 +70,9 @@ const Free=(()=>{
  }
  function explore(row){
    const i=s.free.site,site=sites[i];
-   return Seasons.markAction(row)+row('tab-map','Địa đồ','Mười sáu miền tự do qua lại','map','Lên đường')+
-      row('act:6',site[4],stamped(i)?'Đã ghi vào địa chí':gains(gift()),'book',stamped(i)?'Đã xong':'1 năm',stamped(i))
+   return Seasons.markAction(row)+row('tab-map','Địa đồ',Domains.name(Domains.here())+' · 10 lãnh thổ, 16 địa danh','map','Lên đường')+
+      row('orePit','Đào khoáng','Tìm nguyên liệu chế tác tại '+Domains.name(Domains.here()),'mountain','Vào mỏ')+
+      row('act:6',site[4],stamped(i)?'Đã ghi vào địa chí':gains(gift()),'book',stamped(i)?'Đã xong':'2 tháng',stamped(i))
  }
  return {active,init,sites,move,valid,distance,next,layout,jobs,gather,encounter,count,stamped,region,act,explore,tip}
 })();
@@ -124,7 +127,7 @@ const Road=(()=>{
      if(Free.active())Free.move(to);
      else{s.land=to;s.hike=0}
      s.roadTarget=null;
-     mark();
+     RouteStudy.arrive();mark();
      const name=airMode().name+' · '+at();
      const body='Qua tầng mây cuối, ngươi thu linh khí, nhẹ chân đáp xuống '+at()+'. · −'+q.energy+' linh tức';
      if(q.years)Life.year(name,body,{});
@@ -147,6 +150,7 @@ const Road=(()=>{
      if(m===1){if(q.lift&&!j||s.hike===dir){s.land+=dir;s.hike=0}else s.hike=dir}
      if(m===2){s.land=to;s.hike=0;cost=q.cost}
      }
+     if(previous!==here())RouteStudy.arrive();
      mark();s.coin-=cost;fee+=cost;
      const partial=Free.active()?s.free.half:s.hike?s.land+dir:null;
      const name=(q.lift&&!j?'Đi nhờ xe':modes[m])+' · '+at(),body=(partial!==null?'Đèn quán trọ vừa lên. Tính theo cột mốc trước sân, ngươi đã đi nửa đường tới '+all()[partial]+'.':[
@@ -186,7 +190,7 @@ const Road=(()=>{
  function currentLink(){
    if(Orders.target()===here()||layer===1)return ['localGuild','Tông môn','hall'];
    if(layer===2&&wMode())return ['localNode','Địa mạch','shard'];
-   if(layer===2&&Free.active()&&!Free.stamped(here()))return ['localRecord','Ghi địa chí · 1 năm','book'];
+   if(layer===2&&Free.active()&&!Free.stamped(here()))return ['localRecord','Ghi địa chí · 2 tháng','book'];
    return ['localRoam','Du ngoạn','compass']
  }
  function crossingRisk(to){
@@ -230,7 +234,7 @@ const Road=(()=>{
    }).join('');
    const actions=()=>{
      const a=currentLink(),possible=[a,['localRoam','Du ngoạn','compass'],['localGuild','Tông môn','hall']];
-     if(Free.active()&&!Free.stamped(i))possible.push(['localRecord','Ghi địa chí · 1 năm','book']);
+     if(Free.active()&&!Free.stamped(i))possible.push(['localRecord','Ghi địa chí · 2 tháng','book']);
      if(wMode())possible.push(['localNode','Địa mạch','shard']);
      return SkyContest.site(i)+(HiddenRealms.marker(i)?btn('realmBook','Xem bí cảnh','moon','local25 hot25'):'')+
        (live?btn('atlasPreview:'+i,event.action+' · Xem chi tiết',event.glyph,'local25 hot25',compulsory()):'')+
@@ -238,22 +242,22 @@ const Road=(()=>{
    };
    const note=nextStop+(s.w?.cargo?'Đơn hàng còn '+s.w.cargo.left+' năm. ':'')+'Phi chu và bộ hành có thể dừng khi gặp biến cố. '+(air?'Truyền tống và ngự không đi thẳng.':'Truyền tống đi thẳng.');
    const airBalance=air&&!isHere?'<br>'+Spirit26.energy()+'/'+Spirit26.cap()+' linh tức':'';
-   const status=isHere?'Đang ở đây':s.places20.includes(i)?'Đã đến':'Chưa đến';
+   const status=isHere?'Đang ở đây':RouteStudy.seen(i)?'Đã đến':'Chưa đến';
    const compactPerk=Free.active()?perk.split(' · ').slice(0,2).join(' · '):perk;
    modal='province';
    dlg.innerHTML=`<section class="destination25" aria-label="Thông tin địa điểm">
     <div class="land25">
      <div class="banner16 routePic panorama25 ${photo}"><div><small>${icon('pin')}${status}${Orders.target()===i?' · Điểm giao thư':''}</small><h2>${esc(dest)}</h2></div></div>
-     <div class="narrative25">${VanBao.newsAt(i)}<p>${esc(story)}</p><div class="perk25">${icon('leaf')}<span>${esc(compactPerk)}</span></div></div>
+     <div class="narrative25">${VanBao.newsAt(i)}<p>${esc(story)}</p>${isHere?'':RouteStudy.compare(i)}<div class="perk25">${icon('leaf')}<span>${esc(compactPerk)}</span></div></div>
      ${info}
     </div>
     <aside class="journey25">
      <header><small>${icon(isHere?'pin':'compass')}${isHere?'Việc ở đây':'Chọn cách đi'}</small><h3>${esc(at())}${isHere?'':' <span>→</span> '+esc(dest)}</h3></header>
      <div class="cost25"><span>${isHere?s.age+' tuổi':length(here(),i)+' chặng'}</span><b>${icon('coin')}<span>${s.coin} linh thạch${airBalance}</span></b></div>
-     ${isHere?'':SkyContest.site(i)}
      ${live&&!isHere?'<p class="route34">'+esc(Atlas.route(event))+'</p>':''}
      <div class="routes25">${isHere?actions():options}</div>
      ${isHere?'':'<p class="journeyHint25">'+esc(note)+'</p>'}
+     ${isHere?'':SkyContest.site(i)}
     </aside>
     ${ib('close','close','Đóng')}
    </section>`;
@@ -318,7 +322,7 @@ const Bazaar=(()=>{
   if(tab==='buy')return t.stock.map((x,i)=>{
    const [name,icon,base,gain]=list[x.id];
    let v=x.id===1||x.id===2?3*(q[x.id-1]+6):base;
-   const price=VanBao.local(service(Math.max(1,Math.round(v*x.percent/100*(has(20)?.7:1)))));
+   const price=WorkshopOrders.discount(VanBao.local(service(Math.max(1,Math.round(v*x.percent/100*(has(20)?.7:1))))),x.id);
    return {name,icon,cat:x.id===0||x.id===8?2:1,e:{coin:-price,...gain},desc:gains(gain)+(x.id===0?' · Ngăn đan':s.campaign&&[1,2].includes(x.id)?' · Nguyên liệu':' · Dùng ngay'),tag:'Còn '+x.n,price,stock:x,limit:x.n,lock:!x.n?'Đã hết':s.coin<price?'Thiếu '+(price-s.coin):x.id===7&&s.hp===s.max?'Đầy máu':x.id===5&&(!Stage27.need()||s.xp>=Stage27.need())?'Đầy tu vi':'',run:(n=1)=>x.n-=n}
   }).concat(Stock.goods(tab));
   if(tab==='sell'){

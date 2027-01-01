@@ -193,6 +193,8 @@ const Reading=(()=>{
      for(const el of [group,frame]){
        if(el&&!frames.has(el))frames.set(el,length)
      }
+     // An introductory notice enters as one readable frame before the story.
+     if(paragraph.hasAttribute('data-reading-intro')){length+=32;continue}
      const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT);
      while(walker.nextNode()){
        const node=walker.currentNode,original=node.data;
@@ -280,6 +282,29 @@ const Reading=(()=>{
    link(head,prompt,'Xem '+count+' lựa chọn ↓');
    link(prompt,head,'Đọc lại ↑')
  }
+ function rewind(node){
+   const lines=verses(node);
+   if(lines.length<2||node.querySelector('.verseBack'))return;
+   const prev=document.createElement('button');
+   prev.className='verseBack';prev.type='button';prev.textContent='↶ Câu trước';
+   let current=lines.length-1;
+   const jump=index=>{
+     current=Math.max(0,Math.min(lines.length-1,index));
+     lines.forEach((line,i)=>line.classList.toggle('reviewedVerse',i===current));
+     const focus=lines[current];focus.tabIndex=-1;focus.focus({preventScroll:true});
+     focus.scrollIntoView({block:'nearest',behavior:'instant'});
+   };
+   prev.addEventListener('click',()=>jump(current-1));
+   node.addEventListener('keydown',e=>{
+     if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+     e.preventDefault();jump(current+(e.key==='ArrowLeft'?-1:1))
+   });
+   lines.forEach((line,i)=>{
+     if(line===line.parentElement.firstElementChild||line.parentElement===node)line.classList.add('verseSign');
+     line.addEventListener('click',()=>{current=i})
+   });
+   node.append(prev)
+ }
  function story(root){
    const node=root.querySelector('.storyCopy,.finale,.day25>.copy,.wandering>.copy,.d-oath .copy,.fateStory33,.narrative25>p');
    const panel=root.querySelector('.day25 > [data-reading-frame]');
@@ -295,10 +320,11 @@ const Reading=(()=>{
    }
    if(!node)return;
    chapterLinks(node);
+   rewind(node);
    const sequence=[];
    for(const el of node.parentElement.children){
      if(el===node)sequence.push(...verses(node));
-     else if(el.matches('.d-oath .dedication,.folioMeta23,.sectionHead,.foe24,.prompt23,.perk25,.tip,.guide09,.storyNext09'))sequence.push(el);
+     else if(el.matches('[data-reading-intro],.d-oath .dedication,.folioMeta23,.sectionHead,.foe24,.prompt23,.perk25,.tip,.guide09,.storyNext09'))sequence.push(el);
      else if(el.matches('.dayHead25'))sequence.push(el.firstElementChild);
      else if(el.matches('h2,h3')&&el.nextElementSibling===node)sequence.push(el)
    }

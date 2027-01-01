@@ -1,0 +1,166 @@
+/* Tông môn, đối thủ & đồng hành (289–298) + UI 357, 358, 359 */
+.sp-wrap {
+  display: grid;
+  gap: 10px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.sp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.85rem;
+  opacity: 0.88;
+}
+
+.sp-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.sp-card {
+  padding: 10px 12px;
+  border: 1px solid rgba(180, 150, 95, 0.38);
+  border-radius: 8px;
+  background: rgba(120, 95, 55, 0.08);
+}
+
+.sp-note {
+  padding: 8px 10px;
+  border-left: 3px solid currentColor;
+  background: rgba(120, 95, 55, 0.12);
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+/* 359 · Theo dấu đại từ */
+.sp-pronoun {
+  display: inline;
+  padding: 0 4px;
+  margin: 0 1px;
+  border: 0;
+  border-bottom: 1px dashed currentColor;
+  background: rgba(180, 150, 95, 0.16);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.sp-pronoun:focus-visible,
+.sp-wrap button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.sp-pronoun-box {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border: 1px dashed rgba(180, 150, 95, 0.55);
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+/* 357 · Lịch trực đồng môn */
+.sp-roster-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.sp-roster-table th,
+.sp-roster-table td {
+  border: 1px solid rgba(180, 150, 95, 0.35);
+  padding: 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sp-roster-list {
+  display: none;
+  gap: 8px;
+}
+
+.sp-roster-box.is-list .sp-roster-table {
+  display: none;
+}
+
+.sp-roster-box.is-list .sp-roster-list {
+  display: grid;
+}
+
+.sp-slot-btn {
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(180, 150, 95, 0.45);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sp-slot-btn.is-conflict {
+  border-style: double;
+  border-width: 2px;
+}
+
+.sp-slot-btn.is-selected {
+  outline: 2px solid currentColor;
+}
+
+@media (max-width: 640px) {
+  .sp-roster-box [data-tale="toggle_roster_mode"] {
+    display: none;
+  }
+  .sp-roster-box .sp-roster-table {
+    display: none;
+  }
+  .sp-roster-box .sp-roster-list {
+    display: grid;
+  }
+}
+
+/* 358 · Sơ đồ ân oán */
+.sp-graph-edges {
+  display: grid;
+  gap: 8px;
+}
+
+.sp-edge-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(180, 150, 95, 0.35);
+  border-radius: 6px;
+}
+
+.sp-edge-row.is-text-only {
+  border-style: solid;
+  background: transparent;
+}
+
+.sp-banquet-ring {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.sp-seat-empty {
+  border-style: dashed;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-wrap * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -96,12 +96,12 @@ const SkyRace=(()=>{
  function exchange(a){
    const pupils=SkyPractice.init().pupils;
    const traders=pupils.map((p,n)=>n).filter(n=>pupils[n].level>=4).sort((i,j)=>pupils[j].level-pupils[i].level);
-   const seller=traders.filter(n=>pupils[n].jade&&pupils[n].coin<999000).sort((i,j)=>pupils[j].jade-pupils[i].jade)[0];
-   const buyer=traders.filter(n=>n!==seller&&pupils[n].coin>=1000&&pupils[n].jade<999999).sort((i,j)=>pupils[i].jade-pupils[j].jade)[0];
+   const seller=traders.filter(n=>pupils[n].jade&&pupils[n].coin+Ferry.rate<1000000).sort((i,j)=>pupils[j].jade-pupils[i].jade)[0];
+   const buyer=traders.filter(n=>n!==seller&&pupils[n].coin>=Ferry.rate&&pupils[n].jade<999999).sort((i,j)=>pupils[i].jade-pupils[j].jade)[0];
    if(seller===undefined||buyer===undefined)return;
    pupils[seller].jade--;pupils[buyer].jade++;
-   pupils[seller].coin+=1000;pupils[buyer].coin-=1000;
-   report(a,names[buyer]+' mua 1 Thiên ngọc của '+names[seller]+' với giá 1.000 linh thạch.')
+   pupils[seller].coin+=Ferry.rate;pupils[buyer].coin-=Ferry.rate;
+   report(a,names[buyer]+' mua 1 Thiên ngọc của '+names[seller]+' với giá '+Ferry.rate.toLocaleString('vi-VN')+' linh thạch.')
  }
  function dispute(a){
    const open=a.lords.filter(x=>x.id!==s.haven.auction?.lot&&x.id!==s.battle?.prize);

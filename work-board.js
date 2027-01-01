@@ -11,12 +11,13 @@ const WorkBoard=(()=>{
    return wrap(btn('river','<b>Chuyện bến Sa Vân</b><small>'+note+' · Đổi nghề</small>','map')+fair)
  }
  const ready=()=>(festival||Free.active())&&Desk.is('work')&&!Road.compulsory()&&!s.victory18&&!s.outcome16&&!s.wander?.scene24;
+ const duration=x=>x.career!==undefined||x.to!==undefined?12:festival?2:3;
  function describe(x){
    const item=x.ware===undefined?null:Stock.reward(x.ware);
    const lock=!festival&&(s.free.half!=null||s.roadTarget!=null)?'Hãy đi hết chặng đang dở':
     !festival&&Road.here()!==(x.at||0)?'Cần đến '+Road.all()[x.at||0]:x.lock||item?.lock||
     Object.keys(x.effect).some(k=>s[k]+x.effect[k]<0)&&'Chưa đủ tài nguyên'||(!x.instant&&s.age+1>Road.last()?'Không đủ thọ nguyên':'');
-   const line=[x.instant?'Không tốn năm':'1 năm',x.benefit,gains(x.effect),item?'Nhận '+item.name:''].filter(Boolean).join(' · ')+(x.rep?reputationText(x.rep):'');
+   const line=[x.instant?'Không tốn thời gian':Calendar22.label(duration(x)),x.benefit,gains(x.effect),item?'Nhận '+item.name:''].filter(Boolean).join(' · ')+(x.rep?reputationText(x.rep):'');
    return {line,lock,item}
  }
  function show(i){
@@ -58,7 +59,7 @@ const WorkBoard=(()=>{
      if(live.item)story+=' '+live.item.add();
      if(x.to!==undefined){Free.move(x.to);Road.mark();s.excursion=null}
      if(x.instant)log(x.label,story+' '+apply(x.effect));
-     else Life.year(x.label,story,x.effect);
+     else Life.year(x.label,story,x.effect,duration(x));
      Desk.refresh(!x.instant)
    })
  }

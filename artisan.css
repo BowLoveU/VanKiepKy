@@ -58,9 +58,15 @@
 .artisan .brewOdds{border-inline-start:3px solid #9f5d32;padding:7px 11px;background:#ffe1a54f}
 #dlg .artisan .craftDone.brewLoss{background:#632a22;border-color:#bb7458;color:#ffe8ca}
 #dlg .artisan .craftDone.brewBurst{background:#5a3a13;border-color:#996520;color:#fff0ab}
+#dlg .craftDone .pillDrop15{display:block;width:96px;height:auto;margin:0 auto 6px}
+.pillDrop15 g{transform-box:fill-box;transform-origin:center}
 @media(prefers-reduced-motion:no-preference){
+ .pillDrop15 .herbalMist{animation:brewMist .68s ease-out both}
+ .pillDrop15 .condensedPill{animation:drop15 .9s ease-in both}
  .artisan:has(.brewLoss) .kiln{animation:kilnShake .42s both}
  .artisan:has(.brewBurst) .kiln{animation:kilnGlow .8s both}
 }
+@keyframes brewMist{0%{opacity:0;transform:translateY(5px)}38%{opacity:1}100%{opacity:0;transform:translateY(-3px)}}
+@keyframes drop15{0%,24%{opacity:0;transform:translateY(-12px) scale(.2)}65%{opacity:1;transform:translateY(-11px) scale(1)}}
 @keyframes kilnShake{20%,60%{translate:-4px;rotate:-4deg}40%,80%{translate:4px;rotate:4deg;filter:drop-shadow(0 0 9px #ff5b2a)}}
 @keyframes kilnGlow{50%{filter:drop-shadow(0 0 15px #ffd351);scale:1.07}}

@@ -13,7 +13,14 @@ const GuildRewards=(()=>{
  // Keys are the original hallDo codes, independent of display order and filtering.
  function catalog(g){
    const list=[],book=wMode()?Admission.book(g.member):Orders.schoolBook();
-   function add(key,type,name,cost,coin,receive,lock='',detail=''){
+   function add(key,type,name,cost,coin,receive,lock='',detail='',rank=0){
+     if(Free.active()){
+       const tier=Houses.rewardOffice(rank||([4,5,3].includes(key)?1:key===7?2:key===8?4:0),type);
+       const percent=Houses.price();
+       if(Houses.office(g)<tier)lock='Cần đạt '+Houses.offices[tier];
+       cost=Math.ceil(cost*percent/100);coin=Math.ceil(coin*percent/100);
+       list.push({key,type,name,cost,coin,receive,lock,detail,tier});return
+     }
      list.push({key,type,name,cost,coin,receive,lock,detail})
    }
    add(0,1,'Linh đan ×1',Orders.pillFee,0,()=>apply({pill:1}));
@@ -32,12 +39,13 @@ const GuildRewards=(()=>{
    for(const id of [...Gear.plans(),...eggs]){
      if(s.pack.plans.includes(id))continue;
      const {name,type,grade,detail}=Gear.plan(id);
-     if(types.includes(type))add(100+id,Gear.isPet(Gear.planItem(id))?4:3,name,[6,12,22,36][Math.min(grade,3)],0,()=>Gear.learn(id),'',detail)
+     if(types.includes(type)||Free.active()&&g.hall29?.mentor>=0&&type===2)add(100+id,Gear.isPet(Gear.planItem(id))?4:3,name,[6,12,22,36][Math.min(grade,3)],0,()=>Gear.learn(id),'',detail,Math.min(4,grade+Number(Gear.isPet(Gear.planItem(id)))))
    }
-   for(const {id,cost,grade,rank} of SchoolLibrary.list(book)){
-     const lock=Dao.owned().includes(id)?'Đã có trong tàng thư':g.rank<rank?'Cần đạt '+Orders.ranks[rank]:'';
-     add(grade?1000+id:10+id,5,Dao.names[id]+' · '+Dao.grades[grade]+' phẩm · Bản môn',cost,0,()=>Dao.findBook(id,grade),lock,Dao.preview(id,grade))
+   for(const {id,cost,grade,rank} of SchoolLibrary.list(book).sort((a,b)=>a.grade-b.grade)){
+     const lock=Dao.owned().includes(id)?'Đã có trong tàng thư':!Free.active()&&g.rank<rank?'Cần đạt '+Orders.ranks[rank]:'';
+     add(id>=48?1000+id:10+id,5,Dao.names[id]+' · '+Dao.grades[grade]+' phẩm · Bản môn',cost,0,()=>Dao.findBook(id,grade),lock,Dao.preview(id,grade),rank)
    }
+   if(Free.active()&&g.hall29?.innerHeir)add(9,1,'Bổng quan môn · Linh đan ×5',20,0,()=>apply({pill:5}),'','Dành cho đệ tử quan môn',2);
    return list
  }
  const amount=(points,coin,unit)=>[points&&points+' '+unit,coin&&coin+' linh thạch'].filter(Boolean).join(' và ');
@@ -73,30 +81,31 @@ const GuildRewards=(()=>{
  function panel(g,points,unit,register){
    const x=g.hall29,f=view(x),list=catalog(g);
    const info=wMode()?'<p>Uy tín nội môn '+g.standing[g.member]+' · '+g.served+' việc đã xong</p>':Orders.progress();
-   const title=wMode()?Guild.page().title:Orders.ownerName()+' · '+Orders.ranks[g.rank];
+   const title=wMode()?Guild.page().title:Orders.ownerName()+' · '+(Free.active()?Houses.title(g):Orders.ranks[g.rank]);
    const spec=specialties(g).map(k=>Gear.groups[k].toLowerCase()).join(' và ');
-   const available={rows:[],count:0},unavailable={rows:[],count:0};
+   const available={rows:[],count:0},unavailable={rows:[],count:0},byRank=Houses.offices.map(()=>({rows:[],count:0}));
    for(const item of list){
      const lock=reason(item,points,unit),search=searchKey(item,lock),visible=matches(f,item.type,search,lock);
-     const group=lock?unavailable:available;
+     const group=Free.active()?byRank[item.tier]:lock?unavailable:available;
      if(visible)group.count++;
      if(visible&&!lock)register(item);
      const detail=item.type===5?[item.detail,lock].filter(Boolean).join(' · '):lock||item.detail,price=amount(item.cost,item.coin,unit);
      group.rows.push('<div data-kind="'+item.type+'" data-search="'+esc(search)+'"'+(visible?'':' hidden')+'>'+
-       btn('hallDo:'+item.key,'<b>'+esc(item.name)+'</b>'+(detail?'<small'+(lock?' class="rewardLock"':'')+'>'+esc(detail)+'</small>':'')+
+       btn('hallDo:'+item.key,(Free.active()?Mining.itemArt(item.name,item.type===3||item.type===4?Gear.planItem(item.key-100):null,item.type===5?icon('book'):''):'')+'<b>'+esc(item.name)+'</b>'+(detail?'<small'+(lock?' class="rewardLock"':'')+'>'+esc(detail)+'</small>':'')+
          '<span class="rewardPrice"><span>'+price+'</span>'+(lock?'':' <span class="rewardAction">Đổi</span>')+'</span>','','threadChoice',!!lock)+'</div>')
    }
-   const count=available.count+unavailable.count;
+   const count=Free.active()?byRank.reduce((n,g)=>n+g.count,0):available.count+unavailable.count;
+   const sections=Free.active()?byRank.map((group,i)=>resultGroup('rewardTier'+i,Houses.offices[i],group).replace('<section ','<section data-seat="'+i+'" ')).join(''):resultGroup('rewardAvailable','Đổi được',available)+resultGroup('rewardUnavailable','Chưa đổi được',unavailable);
    return `<div class="rewardHead"><h3>Đổi thưởng</h3><details><summary>${esc(title)}</summary>${info}
       <div class="orderLine"><b>Kho phái ${x.stock} · Lòng người ${x.spirit}/100</b><span>${x.jobs} ủy thác · ${x.cups} lần đoạt khôi</span></div>
-      <p>Phái chuyên về ${spec}. Mỗi lần thăng chức mở thêm một bí kíp, từ Linh đến Thiên phẩm. Rời phái vẫn giữ bản vẽ và công pháp đã học.</p>
+      <p>Phái chuyên về ${spec}. Thăng chức để mở dần bí kíp. Chức cao nhất mở năm bộ Thiên phẩm. Rời phái vẫn giữ bản vẽ và công pháp đã học.</p>
       <small class="rewardHint">Đổi không tốn năm. ${wMode()?'Dành công trạng để thăng chức.':'Tiêu cống hiến vẫn giữ nguyên công trạng.'}</small>
     </details></div>
-    ${wallet(g)}${controls(f,count,list)}
+    ${wallet(g)}${Free.active()?'<p>'+Houses.title(g)+' · Giá kỳ cống nạp '+Houses.price()+'% · Mở dần theo chức vị.</p>':''}${controls(f,count,list)}
     <p id="rewardEmpty"${count?' hidden':''}>Không có món phù hợp. Thử bỏ bộ lọc.</p>
     <div id="rewardList">
-      ${resultGroup('rewardAvailable','Đổi được',available)}
-      ${resultGroup('rewardUnavailable','Chưa đổi được',unavailable)}
+      ${sections}
+      
     </div>`
  }
  function filter(root){
@@ -144,8 +153,17 @@ const GuildRewards=(()=>{
      if(!live||live.name!==name||live.cost!==cost||live.coin!==coin)return;
      const scrollers=['.deskBody','.paper'];
      const offsets=scrollers.map(selector=>app.querySelector(selector).scrollTop);
+     if(Free.active()){
+       tradeOnce(()=>{
+         if(cost)credit(-cost);s.coin-=coin;
+         const body=live.receive()+' · Đã dùng '+price+'.';
+         log('Đổi thưởng · '+name,body);x.report=body;return true
+       });
+       render()
+     }else{
      if(cost)credit(-cost);s.coin-=coin;
      quick('Đổi thưởng · '+name,live.receive()+' · Đã dùng '+price+'.');
+     }
      scrollers.forEach((selector,i)=>{const target=app.querySelector(selector);if(target)target.scrollTop=offsets[i]})
    })
  }

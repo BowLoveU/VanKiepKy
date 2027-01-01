@@ -56,7 +56,7 @@ const DaoAssault=(()=>{
    }
    return factor
  }
- function bonus(b,i,m,hit,room){
+ function bonus(b,i,m,hit){
    if(i===3||!hit)return hit;
    const lines=m.notes;
    let percent=DaoAfflictions.burst(b,i,lines);
@@ -66,7 +66,7 @@ const DaoAssault=(()=>{
      if(!a.hits){percent+=on(14)?35:45;lines.push(on(14)?'Vạn kiếm quy tông':'Triều nguyên')}
    }
    if(m.opener){state(b).opened=true;lines.push('Nhất kiếm')}
-   const extra=Math.min(Math.max(0,room-hit),Math.floor(hit*percent/100)+(m.opener||0));
+   const extra=Math.floor(hit*percent/100)+(m.opener||0);
    if(extra)lines.push('Sát thương chuẩn +'+extra);
    return hit+extra
  }

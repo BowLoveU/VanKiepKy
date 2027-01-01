@@ -22,16 +22,16 @@ const RivalArts=(()=>{
    const a=b.rivalSky;
    if(a===undefined)return true;
    return Array.isArray(a)&&a.length<=15&&new Set(a).size===a.length&&a.every(id=>sane(id,15))&&
-    ['rivalStored','rivalWard','rivalMist','rivalSaved'].every(k=>b[k]===undefined||(k==='rivalStored'?sane(b[k],1000000):b[k]===true))
+    ['rivalStored','rivalWard','rivalMist','rivalSaved'].every(k=>b[k]===undefined||(k==='rivalStored'?Number.isSafeInteger(b[k])&&b[k]>=0:b[k]===true))
  }
  function description(r,local){
    const [name,effect]=arts[r.npc];
    const seals=local?r.claims.map(({id})=>'<p>'+SkyLand.names[id]+' · '+traits[id]+'</p>').join(''):'';
-   return '<p><b>Thần thông · '+name+'</b> · Lượt 3, 7, 11… '+effect+'</p>'+seals
+   return '<div class="wardPanel"><strong>Thiên Hộ</strong> · Không thể đoạt'+HeavenWard.list(r.level+1,null,r.npc)+'</div><p><b>Thần thông · '+name+'</b> · Lượt 3, 7, 11… '+effect+'</p>'+RivalStars.profile(r)+seals
  }
  function banner(b){
    const n=b.flow22.foe,k=(6-n%4)%4;
-   return '<div class="rivalOmen'+(k?'':' ready')+'">'+arts[b.rival][0]+' · '+(gearSealed(b)?'Đang bị phong ấn':k?'Sau '+k+' lượt địch':'Sắp thi triển')+(b.rivalSky?.length?' · '+b.rivalSky.length+' cảnh hộ thân':'')+'</div>'
+   return RivalStars.banner(b)+'<div class="wardPanel"><strong>Thiên Hộ</strong>'+HeavenWard.list(HeavenWard.rank(b),b)+'</div><div class="rivalOmen'+(k?'':' ready')+'">'+arts[b.rival][0]+' · '+(gearSealed(b)?'Đang bị phong ấn':k?'Sau '+k+' lượt địch':'Sắp thi triển')+(b.rivalSky?.length?' · '+b.rivalSky.length+' cảnh hộ thân':'')+'</div>'
  }
  function power(b,ratio){
    if(gearSealed(b))return b.power*ratio;
@@ -49,12 +49,12 @@ const RivalArts=(()=>{
    if(gearSealed(b))return hit;
    const f=b.flow22,lines=m.notes;
    if(i===3&&has(b,10))heal(b,b.max*.08,lines,SkyLand.names[10]);
-   if(i===1&&has(b,6)){b.rivalStored=(b.rivalStored||0)+Math.floor(b.power*.6);note(lines,6,'tụ lực phản kích')}
+   if(i===1&&has(b,6)&&!SealLaw.state(b,1).reflect){b.rivalStored=(b.rivalStored||0)+Math.floor(b.power*.6);note(lines,6,'tụ lực phản kích')}
    if(!hit)return 0;
    if(i===2&&has(b,1)&&!b.rivalMist){b.rivalMist=true;m.negated=true;note(lines,1,'che khuất tuyệt kỹ');return 0}
    if(b.rivalWard){hit=Math.floor(hit*.35);delete b.rivalWard;lines.push('Minh Vương hộ thể')}
    if(has(b,5)&&f.hero%4===3){hit=Math.floor(hit*.5);note(lines,5,'lướt qua đòn')}
-   if(has(b,0)&&!f.hero){b.rivalStored=(b.rivalStored||0)+Math.floor(Math.min(hit,b.hp)/2);note(lines,0,'giữ sức phản chấn')}
+   if(has(b,0)&&!f.hero&&!SealLaw.state(b,1).reflect){b.rivalStored=(b.rivalStored||0)+Math.floor(Math.min(hit,b.hp)/2);note(lines,0,'giữ sức phản chấn')}
    if(has(b,13)&&i===2)heal(b,Math.min(hit*.3,b.max*.1),lines,SkyLand.names[13]);
    return SkyCombat.guard(b,hit,lines)
  }

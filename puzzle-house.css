@@ -1,0 +1,11 @@
+.ph-wrap{padding:.65rem;border:1px solid #93734477;border-radius:10px}
+.ph-row{display:flex;flex-wrap:wrap;gap:.4rem;margin-block:.7rem}
+.ph-wrap .ph-btn.is-active{background:#365849;color:white}
+.ph-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.mapRepair{display:flex;align-items:center}
+.mapRepair svg{width:16.66%;height:auto}
+.tileKey{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:no-preference){
+ .windSteps i{display:inline-block;animation:windNote .4s ease-out backwards;animation-delay:calc(.35s * var(--step))}
+ @keyframes windNote{from{opacity:0;transform:translateX(-10px)}}
+}

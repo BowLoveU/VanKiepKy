@@ -161,13 +161,14 @@ const Heirlooms=(()=>{
  };
  function ability(id){
    const [,title,n,,,trigger,effect]=at(id);
+   if(!n)return null;
    return [title,triggers[trigger][0]+' · '+effects[effect][0](n)]
  }
  function proc(worn,b,action,m,hit,factor,visual){
    if(action===3||hit<=0)return [hit,factor];
    const c={b,action,m,hit,factor,turn:(b.flow22?.hero??0)+1,hp:s.hp,qi:b.qi,burning:b.burn37>0,extra:0};
    for(const id of worn){
-     const row=at(id);if(!row)continue;
+     const row=at(id);if(!row||row[2]===0)continue;
      const [,name,n,,,trigger,effect,element]=row;
      if(!triggers[trigger][1](c))continue;
      if(element!==undefined&&Gear.duels(b).some(w=>w.id===id&&w.edge===-1))continue;

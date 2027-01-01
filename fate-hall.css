@@ -1,0 +1,50 @@
+.fateHall,.gateBook{color:inherit;overflow-wrap:anywhere;min-width:0}
+.fateHall header,.gateBook header{border-bottom:1px solid #81613f55;padding-bottom:.65rem;margin-bottom:.8rem}
+.fateHall h2,.gateBook h2{margin:0;font-size:1.35rem;text-wrap:balance}
+.fateHall nav,.fateHall footer,.gateBook footer{display:flex;gap:6px;flex-wrap:wrap;margin-block:12px}
+.fateHall :is(button,input,select),.gateBook button,.routeStudy button{min-height:40px;max-width:100%;min-width:0;white-space:normal;touch-action:manipulation;overflow-wrap:anywhere}
+.fateHall :is(input,select){font:inherit;color:inherit;background:#fffcf4;border:1px solid #947450;border-radius:6px;padding:4px;width:100%}
+.fateHall label{display:block;margin-block:.5rem}
+.fateHall fieldset{min-width:0;margin:10px 0;border:1px solid #96795566}
+.fateHall :is(button,summary):focus-visible,.gateBook button:focus-visible,.routeStudy button:focus-visible,.sentence:focus-visible{outline:3px solid #945027;outline-offset:2px}
+.fateHall button:hover:enabled,.gateBook button:hover:enabled{border-color:#854728}
+.fateHall button[aria-pressed=true],.gateBook button[aria-pressed=true]{color:#fff8df;background:#385748}
+.fate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:7px}
+.fate-grid>button{justify-content:flex-start;text-align:left}
+.fate-grid>button small{margin-right:5px;font-variant-numeric:tabular-nums}
+.fateBody,.fateRead,.gateBook article{margin-block:12px;line-height:1.55}
+.fateRead,.gateBook article{background:#b58a3e12;padding:10px;border-inline-start:3px solid #965833}
+.fateBody>button,.gateBook button,.routeStudy button{margin:3px 3px 3px 0}
+.fateHall details,.routeStudy{padding-block:.5rem}
+.fateHall summary,.routeStudy summary{cursor:pointer;font-weight:650}
+.dusk{background:linear-gradient(#dfbc7b,#fae8c4);color:#533827;font-size:2.4rem;text-align:center;border-radius:50% 50% 0 0}
+.lifeThread{margin:12px 0;text-align:center}
+.lifeThread svg{display:block;width:min(100%,320px);height:auto;margin:0 auto 6px}
+.gateSilhouette{position:relative;display:block;height:88px;background:radial-gradient(ellipse,#d7b57652,transparent 72%);color:#80532b}
+.gateSilhouette>svg{position:absolute;bottom:0;left:50%;translate:-50%;height:100%;width:auto}
+.gateSilhouette>.avatar24{height:66%}
+.gatePreview:empty{display:none}
+.gatePreview p{margin:.45rem 0}
+.gateReveal{pointer-events:none;position:fixed;inset:30% 0 auto;z-index:5;height:min(28vh,185px);background:radial-gradient(ellipse,#fff5d5 14%,transparent 68%)}
+@media(prefers-reduced-motion:no-preference){
+ .dusk.atSunset:not([data-vkk36-wait]) .lastShadow{transform-box:fill-box;transform-origin:right;animation:longShadow .8s ease-out backwards}
+ .dusk.atSunset:not([data-vkk36-wait]) .duskLamp{animation:lightLamp .5s .28s ease-out backwards}
+ @keyframes longShadow{from{transform:scaleX(.16);opacity:.1}}
+ @keyframes lightLamp{from{fill:#896335}}
+ .justBound .threadStroke{stroke-dasharray:1;animation:threadTrace .8s ease-out}
+ @keyframes threadTrace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ .gatePreview .gateShadow{animation:gateAppear .32s ease-out}
+ @keyframes gateAppear{from{opacity:0;transform:translateY(6px)}}
+}
+.dusk{display:block;width:100%;height:auto}
+.inkDoor{transform-origin:top left;padding:12px 16px;background:linear-gradient(90deg,#8b602836,transparent 9%),#f7e7c4;border-inline-start:3px double #946736;overflow-wrap:anywhere}
+.fateBody:has(.inkDoor){overflow:clip;padding:5px}
+.memoReturn{box-sizing:border-box;position:fixed;pointer-events:none;overflow:clip;z-index:2}
+@media(prefers-reduced-motion:reduce){.memoReturn{display:none}}
+
+.verseBack{font:inherit;font-size:.85em;margin-inline-start:.45rem;padding:4px 8px;min-height:32px}
+.verseSign::before{content:"◆";font-size:.48em;color:#975c30;vertical-align:middle;margin-right:.3em}
+.reviewedVerse{background:#e6b74f45;text-decoration:underline;text-underline-offset:.18em}
+.gatePreview{display:flow-root}
+.fateHall section,.fateHall article{min-width:0}
+@media(max-width:520px){.fate-grid{grid-template-columns:minmax(0,1fr)}}

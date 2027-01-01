@@ -50,7 +50,7 @@ const Peers=(()=>{
  const progress=x=>x.jobs||x.lessons||x.build.some(Boolean);
  const unlocked=(x,n)=>n===0||n===1&&!!progress(x);
  const firstInvite=x=>x?.peers?.ally===-1&&x.peers.paths.some(a=>a.length);
- const ready=x=>!!x&&(firstInvite(x)||state(x).paths.some(a=>unlocked(x,a.length))&&s.age+1<Stats.life());
+ const ready=x=>!!x&&(firstInvite(x)||state(x).paths.some(a=>unlocked(x,a.length))&&Calendar22.ageAfter(Calendar22.cost.visit)<Stats.life());
  const strength=(i,n)=>i===2?'Công lực đối thủ luận kiếm −'+n+'%':roster[i].effect+' +'+n+' điểm %';
  function summary(x){
    const v=state(x),i=v.ally;
@@ -76,7 +76,7 @@ const Peers=(()=>{
      const choices=[0,1].map(k=>{
        const extra=n?(strength(i,k?8:10)+(k?' · Lòng người +6':'')):(k?'Lòng người +3':'Kho −4 · Lòng người +7');
        const lock=locked(x,n,k);
-       return btn('peerAct:'+(i*4+n*2+k),'<b>'+next[k+2][0]+'</b><small>'+extra+' · 1 năm</small>'+(lock?'<small>'+lock+'</small>':''),'','peerChoice',!!lock)
+       return btn('peerAct:'+(i*4+n*2+k),'<b>'+next[k+2][0]+'</b><small>'+extra+' · 2 tháng</small>'+(lock?'<small>'+lock+'</small>':''),'','peerChoice',!!lock)
      }).join('');
      story='<h3>'+next[0]+'</h3><p>'+copy+'</p>'+(unlocked(x,n)?
       '<small>Chọn cách kết bạn. Đồng môn chỉ giúp sức khi đi cùng.</small><div class="peerChoices">'+choices+'</div>':'<p class="peerLock">Để mở hồi sau, hãy làm thành công một ủy thác, học một bài với sư phụ hoặc nâng cấp một công trình.</p>')
@@ -92,7 +92,7 @@ const Peers=(()=>{
    </section>`
  }
  function locked(x,n,k){
-   if(s.age+1>=Stats.life())return 'Không đủ thọ nguyên';
+   if(Calendar22.ageAfter(Calendar22.cost.visit)>=Stats.life())return 'Không đủ thọ nguyên';
    if(!n&&!k&&x.stock<4)return 'Thiếu vật tư';
    return ''
  }
@@ -115,14 +115,14 @@ const Peers=(()=>{
    const k=key-i*4-n*2;
    if(id!=='peerAct'||!sane(k,2)||!unlocked(x,n)||locked(x,n,k))return;
    const [label,result]=p.stories[n][2+k];
-   ask(label+'?',(!n&&!k?'Dùng 4 vật tư trong kho. ':'')+'Việc này mất một năm. Lựa chọn sẽ được ghi lại trong tình bạn với '+p.name+'.','Cùng đi · 1 năm',()=>{
+   ask(label+'?',(!n&&!k?'Dùng 4 vật tư trong kho. ':'')+'Việc này mất hai tháng. Lựa chọn sẽ được ghi lại trong tình bạn với '+p.name+'.','Cùng đi · 2 tháng',()=>{
      if(!same()||locked(x,n,k)||!unlocked(x,n))return;
      const old=x.spirit;
      if(!n&&!k)x.stock-=4;
      x.spirit=Math.min(100,old+(n?(k?6:0):(k?3:7)));
      a.push(k);
      const details=(!n&&!k?' · Kho −4':'')+(x.spirit>old?' · Lòng người +'+(x.spirit-old):'');
-     Life.year(p.name+' · '+label,result+details+' · '+(n?'Tri kỷ':'Thân hữu')+' · Khi đồng hành, '+strength(i,n?(k?8:10):4),{});
+     Life.year(p.name+' · '+label,result+details+' · '+(n?'Tri kỷ':'Thân hữu')+' · Khi đồng hành, '+strength(i,n?(k?8:10):4),{},Calendar22.cost.visit);
      Desk.refresh(true)
    })
  }

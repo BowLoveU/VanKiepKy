@@ -33,24 +33,28 @@ const Admission=(()=>{
  const grace=i=>SchoolExam.tolerance(Stats.values()[stat(i)],rule(i)*s.reputation);
  const readiness=i=>lock(i)||('3 ải · Được sai '+grace(i)+' lần');
  const score=i=>Stats.names[stat(i)]+' '+Stats.values()[stat(i)];
- const info=i=>label(i)+' · '+status()+'. Bốn bí kíp từ Linh đến Thiên phẩm, khởi đầu với '+Dao.names[book(i)]+'. '+score(i)+' · '+readiness(i)+'. Thi 1 năm. Trượt mất tối đa 50 máu, giữ ít nhất 1.';
+ const info=i=>label(i)+' · '+status()+'. 20 bí kíp từ Linh đến Thiên phẩm, khởi đầu với '+Dao.names[book(i)]+'. '+score(i)+' · '+readiness(i)+'. Thi 1 năm. Trượt mất tối đa 50 máu, giữ ít nhất 1.';
  function test(i,name,done){
    if(lock(i)||!done)return null;
    SchoolExam.begin(name,grace(i),result=>{if(!lock(i))done(result)})
  }
+ function catalogue(i,percent){
+   const unit=wMode()?'công trạng':'cống hiến';
+   const books=SchoolLibrary.list(book(i)).sort((a,b)=>a.grade-b.grade).map(({id,cost,grade,rank})=>
+     '<small>'+(Free.active()?Houses.offices[Houses.rewardOffice(rank,5)]:Orders.ranks[rank])+' · '+Math.ceil(cost*percent/100)+' '+unit+'<b>'+esc(Dao.names[id])+' · '+Dao.grades[grade]+' phẩm</b>'+esc(Dao.preview(id,grade))+'</small>').join('');
+   return '<details class="schoolCatalogue"><summary>20 công pháp · Linh đến Thiên phẩm</summary>'+books+'</details>'
+ }
  function card(i,description='',story=''){
-   const blocked=lock(i),unit=wMode()?'công trạng':'cống hiến';
-   const books=SchoolLibrary.list(book(i)).map(({id,cost,grade,rank})=>
-     '<small>'+Orders.ranks[rank]+' · '+cost+' '+unit+'<b>'+esc(Dao.names[id])+' · '+Dao.grades[grade]+' phẩm</b>'+esc(Dao.preview(id,grade))+'</small>').join('');
+   const blocked=lock(i);
    return `<div class="admission33">
     <p>${badge(i)} ${esc(status())}</p>
     ${story?'<p class="legend33">'+esc(story)+'</p>':''}
     ${description?'<p>'+esc(description)+'</p>':''}
-    <section><details><summary>4 công pháp · Linh đến Thiên phẩm</summary>${books}</details></section>
+    <section>${catalogue(i,Free.active()?Houses.price(i):100)}</section>
     <section><b>${icon('hall')} Nhớ ấn → Cân linh khí → Phá trận</b>
      <span>${score(i)} · ${readiness(i)} · 1 năm</span>
      <small>Mỗi 10 điểm ${Stats.names[stat(i)]} cho phép sai một lần, tối đa ba lần.${rule(i)?' Mỗi 10 thanh danh cùng đạo tính thêm 1 điểm.':''}</small>
-     <small>Qua ba ải để vào ngoại môn. Trượt mất tối đa 50 máu, còn ít nhất 1 máu.</small></section>
+     <small>Qua ba ải để vào ${Free.active()?'Tạp dịch':'Ngoại môn'}. Trượt mất tối đa 50 máu, còn ít nhất 1 máu.</small></section>
     ${blocked&&!SonMon.active()?'<p class="gate33">'+(rule(i)>0?'Giúp người khi tu hành':'Trục lợi lúc mưu sinh')+' để chuyển hướng.</p>':''}
    </div>`
  }
@@ -63,7 +67,7 @@ const Admission=(()=>{
    const solo='<details class="solo33"><summary>Tán tu · '+status()+' <span>Xem thanh danh</span></summary><p>'+freedom+(!s.campaign&&s.sect===3?' Du ngoạn được cộng 15 tu vi cơ bản khi nhận thưởng.':'')+'</p>';
    return Valley.invite()+solo+bar()+'<p>Chia sẻ linh khí khi Tu hành, giữ lời lúc Mưu sinh hoặc giúp người trên đường Du ngoạn để tăng thanh danh. Chiếm đoạt hay trục lợi làm giảm thanh danh. Sau khi nhập phái, cách giải quyết ủy thác cũng ảnh hưởng đến thanh danh.</p></details>'
  }
- return {stat,label,status,lock,book,info,test,card,ways,badge,faction,readiness,score}
+ return {stat,label,status,lock,book,info,test,card,catalogue,ways,badge,faction,readiness,score}
 })();
 // The four political factions in Tứ Châu keep their existing diplomacy and succession rules.
 const Orders=(()=>{
@@ -179,7 +183,7 @@ const Orders=(()=>{
    if(r.places20!=null&&(!Array.isArray(r.places20)||r.places20.length>n||new Set(r.places20).size!==r.places20.length||!r.places20.every(i=>sane(i,n))))return false;
    if(g==null)return true;
    if(r.campaign===2||!Number.isInteger(g.id)||!sane(g.id+1,1+(r.campaign===3?frontier:r.campaign?islands:village).length)||!sane(g.rank,5)||(g.id<0)!==(g.rank===0))return false;
-   if(![g.total,g.credit,g.jobs,g.works].every(x=>sane(x,100000))||g.credit>g.total||g.total<(oldMin[g.rank-1]||0))return false;
+   if(![g.total,g.credit,g.jobs,g.works].every(x=>sane(x,100000))||g.credit>g.total||g.houseSeat===undefined&&g.total<(oldMin[g.rank-1]||0))return false;
    if(!r.campaign&&(g.id>=2?r.sect!==0:g.id!==([1,2].includes(r.sect)?r.sect-1:-1)))return false;
    if(!g.rank&&(g.total||g.jobs||g.works))return false;
    const p=g.parcel;
@@ -214,7 +218,7 @@ const Orders=(()=>{
  }).join(' · ');
  function status(){
    if(SonMon.active())return SonMon.status();
-   const g=get();return g.rank?ranks[g.rank]+' · '+g.credit+' cống hiến':'Tán tu · Chưa bái sư'
+   const g=get();return g.rank?(Free.active()?Houses.title(g):ranks[g.rank])+' · '+g.credit+' cống hiến':'Tán tu · Chưa bái sư'
  }
  function annual(){
    const g=get();if(wMode()||!g?.rank||!g.parcel||s.age<=g.parcel.due)return;
@@ -224,9 +228,9 @@ const Orders=(()=>{
  }
  const earn=n=>{get().total+=n;get().credit+=n};
  function duty(){
-   const a=list()[get().id],reward={coin:20,xp:10};
-   return {title:a[4],reward,rate:8,run(){
-     earn(8);get().jobs++;Life.year(a[4],a[5]+' +8 cống hiến.',reward)
+   const a=list()[get().id],x=get().hall29,bonus=Free.active()&&x?.mentor>=0?(x.innerHeir?2:1):0,reward={coin:20+10*bonus,xp:10},rate=8+2*bonus;
+   return {title:a[4],reward,rate,run(){
+     earn(rate);get().jobs++;Life.year(a[4],a[5]+' +'+rate+' cống hiến.',reward)
    }}
  }
  function route(){
@@ -235,11 +239,13 @@ const Orders=(()=>{
    return {to,from,due:s.age+2*d+1}
  }
  function promotion(){
+   if(Free.active())return false;
    if(wMode())return Guild.promotion();
    const g=get(),n=thresholds[g.rank];
    return !!n&&g.total>=n&&g.credit>=fees[g.rank]&&s.level>=g.rank-1
  }
  function progress(){
+   if(Free.active())return '<p>'+esc(Houses.mine().name)+' · '+status()+' · Thăng chức tại Giải đấu.</p>';
    const g=get(),a=list()[g.id],n=thresholds[g.rank];
    return `<div class="orderHead"><div><h3>${a[0]}</h3><span>${ranks[g.rank]} · ${bonuses(g.id,g.rank,'help')}</span></div><div><b>${g.credit}</b> cống hiến</div></div>
     <div class="rank20">${ranks.slice(1).map((t,i)=>'<span class="'+(i<g.rank?'obtained':'')+'">'+(i<g.rank?'✓ ':'')+t+'</span>').join('')}</div>
@@ -248,7 +254,7 @@ const Orders=(()=>{
  function side(){
   if(SonMon.active())return '<section class="orderSide"><h3>'+esc(s.sonMon.name)+'</h3><p>Mở vườn để lấy vật tư. Vào Phân đường &amp; công pháp để đổi bí kíp tu chính hoặc tu phụ.</p></section>';
   const g=get(),a=list()[g.id];
-  return `<section class="orderSide"><h3>${a?a[0]:'Sơn môn'}</h3><p>${a?a[6]:'Mỗi người chỉ được theo một phái. Sứ giả nhận đệ tử tại mọi vùng. Bấm vào một phái để xem quyền lợi trước khi bái sư.'}</p>
+  return `<section class="orderSide"><h3>${a?esc(Free.active()?Houses.mine().name:a[0]):'Sơn môn'}</h3><p>${a?a[6]:'Mỗi người chỉ được theo một phái. Sứ giả nhận đệ tử tại mọi vùng. Bấm vào một phái để xem quyền lợi trước khi bái sư.'}</p>
   ${a?'<small>Đại điện · '+Road.all()[a[1]]+'</small><p>'+bonuses(g.id,g.rank,'help')+' · '+g.jobs+' việc đã xong</p>':''}
   ${g.parcel?'<p>Đưa thư đến '+Road.all()[g.parcel.to]+' trước khi bước sang tuổi '+(g.parcel.due+1)+'.</p>'+btn('tab-map','Xem đường đi','map'):''}</section>`
  }
@@ -262,20 +268,20 @@ const Orders=(()=>{
     return Admission.ways()+SchoolFinder.controls()+`<div class="schools21">${choices.map(([name,site,stat,,,,,ic],i)=>
      `<button data-do="oJoin:${i}" data-stat="${stat}" ${SchoolFinder.shown(i)?'':'hidden'} aria-haspopup="dialog">
        <div class="schoolPic ${['atlas','tidePic','rooms','atlas'][Math.floor(i/4)]} l${(i+Math.floor(i/4))%4}">
-        <small>${towns[site]}</small><b>${icon(ic)}${name}</b>
+        <small>${Free.active()?Domains.name(Houses.schoolRegion(i))+' · ':''}${towns[site]}</small><b>${icon(ic)}${name}</b>
        </div>
        <div class="schoolText">
-        <div>${Admission.badge(i)} ${Dao.names[Admission.book(i)]} +3${SchoolFinder.note(i)}</div>
+        <div>${Admission.badge(i)} ${Dao.names[Admission.book(i)]} +19${SchoolFinder.note(i)}</div>
         <strong>${bonuses(i,1,'card')}</strong>
         <span class="rule33 ${Admission.lock(i)?'missing33':''}">${Admission.readiness(i)}</span>
         <span class="open33">Xem phái ›</span>
        </div></button>`).join('')}</div>`
    }
    const q=g.parcel||route(),ready=q.to===Road.here(),n=thresholds[g.rank],eligible=promotion();
-   return `<small class="sectHome21">${ranks[g.rank]} · ${g.jobs} việc đã xong</small><div class="orderTasks">
-    ${card('oStudy','Thỉnh giáo sư phụ','+4 cống hiến · '+gains({xp:28,hp:10}),'book','1 năm')}
+   return `<small class="sectHome21">${Free.active()?Houses.title(g):ranks[g.rank]} · ${g.jobs} việc đã xong</small><div class="orderTasks">
+    ${card('oStudy','Thỉnh giáo sư phụ','+4 cống hiến · '+gains({xp:28,hp:10}),'book','2 tháng')}
     ${card(!g.parcel?'oTake':ready?'oDeliver':'tab-map','Đưa thư · '+towns[q.to],(g.parcel?'Hạn '+q.due+' tuổi':'Có '+(q.due-s.age)+' năm')+' · +18 cống hiến · '+gains({coin:44}),'map',!g.parcel?'Nhận thư':ready?'Giao thư':'Mở bản đồ')}
-    ${n?card('oRank','Khảo hạch · '+ranks[g.rank+1],eligible?'Nộp '+fees[g.rank]+' cống hiến · '+Stats.names[a[2]]+' +1':'Cần '+n+' công trạng · '+fees[g.rank]+' cống hiến · '+Birth.realm(s.path,g.rank-1),'crown','1 năm',!eligible):
+    ${Free.active()&&n?card('hallPage:4','Thăng tiến','Thắng để đổi ghế với đối thủ','crown','Giải đấu'):n?card('oRank','Khảo hạch · '+ranks[g.rank+1],eligible?'Nộp '+fees[g.rank]+' cống hiến · '+Stats.names[a[2]]+' +1':'Cần '+n+' công trạng · '+fees[g.rank]+' cống hiến · '+Birth.realm(s.path,g.rank-1),'crown','1 năm',!eligible):
        card('oBuild','Dựng trạm cứu tế','Tốn 54 linh thạch · +3 công đức · +10 cống hiến','hall','1 năm',s.coin<54)}
    </div><div class="orderLine">${btn('oLeave','Rời phái','back','plain')}</div>`
  }
@@ -284,7 +290,7 @@ const Orders=(()=>{
    if(!id.startsWith('o')||!['oJoin','oLeave','oWork','oStudy','oRank','oPill','oTake','oDeliver','oBuild'].includes(id))return false;
    if(wMode()||!Desk.is('guild')||Road.compulsory()||s.victory18||dlg.open)return true;
    const g=get(),a=list()[g.id];
-   const done=(title,story,e)=>{Life.year(title,story,e);Desk.refresh(true)};
+   const done=(title,story,e,months=12)=>{Life.year(title,story,e,months);Desk.refresh(true)};
    const quick=(t,m)=>{log(t,m);save();render();notify(m)};
    const confirm=(t,m,b,fn)=>ask(t,m,b,()=>{if(g===get()&&!Road.compulsory()&&Desk.is('guild'))fn()});
    if(!a){
@@ -295,8 +301,8 @@ const Orders=(()=>{
        ask(name,'',Admission.lock(i)?null:'Dự thi · 1 năm',()=>Admission.test(i,name,trial=>{
          if(g!==get()||g.rank||Road.compulsory()||!Desk.is('guild'))return;
          if(!trial.win)return done('Trượt khảo hạch · '+name,trial.text,{hp:-trial.loss});
-         s.order20=blank(i);if(!s.campaign)s.sect=i<2?i+1:0;
-         done('Bái nhập '+name,trial.text+' Người coi sổ ghi tên ngươi, rồi lật mặt lệnh bài ngoại môn cho ngươi nhìn rõ tên phái trước khi trao. '+bonuses(i)+'.',{})
+         s.order20=blank(i);if(Free.active())s.order20.houseSeat=0;if(!s.campaign)s.sect=i<2?i+1:0;
+         done('Bái nhập '+name,trial.text+(Free.active()?' Nhận lệnh bài Tạp dịch. ':' Người coi sổ trao lệnh bài Ngoại môn. ')+bonuses(i)+'.',{})
        }),Admission.card(i,desc,legends[name]))
      }
      return true
@@ -305,7 +311,7 @@ const Orders=(()=>{
      s.order20=blank(-1);if(!s.campaign)s.sect=3;done('Rời '+a[0],'Ngươi đặt lệnh bài lên cuốn sổ từng ghi tên mình. Xuống đến chân núi, ngươi nghe người gác cổng chào mình như một tán tu.',{})
    });
    if(id==='oWork'){duty().run();Desk.refresh(true)}
-   if(id==='oStudy'){earn(4);done('Thỉnh giáo sư phụ','Sư phụ của '+a[0]+' đọc một câu tâm pháp rồi bảo ngươi kể lại bằng việc đã gặp trên đường. Đến khi ngươi tìm được chuyện để kể, thầy mới đọc câu tiếp. +4 cống hiến.',{xp:28,hp:10})}
+   if(id==='oStudy'){earn(4);done('Thỉnh giáo sư phụ','Sư phụ của '+a[0]+' đọc một câu tâm pháp rồi bảo ngươi kể lại bằng việc đã gặp trên đường. Đến khi ngươi tìm được chuyện để kể, thầy mới đọc câu tiếp. +4 cống hiến.',{xp:28,hp:10},Calendar22.cost.visit)}
    if(id==='oRank'&&promotion()){
      g.credit-=fees[g.rank];g.rank++;done('Khảo hạch · '+ranks[g.rank],'Người coi sổ gạch môn vị cũ và đọc môn vị mới trước mặt đồng môn. '+Stats.names[a[2]]+' +1.',{})
    }
@@ -318,5 +324,5 @@ const Orders=(()=>{
    if(id==='oPill'&&g.credit>=pillFee){g.credit-=pillFee;quick('Đổi linh đan',apply({pill:1}))}
    return true
  }
- return {schoolNames:(mode=s?.campaign||0)=>mode===2?Guild.schoolNames():(mode===3?frontier:mode===1?islands:village).map(x=>x[0]),duty,progress,bookFee,pillFee,schoolStat:i=>list()[i][2],specialty:()=>list()[get().id][3],schoolBook:()=>Admission.book(get().id),promotion,near:i=>wMode()?[Guild.leading(i).name]:list().filter(x=>x[1]===i).map(x=>x[0]),ownerName:()=>list()[get().id][0],init,valid,status,annual,boost,panel,side,go,owner,target,ranks};
+ return {schoolNames:(mode=s?.campaign||0)=>mode===2?Guild.schoolNames():(mode===3?frontier:mode===1?islands:village).map(x=>x[0]),duty,progress,bookFee,pillFee,schoolStat:i=>list()[i][2],specialty:()=>list()[get().id][3],schoolBook:()=>Admission.book(get().id),promotion,near:i=>wMode()?[Guild.leading(i).name]:list().filter(x=>x[1]===i).map(x=>x[0]),ownerName:()=>Free.active()?Houses.mine()?.name||'Tán tu':list()[get().id][0],init,valid,status,annual,boost,panel,side,go,owner,target,ranks,bonuses,schoolSite:i=>list()[i][1]};
 })();

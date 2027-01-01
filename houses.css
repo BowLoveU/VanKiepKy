@@ -1,0 +1,90 @@
+/* The hall, lineage and tournament share the same dark lacquer and brass. */
+.districtHall,.houseTax,.houseTree,.houseArena,.houseBoard,.houseDirectory{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.sectSeal,.lineageNode,.treeRank,.levyOptions{display:flex;align-items:center;gap:9px}
+.sectSeal,.houseTax,.personCard,.houseDirectory{border:1px solid #826a40;background:linear-gradient(125deg,#153a35,#17221f);color:#f3e4ca;border-radius:9px;padding:12px;margin-block:8px}
+.sectSeal b,.houseTax b,.personCard b,.houseDirectory b{color:#ffdb88}
+.sectSeal small,.houseDirectory small,.levyOptions small,.treeRank small,.houseTicket small{display:block;line-height:1.45}
+.houseDirectory summary,.houseTree summary{min-height:40px;padding:10px 5px;color:#ffe1a6;cursor:pointer}
+.houseDirectory button{margin:4px;max-width:calc(100% - 8px)}
+.treeRank,.levyOptions{flex-wrap:wrap;justify-content:center}
+.houseTree>h3{text-align:center}
+.desk.d-guild .hall29 .houseTree .personCard[popover]:not(:popover-open){display:none}
+.desk.d-guild .hall29 .houseTree .personCard:popover-open{position:fixed;inset:0;width:min(700px,92vw);max-height:85dvh;margin:auto;overflow:auto;overscroll-behavior:contain;color:#f4e7cc;border-radius:10px;padding-top:48px;box-shadow:0 12px 60px #000a}
+.personCard::backdrop{background:#040a0b9c}
+body .desk .paper .personCard .personClose{position:absolute;top:5px;right:6px;font-size:24px;min-width:38px;min-height:38px;padding:0}
+.houseTree{--lineage-line:#aa8b4d}
+.treeRank{gap:7px;padding:8px 0}
+body .desk .paper .lineageNode{max-width:100%;min-width:0;padding:6px;background:linear-gradient(120deg,#24363a,#172122);border-color:#ae8b4e;text-align:left;justify-content:flex-start;white-space:normal;color:#ffdf9b}
+.lineageNode span{min-width:0}
+.lineageNode small{display:block}
+.treeRank .lineageNode{flex:0 1 172px}
+body .desk .paper .lineageNode[aria-pressed=true]{background:#174f48;box-shadow:inset 0 0 0 2px #a9ebd1}
+.lineageCrown{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;margin-top:18px;background:radial-gradient(ellipse at top,#88622222,transparent 68%)}
+.lineageCrown::after{content:"";height:20px;border-left:1px solid var(--lineage-line)}
+body .desk .paper .lineageCrown>.lineageNode{width:min(100%,230px);justify-content:center;padding:10px;border:1px solid #e4b863;border-radius:15px 15px 4px 4px;background:linear-gradient(135deg,#503919,#292821);box-shadow:inset 0 0 0 3px #231e13,0 4px 16px #0005;font-size:1.1em}
+body .desk .paper .houseTree .lineageNode[aria-pressed=true]{border-color:#9be8d0;box-shadow:inset 0 0 0 2px #599e8a}
+.lineageBranches,.lineagePupils{margin:0;list-style:none}
+.lineageBranches{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 0;padding:0}
+.lineageBranches>.lineageBranch{flex:1 1 150px;max-width:290px}
+.lineageBranch{position:relative;min-width:0;padding:13px 6px 0}
+.lineageBranch::before{content:"";position:absolute;top:0;left:50%;height:13px;border-left:1px solid var(--lineage-line)}
+.lineageBranch::after{content:"";position:absolute;top:0;left:0;width:100%;border-top:1px solid var(--lineage-line)}
+.lineageBranch>.lineageNode{width:100%}
+.lineagePupils{margin-inline-start:13px;padding:6px 0 0 12px;border-inline-start:1px solid var(--lineage-line);display:grid;gap:5px}
+.lineagePupils>li{position:relative;min-width:0}
+.lineagePupils>li::before{content:"";position:absolute;left:-12px;top:19px;width:12px;border-top:1px solid var(--lineage-line)}
+.lineagePupils .lineageNode{width:100%;padding:4px}
+.lineagePupils .lineageFace{width:28px;height:32px}
+.lineageHeir small{color:#ffe2a3}
+.lineageCrown>.lineagePupils{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;width:100%;margin:0;padding:0;border:0}
+.lineageCrown>.lineagePupils>li{display:grid;justify-items:center;width:min(100%,180px);padding-top:16px}
+.lineageCrown>.lineagePupils>li::before{top:0;left:50%;height:16px;width:0;border-left:1px solid var(--lineage-line);border-top:0}
+.lineageCrown>.lineagePupils>.lineageHeir{width:100%}
+body .desk .paper .lineageHeir .lineageNode{border-color:#dcb16c;background:linear-gradient(110deg,#37301e,#233536)}
+body .desk .paper .lineageCrown .lineagePupils .lineageNode{max-width:205px;justify-content:center}
+.lineageCrown .lineageHeir .lineageFace{width:36px;height:40px}
+ .lineageSchool{display:grid;place-items:center;min-height:63px;text-align:center;color:#e7cc96;border-block:1px solid var(--lineage-line);background:#b9944320;font-weight:bold}
+.lineageFace{width:43px;height:49px;flex:none;display:block}
+.desk.d-guild .hall29 .houseTree .personCard{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:14px;padding:12px;background:linear-gradient(130deg,#163b35,#15181d);border:1px solid #846c47;scroll-margin-block:16px}
+.personCard:focus{outline:3px solid #b6ffec;outline-offset:3px}
+.personProfile{display:flex;align-items:center;gap:12px;min-width:0}
+.personCard .lineageFace{width:66px;height:76px}
+.personDescendants{min-width:0;border-inline-start:1px solid var(--lineage-line);padding-inline-start:14px}
+.personDescendants>p{margin:0}
+.lineageSlots{display:grid;gap:5px;margin-bottom:7px}
+.lineageSlots ul{margin:0;padding-inline-start:19px}
+.houseBoard,.desk.d-guild .hall29 .houseBoard .threadChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.houseBoard{background:repeating-linear-gradient(0deg,#241b16 0,#392719 44px,#211716 45px,#312015 47px);border:2px ridge #7f5937;border-radius:8px;padding:14px;margin-block:10px}
+.houseBoard>:not(.houseTicket){grid-column:1/-1}
+body .desk .paper .houseBoard button.houseTicket{
+ display:flex;position:relative;align-items:center;flex-direction:column;justify-content:flex-start;gap:6px;
+ background:radial-gradient(circle at 12px 11px,#f4c37d 1px,#993831 3px,#732c24 5px,transparent 6px),radial-gradient(circle at calc(100% - 12px) 11px,#f4c37d 1px,#993831 3px,#732c24 5px,transparent 6px),linear-gradient(105deg,#deb474,#fae5b7 48%,#dfb97c);
+ color:#392519;min-width:0;width:100%;white-space:normal;border:1px solid #ab7545;border-radius:2px 6px 2px 8px;padding:24px 11px 16px;text-align:center;
+ box-shadow:0 4px 6px #0008,inset 0 0 0 3px #e8d19b,inset 0 0 0 4px #aa8753}
+body .desk .paper .houseBoard button.houseTicket :is(b,small,span,strong){color:#472714;line-height:1.5}
+body .desk .paper .houseBoard .houseTicket .lineageFace{margin:auto}
+body .desk .paper .houseBoard .houseTicket strong{color:#7d221a;margin-top:auto;border-top:1px solid #aa774f;padding-top:4px}
+.houseArena{background:radial-gradient(ellipse 55% 19% at 50% 88%,#8d603d 30%,#dfb566 32%,#513325 34%,transparent 36%),linear-gradient(75deg,#5b211a 0 12%,transparent 12% 88%,#5b211a 88%),linear-gradient(#131021,#543632 65%,#221515 66%);border:1px solid #b99351;border-radius:9px;padding:14px 14px 48px}
+.houseArena>div:first-child{text-align:center;background:#171316ca;border-block:1px solid #ae8b4e;padding:10px}
+.houseArena .houseBoard{background:none;border:0;padding:4px}
+.hall29 .houseArena h3{color:#fee19e}
+body .desk .paper :is(.houseDirectory,.houseTree,.houseBoard,.houseTax,.houseArena) button:focus-visible,.houseTree summary:focus-visible,.houseDirectory summary:focus-visible{outline:3px solid #b6ffec;outline-offset:3px}
+body .desk .paper .houseBoard .houseTicket:enabled:hover{filter:brightness(1.1)}
+.hall29 .rewardGroup .tradeArt17{display:block;float:inline-start;margin-inline-end:8px}
+.hall29 .rewardGroup[data-seat] .threadChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,198px),1fr))}
+@media(max-width:850px){
+ .houseBoard,.desk.d-guild .hall29 .houseBoard .threadChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .treeRank .lineageNode{flex-basis:calc(50% - 4px)}
+ .houseArena,.houseBoard,.houseTree .personCard,.houseDirectory,.houseTax{padding:9px}
+ .houseArena{padding-bottom:32px}
+ .desk.d-guild .hall29 .houseTree .personCard{grid-template-columns:minmax(0,1fr);padding:9px}
+ .personDescendants{border-inline-start:0;border-top:1px solid var(--lineage-line);padding:9px 0 0}
+ .lineageBranches>.lineageBranch{flex-basis:190px}
+ .houseTree .personCard .row>*{white-space:normal}
+ .houseDirectory button,.levyOptions button{width:100%}
+}
+@media(max-width:370px){
+ .houseBoard,.desk.d-guild .hall29 .houseBoard .threadChoices{grid-template-columns:minmax(0,1fr)}
+}

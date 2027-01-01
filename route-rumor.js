@@ -40,15 +40,20 @@ const RouteRumor=(()=>{
    return q.stage==='open'?q.choice===undefined:['return','done'].includes(q.stage)&&[0,1].includes(q.choice)
  }
  function open(){return s.routeRumor?.stage==='open'&&tales[s.season]}
+ function words(){
+   const t=open();
+   return !t?'':s.origin===t.origin?t.instinct[s.routeRumor.truth]:s.routeRumor.asked?t.answers[s.routeRumor.truth]:t.rumor
+ }
+ document.addEventListener('click',e=>{if(e.target.closest('[data-pin-rumor]'))RouteStudy.pin()});
  function panel(trip){
    const t=open();
    if(!t||!trip||trip.to!==0)return '';
    const q=s.routeRumor,local=s.origin===t.origin;
-   const line=local?t.instinct[q.truth]:q.asked?t.answers[q.truth]:t.rumor;
+   const line=words();
    const ask=local||q.asked?'':btn('routeAsk',t.witness+' · Miễn phí','','askWitness');
    const buttons=t.branches.map((b,i)=>btn('act:'+(10+i),'<b>'+b.path+'</b><small>'+(i?'Chuyến về bến tiếp theo nhận thêm 2 '+(s.season===1?'sen':'quặng'):'Chuyến rời bến tiếp theo nhận thêm 1 linh đan')+'</small>','','detour',!!trip.lock)).join('');
    return '<section class="routeRumor"><h3>'+t.title+'</h3><div class="storyCopy" aria-live="polite">'+Reading.encounter(line)+'</div>'+
-    '<p class="tip">'+(trip.lock||'Về Bến Sa Vân · 1 năm · Tìm đúng nơi được thêm 1 công đức')+'</p>'+ask+'<div class="rumorPaths">'+buttons+'</div></section>'
+    '<p class="tip">'+(trip.lock||'Về Bến Sa Vân · 4 tháng · Tìm đúng nơi được thêm 1 công đức')+'</p>'+ask+'<button data-pin-rumor class="askWitness">'+(s.storyPin?'Bỏ ghim trên địa đồ':'Ghim lời đồn lên địa đồ')+'</button><div class="rumorPaths">'+buttons+'</div></section>'
  }
  function question(trip){
    const t=open();
@@ -77,5 +82,5 @@ const RouteRumor=(()=>{
    }
    return trip
  }
- return {valid,panel,question,adapt}
+ return {valid,panel,question,adapt,words}
 })();

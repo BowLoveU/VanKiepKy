@@ -46,7 +46,10 @@ const HavenSteward=(()=>{
  function afterSeason(h){
    const v=h.steward;
    if(!v)return;
-   if(v.jar&&v.jar<5&&++v.jar===5)report('Chum đan trong Công phòng đã chín.');
+   if(!h.seasons?.dark&&v.jar&&v.jar<5&&++v.jar===5){
+     report('Chum đan trong Công phòng đã chín.');
+     SeasonHome.letter(h,'Chum đan trong Công phòng đã chín.')
+   }
    if(v.fair&&!--v.fair)report('Chợ phiên đã tan, dân làng lại góp nguyện lực.');
    if(v.sky&&!--v.sky){v.harvest=0;report('Hết hạn dâng ba giống cây. Ánh sao đã tắt.')}
  }
@@ -107,14 +110,6 @@ const HavenSteward=(()=>{
    return [['Ghép hàng','Gửi thêm một kiện theo đoàn đang đi. Lúc về nhận 6 dược liệu cùng phần thưởng của tuyến.',
      command('hvCargo',v.cargo?'Đã gửi kiện':w.trip?'Gửi thêm hàng':'Cần đoàn đang đi',!!w.trip&&!v.cargo,()=>{v.cargo=true},[6,6,0,1])]]
  }
- function laws(w){
-   const a=w.law;
-   if(!a)return [];
-   return [['Chuyển pháp','Đổi pháp tắc đầu tiên, mất 2 nguyện lực và 1 năm hiệu lực bên ngoài. Cần còn ít nhất 2 năm.',
-     ...InnerWorld.lawNames().map((name,i)=>command('hvShift:'+i,'Đổi sang '+name,a.left>1&&w.faith>=2&&!InnerWorld.law(i),()=>{
-       w.faith-=2;a.left--;a.id=i
-     }))]]
- }
  function stars(v,w){
    const left=['Gạo linh','Tử sâm','Thanh trúc'].filter((_,i)=>!(v.harvest&(1<<i)));
    return [['Lễ tam cốc',v.sky?'Còn '+v.sky+' năm trong giới. Cần thu '+left.join(', ')+'.':
@@ -125,7 +120,7 @@ const HavenSteward=(()=>{
    const w=h.world;
    if(page===0)return villages(v,w);
    if(page===1)return trade(v,w);
-   if(page===2)return laws(w);
+   if(page===2)return [];
    if(page===3)return stars(v,w);
    return [fields,animals,jar,ward][page-4](v)
  }

@@ -15,7 +15,7 @@ const Seasons=(()=>{
  function valid(r){
    return (r.season===undefined||r.campaign===3&&Number.isInteger(r.season)&&sane(r.season,routes.length))&&RouteRumor.valid(r)&&RouteMark.valid(r,routes[r.season]?.to)
  }
- const preview=i=>(i?'Mưu sinh · 1 năm mỗi lượt. ':'')+routes[i].summary;
+ const preview=i=>(i?'Mưu sinh · 4 tháng mỗi lượt. ':'')+routes[i].summary;
  function picker(d){
    if(d.campaign!==3)return '';
    const selected=d.season||0;
@@ -50,7 +50,7 @@ const Seasons=(()=>{
    const trip=route(choice);
    if(!trip||trip.lock)return;
    const owner=s,prior=s.routeRumor;
-   confirm(trip.title,'Từ '+Road.at()+' tới '+Road.all()[trip.to]+' · 1 năm · '+(trip.note?gains(route().gain)+trip.note:gains(trip.gain)),'Khởi hành · 1 năm',()=>{
+   confirm(trip.title,'Từ '+Road.at()+' tới '+Road.all()[trip.to]+' · 4 tháng · '+(trip.note?gains(route().gain)+trip.note:gains(trip.gain)),'Khởi hành · 4 tháng',()=>{
      const live=route(choice);
      if(owner===s&&prior===s.routeRumor&&live&&!live.lock&&live.to===trip.to&&Desk.is('work'))proceed()
    })
@@ -62,7 +62,7 @@ const Seasons=(()=>{
    Free.move(trip.to);
    Road.mark();
    s.excursion=null;
-   year(trip.title+' · '+Road.at(),trip.story,trip.gain)
+   year(trip.title+' · '+Road.at(),trip.story,trip.gain,0,Calendar22.cost.route)
  }
  function mapRoute(layer){
    if(layer!==0||!Free.active()||!s.season)return null;
@@ -72,7 +72,7 @@ const Seasons=(()=>{
    const r=mapRoute(layer);
    if(!r)return '';
    const trip=route(),place=Road.all()[r.to];
-   const note=trip?(trip.lock||trip.title+' · 1 năm'):'Đến Bến Sa Vân hoặc '+place+' để nhận việc';
+   const note=trip?(trip.lock||trip.title+' · 4 tháng'):'Đến Bến Sa Vân hoặc '+place+' để nhận việc';
    return btn(trip?'tab-work':'trip:0','<span><b>'+r.name+'</b><small>Sa Vân ↔ '+place+' · '+note+'</small></span><strong>'+(trip?'Mưu sinh':'Xem bến')+'</strong>',s.season===1?'boat':'mountain','dest21 seasonRoute')
  }
  const markAction=row=>s.season?RouteMark.action(row,routes[s.season].to):'';

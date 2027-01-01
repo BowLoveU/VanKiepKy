@@ -93,5 +93,18 @@ const Furnace=(()=>{
    <p><b>Phí hiện tại · ${cost}</b>${lock?' · '+lock:''}</p>
    ${btn('collectBrew','Kết đan · '+r.name,'pill','primary',!done||!!lock)}`
  }
- return {recipes,mix,panel,finish}
+ function solved(i,steps){
+  const batch=mix(i,steps);
+  return !!batch&&readyToBrew(batch,i)
+ }
+ function tray(i){
+  const color=['#98f8ce','#d9f6ff','#ff9888','#b6cef8','#ecc0ff','#faac95','#9ee9f1','#e3f49d','#ffd673'][i];
+  return '<svg class="pillDrop15" data-product="'+recipes[i].id+'" viewBox="0 0 100 56" aria-hidden="true">'+
+   '<path class="herbalMist" d="M37 18Q29 15 38 9T39 2M64 18Q72 15 64 9T64 2" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round"/>'+
+   '<path d="M24 18Q50 2 76 18ZM45 10Q50 0 55 10" fill="#584326" stroke="#ffdb89" stroke-width="2"/>'+
+   '<path d="M21 43H79L70 52H30Z" fill="#2b2622" stroke="#ffdb89" stroke-width="2"/>'+
+   '<path d="M30 47H70" stroke="'+color+'" stroke-width="2" stroke-dasharray="'+(i+2)+' 2"/>'+
+   '<g class="condensedPill"><path d="M50 28Q37 42 50 42Q63 42 50 28" fill="'+color+'"/><circle cx="48" cy="36" r="1.5" fill="white"/></g></svg>'
+ }
+ return {recipes,mix,panel,finish,solved,tray}
 })();

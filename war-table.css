@@ -1,0 +1,31 @@
+.warTable{container-type:inline-size;min-width:0;overflow-wrap:anywhere;border:1px solid #806539;border-radius:10px;overflow:hidden;background:#101f20;color:#eed9a7}
+.warTable header,.warKey,.warPosts,.warDetail,.warTable>details,.warTable>small{padding:9px 12px}
+.warTable header,.warKey,.warPosts{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.warTable h3{margin:0;font:700 19px var(--serif)}
+.warTable small{display:block;color:#c5dcd0;font-size:13px;line-height:1.5}
+.warChart{position:relative;isolation:isolate;height:clamp(275px,58cqw,480px);background:repeating-radial-gradient(ellipse at 30% 30%,#1d4344 0 4px,#234748 5px 6px,#193e40 7px 11px)}
+.warChart .seaSilk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+body .desk .paper .warTable .warPin{position:absolute;transform:translate(-50%,-50%);width:clamp(27px,5.4cqw,43px);height:clamp(27px,5.4cqw,43px);border:1px solid #ffe1a0;box-shadow:0 2px 5px #141614aa;min-width:0;min-height:0;margin:0;padding:0;display:grid;place-items:center;background:#241f1a;color:#ffe8b4;border-radius:50%;touch-action:manipulation}
+body .desk .paper .warTable .warPin svg{width:72%;height:72%}
+body .desk .paper .warTable .warPin:is([data-do="borderSite:16"],[data-do="borderSite:17"]){border-radius:7px;color:#baffdb;background:#164136;border:2px solid #b6f1ce}
+.warPin sup{position:absolute;top:-8px;right:-6px;background:#124137;border-radius:8px;padding:2px;color:white}
+body .desk .paper .warTable .warOurs{background:#005445;color:white;border:2px solid #8ffbd6;border-radius:30%}
+body .desk .paper .warTable :is(.warPin,.warPost):is([aria-pressed=true],:hover){background:#843718;box-shadow:0 0 0 2px #fff2ae,0 0 0 4px #452814;color:#fff}
+body .desk .paper .warTable button:focus-visible,.warTable summary:focus-visible{outline:3px solid #a7fff2;outline-offset:3px;z-index:2}
+.warKey{font-size:13px;background:#14292c}
+.warKey span,.warDetail>b{display:flex;align-items:center;gap:5px}
+.warKey span:last-child{color:#8ffbd6}
+.warTable .warPosts{gap:12px;padding-block:8px}
+body .desk .paper .warTable :is(.warPost,.warOrder){display:flex;min-width:0;text-align:left;white-space:normal;align-items:center;padding:8px;gap:6px;flex:1 1 90px;height:auto;min-height:44px;line-height:1.35;margin:0}
+.warDetail{display:grid;gap:6px;border-top:1px solid #756544;background:linear-gradient(115deg,#173737,#111d23)}
+.warDetail>b{font-size:16px;color:#ffe3ab}
+.warOrders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+body .desk .paper .warTable .warOrder{justify-content:start;background:#28281f;color:#ffe4ad;border:1px solid #a58551}
+body .desk .paper .warTable .warOrder:enabled:hover{background:#31594b;border-color:#ccefdc}
+body .desk .paper .warTable .warOrder:disabled{opacity:1;color:#c6bdac;border-color:#6f695c;background:#222828}
+.warTable summary{cursor:pointer;padding-block:5px}
+@container (max-width:390px){
+ .warChart{height:340px}
+ .warTable .warPosts,.warTable .warKey{padding-inline:7px}
+ .warTable .warKey{font-size:12px}
+}

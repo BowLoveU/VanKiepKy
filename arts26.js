@@ -5,6 +5,7 @@ const Arts26=(()=>{
  const waiting=b=>b.art26?.next||0;
  function delay(b,n){
    const a=b.art26,turn=b.flow22?.hero||0;
+   if(b.offsets?.[n]!==undefined)return Math.max(0,b.offsets[n]-turn);
    if(a&&!a.ready){
      if(a.next===n)return 0;
      if(a.spent.includes(n))return timings[n][1]
@@ -43,7 +44,7 @@ const Arts26=(()=>{
  }
  // Predictions can run several times per frame. Only resolved enemy actions advance foe.
  const remaining=b=>Math.max(0,(b.art26?.until||0)-(b.flow22?.foe||0));
- const ward=b=>remaining(b)?(100-Math.round(45*(1+ArtDeck.boost()/100)))/100:1;
+ const ward=b=>remaining(b)?0.55:1;
  const signature=[
    ['Kiếm xuyên vân',150,0],
    ['Đan hỏa hộ tâm',65,55],
@@ -84,7 +85,7 @@ const Arts26=(()=>{
      if(guard)return guard
    }
    if(ready(5)&&b.hp*2<=b.max)return 5;
-   return [6,3,1].find(ready)||0
+   return [6,3,1,5,2].find(ready)||(!remaining(b)&&ready(4)?4:0)
  }
  function modify(b,i,atk){
    // A legacy battle only recorded that a skill was spent. Start its
@@ -97,14 +98,14 @@ const Arts26=(()=>{
    const n=waiting(b);
    if(!n||i===3||!ArtDeck.realm().includes(n)||delay(b,n))
      return {hit:0,shield:1,note:''};
-   const a=state(b),[name,power,base]=art(n,s.path),boost=1+ArtDeck.boost()/100;
-   const block=Math.min(100,Math.round(base*boost));
+   const a=state(b),[name,power,block]=art(n,s.path);
    a.next=0;if(!a.spent.includes(n))a.spent.push(n);
+   if(b.offsets)delete b.offsets[n];
    a.ready[n]=b.flow22.hero+1+timings[n][1];
    if(n===4)a.until=b.flow22.foe+2;
-   const hit=Math.floor(atk*boost*(s.phase27===2?1.15:1)*(n===5&&b.hp*2<=b.max?200:power)/100);
-   const effect=n===4?'giảm '+Math.round(45*boost)+'% sức đánh trong 2 lượt địch':block===100?'chặn đòn kế':block?'giảm '+block+'% sức đánh đòn kế':'';
-   return {hit,shield:(100-block)/100,note:[name,hit?'+'+hit+' sát thương gốc':'',effect].filter(Boolean).join(' · ')}
+   const hit=Math.floor(atk*(s.phase27===2?1.15:1)*(n===5&&b.hp*2<=b.max?200:power)/100);
+   const effect=n===4?'giảm 45% sức đánh trong 2 lượt địch':block===100?'chặn đòn kế':block?'giảm '+block+'% sức đánh đòn kế':'';
+   return {id:n,hit,shield:(100-block)/100,note:[name,hit?'+'+hit+' sát thương gốc':'',effect].filter(Boolean).join(' · ')}
  }
  return {modes,valid,modify,ward,detail,select,delay,left,waiting,remaining,art,timings}
 })();

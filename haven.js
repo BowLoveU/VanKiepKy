@@ -21,7 +21,7 @@ const Haven=(()=>{
  }
  function valid(r){
    const h=r.haven;if(h===undefined)return true;
-   return !!h&&r.level>=2&&HavenClock.valid(r)&&validProjects(h,r.level)&&InnerWorld.valid(r,h.world)&&HavenSteward.valid(r)&&SkyLand.valid(r)&&EstatePaths.valid(r)&&SkyAuction.valid(r)&&sane(h.born,r.age+1)&&h.born>=16&&sane(h.crop,3)&&sane(h.animal,3)&&
+   return !!h&&r.level>=2&&HavenClock.valid(r)&&validProjects(h,r.level)&&InnerWorld.valid(r,h.world)&&HavenSteward.valid(r)&&SkyLand.valid(r)&&SeasonHome.valid(r)&&EstatePaths.valid(r)&&SkyAuction.valid(r)&&sane(h.born,r.age+1)&&h.born>=16&&sane(h.crop,3)&&sane(h.animal,3)&&
     Array.isArray(h.store)&&h.store.length===4&&h.store.every(v=>sane(v,1000000))&&
     Array.isArray(h.ticks)&&h.ticks.length===2&&sane(h.ticks[0],crops[h.crop][1])&&sane(h.ticks[1],beasts[h.animal][1])&&
     sane(h.ward,4)&&sane(h.hurt,11)&&typeof h.unread==='boolean'&&Array.isArray(h.history)&&h.history.length<=6&&h.history.every(t=>typeof t==='string'&&t.length<360)
@@ -54,7 +54,7 @@ const Haven=(()=>{
  const defenseCap=()=>98-4*(s.level-2);
  function odds(sky,years=1){
    const h=init(),rank=s.level-2;
-   const defense=Math.min(16,Math.floor(Stats.values()[2]/3))+h.ward*17+(h.ward&&built(h,7)?4:0)+(h.animal===1?6:0)+(InnerWorld.star(2,years)?12:0);
+   const defense=Math.min(16,Math.floor(Stats.values()[2]/3))+h.ward*17+(h.ward&&built(h,7)?4:0)+(h.animal===1?6:0)+(InnerWorld.star(2,years)?12:0)+10*InnerWorld.law(35,years);
    const base=Math.min(defenseCap(),Math.max(5,(sky?25:42)-rank*6+defense+h.clock.miss*7));
    return h.steward?.storm?Math.max(1,base-12):base
  }
@@ -100,7 +100,7 @@ const Haven=(()=>{
  const output=(row,half)=>row[2].map((n,i)=>Math.floor(n*scale()/(half?2:1))+Number(!half&&row===crops[1]&&i===2&&built(s.haven,4)));
  function produce(h,years){
    ImmortalRoad.harvest(h);
-   SkyLand.harvest(h);
+   if(!h.seasons?.dark)SkyLand.harvest(h);
    function tick(row,j){
      if(++h.ticks[j]<row[1])return;
      h.ticks[j]=0;
@@ -109,15 +109,18 @@ const Haven=(()=>{
      // Foraging always gives at least one unit of marrow, even with a ruined field.
      if(j)items[3]=Math.max(1,items[3]);
      else HavenSteward.reap(h,items);
-     if(!diet||diet!=='graze'&&diet!=='hungry')SkyLand.reap(h,j,items);
+     if(!diet||diet==='fed'){
+       if(items.some(Boolean))RealmLaws.harvest(items,j);
+       SkyLand.reap(h,j,items)
+     }
      items.forEach((n,i)=>{h.store[i]=Math.min(999999,h.store[i]+n)})
    }
    tick(crops[h.crop],0);
    if(InnerWorld.law(0))tick(crops[h.crop],0);
    tick(beasts[h.animal],1);
    InnerWorld.tendVillage(h,years);
-   HavenSteward.afterSeason(h);EstatePaths.tick(h);
-   if(h.hurt)h.hurt--
+   HavenSteward.afterSeason(h);EstatePaths.tick(h);SeasonHome.crop(h);
+   if(h.hurt)h.hurt=Math.max(0,h.hurt-1-Number(InnerWorld.law(29)))
  }
  function annual(){
    if(!active())return;
@@ -125,6 +128,8 @@ const Haven=(()=>{
    if(s.age<=h.born)return;
    SkyRace.annual(h);
    HavenClock.advance(h,produce,calamity);
+   PetSchool.endWinter(h);
+   SeasonHome.annual(h);
    InnerWorld.annual(h);
    if(imminent())s.log[0].body+=' • Phúc địa sắp gặp '+HavenClock.event().toLowerCase()+'. Còn một năm để dựng trận.';
    InnerWorld.endYear(h.world)
@@ -135,7 +140,7 @@ const Haven=(()=>{
      (h.steward?.rotate?'Đang luân canh · Vụ sau gieo '+crops[(id+1)%3][0]+'.':'Tự gieo lại sau mỗi vụ.')+' Gạo linh là gạo chứa linh khí, dùng nuôi thú và dân làng.';
    return `<article><b>${row[0]} · Thu sau ${Math.ceil((row[1]-h.ticks[j])/(!j&&InnerWorld.law(0)?2:1))} năm trong giới</b>
     <small>Đổi giống sẽ bắt đầu lại vụ này. ${practice}</small>
-    <div class="hvOptions">${list.map((r,i)=>`<button data-do="${j?'hvPet':'hvCrop'}:${i}" aria-pressed="${i===id}"><b>${r[0]} · ${r[1]} năm</b><small>${j&&h.steward?.graze?'Linh tủy 1':describe(output(r,false))}${j&&i===1?' · Phòng thủ +6':''}</small></button>`).join('')}</div>
+    <div class="hvOptions">${list.map((r,i)=>`<button data-do="${j?'hvPet':'hvCrop'}:${i}" aria-pressed="${i===id}"><b>${r[0]} · ${r[1]} năm</b><small>${j&&h.steward?.graze?'Linh tủy 1':describe(RealmLaws.harvest(output(r,false),j))}${j&&i===1?' · Phòng thủ +6':''}</small></button>`).join('')}</div>
     </article>`
  }
  const recipes=[
@@ -274,7 +279,7 @@ const Haven=(()=>{
    if(!unlocked(page))return nav;
    const body=page<4?InnerWorld.panel(h,page):page<6?cycle(h,page-4):page===6?workshop(h):danger;
    return nav+`<section class="hvWorld"><header>${btn('hvBack','‹ Tổng quan')}<h3>${groups[page][0]}</h3></header>
-     ${body}${EstatePaths.render(page)}${HavenSteward.panel(h,page)}${improvements(h,page)}</section>`
+     ${page===2?LawInsight.entry():''}${body}${EstatePaths.render(page)}${HavenSteward.panel(h,page)}${improvements(h,page)}</section>`
  }
  function carePlan(){
    const limit=Math.min(20,HavenClock.remaining()-1,Stats.life()-s.age-1);
@@ -295,7 +300,7 @@ const Haven=(()=>{
    const owner=s,start=s.age,contract=Dao.systemWindow();
    function proceed(){
      if(s!==owner||s.age!==start||!Desk.is('haven')||!alive()||s.battle||dlg.open||s.outcome16||s.victory18||Road.compulsory())return;
-     Life.year('Chăm sóc '+InnerWorld.name().toLowerCase(),'Ngươi nắn lại dòng nước để luống cuối cũng được tưới, rồi dùng cọc còn dư vá hàng rào. Trời tối, đàn linh thú tự lần theo bờ nước mới mà về.',{xp:36,hp:10});
+     Life.year('Chăm sóc '+InnerWorld.name().toLowerCase(),'Ngươi nắn lại dòng nước để luống cuối cũng được tưới, rồi dùng cọc còn dư vá hàng rào. Trời tối, đàn linh thú tự lần theo bờ nước mới mà về.'+LawInsight.offer('haven'),{xp:36,hp:10});
      Desk.refresh(true)
    }
    if(!contract||start<contract.age)return proceed();
@@ -310,7 +315,7 @@ const Haven=(()=>{
      if(owner!==s||s.age!==start||!alive()||s.outcome16||s.battle||Road.compulsory())return;
      for(let j=0;j<n&&alive()&&carePlan().years>0;j++){
        const age=s.age;
-       Life.year('Chăm sóc '+InnerWorld.name().toLowerCase(),'Ngươi tuần tra bờ ruộng, thay nước cho đàn thú rồi kiểm tra từng mắt trận.',{xp:36,hp:10});
+       Life.year('Chăm sóc '+InnerWorld.name().toLowerCase(),'Ngươi tuần tra bờ ruộng, thay nước cho đàn thú rồi kiểm tra từng mắt trận.'+LawInsight.offer('haven'),{xp:36,hp:10});
        if(s.age===age||Road.compulsory()||Life.crossing()||Dao.justResolved()||s.outcome16||s.battle)break
      }
      Desk.refresh(s.age>start)
@@ -324,7 +329,7 @@ const Haven=(()=>{
    const plan=carePlan();
    const wardButton=btn('hvMake:0','Dựng hộ trận · 8 vật tư và 1 linh tủy','','primary',h.ward>=3||!enough(recipes[0][1]));
    const r=risk(sky,near);
-   const expires=InnerWorld.law(2)&&!InnerWorld.law(2,near)?'Hộ giới':InnerWorld.star(2)&&!InnerWorld.star(2,near)?'Trận Tam tài':'';
+   const expires=InnerWorld.law(2)&&!InnerWorld.law(2,near)?'Hộ giới':InnerWorld.law(35)&&!InnerWorld.law(35,near)?'Địa mạch':InnerWorld.star(2)&&!InnerWorld.star(2,near)?'Trận Tam tài':'';
    const future=s.level<6?'Bậc '+(s.level+2)+'/7 mở '+InnerWorld.unlock(s.level+1):InnerWorld.outlook(h.world);
    const steps='<div class="hvSteps">'+Array.from({length:maxGrade},(_,i)=>'<span class="'+(i<d?'lit':'')+'">'+(i+1)+'</span>').join('')+'</div>';
    const chance=odds(sky,near),outlook=sky?chance+'% vượt kiếp':'Quyết đấu · Giảm '+Tribulation.reduction(chance)+'% máu và công của lôi linh';
@@ -345,6 +350,7 @@ const Haven=(()=>{
     ${near<=2?'<div>'+wardButton+'</div>':''}
     ${h.hurt?'<small>Giảm nửa sản lượng · Còn '+h.hurt+' năm trong giới</small>':''}</div>
     <div class="skyWays">${SkyLand.summary(h)}${ImmortalRoad.havenPanel()}</div>
+    ${SeasonHome.panel(h,Math.ceil((crops[h.crop][1]-h.ticks[0])/(InnerWorld.law(0)?2:1)))}
     ${sections(h,`<div><b>${outlook}${sky?' · '+Ritual.hint(chance)+' · Tối đa '+(defenseCap()-(h.steward?.storm?12:0))+'%':''}</b>
     <p>Vỡ trận mất ${r.loss}% kho${sky?' và '+r.wound+'% sinh lực tối đa':', còn 1 sinh lực'}. Sản lượng giảm một nửa trong ${r.hurt} năm trong giới.</p>
     ${near>2?wardButton:''}
@@ -369,6 +375,16 @@ const Haven=(()=>{
        destination?.animate([{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
      return true
    }
+   if(id==='hvLawGroup'){
+     const shelf=app.querySelector('.lawShelf');
+     const markup=page===2&&shelf&&InnerWorld.chooseGroup(h.world,i);
+     if(markup){
+       shelf.outerHTML=markup;
+       Opportunities.refresh();
+       app.querySelector('[data-do="hvLawGroup:'+i+'"]').focus({preventScroll:true})
+     }
+     return true
+   }
    if(id==='hvTend'){tend();return true}
    if(id==='hvYear'){careYear();return true}
    if(id==='hvBuild'||id==='hvArt'){
@@ -382,8 +398,12 @@ const Haven=(()=>{
      const [title,,desc,allowed,use]=recipes[i],fee=recipeCost(h,i);
      if(!allowed(h)||!enough(fee))return true;
      consume(fee);use(h);log(title,describe(fee)+' · '+desc);notify(title+' · '+desc)
-   }else if(!(unlocked(page)&&EstatePaths.act(id,i,page,h))&&!InnerWorld.go(id,i,h.world)&&!(unlocked(page)&&HavenSteward.go(h,id,i,page)))return true;
-   const focus=document.activeElement?.closest('.hvWorld button')?.dataset.do;
+   }else if(!SeasonHome.act(h,id,i)&&!(unlocked(page)&&EstatePaths.act(id,i,page,h))&&!InnerWorld.go(id,i,h.world,page)&&!(unlocked(page)&&HavenSteward.go(h,id,i,page)))return true;
+   const focused=document.activeElement?.closest('.hvWorld button,.seasonHome button');
+   const focus=focused?.dataset.do;
+   const group=focused?.closest('.homeGrid>section');
+   const section=group?Array.from(group.parentElement.children).indexOf(group):-1;
+   const opened=Array.from(app.querySelectorAll('details[data-home][open]'),el=>el.dataset.home);
    const at=['.deskBody','.paper'].map(sel=>app.querySelector(sel)?.scrollTop||0);
    save();render();
    if(id==='hvEvolve'){
@@ -393,8 +413,13 @@ const Haven=(()=>{
        vista?.querySelector('.hvCosmos')?.animate([{opacity:0,scale:'.75'},{opacity:1,scale:'1'}],{duration:750,easing:'ease-out'});
      return true
    }
+   for(const key of opened){const item=app.querySelector('details[data-home="'+key+'"]');if(item)item.open=true}
    ['.deskBody','.paper'].forEach((sel,j)=>{const el=app.querySelector(sel);if(el)el.scrollTop=at[j]});
-   if(focus)app.querySelector('.hvWorld button[data-do="'+CSS.escape(focus)+'"]:enabled')?.focus({preventScroll:true});
+   if(focus&&(id==='hvLaw'||id==='hvShift')){
+     app.querySelector('.lawList [data-law="'+i+'"]')?.focus({preventScroll:true});
+     return true
+   }
+   if(focus)(app.querySelector('button[data-do="'+CSS.escape(focus)+'"]:enabled')||app.querySelectorAll('.homeGrid>section')[section]?.querySelector('button:enabled')||app.querySelector('.seasonHome summary'))?.focus({preventScroll:true});
    return true
  }
  return {resolveTrial,art:i=>arts[i],available,built,active,init,valid,annual,imminent,notice,grade,rising,title,period,life,extraHP,cost,describe,consume,forecast,lock,panel,go}

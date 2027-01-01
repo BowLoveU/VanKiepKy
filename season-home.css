@@ -1,0 +1,67 @@
+/* Two calendars share a column. Age and elapsed inner years stay legible independently. */
+body .desk .seasonHome{display:block;min-width:0;margin:10px 0;padding:10px 14px;background:linear-gradient(115deg,#173b3e,#10262a);border:1px solid #8d7954;border-radius:10px;line-height:1.52;color:#e2eadf;font-size:max(14px,.94rem);overflow-wrap:anywhere}
+body .desk .seasonHome summary{cursor:pointer;padding:6px 0;color:#ffdfa1;font-weight:700;min-height:36px;line-height:1.48}
+body .desk .seasonHome b,.skyDraft b{color:#ffdf9f}
+body .desk .seasonHome :is(p,small,label){display:block;color:#d7e4de;margin:7px 0;line-height:1.55}
+body .desk .seasonHome :is(input:not([type=checkbox]),select){max-width:100%;width:100%;min-height:40px;display:block;background:#0e2427;color:#fff2d6;padding:5px 8px;border:1px solid #a59469;border-radius:6px}
+body .desk .seasonHome input[type=checkbox]{width:18px;height:18px;accent-color:#bce2c3;vertical-align:middle}
+body .desk .seasonHome button,body .desk .skyTools button{white-space:normal;max-width:100%;min-width:0;min-height:40px;margin:3px 3px 3px 0;padding:7px 11px;line-height:1.4;touch-action:manipulation}
+body .desk .seasonHome :is(input,select,button,summary):focus-visible,body .desk .skyTools :focus-visible{outline:2px solid #ffe6a5;outline-offset:2px}
+body .desk :is(.seasonHome,.skyTools) summary:hover{color:#fff1c8}
+.seasonHome hr{border:0;border-top:1px solid #9c986355;margin:14px 0}
+.homeDates{display:flex;align-items:flex-start;flex-wrap:wrap;gap:7px}
+.seasonHome .homeDates details{padding:4px 8px;min-width:0;background:#10292b;border:1px solid #66968166;border-radius:7px;flex:1 1 126px}
+body .desk .seasonHome .homeDates summary{display:grid;justify-items:center;padding:0;color:#d3efdb;font-variant-numeric:tabular-nums}
+.homeDates summary i{height:13px;width:1px;background:#91c3aa}
+.homeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px;margin-top:12px}
+.homeGrid section{min-width:0;border-top:1px solid #cfb37955;padding-top:12px}
+body .desk .seasonHome .homeGrid section>div{display:flex;flex-wrap:wrap;gap:6px}
+@media(min-width:760px){
+ .homeGrid.petLessons{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ .homeGrid:not(.petLessons){grid-template-columns:repeat(6,minmax(0,1fr))}
+ .homeGrid:not(.petLessons)>section{grid-column:span 2}
+ .homeGrid:not(.petLessons)>section:nth-last-child(-n+2){grid-column:span 3}
+}
+.homePost{display:grid;grid-template-columns:22px 1fr;gap:3px 7px;align-items:center;color:#bff2dc;margin-top:5px;font-variant-numeric:tabular-nums}
+.homePost svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.homePost .postHand{transform-origin:12px 12px;transform:rotate(var(--mark));stroke:#ffdf9f;stroke-width:2.4}
+.homePost em{font-style:normal;font-size:19px;line-height:1;text-align:center}
+.lifeScale{font-variant-numeric:tabular-nums;padding:8px 0}
+.lifeScale small,.lifeScale span{display:block}
+.lifeRail{height:5px;position:relative;margin:8px 7px 16px;border-radius:3px;background:#517578;border-right:3px solid #edb183}
+.lifeRail i,.lifeRail em{position:absolute;width:12px;height:12px;transform:translateX(-50%);top:-4px;border-radius:100%;background:#b7e3c8}
+.lifeRail em{border-radius:1px;background:#ffcf7b;top:-1px;transform:translateX(-50%) rotate(45deg)}
+.yearWindow{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+body .desk .receipt21 .yearWindow svg{width:100px;height:32px;stroke:none;fill:var(--season)}
+.yearWindow g{fill:var(--season)}
+.yearWindow g:not(:last-child){opacity:0}
+.yearWindow span{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.skyTools{margin-top:8px}
+.skyTools .skyLayout{margin:7px 0}
+.skyTools .skyLayout summary{cursor:pointer}
+.skyCell em{font-style:normal;position:absolute;left:2px;top:2px;border-radius:4px;background:#a0e6e2;color:#10282b;font-size:12px;padding-inline:3px}
+body .desk .skyCell small{font-size:clamp(10px,2.8vw,13px);line-height:1.1;overflow-wrap:anywhere}
+.skyDeltas{font-variant-numeric:tabular-nums}
+.skyRoot{position:absolute;left:50%;top:50%;width:85%;height:4px;transform-origin:left center;background:linear-gradient(90deg,#b7e5ab,#efde9b);pointer-events:none;border-radius:80%;opacity:0}
+.skyRoot::after,.skyRoot::before{content:"";display:block;position:absolute;left:42%;height:2px;width:35%;transform-origin:0 center;transform:rotate(22deg);background:#faeac0}
+.skyRoot::after{left:30%;transform:rotate(-18deg)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-fx=low]) .skyRoot{animation:sky-root-path .6s ease-out}
+ html:not([data-fx=low]) .skyCell:has(.skyRoot) i{animation:sky-stamp .24s .32s ease-out backwards}
+ html:not([data-fx=low]) .newPost .postHand{animation:home-turn .55s ease-out}
+ html:not([data-fx=low]) .newPost em{animation:home-arrive .36s .48s backwards}
+ html:not([data-fx=low]) .yearPass g{fill:var(--leaf);animation:home-phase 1.6s ease-out both}
+ html:not([data-fx=low]) .yearPass g:nth-of-type(2){animation-name:home-summer}
+ html:not([data-fx=low]) .yearPass g:nth-of-type(3){animation-name:home-autumn}
+ html:not([data-fx=low]) .yearPass g:nth-of-type(4){animation-name:home-winter}
+ html:not([data-fx=low]) .yearPass g:last-child{fill:var(--season);animation-name:home-exit}
+}
+@keyframes sky-root-path{0%{opacity:0;transform:rotate(var(--turn)) scaleX(.08)}60%{opacity:1;transform:rotate(var(--turn)) scaleX(1)}100%{opacity:0;transform:rotate(var(--turn)) scaleX(1)}}
+@keyframes sky-stamp{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes home-turn{from{transform:rotate(calc(var(--mark) - 360deg))}}
+@keyframes home-arrive{from{opacity:0;transform:translateY(6px)}}
+@keyframes home-phase{0%,15%{opacity:1}25%,100%{opacity:0}}
+@keyframes home-summer{0%,15%,50%,100%{opacity:0}25%,40%{opacity:1}}
+@keyframes home-autumn{0%,40%,75%,100%{opacity:0}50%,65%{opacity:1}}
+@keyframes home-winter{0%,65%,100%{opacity:0}75%,88%{opacity:1}}
+@keyframes home-exit{0%,88%{opacity:0}100%{opacity:1}}

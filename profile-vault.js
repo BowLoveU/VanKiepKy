@@ -1,4 +1,52 @@
 'use strict';
+// One writer owns the whole profile, including its manual bookmarks.
+// Keep the lock callback pending until logout or pagehide. A cached page
+// cannot resume writing without reopening the profile from disk.
+const ProfileLock=(()=>{
+ const conflict='Hồ sơ đang mở ở thẻ khác. Hãy thoát hồ sơ hoặc đóng thẻ đó rồi mở lại ở đây.';
+ const unavailable='Trình duyệt không khóa được hồ sơ. Chỉ có thể xem và xuất bản lưu.';
+ const stale='Hồ sơ đã thay đổi hoặc phiên đã kết thúc. Hãy tải lại trang trước khi chơi tiếp.';
+ let held=null,warning='',generation=0;
+ function release(){
+   generation++;
+   held?.release();held=null;warning=''
+ }
+ function acquire(person,scope){
+   const ticket=++generation;
+   warning=unavailable;
+   return new Promise(resolve=>{
+     // A just-closed tab may still hold its lock briefly. Queue behind it,
+     // but never steal a live writer's lock or enter read-only on timeout.
+     const controller=new AbortController();
+     const timer=setTimeout(()=>controller.abort(),2500);
+     navigator.locks.request(scope,{mode:'exclusive',signal:controller.signal},lock=>{
+       clearTimeout(timer);
+       if(!lock||ticket!==generation){resolve(false);return}
+       return new Promise(release=>{
+         held={person,scope,release};warning='';resolve(true)
+       })
+     }).catch(error=>{clearTimeout(timer);resolve(error.name==='AbortError'?false:null)})
+   }).catch(()=>null)
+ }
+ function remember(raw){if(held)held.raw=raw}
+ function writable(){
+   if(held&&held.person===Accounts.session()&&held.scope===Accounts.scope()&&held.raw===Accounts.read())return true;
+   storage=false;
+   warning||=stale;
+   notify(warning);
+   return false
+ }
+ window.addEventListener('pagehide',()=>{
+   if(held)storage=false;
+   release()
+ });
+ window.addEventListener('pageshow',event=>{
+   if(event.persisted&&Accounts.session()&&!Accounts.session().beta26&&!held){
+     warning=stale;storage=false;notify(warning)
+   }
+ });
+ return {acquire,release,remember,writable,conflict,warning:()=>warning}
+})();
 // Never copy account credentials to portable archives. The archive has its own passphrase.
 const ProfileVault=(()=>{
  const codec=new TextEncoder(),suffixes=['','.slot.1','.slot.2','.slot.3'];
@@ -43,7 +91,8 @@ const ProfileVault=(()=>{
    if(typeof copy.name!=='string'||copy.name.length>64||!Number.isSafeInteger(copy.time))throw Error('name');
    return copy
  }
- function install(copy){
+ function install(copy,marks){
+   if(!ProfileLock.writable()||marks.some((raw,i)=>raw!==Accounts.read(suffixes[i+1])))throw Error('changed');
    const keys=suffixes.map(suffix=>Accounts.scope()+suffix);
    const before=keys.map(key=>localStorage.getItem(key)),previous={meta,s,mode,storage};
    const next=copy.slots.map(x=>x===null&&!Accounts.session().guest?null:JSON.stringify(x));
@@ -55,7 +104,8 @@ const ProfileVault=(()=>{
        put(keys[i],next[i]);written.push(i)
      }
      meta=copy.slots[0];s=meta.run;storage=true;mode='home';
-     render();dlg.close();notify('Đã khôi phục hồ sơ và ba mốc thủ công.')
+     render();dlg.close();notify('Đã khôi phục hồ sơ và ba mốc thủ công.');
+     ProfileLock.remember(next[0])
    }catch(error){
      for(const i of written.reverse())put(keys[i],before[i]);
      ({meta,s,mode,storage}=previous);render();throw error
@@ -99,6 +149,7 @@ const ProfileVault=(()=>{
          if(entry&&await verifier(el('vaultOld')?.value||'',entry.salt)!==entry.proof){status.textContent='Mật khẩu hiện tại chưa đúng.';return}
          const salt=hex(random(16)),proof=await verifier(pass,salt);
          if(!current())return;
+         if(!ProfileLock.writable()){status.textContent=ProfileLock.warning();return}
          if(raw!==localStorage.getItem(login.key)||!!entry!==login.exists)throw Error('changed');
          localStorage.setItem(login.key,JSON.stringify({name:owner.name,salt,proof}));
          pop('files');notify('Đã lưu mật khẩu.');return
@@ -114,10 +165,13 @@ const ProfileVault=(()=>{
        const copy=await unpack(pass,el('vaultFile').files[0]);
        if(!current())return;
        const run=copy.slots[0].run;
+       const marks=suffixes.slice(1).map(suffix=>Accounts.read(suffix));
        status.textContent='';
        askGame('Khôi phục vào '+owner.name+'?',copy.name+' · '+new Date(copy.time).toLocaleDateString('vi-VN')+' · '+(run?run.name+' · '+run.age+' tuổi':'Chưa có nhân vật')+' · '+copy.slots.slice(1).filter(Boolean).length+'/3 mốc. Thay cả 5 ô hành trình và 3 mốc thủ công, kể cả ô trống. Tên đăng nhập và mật khẩu của hồ sơ đích được giữ nguyên.','Khôi phục',()=>{
          if(!current())return;
-         try{install(copy)}catch{status.textContent='Không thể ghi bản sao. Hãy kiểm tra dung lượng lưu trữ.'}
+         try{install(copy,marks)}catch(error){
+           status.textContent=ProfileLock.warning()||(error.message==='changed'?'Mốc lưu đã đổi. Hãy kiểm tra và chọn lại bản sao.':'Không thể ghi bản sao. Hãy kiểm tra dung lượng lưu trữ.')
+         }
        })
      }catch{
        if(current())status.textContent=load?'Mật khẩu sai hoặc tệp không hợp lệ. Chưa thay đổi dữ liệu.':'Không thể lưu. Kiểm tra các mốc lưu và quyền lưu trữ.'

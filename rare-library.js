@@ -1,19 +1,13 @@
 'use strict';
 const RareLibrary=(()=>{
- let owner=null,view=0;
- const active=()=>owner===s&&RareArts.unlocked();
- function select(on){owner=on?s:null;view=0}
+ let owner=null,view=0,secrets=false,laws=false;
+ const active=()=>owner===s&&!secrets&&!laws&&RareArts.unlocked();
+ function select(on,study=false,insight=false){owner=on||study||insight?s:null;secrets=study;laws=insight;view=0}
  function page(i){
    if(!sane(i,RareCatalog.groups.length+2))return;
    view=i;render()
  }
- function choices(key,deck){
-   const main=deck.main.includes(key),backup=deck.backup.includes(key);
-   const act=key<=6?'rareRealm:'+key:'rareEquip:'+(key-7);
-   return '<div class="rareActions">'+
-    btn(act,main?'Gỡ chính':'Chọn chính','',main?'':'primary',!main&&deck.main.length>=6)+
-    btn('rareBackup:'+key,backup?'Gỡ dự phòng':'Dự phòng +'+ArtDeck.bonus(key)+'%','','',!backup&&deck.backup.length>=2)+'</div>'
- }
+ const learned=()=>[...RareArts.arts.flatMap((a,i)=>RareArts.rank(i)?[ArtDeck.rareKey(i)]:[]),...Array.from({length:s.level},(_,i)=>i+1)];
  function tile(key,deck){
    const realm=key<=6,i=key-7,n=realm?1:RareArts.rank(i);
    const fight=realm||RareArts.combat(i),chosen=deck.main.includes(key),support=deck.backup.includes(key);
@@ -24,7 +18,6 @@ const RareLibrary=(()=>{
    const level=realm?'Cảnh giới':n?'Tầng '+n+'/3':'Chưa lĩnh ngộ';
    const text=realm?a.text:n||i>=4?RareArts.describe(i,n||1):a.hint;
    let action='';
-   if(n&&fight)action=choices(key,deck);
    if(!realm&&n&&n<3){
      const cost=RareArts.price(n);
      action+='<div class="rareCost"><small>'+n+' Đạo mặc · '+cost+' linh thạch</small>'+
@@ -38,36 +31,32 @@ const RareLibrary=(()=>{
      '<header>'+mark+'<div><small>'+tag+' · '+level+'</small><h3>'+a.name+'</h3></div></header>'+
      '<p>'+text+'</p>'+(fight?'<small>'+RareCatalog.timing(a)+'</small>':'')+action+'</article>'
  }
- function list(deck,label,limit,keys){
-   const names=keys.map(n=>{
-     const title=n<=6?Arts26.detail(n,s.path).name:RareArts.arts[n-7].name;
-     const action=keys===deck.backup?'rareBackup:'+n:n<=6?'rareRealm:'+n:'rareEquip:'+(n-7);
-     return btn(action,title+' ×','','',false,'Gỡ '+title)
-   }).join('');
-   return '<div class="rareSlots"><b>'+label+' '+keys.length+'/'+limit+'</b>'+names+'</div>'
- }
  function panel(){
-   if(!RareArts.unlocked())return Dao.panel();
+   const opened=RareArts.unlocked(),study=owner===s&&secrets;
    const on=active(),x=s.rareArts,count=x?.ranks.filter(Boolean).length||0;
-   const tabs='<div class="rareSwitch" role="group" aria-label="Tàng thư">'+
-     '<button data-do="rareShelf:0" aria-pressed="'+!on+'">'+icon('book')+'Công pháp</button>'+
-     '<button data-do="rareShelf:1" aria-pressed="'+on+'">'+icon('shard')+'Thần thông · '+count+'</button></div>';
+   const hasLaws=s.level>=5,learning=hasLaws&&owner===s&&laws;
+   const tabs='<div class="manualSwitch'+(opened?' rareSwitch':'')+(hasLaws?' withLaws':'')+'" role="group" aria-label="Tàng thư">'+
+     '<button data-do="'+(opened?'rareShelf:0':'secretShelf:0')+'" aria-pressed="'+(!on&&!study&&!learning)+'">'+icon('book')+'Công pháp</button>'+
+     '<button data-do="secretShelf:1" aria-pressed="'+study+'">'+icon('atk')+'Bí Pháp</button>'+
+     (opened?'<button data-do="rareShelf:1" aria-pressed="'+on+'">'+icon('shard')+'Thần thông · '+count+'</button>':'')+
+     (hasLaws?'<button data-do="rareShelf:2" aria-pressed="'+learning+'">'+icon('compass')+'Pháp tắc · <span class="lawCount">'+LawInsight.learned().length+'</span></button>':'')+'</div>';
+   if(learning)return tabs+LawInsight.panel();
+   if(study)return tabs+SecretStudy.panel();
    if(!on)return tabs+Dao.panel();
    const deck=ArtDeck.slots(),v=x?.trial;
    const picks=(text,i)=>'<button data-do="rarePage:'+i+'" aria-pressed="'+(view===i)+'">'+text+'</button>';
    const groups=view>=2?'<div class="rareGroups">'+RareCatalog.groups.map((name,j)=>picks(name,j+2)).join('')+'</div>':'';
-   const keys=view>=2?Array.from({length:5},(_,i)=>11+5*(view-2)+i):view===1?[7,8,9,10]:
-     [...RareArts.arts.flatMap((a,i)=>RareArts.rank(i)?[ArtDeck.rareKey(i)]:[]),...Array.from({length:s.level},(_,i)=>i+1)];
+   const keys=view>=2?Array.from({length:5},(_,i)=>11+5*(view-2)+i):view===1?[7,8,9,10]:learned();
    return tabs+'<section class="rareShelf">'+
      '<header><h2>Thần thông</h2><b>'+(x?.ink||0)+' Đạo mặc</b></header>'+
-     list(deck,'Chính',6,deck.main)+list(deck,'Dự phòng',2,deck.backup)+
-     '<p>'+(deck.main.length===6?'Gỡ một chiêu để đổi. ':'')+'Dự phòng chỉ trợ lực cho chiêu chính'+(deck.backup.length?' (+'+ArtDeck.boost()+'%).':'.')+'</p>'+
+     '<div class="rareSummary"><span>Chính '+ArtDeck.count(deck.main)+'/6 · Dự phòng '+ArtDeck.count(deck.backup)+'/2</span>'+btn('rareSetup','Thiết lập ra trận','atk','primary')+'</div><button data-duel-school="open">Vào võ đài · Diễn luyện</button>'+
      (v?btn('rareLearn:'+v.i,'Giải tiếp · '+RareArts.arts[v.i].name+' · '+v.moves+' lượt','','primary'):'')+
-     '<details><summary>Cách học và trợ lực</summary><p>Đặt chung chiêu cảnh giới và phép hiếm. Mỗi đòn có thể ghép một chiêu mỗi loại. Dự phòng tăng phần công, hồi máu và giảm đòn, tối đa chặn trọn đòn. Chọn lại để gỡ. Hai phép tu luyện và đi đường luôn có hiệu lực.</p>'+
-     '<p>Tìm bốn phép truyền thừa khi du ngoạn, bế quan, hoàn thành ủy thác hoặc theo dấu truyền thừa. Gặp lại phép đã biết, nhận một giọt Đạo mặc để nâng tầng. Khai thông 50 phép khác bằng trận đồ.</p></details>'+
+     '<details><summary>Cách học và trợ lực</summary><p>Đặt chung chiêu cảnh giới và phép hiếm. Mỗi đòn có thể ghép một chiêu mỗi loại. Thần thông phụ trợ lực một lần mỗi đòn có dùng chiêu chính. Nếu trùng loại, chỉ lấy mức cao nhất đủ điều kiện. Hai phép tu luyện và đi đường luôn có hiệu lực.</p>'+
+     '<p>Tìm bốn phép truyền thừa khi du ngoạn, bế quan, hoàn thành ủy thác hoặc theo dấu truyền thừa. Gặp lại phép đã biết, nhận một giọt Đạo mặc để nâng tầng. Khai thông 50 phép khác bằng trận đồ.</p>'+
+     '<p>Thử ghép Vén Sương Khai Mạch với Thiên Lôi Ấn để tích rồi xả Kiếm ý. Hoặc gieo độc bằng Tam Châm Hóa Vụ, chờ Hủ Liên Bạo Nhụy nở. Ô Phụ chỉ cho trợ lực ghi trên thẻ.</p></details>'+
      '<div class="rareSwitch">'+picks('Đã học',0)+picks('Truyền thừa',1)+'<button data-do="rarePage:2" aria-pressed="'+(view>=2)+'">Khai thông</button></div>'+groups+
      (view>=2?'<p>'+s.coin+' linh thạch · '+(v?'Hoàn thành trận đang giải trước.':s.coin<RareTrial.fee?'Cần thêm '+(RareTrial.fee-s.coin)+' để khai thông.':'Tắt hết đèn trong 7 lượt.')+'</p>':'')+
      '<div class="rareGrid">'+keys.map(n=>tile(n,deck)).join('')+'</div></section>'
  }
- return {active,select,panel,page}
+ return {active,select,panel,page,learned}
 })();

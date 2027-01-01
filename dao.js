@@ -25,7 +25,14 @@ const Dao=(()=>{
  const ranks=['Nhập môn','Tiểu thành','Đại thành','Viên mãn','Tông sư'];
  const grades=['Linh','Huyền','Địa','Thiên'],caps=[2,3,5,6],costs=[110,295,630],goal=[520,1160,2180,3900];
  const here=()=>s.origin===48,dual=()=>has(65)||has(66)||s.dao.physique;
- const active=()=>[s.dao.main,s.dao.second].filter(i=>i>=0);
+ const slots=6;
+ const active=(d=s.dao)=>[d.main,d.second,...(d.support||[])].filter(i=>i>=0);
+ function supportsValid(d){
+   if(d.support===undefined)return true;
+   if(!Array.isArray(d.support)||d.support.length>slots-2||d.support.length&&d.second<0)return false;
+   return d.support.every(i=>sane(i,d.books.length)&&d.owned?.includes(i))&&new Set(active(d)).size===active(d).length
+ }
+ const role=(d,i)=>d.main===i?'Chính':d.second===i?'Phụ':'Trợ '+(d.support.indexOf(i)+1);
  const blocked=()=>s.level<6&&(s.dao.main<0||active().some(i=>s.level>=caps[s.dao.books[i].g]));
  const elements=manuals.map(a=>a[1]);
  // Elemental stance is granted only by the primary manual. Side manuals keep their own skills.
@@ -68,29 +75,33 @@ const Dao=(()=>{
  }
  function valid(r){
    const d=r.dao;if(d===undefined)return r.origin!==48&&r.talents.every(n=>n<60);
-   if(!d||!(d.main===-1||sane(d.main,d.books?.length))||!(d.second===-1||d.main>=0&&sane(d.second,d.books?.length)&&d.second!==d.main&&(d.physique||r.talents.some(n=>[65,66].includes(n))))||typeof d.physique!=='boolean'||!sane(d.study,10000)||!sane(d.wins,100000)||!Array.isArray(d.books)||![6,48,names.length].includes(d.books.length)||!d.books.every(b=>b&&sane(b.r,5)&&sane(b.g,4)&&sane(b.x,b.r===4?1:goal[b.r]*3+1)&&(b.falls===undefined||sane(b.falls,30))))return false;
+   if(!d||!(d.main===-1||sane(d.main,d.books?.length))||!(d.second===-1||d.main>=0&&sane(d.second,d.books?.length)&&d.second!==d.main&&(d.physique||r.talents.some(n=>[65,66].includes(n))))||typeof d.physique!=='boolean'||!sane(d.study,10000)||!sane(d.wins,100000)||!Array.isArray(d.books)||![6,48,SchoolLibrary.branchStart,SchoolLibrary.legacyCount,names.length].includes(d.books.length)||!d.books.every(b=>b&&sane(b.r,5)&&sane(b.g,4)&&sane(b.x,b.r===4?1:goal[b.r]*3+1)&&(b.falls===undefined||sane(b.falls,30))))return false;
    if(!ManualRoot.valid(r))return false;
    if(d.owned!==undefined&&(!Array.isArray(d.owned)||d.owned.length>d.books.length||new Set(d.owned).size!==d.owned.length||!d.owned.every(i=>sane(i,d.books.length))||!sane(d.seek,5)||![d.main,d.second,d.paused??-1].every(i=>i===-1||d.owned.includes(i))))return false;
    if(r.origin!==48&&r.talents.some(i=>i>=60&&i<66))return false;
-   if([d.main,d.second].some(i=>i>=0&&caps[d.books[i].g]<r.level))return false;
+   if(!supportsValid(d)||active(d).some(i=>caps[d.books[i].g]<r.level))return false;
    const q=d.sys;return !!q&&sane(q.id,offers.length)&&typeof q.busy==='boolean'&&sane(q.risk,2)&&sane(q.start,1e6)&&sane(q.due,2100)&&sane(q.done,2000)&&(q.hardDone===undefined||sane(q.hardDone,q.done+1))&&sane(q.changed,2100)&&sane(q.stamp+1,2101)&&typeof q.last==='string'&&q.last.length<600&&(!q.busy||r.origin===48&&q.due>r.age)
  }
  // Store thirds so changing the number of active manuals cannot multiply saved progress.
  const rate=()=>s.dao.second>=0?3:1;
- function amount(i,b,scale=affinity(i)){
+ function amount(i,b,scale=affinity(i),level=s.level){
    const k=kind(i),base=manuals[i][3]??[2,12,4,35,12,7][k];
-   const basePower=base+[1,6,3,20,7,4,15,9,10,12,5,4][k]*b.r+[.5,4,2,10,4,2,8,5,6,6,3,2][k]*b.g;
-   const value=basePower*scale;
+   const basePower=base+[1,6,3,20,7,4,15,9,10,12,5,4][k]*3*b.r+[.5,4,2,10,4,2,8,5,6,6,3,2][k]*b.g;
+   // Flat bonuses otherwise fall behind health and attack at higher realms.
+   const growth=k===2||k===4||k===9?1+level*level/4:1;
+   const value=basePower*scale*growth;
    return k===0?Math.round(value*100)/100:Math.round(value)
  }
  const affinity=i=>s.root===elements[i]?2+s.level/10:.5;
  const resonance=i=>roots[s.root][0]+' linh căn · '+(s.root===elements[i]?'Hợp hệ +'+(100+s.level*10):'Lệch hệ −50')+'% uy lực';
- function detail(i,b){
+ function detail(i,b,short=false){
    const n=amount(i,b);
-   return ['Đòn đánh đầu tiên ×'+n,'Giảm '+n+'% sát thương nhận vào (công pháp và thế ngũ hành giảm tối đa 60%)','Hồi '+n+' máu sau mỗi lượt địch','Tuyệt kỹ thêm '+n+'% sát thương','Nếu tấn công ở lượt ra tay chẵn, gây thêm '+n+' sát thương','Hút máu bằng '+n+'% sát thương đòn đánh',
+   const base=['Đòn đánh đầu tiên ×'+n,'Giảm '+n+'% sát thương nhận vào (công pháp và thế ngũ hành giảm tối đa 60%)','Hồi '+n+' máu sau mỗi lượt địch','Tuyệt kỹ thêm '+n+'% sát thương','Nếu tấn công ở lượt ra tay chẵn, gây thêm '+n+' sát thương','Hút máu bằng '+n+'% sát thương đòn đánh',
      'Mỗi lượt thứ ba, đòn đánh mạnh thêm '+n+'%','Khi còn nửa máu trở xuống, tăng '+n+'% sát thương',
      'Khi địch còn nửa máu trở xuống, tăng '+n+'% sát thương','Đòn đầu cộng '+n+' sát thương'+(i===18?'. Mỗi đòn trúng có 50% gây Cháy. Hai đòn trúng tiếp theo mỗi đòn thêm 8 sát thương. Kích hoạt lại sẽ làm mới thời hạn.':''),
-     'Đánh thường thêm '+n+'% sát thương','Từ đòn thứ hai, sát thương tăng '+n+'%'][kind(i)]
+     'Đánh thường thêm '+n+'% sát thương','Từ đòn thứ hai, sát thương tăng '+n+'%'][kind(i)];
+   const summary=short?base.split(/ \(|\. /)[0]+(i===18?' · 50% gây Cháy':''):base;
+   return summary+ManualForms.detail(i)
  }
  const ready=b=>b.r<4&&b.x>=goal[b.r]*3;
  const readyBooks=()=>active().filter(i=>ready(s.dao.books[i]));
@@ -109,11 +120,11 @@ const Dao=(()=>{
  }
  function insight(key,won,great){
    const d=s.dao,match=active().some(j=>[1,0,2,3,5,4,3,0,4,1,0,1][kind(j)]===key);
-   const n=key==null?3:!won?4:great?12:match?9:6;
+   const n=(key==null?3:!won?4:great?12:match?9:6)+RealmLaws.insight();
    const result=[];
    if(d.main>=0)result.push((great?'Đốn ngộ':match&&won?'Tâm pháp cộng hưởng':'Cảm ngộ')+' · '+(train(n)||'Công pháp đã đầy'));
    // Insight trains equipped techniques only. Rare trials grant their own rewards.
-   return result.join(' · ')
+   return result.join(' · ')+(won?LawInsight.offer('encounter'):'')
  }
  function advanceBook(i,b,label){
    b.x=0;b.r++;b.falls=0;
@@ -123,24 +134,28 @@ const Dao=(()=>{
    const b=s.dao.books[i];
    if(i!==selected||!active().includes(i)||!ready(b))return;
    const label=names[i]+' · '+ranks[b.r+1];
-   if(b.g!==3){
-     if(confirm)return;
-     const note=advanceBook(i,b,label);
-     log(note.title,note.body);save();render();notify(note.title+' · '+note.body);return
-   }
-   const loss=Math.ceil(goal[b.r]*.15),points=loss*rate();
+   const duel=b.g===3,loss=Math.ceil(goal[b.r]*(duel?.15:.05)),points=loss*rate();
    if(!confirm){show('bookStorm',BookStorm.ask(i,label,b,points));return}
    if(!dlg.open||modal!=='bookStorm'||!dlg.querySelector('[data-do="bookStorm:'+i+'"]'))return;
    const timing=BookStorm.timing(b);
    // Pay once before the first beat. A closed or reloaded trial keeps the loss.
    b.x-=loss*3;b.falls=Math.min(29,(b.falls||0)+1);
    const cost='Mất '+points+' kinh nghiệm công pháp. Lần sau hai vòng trùng khít lâu hơn '+BookStorm.bonus(b.falls)+' ms so với ban đầu.';
-   log('Kiếp nạn · '+names[i],'Dở dang · '+cost);
+   log((duel?'Kiếp nạn':'Đột phá')+' · '+names[i],'Dở dang · '+cost);
    const note=s.log[0];
    save();render();
    show('bookTrial',BookStorm.arena(label));
    BookStorm.play(timing,result=>{
      if(s?.dao?.books[i]!==b)return;
+     if(!duel){
+       dlg.close();
+       const message=result.total+'/500 điểm · ';
+       if(result.total>=300){
+         const next=advanceBook(i,b,label);
+         note.title=next.title;note.body=message+next.body
+       }else note.body=message+cost;
+       Desk.refresh();notify(note.title+' · '+note.body);return
+     }
      note.body=result.total+' điểm · Chờ quyết đấu. '+cost;
      Tribulation.manual(i,result)
    })
@@ -228,7 +243,7 @@ const Dao=(()=>{
    selected=i??active().find(n=>ready(s.dao.books[n]))??active().find(n=>caps[s.dao.books[n].g]<=s.level&&s.level<6)??s.dao.main
  }
  let returnRaise=false,inspected=-1;
- const studyXP=()=>18+(InnerWorld.law(1)?8:0)+Math.floor(Stats.values()[3]*.45);
+ const studyXP=(years=1)=>18+RealmLaws.study(years)+Math.floor(Stats.values()[3]*.45);
  const bag=()=>btn('bookShelf','Công pháp sở hữu · '+owned().length,'book','owned17');
  const searchText=()=>'Vượt thử thách của phái rồi tích '+Orders.bookFee+' '+(wMode()?'công trạng':'cống hiến')+' để đổi bí kíp ở Thông tin. Mỗi lượt du ngoạn có '+Wander.rateText()+' cơ hội gặp Đại cơ duyên. Vượt qua thử thách để nhận bí kíp.';
  const findMore=()=>btn('tab-guild','Xem tông môn','hall','primary');
@@ -259,13 +274,15 @@ const Dao=(()=>{
    const d=s.dao,back=dlg.open&&modal==='bookInfo'&&bookmark?.owner===s&&bookmark.i===inspected?bookmark:null;
    coverObserver?.disconnect();bookmark=null;
    show('bookShelf',title('Công pháp sở hữu','Túi đồ · Ngăn bí kíp · '+owned().length+' bộ')+`
-   <div class="daoBox"><div class="shelf17">${owned().map(i=>{
+   <div class="daoBox">${BookFilter.controls()}<div class="shelf17">${owned().map(i=>{
      const b=d.books[i],on=active().includes(i);
      return `<button class="bookTile17 ${on?'on17':''}" data-do="bookView:${i}"><span aria-hidden="true" class="gearIcon daoBook" data-cover="${i}"></span><span><b>${names[i]}</b>
-       <small>${element(i)} · ${grades[b.g]} · ${ranks[b.r]} · ×${affinity(i)}</small></span><strong>${i===d.main?'✓ Chính':i===d.second?'✓ Phụ':'Sử dụng →'}</strong></button>`
+       <small>${element(i)} · ${grades[b.g]} · ${ranks[b.r]} · ×${affinity(i)}</small>
+       <span class="bookEffect">${detail(i,b,true)}</span><span class="bookPair"></span></span><strong>${on?'✓ '+role(d,i):'Sử dụng →'}</strong></button>`
    }).join('')}</div>
    <p>${owned().length?'Chọn một bộ để xem các cấp, nâng phẩm hoặc đổi công pháp.':'Ngăn bí kíp đang trống.'}</p>
    <div class="upgradeLine"><span>${searchText()}</span>${owned().length<names.length?btn('bookInspect','Xem tông môn','hall','primary'):''}</div></div>`)
+   BookFilter.attach(dlg,back?.filters,dual());
    const tiles=dlg.querySelectorAll('.bookTile17');
    if(back){
      dlg.scrollTop=back.top;
@@ -273,6 +290,7 @@ const Dao=(()=>{
    }
    const frame=dlg.getBoundingClientRect();
    const visible=Array.from(tiles).filter(tile=>{
+     if(tile.hidden)return false;
      const r=tile.getBoundingClientRect();
      return r.bottom>=frame.top&&r.top<=frame.bottom||tile===document.activeElement
    });
@@ -299,7 +317,7 @@ const Dao=(()=>{
    const b=s.dao.books[i];
    show('ranks',title(names[i]+' (Công pháp)',Glossary.grade(b.g)+' · Năm cấp tinh thông')+`
      <div class="daoBox"><div class="levels17">${ranks.map((n,j)=>`<div class="${b.r===j?'this17':''}"><b>${Glossary.rank(j)}</b><span>${detail(i,{...b,r:j})}</span><strong>${b.r===j?'Đang ở đây':b.r>j?'✓ Đã đạt':goal[j-1]*rate()+' điểm'}</strong></div>`).join('')}</div>
-     <small>Điểm cần cho từng lần đột phá theo chế độ tu hiện tại. Khi đầy, bấm Đột phá. Công pháp Thiên phẩm còn phải vượt lôi kiếp.</small>
+     <small>Đủ kinh nghiệm, chọn Đột phá để bắt 5 nhịp. Linh, Huyền và Địa cần 300/500 điểm. Thiên phẩm phải thắng lôi ảnh.</small>
      <div>${btn('bookView:'+i,'Xem bộ này','book')} ${btn('close','Đóng','back')}</div></div>`)
  }
  function upgrade(i,b,compact=false){
@@ -316,13 +334,14 @@ const Dao=(()=>{
  }
  function inspect(i){
    if(dlg.open&&modal==='bookShelf'){
-     bookmark={owner:s,i,top:dlg.scrollTop};
+     bookmark={owner:s,i,top:dlg.scrollTop,filters:BookFilter.values(dlg)};
      coverObserver?.disconnect()
    }
    inspected=i;
    const d=s.dao,b=d.books[i],main=i===d.main,second=i===d.second;
    const cost=penaltyFor(i,false),aux=penaltyFor(i,true);
-   const label=main?'Đang tu chính':second?'Đang tu phụ':'Chưa trang bị';
+   const assisting=d.support?.includes(i),full=active().length===slots;
+   const label=main?'Đang tu chính':second?'Đang tu phụ':assisting?'Đang trợ tu':'Chưa trang bị';
    const lock=!canUse(b);
    show('bookInfo',title(names[i]+' (Công pháp)',label+' · '+Glossary.grade(b.g)+' · Hệ '+element(i))+`
      <div class="daoBox inspect17">
@@ -331,28 +350,37 @@ const Dao=(()=>{
        <div class="daoPageText"><div><b>${Glossary.rank(b.r)} · ${detail(i,b)}</b><small>Giới hạn · ${Birth.realm(s.path,caps[b.g])} ${lock?' · Cần nâng phẩm để học':''}</small></div>${btn('bookRanks:'+i,'Xem 5 cấp','book')}</div>
      </div>
      <b>${resonance(i)}</b>${elementsTable(i)}
-     <small>Khi giao đấu, hệ ngũ hành lấy theo bộ chính. Bạn vẫn dùng được kỹ năng của bộ phụ. Đổi bộ cùng hệ mất 10% tu vi, khác hệ mất 20%. Cấp và kinh nghiệm từng bộ được giữ lại.</small>
+     <small>Khi giao đấu, hệ ngũ hành lấy theo bộ chính. Các bộ phụ và trợ tu vẫn dùng kỹ năng. Thêm hoặc dừng trợ tu không mất tu vi. Đổi bộ cùng hệ mất 10% tu vi, khác hệ mất 20%. Cấp và kinh nghiệm từng bộ được giữ lại.</small>
      ${!main&&!lock?`<div class="backlash17 ${cost.amount?'warn17':''}">${cost.pct?'Đổi bộ chính sẽ mất '+cost.amount+' tu vi ('+cost.pct+'%) · Còn '+(s.xp-cost.amount)+' / '+(Stage27.need()||0):'Học bộ đầu tiên không mất tu vi'}</div>`:''}
      <div class="row wrap">${btn('bookShelf','Quay lại','back')}
      ${!main?btn('bookUse:'+i,d.main<0?'Học làm tu chính':second?'Đổi chỗ hai bộ':'Đổi tu chính','book','primary',lock):'<b>✓ Đang tu chính</b>'}
-     ${dual()&&!main&&d.main>=0?(second?btn('bookPause:'+i,'Dừng tu phụ','pair'):btn('bookSide:'+i,'Tu phụ'+(aux.pct?' · −'+aux.amount+' tu vi':''),'pair','',lock)):''}</div>
+     ${dual()&&!main&&d.main>=0?(second?btn('bookPause:'+i,d.support?.length?'Dừng tu phụ và trợ tu':'Dừng tu phụ','pair'):btn('bookSide:'+i,'Tu phụ'+(aux.pct?' · −'+aux.amount+' tu vi':''),'pair','',lock)):''}
+     ${d.second>=0&&!main&&!second?(assisting?btn('bookStop:'+i,'Dừng trợ tu','back'):btn('bookAssist:'+i,full?'Đã đủ 6 bộ':'Thêm trợ tu · '+active().length+'/'+slots,'book','primary',lock||full)):''}</div>
      ${upgrade(i,b)}</div>`)
  }
  function switchBook(id,i){
    if(!dlg.open||modal!=='bookInfo'||inspected!==i||!owned().includes(i))return;
    const d=s.dao,side=id==='bookSide',before=s.xp;
    if(i===d.main||!canUse(d.books[i]))return;
-   if(id==='bookPause'&&i===d.second){d.paused=d.second;d.second=-1;log('Dừng tu phụ',names[i]+' (Công pháp) · Giữ tiến độ tu luyện.')}
+   const pos=d.support?.indexOf(i)??-1;
+   if(id==='bookAssist'){
+     if(!dual()||d.second<0||active().includes(i)||active().length>=slots)return;
+     (d.support??=[]).push(i);log('Thêm trợ tu',names[i]+' · '+detail(i,d.books[i]))
+   }else if(id==='bookStop'){
+     if(pos<0)return;
+     d.support.splice(pos,1);log('Dừng trợ tu',names[i]+' · Giữ tiến độ tu luyện.')
+   }else if(id==='bookPause'&&i===d.second){d.paused=d.second;d.second=-1;delete d.support;log('Dừng tu phụ',names[i]+' (Công pháp) · Giữ tiến độ tu luyện.')}
    else if(side||id==='bookUse'){
      if(side&&(!dual()||d.main<0||i===d.second))return;
      const cost=penaltyFor(i,side);
      s.xp-=cost.amount;
+     if(pos>=0)d.support[pos]=side?d.second:d.main;
      if(side){d.second=i;delete d.paused}
      else {if(i===d.second)d.second=d.main;d.main=i}
      log((side?'Tu phụ · ':'Tu chính · ')+names[i]+' (Công pháp)','Hệ '+element(i)+' · '+detail(i,d.books[i])+(cost.pct?' · Mất '+cost.amount+' tu vi':''));
    }else return;
    dlg.close();Desk.go('tab-manual');focus(active().includes(i)?i:d.main);render();
-   const message=id==='bookPause'?'Đã dừng tu phụ':(side?'Đã chọn tu phụ':'Đã chọn tu chính')+(s.xp<before?' · Mất '+(before-s.xp)+' tu vi':'');
+   const message=id==='bookAssist'?'Đã thêm trợ tu':id==='bookStop'?'Đã dừng trợ tu':id==='bookPause'?'Đã dừng tu phụ':(side?'Đã chọn tu phụ':'Đã chọn tu chính')+(s.xp<before?' · Mất '+(before-s.xp)+' tu vi':'');
    const status=document.querySelector('.library28 .manualStatus');
    if(status)status.textContent=message;
    else notify(message)
@@ -413,8 +441,8 @@ const Dao=(()=>{
  // The newer volumes keep their school's central stamp and identify their grade on the rim.
  const rings=['M16 16H31M89 104H104','M13 32V13H32M88 107H107V88','M13 32V13H32M88 107H107V88M10 63L17 56M103 64L110 57','M13 32V13H32M88 107H107V88M10 63L17 56M103 64L110 57M28 107H13V92M92 13H107V28'];
  for(let i=48;i<names.length;i++){
-   const {source,grade}=SchoolLibrary.emblem(i);
-   strokes[i]=strokes[source]+rings[grade]
+   const {source,grade,alternate,volume}=SchoolLibrary.emblem(i);
+   strokes[i]=strokes[source]+rings[grade]+(alternate?'M48 14L60 7 72 14 60 21Z':'')+(volume?'M'+(30+volume*12)+' 10v12':'')
  }
  const seal=i=>`<path d="${strokes[i]}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
  const color=i=>['#ffbf32','#29ec84','#26bfff','#ff291c','#e4914a'][elements[i]];
@@ -569,10 +597,10 @@ const Dao=(()=>{
  // The center shows the school. The outer brushwork follows the active effect.
  const motif=[0,1,2,3,4,5,12,14,15,9,30,44];
  for(let i=48;i<names.length;i++){
-   const {source,grade}=SchoolLibrary.emblem(i);
+   const {source,grade,alternate,volume}=SchoolLibrary.emblem(i);
    const [motion,,brush]=plates[names[motif[kind(i)]]];
    const marks=['M-8 63H8','M-16 63H-3M3 63H16','M-23 63H-11M-6 63H6M11 63H23','M-32 63H-20M-15 63H-3M3 63H15M20 63H32'];
-   plates[names[i]]=[motion,plates[names[source]][1]+marks[grade],brush]
+   plates[names[i]]=[motion,plates[names[source]][1]+marks[grade]+(alternate?'M-10-64L0-71 10-64 0-57Z':'')+(volume?'M'+(volume*12-30)+' -68v10':''),brush]
  }
  // Mount this fragment beside the original seal, without the old seal's -60 offset.
  function flourish(i){
@@ -646,7 +674,7 @@ const Dao=(()=>{
  }
  function songGate(){
    const mods=Gear.mods(),v=Stats.values();
-   const msg=dual()?'Đã mở song tu · Chọn Tu phụ trong Công pháp sở hữu.':btn('awakening','Khai mở song tu · Song mạch','leaf','primary',!eligible())+
+   const msg=dual()?'<b>Đang học '+active().length+'/'+slots+'</b> · '+(s.dao.second<0?'Chọn Tu phụ trong Công pháp sở hữu để mở bốn ô trợ tu.':active().length<slots?'Mở Công pháp sở hữu, chọn bộ khác rồi Thêm trợ tu.':'Chọn một bộ để xem cấp hoặc dừng trợ tu.'):btn('awakening','Khai mở song tu · Song mạch','leaf','primary',!eligible())+
      '<small>Cơ bản · Căn cơ '+(v[2]-mods[2])+'/19 · Thần thức '+(v[5]-mods[5])+'/19. Tu hành → Rèn căn cốt.</small>';
    return '<section class="path09 songGate">'+msg+'</section>'
  }
@@ -654,27 +682,27 @@ const Dao=(()=>{
    return `<details class="manualExtras"><summary>Kinh nghiệm và tu phụ${dual()?' · Đã mở song tu':eligible()?' · Có thể khai Song mạch':''}</summary>
      <p>Số tu vi dự kiến là mức trung bình nếu bạn luyện đủ số năm đã chọn. Mỗi bộ nhận ${bookGain(studyXP())} kinh nghiệm chuyên tu và ${bookGain(bookYear())} khi qua năm. Đủ điểm, chọn Đột phá.</p>
      <p>Du ngoạn thêm ${bookGain(3)}–${bookGain(12)} điểm. Thắng trận +${bookGain(12+18*has(63))}.</p>
-     <p>Song tu cần gấp 3 kinh nghiệm mỗi bộ.${BirthCatalog.trait(66)?' Song thức nhân đôi kinh nghiệm nhận được khi song tu.':''}</p>
+     <p>Từ hai đến sáu bộ, mỗi bộ cần gấp 3 kinh nghiệm. Chỉ hai bộ đầu kết ấn. Các bộ trợ tu cùng tính phần tăng sát thương trên đòn của cặp chính và phụ. Dừng tu phụ sẽ cất cả bốn bộ trợ tu, giữ nguyên cấp và điểm.${BirthCatalog.trait(66)?' Song thức nhân đôi kinh nghiệm nhận được khi song tu.':''}</p>
      
    </details>`
  }
  function library(i){
    const d=s.dao,b=d.books[i],main=d.main===i,m=rate(),max=b.r===4;
    return `<div class="daoBox library28">
-     ${m===3?`<div class="bookDuo17">${active().map(n=>btn('bookFocus:'+n,(n===d.main?'Chính':'Phụ')+' · '+names[n]+(ready(d.books[n])?' ◆':''),'',n===i?'primary':'')).join('')}</div>`:''}
+     ${m===3?`<div class="bookDuo17">${active().map(n=>btn('bookFocus:'+n,role(d,n)+' · '+names[n]+(ready(d.books[n])?' ◆':''),'',n===i?'primary':'')).join('')}</div>`:''}
      <section class="folio28 element28-${elements[i]}">
        ${sealArt(i,b)}
        <div class="facts28">
-         <div class="spread"><b>${Glossary.group([main?'main':'side','grade'+b.g],(main?'Tu chính':'Tu phụ')+' · '+Dao.grades[b.g]+' phẩm')}</b>${btn('bookElements:'+i,'Hệ '+element(i),'leaf')}</div>
+         <div class="spread"><b>${Glossary.group([main?'main':'side','grade'+b.g],(main?'Tu chính':i===d.second?'Tu phụ':role(d,i))+' · '+Dao.grades[b.g]+' phẩm')}</b>${btn('bookElements:'+i,'Hệ '+element(i),'leaf')}</div>
          <strong>${detail(i,b)}</strong><small>${resonance(i)}</small>
          ${max?'<b>Đã đạt Tông sư</b>':meter('Kinh nghiệm',Math.floor(b.x*m/3),goal[b.r]*m)}
          <small>Giới hạn · ${Birth.realm(s.path,caps[b.g])} (${caps[b.g]+1}/7)</small>
          <span class="manualStatus" role="status"></span>
        </div>
        ${studyControls(i,b)}
+       ${d.support?.includes(i)?btn('bookView:'+i,'Đổi vai trò hoặc dừng trợ tu','book'):''}
      </section>
      ${songGate()}${ManualRoot.panel()}
-     ${SecretStudy.panel()}
      ${upgrade(i,b,true)}
      ${manualNotes()}
    </div>`
@@ -693,14 +721,19 @@ const Dao=(()=>{
  function combat(b,i,m,hit,factor){
    const turn=Clash.state(b).hero;
    const notes=m.notes??=[],pairs=Gear.duels(b),strike=i!==3&&hit>0;
+   // Preserve the original pair's order. Each support adds its own bonus to that
+   // same strike, never multiplying the bonuses of the other support slots.
+   let basis;
    for(const j of active()){
      const n=amount(j,s.dao.books[j]),k=kind(j);let used=true;
-     if(k===0&&strike&&!b.firstDao)hit=Math.floor(hit*n);
-     else if(k===3&&i===2)hit+=Math.floor(hit*n/100);
+     if(j===s.dao.support?.[0])basis=hit;
+     const origin=basis??hit;
+     if(k===0&&strike&&!b.firstDao)hit+=Math.floor(origin*n)-origin;
+     else if(k===3&&i===2)hit+=Math.floor(origin*n/100);
      else if(k===4&&strike&&turn%2===1)hit+=n;
      else if(k===5&&strike)m.drain=(m.drain||0)+n/100;
      else if(k===9&&strike&&!b.firstDao)hit+=n;
-     else if(strike&&(k===6&&turn%3===2||k===7&&2*s.hp<=s.max||k===8&&2*b.hp<=b.max||k===10&&i===0||k===11&&b.firstDao))hit+=Math.floor(hit*n/100);
+     else if(strike&&(k===6&&turn%3===2||k===7&&2*s.hp<=s.max||k===8&&2*b.hp<=b.max||k===10&&i===0||k===11&&b.firstDao))hit+=Math.floor(origin*n/100);
      else used=false;
      if(used){(m.seals??=[]).push(j);notes.push('Công pháp '+names[j])}
    }
@@ -729,7 +762,7 @@ const Dao=(()=>{
  }
  const enemyLine=b=>'<div class="enemyLine">'+Gear.forecast(b)+'</div>';
  function go(id,i){
-   if(!['bookShelf','bookPause','bookInspect','bookElements','bookRanks','bookFocus','dao','bookBreak','bookStorm','bookView','bookUse','bookSide','bookTrain','bookRaise','bookPay','awakening','system','sysAsk','sysTake','sysJump','sysSkip'].includes(id))return false;
+   if(!['bookShelf','bookPause','bookAssist','bookStop','bookInspect','bookElements','bookRanks','bookFocus','dao','bookBreak','bookStorm','bookView','bookUse','bookSide','bookTrain','bookRaise','bookPay','awakening','system','sysAsk','sysTake','sysJump','sysSkip'].includes(id))return false;
    if(!alive()||Road.compulsory()){if(alive()&&!s.battle)notify('Hoàn tất biến cố đang diễn ra trước.');return true}
    const d=s.dao,q=d.sys;
    if(id==='dao'){Desk.go('tab-manual');return true}
@@ -741,7 +774,7 @@ const Dao=(()=>{
      if(id==='bookElements'&&active().includes(i)){elementsPreview(i);return true}
      if(id==='bookRanks'&&owned().includes(i)){rankPreview(i);return true}
      if(id==='bookView'&&owned().includes(i)){inspect(i);return true}
-     if(['bookUse','bookSide','bookPause'].includes(id)){
+     if(['bookUse','bookSide','bookPause','bookAssist','bookStop'].includes(id)){
        switchBook(id,i);return true
      }
    }
@@ -771,8 +804,9 @@ const Dao=(()=>{
    if(id==='bookTrain'){
      const count=Number.isNaN(i)?1:i;
      if(![1,5,10].includes(count)||!active().includes(selected)||!canStudy())return true;
-     const perYear=bookGain(studyXP()+bookYear());
-     const untilReady=Math.min(...active().map(j=>d.books[j]).filter(b=>b.r<4&&!ready(b)).map(b=>Math.ceil((goal[b.r]*3-b.x)*rate()/(3*perYear))));
+     const perYear=Array.from({length:count},(_,j)=>bookGain(studyXP(j+1)+bookYear()));
+     let remaining=Math.min(...active().map(j=>d.books[j]).filter(b=>b.r<4&&!ready(b)).map(b=>(goal[b.r]*3-b.x)*rate()));
+     const untilReady=perYear.findIndex(gain=>(remaining-=3*gain)<=0)+1||Infinity;
      Life.confirmTraining(count,()=>{
      const before=s.age,points=s.xp,books=active(),base=books.map(j=>Math.floor(d.books[j].x*rate()/3));
      let stop='';
@@ -806,7 +840,7 @@ const Dao=(()=>{
    if(id==='bookPay'&&returnRaise)inspect(i);
    return true
  }
- const lesson=i=>({kind:kind(i),value:amount(i,{g:0,r:0},1)});
- return {lesson,elementId:i=>elements[i],affinity,resolveTrial,reactive:k=>active().filter(i=>kind(i)===k),seal,flourish,bookArt,color,grades,caps,ranks,haloGoal,defense,regen,regenName,go,init,year,valid,artIndex:i=>kind(i)%6,preview:(i,g=0)=>element(i)+' · '+detail(i,{g,r:0}),owned,names,findBook,bag,insight,panel,focus,upgradable,readyBooks,canBreak,banner,justResolved,systemWindow,blocked,combat,enemyLine}
+ const lesson=i=>({kind:kind(i),value:amount(i,{g:0,r:0},1,0)});
+ return {active,lesson,elementId:i=>elements[i],affinity,resolveTrial,reactive:k=>active().filter(i=>kind(i)===k),seal,flourish,bookArt,color,grades,caps,ranks,haloGoal,defense,regen,regenName,go,init,year,valid,artIndex:i=>kind(i)%6,preview:(i,g=0)=>element(i)+' · '+detail(i,{g,r:0}),owned,names,findBook,bag,insight,panel,focus,upgradable,readyBooks,canBreak,banner,justResolved,systemWindow,blocked,combat,enemyLine}
 })();
 

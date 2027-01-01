@@ -59,7 +59,7 @@ const Glossary=(()=>{
      'Càng luyện thuần thục, công pháp càng mạnh. '+(i<4?'Tích đủ kinh nghiệm rồi chọn Đột phá để đạt '+Dao.ranks[i+1]+'.':'Đây là cấp tinh thông cao nhất.'),
      'Giới hạn cảnh giới phụ thuộc vào phẩm của bộ công pháp.'];
    if(key.startsWith('gear'))return ['shard','Phẩm trang bị · '+(i+1)+'/5',Gear.tier[i],
-     'Phẩm càng cao, phần sức mạnh cơ bản của món đồ càng lớn. Hiệu quả khi mặc còn phụ thuộc vào chỉ số mà món đồ sử dụng.',
+     'Mỗi món đồ Linh chỉ cộng chỉ số. Huyền và Địa có kỹ năng, chỉ số cố định. Thiên và Thần lớn mạnh theo đại cảnh giới.',
      'Linh → Huyền → Địa → Thiên → Thần'];
    const terms={
      breath:['leaf','Tu luyện','Linh tức','Bạn dùng linh tức để thi triển những năng lực đã mở trong Đạo đồ. Khi đột phá thành công, linh tức được hồi đầy.','Lên Hậu kỳ giúp trữ thêm 1 linh tức.'],
@@ -74,12 +74,12 @@ const Glossary=(()=>{
      shard:['bell25','Làng Dâu','Mảnh chuông','Những mảnh chuông gắn với câu chuyện của làng và mở thêm lựa chọn cho đoạn kết.','Mảnh chuông chỉ thuộc về kiếp này.'],
      hp:['good','Sinh tồn','Sinh lực','Số đầu là lượng máu còn lại. Số sau là máu tối đa. Khi sinh lực cạn, nhân vật có thể mất mạng.','Uống linh đan hoặc dưỡng thương để hồi phục.'],
      xp:['mountain','Tu luyện','Tu vi','Thanh này cho biết bạn đã luyện được bao nhiêu tu vi trong kỳ này. Khi đầy, hãy kiểm tra máu và điều kiện đột phá. Ở bậc 3–6, bạn còn cần vượt kiếp, gom vật tư và linh tủy để nâng Phúc địa.','Nếu công pháp chạm giới hạn, cần nâng phẩm trước khi vượt đại cảnh giới.'],
-     exp:['book','Công pháp','Kinh nghiệm','Chuyên tu, du ngoạn và thắng trận giúp tích lũy kinh nghiệm công pháp. Đầy thanh thì có thể đột phá cấp tinh thông.','Khi song tu, mỗi bộ cần gấp ba kinh nghiệm. Ở kiếp mới, Song thức nhân đôi kinh nghiệm nhận được khi luyện cả hai bộ.'],
+     exp:['book','Công pháp','Kinh nghiệm','Chuyên tu, du ngoạn và thắng trận giúp tích lũy kinh nghiệm công pháp. Đầy thanh thì có thể đột phá cấp tinh thông.','Khi song tu, mỗi bộ cần gấp ba kinh nghiệm. Ở kiếp mới, Song thức nhân đôi kinh nghiệm nhận được khi luyện từ hai đến sáu bộ.'],
      coin:['coin','Tài nguyên','Linh thạch','Tiền dùng để mua vật phẩm, đi đường, rèn luyện và nâng phẩm công pháp.','Có thể kiếm thêm qua Mưu sinh hoặc bán đồ ở Phường thị.'],
-     age:['moon','Sinh tồn','Thọ nguyên','Số đầu là tuổi hiện tại. Số sau là giới hạn tuổi thọ. Những việc tiêu tốn năm sẽ làm nhân vật già đi.','Từ bậc 1 lên 2 được thêm 100 năm. Những lần vượt đại cảnh giới sau tăng 200, 260, 320, 380 và 440 năm, chưa tính Thần thức. Giới hạn là 1.999 tuổi.'],
+     age:['moon','Sinh tồn','Thọ nguyên','Số đầu là tuổi hiện tại. Số sau là giới hạn tuổi thọ. Ô viền sáng chỉ tháng hiện tại. Cứ ba tháng đổi mùa, qua tháng 12 tăng một tuổi. Chỉ khi sang năm mới nhận bổng lộc và tính lịch Phúc địa.','Từ bậc 1 lên 2 được thêm 100 năm. Những lần vượt đại cảnh giới sau tăng 200, 260, 320, 380 và 440 năm, chưa tính Thần thức. Giới hạn là 1.999 tuổi.'],
      realm:['mountain','Tu luyện','Cảnh giới','Phúc địa mở ở bậc 3/7. Khi đột phá lên bậc 4, 5, 6 và 7, Phúc địa lần lượt hóa thành Tiểu thế giới, Đại thế giới, Động thiên và Tinh vân. Ở bậc 7/7, vào Phúc địa → Tinh tú để mở Tinh hà rồi Vũ trụ. Đến Hậu kỳ, kết đạo quả và mở Tiên lộ trong Tu hành để lên Tán Tiên, Địa Tiên, Thiên Tiên.','Mỗi bậc từ 3 đến 6 cần vượt hai tiểu kiếp và một đại kiếp trong Phúc địa. Đột phá thành công nhận 3 điểm tự do khi lên tiểu cảnh giới hoặc 6 điểm khi lên đại cảnh giới. Vào Nhân vật → Cộng điểm để phân bổ.'],
      main:['book','Công pháp','Tu chính','Công pháp chính cho ngươi kỹ năng riêng và hiệu ứng ngũ hành khi giao đấu.','Nhấn vào nút hệ của công pháp để xem ưu và nhược điểm.'],
-     side:['book','Công pháp','Tu phụ','Công pháp phụ cho ngươi dùng thêm kỹ năng riêng. Hiệu ứng ngũ hành vẫn theo bộ chính.','Khi song tu, cả hai bộ đều phải đủ phẩm để vượt đại cảnh giới.'],
+     side:['book','Công pháp','Tu phụ','Công pháp phụ cho ngươi dùng thêm kỹ năng riêng. Hiệu ứng ngũ hành vẫn theo bộ chính.','Mọi bộ đang học đều phải đủ phẩm để vượt đại cảnh giới. Dừng tu phụ sẽ cất cả các bộ trợ tu.'],
      crit:['atk','Giao đấu','Bạo kích','Đòn bạo kích nhân 1,5 lần sát thương của chiêu trước khi cộng các hiệu ứng tiếp theo.','Tăng Khí vận để tăng cơ hội bạo kích.'],
      dodge:['walk25','Giao đấu','Né đòn','Né thành công giúp tránh sát thương từ đòn tấn công của đối phương.','Tăng Thân pháp để tăng cơ hội né đòn.'],
      armor:['shard','Giao đấu','Giáp cơ bản','Giáp trừ sức đòn của địch trước khi tính chênh lệch cảnh giới. Giáp được giữ sau mỗi đòn.','Sáu lần đại đột phá lần lượt thêm 2, 4, 7, 11, 16 và 24 giáp. Căn cơ, trang bị và một số thiên phú cũng tăng giáp.']

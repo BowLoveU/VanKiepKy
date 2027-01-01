@@ -62,6 +62,10 @@ const Fate=(()=>{
   ['Mực chưa khô','Gió áp một tờ giấy vào tay áo ngươi. Nét sổ dài, nét móc vụng, đúng chữ ngươi và đúng cả giấc mộng đêm qua. Người đuổi theo tờ giấy dừng lại.','Trả lại tờ giấy','Đọc thành tiếng giữa đám đông','“Trong mơ còn có ta. Ngươi đã hỏi ta chưa?” Giữa tiếng cười của đám đông, người chép mộng xé đôi tờ giấy.']
  ];
  const tokens=['túi trà','la bàn','dây đàn','diều giấy','chuông đồng','khăn len','mái chèo','bút mực'];
+ for(const p of HeartRoster.people){
+   travellers.push([p.female,p.work,travellers.length,p.age,p.quote]);
+   tales.push(p.tale);openings.push(p.opening);tokens.push(p.token)
+ }
  const stages=['Gặp gỡ','Tâm sự','Lời hẹn','Định ước','Đạo lữ'];
  const state=()=>s.fate??={seed:(s.fairSeed??1979)>>>0,next:18,active:null,past:[]};
  function valid(r){
@@ -69,13 +73,13 @@ const Fate=(()=>{
    if(r.battle?.tag==='heartQuest'&&(!f?.active||r.battle.heartId!==f.active.id||f.active.visit))return false;
    if(f===undefined)return true;
    if(!f||f.house!==undefined&&f.house!==true||r.campaign!==3||!sane(f.seed,4294967296)||(f.contactSeed!==undefined&&!sane(f.contactSeed,4294967296))||!sane(f.next,2100)||
-      !Array.isArray(f.past)||f.past.length>8||new Set(f.past.map(p=>p?.id)).size!==f.past.length||!f.past.every(p=>p&&(p.gender===undefined||p.gender===match(r))&&sane(p.id,8)&&sane(p.age,r.age+1)&&sane(p.step,5)))return false;
-   const validContact=a=>!!a&&(a.gender===undefined||a.gender===match(r))&&sane(a.id,8)&&sane(a.site,16)&&sane(a.year,r.age+1)&&
+      !Array.isArray(f.past)||f.past.length>travellers.length||new Set(f.past.map(p=>p?.id)).size!==f.past.length||!f.past.every(p=>p&&(p.gender===undefined||p.gender===match(r))&&sane(p.id,travellers.length)&&sane(p.age,r.age+1)&&sane(p.step,5)))return false;
+   const validContact=a=>!!a&&(a.gender===undefined||a.gender===match(r))&&sane(a.id,travellers.length)&&sane(a.site,16)&&sane(a.year,r.age+1)&&
     (a.written===undefined||sane(a.written,r.age+1))&&sane(a.step,5)&&sane(a.trust,101)&&typeof a.ready==='boolean'&&sane(a.branch,3)&&(a.step<2||a.branch>0)&&
     sane(a.since,r.age+1)&&(a.step===4?a.since>=a.year:a.since===0)&&sane(a.path,3)&&sane(a.shared,2000)&&sane(a.last,r.age+1)&&sane(a.prep,2)&&
     typeof a.note==='string'&&a.note.length<700&&sane(a.frays,3)&&HeartChat.valid(a,r.age)&&HeartAlly.valid(a,r);
    const contacts=f.contacts===undefined?[]:f.contacts;
-   if(!Array.isArray(contacts)||contacts.length>8||!contacts.every(c=>c&&validContact(c.person)&&(c.person.step<4||f.house&&c.person.fallen===undefined)&&sane(c.next,2100))||
+   if(!Array.isArray(contacts)||contacts.length>travellers.length||!contacts.every(c=>c&&validContact(c.person)&&(c.person.step<4||f.house&&c.person.fallen===undefined)&&sane(c.next,2100))||
       f.active!==null&&!validContact(f.active))return false;
    const ids=[...f.past.map(p=>p.id),...contacts.map(c=>c.person.id),...(f.active?[f.active.id]:[])];
    return new Set(ids).size===ids.length&&f.past.every(p=>HeartChat.valid(p,r.age))
@@ -89,10 +93,12 @@ const Fate=(()=>{
    'Nữ':['Liễu Yên','Trần Minh Châu','Tống Cầm','Hạ Vân Nhi','Dương Linh San','Lạc Tuyết','Sầm Nguyệt','Vân Chi'],
    'Nam':['Liễu Trường An','Trần Sóc','Tống Dật','Hạ Phong','Dương Kính','Lạc Vũ','Sầm Giang','Vân Mặc']
  };
+ for(const p of HeartRoster.people){names['Nữ'].push(p.female);names['Nam'].push(p.male)}
  const match=(r=s)=>r.gender==='Nữ'?'Nam':'Nữ';
  // Keep names used in the journal for relationships that predate the new portraits.
  const name=a=>a.gender===match()?names[match()][a.id]:travellers[a.id][0];
  function portrait(a){
+   if(a.id>=8)return HeartRoster.portrait(a,match(),name(a));
    const index=a.id+(match()==='Nam'?8:0);
    return `<span class="fatePortrait" role="img" aria-label="${name(a)} · ${match()}" style="background-position:${index%4*100/3}% ${Math.floor(index/4)*100/3}%"></span>`
  }
@@ -331,7 +337,7 @@ const Fate=(()=>{
    const last=f.past[0],message=partings.get(last);
    const allMet=f.past.length+(f.contacts?.length||0)===travellers.length;
    const next=f.next>s.age?'Từ năm '+f.next+' tuổi':'Từ năm sau';
-   const forecast=allMet?(contacts?'Ngươi đã gặp cả tám người. Hãy chọn một người để trò chuyện.':'Cả tám mối duyên đã khép lại. Hẹn gặp ở kiếp sau.'):
+   const forecast=allMet?(contacts?'Ngươi đã gặp cả '+travellers.length+' người. Hãy chọn một người để trò chuyện.':'Cả '+travellers.length+' mối duyên đã khép lại. Hẹn gặp ở kiếp sau.'):
      next+', mỗi năm ngươi có '+chance(null)+'% cơ hội gặp người mới.';
    const rule=allMet?'':'<details class="fateGuide"><summary>Cách gặp người mới</summary><p class="threadHint">Bế quan, du ngoạn, làm nhiệm vụ hoặc đi đường để qua năm. Khí vận càng cao, cơ hội gặp gỡ càng lớn. Trước khi kết đạo lữ, ngươi vẫn có thể trò chuyện với những người đã gặp.</p></details>';
    const actions=contacts?'':btn('tab-train','Tiếp tục tu hành','leaf','primary')+btn('tab-roam','Du ngoạn','compass');
@@ -370,7 +376,7 @@ const Fate=(()=>{
  function ally(){
    const a=s.fate?.active;
    if(a?.step!==4||a.trust<homeTrust||a.fallen!==undefined)return null;
-   return {name:name(a),discipline:[0,1,1,1,2,2,2,0][a.id]}
+   return {name:name(a),discipline:a.id<8?[0,1,1,1,2,2,2,0][a.id]:HeartRoster.people[a.id-8].discipline}
  }
  function assist(win){
    const a=s.fate.active,prev=a.trust;
