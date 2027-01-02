@@ -124,7 +124,7 @@ const Peers=(()=>{
      const details=(!n&&!k?' · Kho −4':'')+(x.spirit>old?' · Lòng người +'+(x.spirit-old):'');
      Life.year(p.name+' · '+label,result+details+' · '+(n?'Tri kỷ':'Thân hữu')+' · Khi đồng hành, '+strength(i,n?(k?8:10):4),{},Calendar22.cost.visit);
      Desk.refresh(true)
-   })
+   },null,Calendar22.cost.visit)
  }
  return {valid,bonus,ready,firstInvite,entry,panel,go,journal,summary,unlocked}
 })();

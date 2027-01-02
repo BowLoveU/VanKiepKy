@@ -57,7 +57,7 @@ const Deeds=(()=>{
      changeReputation(a.delta);
      Life.year(a.title,a.story+change+' · '+Admission.status()+'.',a.reward,Calendar22.cost.good);
      Desk.refresh(true)
-   })
+   },null,Calendar22.cost.good)
  }
  return {panel,choose}
 })();

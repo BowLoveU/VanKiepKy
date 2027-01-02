@@ -257,7 +257,7 @@ const Cloister=(()=>{
        ask((challenge?'Gửi chiến thư cho ':'Lên đài gặp ')+b.name+'?',stats+'. Trận đấu kéo dài một năm. Thua vẫn còn sống, giữ vòng hiện tại và mất chuỗi trống.','Lên đài',()=>{
          if(member()?.hall29!==x||x.page!==4||s.age!==age||x.round!==round||!Desk.is('guild')||s.battle||!alive()||Road.compulsory())return;
          fight(b.name,false);Object.assign(s.battle,b);Desk.refresh()
-       })
+       },null,12)
      },s.age<x.rest)
    }
    return heading('Đại hội luận kiếm · '+x.cups+' lần đoạt khôi','Đấu ba vòng, mỗi trận một năm. Thua có thể đấu lại vòng đó. Ngươi không tử trận nhưng vẫn mất số linh đan đã dùng.')+
@@ -295,7 +295,7 @@ const Cloister=(()=>{
    const contract=Dao.systemWindow();
    const risk=count===1&&contract&&age>=contract.age?contract.warning:'';
    const {years,stop}=workPlan(count,!!risk);
-   const detail=years+' năm · '+age+' → '+(age+years)+' tuổi · '+unit()+' '+before+' → '+(before+years*job.rate)+'. '+
+   const detail=years+' năm · '+unit()+' '+before+' → '+(before+years*job.rate)+'. '+
      (years?'Mỗi năm nhận '+gains(job.reward)+'. ':'')+(stop?'Dừng vì '+stop+'. ':'')+(risk&&years?risk:'Gặp biến cố sẽ dừng sớm.');
    ask(job.title+' · Tối đa '+count+' năm',detail,years?'Nhận việc · '+years+' năm':null,()=>{
      if(s!==owner||member()!==g||s.age!==age||!Desk.is('guild')||g.hall29.page)return;
@@ -311,7 +311,7 @@ const Cloister=(()=>{
          (s.age-age<years?'. Có biến cố, đã dừng sớm.':stop?'. Dừng vì '+stop+'.':''))
      }
      Desk.refresh(true)
-   })
+   },null,years*12)
  }
  function panel(original){
    const x=init();

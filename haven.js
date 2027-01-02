@@ -306,7 +306,7 @@ const Haven=(()=>{
    if(!contract||start<contract.age)return proceed();
 
    const guild=Cloister.deadline();
-   askGame('Vẫn chăm sóc 1 năm?',contract.warning+(guild&&start>=guild.age?' Cũng sẽ trễ hạn '+guild.label+'.':''),'Vẫn chăm sóc',proceed)
+   askGame('Vẫn chăm sóc 1 năm?',contract.warning+(guild&&start>=guild.age?' Cũng sẽ trễ hạn '+guild.label+'.':''),'Vẫn chăm sóc',proceed,12)
  }
  function tend(){
    const owner=s,start=s.age,{years:n,note}=carePlan();
@@ -319,7 +319,7 @@ const Haven=(()=>{
        if(s.age===age||Road.compulsory()||Life.crossing()||Dao.justResolved()||s.outcome16||s.battle)break
      }
      Desk.refresh(s.age>start)
-   })
+   },n*12)
  }
  function panel(){
    const d=grade();

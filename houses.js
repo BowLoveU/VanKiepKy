@@ -147,7 +147,7 @@ const Houses=(()=>{
        Life.year((trial.win?'Bái nhập ':'Trượt khảo hạch · ')+h.name,trial.text+(trial.win?' Đã nhận lệnh bài Tạp dịch.':''),{hp:-trial.loss});
        Desk.refresh(true)
      })
-   },dossier(h))
+   },dossier(h),blocked?undefined:12)
  }
  const policies=['Thu ít','Vừa đủ','Thu nhiều'];
  function balance(x){

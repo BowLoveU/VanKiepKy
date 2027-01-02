@@ -28,6 +28,9 @@ body .desk .seasonHome .homeGrid section>div{display:flex;flex-wrap:wrap;gap:6px
 .homePost em{font-style:normal;font-size:19px;line-height:1;text-align:center}
 .lifeScale{font-variant-numeric:tabular-nums;padding:8px 0}
 .lifeScale small,.lifeScale span{display:block}
+dialog .lifeScale{font-size:1rem;color:#412a1a;line-height:1.5;margin:8px 0}
+dialog .lifeScale small{font-size:.95em;color:#643817}
+dialog .lifeRail i,dialog .lifeRail em{outline:2px solid #55371c}
 .lifeRail{height:5px;position:relative;margin:8px 7px 16px;border-radius:3px;background:#517578;border-right:3px solid #edb183}
 .lifeRail i,.lifeRail em{position:absolute;width:12px;height:12px;transform:translateX(-50%);top:-4px;border-radius:100%;background:#b7e3c8}
 .lifeRail em{border-radius:1px;background:#ffcf7b;top:-1px;transform:translateX(-50%) rotate(45deg)}

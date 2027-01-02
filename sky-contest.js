@@ -95,7 +95,7 @@ const SkyContest=(()=>{
      const current=find(selected);
      if(!here(current)||!eligible(current))return;
      engage(current,id,stance,trial)
-   })
+   },12)
  }
  function engage(r,id,stance=0,trial){
    dlg.close();

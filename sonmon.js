@@ -461,7 +461,7 @@ function enlist(){
         Life.year((trial.win?'Bái nhập ':'Trượt khảo hạch · ')+school,trial.text+(trial.win?' Học '+branches[hall][1]+'.':''),{hp:-trial.loss});
         Desk.refresh(true)
       })
-    })
+    },null,12)
   },false,'primary')+
   '</article><article><h3>Khai tông lập phái</h3>'+field('Tên môn phái','Thanh Vân Môn')+control('Tự lập phái',ask=>{
    const name=el('smName').value.trim();
@@ -548,14 +548,14 @@ function returnSeal(x){
    if(!s.campaign)s.sect=3;
    Life.year('Rời '+x.name,'Ngươi trao lại thẻ môn phái, gói những cuốn kinh đã học vào tay nải.',{});
    Desk.refresh(true)
- }),s.age+1>=Stats.life(),'plain')
+ },null,12),s.age+1>=Stats.life(),'plain')
 }
 function archive(x,v){
  const restore=local()?.rank?'<p>Rời phái hiện tại trước khi trở lại.</p>':control('Trở lại '+esc(x.name),ask=>ask('Nhận lại thẻ '+x.name+'?', 'Tiếp tục chức vị và nhiệm vụ trước đây.','Trở lại · 1 năm',()=>{
    if(s.sonMon!==x||!x.retired||local()?.rank||!Desk.is('guild'))return;
    delete x.retired;reconcile();v.page=0;
    Life.year('Trở lại '+x.name,'Dưới mái hiên cũ, một tấm thẻ vẫn đợi ngươi.',{});Desk.refresh(true)
- }),s.age+1>=Stats.life(),'primary');
+ },null,12),s.age+1>=Stats.life(),'primary');
  const heading=banner(x.name,'Đã rời phái');
  if(v.page===2)return heading+(Object.keys(x.bonds).length?bonds(x):'<p>Ngươi chưa kết giao với ai tại đây.</p>');
  if(v.page===1)return heading+'<h3>Chiêu vẫn dùng được khi giao đấu</h3><ul class="smBookList">'+x.books.map(t=>'<li class="smBookCard">'+bookLabel(t)+'</li>').join('')+'</ul>';

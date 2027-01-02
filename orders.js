@@ -292,24 +292,25 @@ const Orders=(()=>{
    const g=get(),a=list()[g.id];
    const done=(title,story,e,months=12)=>{Life.year(title,story,e,months);Desk.refresh(true)};
    const quick=(t,m)=>{log(t,m);save();render();notify(m)};
-   const confirm=(t,m,b,fn)=>ask(t,m,b,()=>{if(g===get()&&!Road.compulsory()&&Desk.is('guild'))fn()});
+   const confirm=(t,m,b,fn,months)=>ask(t,m,b,()=>{if(g===get()&&!Road.compulsory()&&Desk.is('guild'))fn()},null,months);
    if(!a){
      if(SonMon.active())return true;
      if(id==='oJoin'&&list()[i]){
        const [name,place,j,,duty,,motto]=list()[i];
        const desc=motto+' Đại điện ở '+Road.all()[place]+'. Nhập môn hưởng '+bonuses(i)+'. Mỗi lần thăng chức chỉ tăng thêm 1 điểm '+Stats.names[j]+'. Rời phái sẽ mất cả mức tăng lẫn mức giảm. Nhiệm vụ “'+duty+'”.';
-       ask(name,'',Admission.lock(i)?null:'Dự thi · 1 năm',()=>Admission.test(i,name,trial=>{
+       const blocked=Admission.lock(i);
+       ask(name,'',blocked?null:'Dự thi · 1 năm',()=>Admission.test(i,name,trial=>{
          if(g!==get()||g.rank||Road.compulsory()||!Desk.is('guild'))return;
          if(!trial.win)return done('Trượt khảo hạch · '+name,trial.text,{hp:-trial.loss});
          s.order20=blank(i);if(Free.active())s.order20.houseSeat=0;if(!s.campaign)s.sect=i<2?i+1:0;
          done('Bái nhập '+name,trial.text+(Free.active()?' Nhận lệnh bài Tạp dịch. ':' Người coi sổ trao lệnh bài Ngoại môn. ')+bonuses(i)+'.',{})
-       }),Admission.card(i,desc,legends[name]))
+       }),Admission.card(i,desc,legends[name]),blocked?undefined:12)
      }
      return true
    }
    if(id==='oLeave')confirm('Rời '+a[0]+'?','Mất chức vị, điểm cộng của phái, công trạng, cống hiến và thư chưa giao. Cũng mất sư đồ, công trình, giải đấu và ủy thác tại đây. Bí kíp đã đổi vẫn thuộc về ngươi.','Rời phái · 1 năm',()=>{
      s.order20=blank(-1);if(!s.campaign)s.sect=3;done('Rời '+a[0],'Ngươi đặt lệnh bài lên cuốn sổ từng ghi tên mình. Xuống đến chân núi, ngươi nghe người gác cổng chào mình như một tán tu.',{})
-   });
+   },12);
    if(id==='oWork'){duty().run();Desk.refresh(true)}
    if(id==='oStudy'){earn(4);done('Thỉnh giáo sư phụ','Sư phụ của '+a[0]+' đọc một câu tâm pháp rồi bảo ngươi kể lại bằng việc đã gặp trên đường. Đến khi ngươi tìm được chuyện để kể, thầy mới đọc câu tiếp. +4 cống hiến.',{xp:28,hp:10},Calendar22.cost.visit)}
    if(id==='oRank'&&promotion()){

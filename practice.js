@@ -73,7 +73,7 @@ const Practice=(()=>{
    if(count===1){
      const contract=Dao.systemWindow();
      if(contract&&start>=contract.age&&(s.dao.sys.id!==2||start>contract.age)){
-       askGame('Vẫn rèn một năm?',contract.warning,'Vẫn rèn',()=>{if(unchanged())run(i,1,false)})
+       askGame('Vẫn rèn một năm?',contract.warning,'Vẫn rèn',()=>{if(unchanged())run(i,1,false)},12)
      }else run(i,1,false);
      return true
    }
@@ -83,7 +83,7 @@ const Practice=(()=>{
      (stop?' '+stop:'')+'\n\nNếu dừng sớm, chỉ trả phí những lần đã rèn.';
    askGame('Rèn '+Stats.names[i]+' ×'+years+'?',preview,'Rèn '+years+' lần',()=>{
      if(unchanged())run(i,years,true)
-   });
+   },years*12);
    return true
  }
  function panel(){

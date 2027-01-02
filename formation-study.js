@@ -45,8 +45,8 @@ const FormationStudy=(()=>{
  function overlaps(a,b){
    const [testA,testB]=[a,b].map(x=>x.condition?.[1]);
    if(!testA||!testB)return true;
-   // Every predicate is constant between these HP, turn and energy boundaries.
-   for(const hp of [25,50,75,100])for(const foeHP of [25,50,75,100])
+   // Bẻ Dòng Sinh Tức requires strictly less HP than the foe, even below the 25% finish threshold.
+   for(const hp of [1,30,50,100])for(const foeHP of [25,50,75,100])
      for(const qi of [0,1,4])for(const move of [0,1,2])for(let turn=1;turn<=12;turn++){
        const c={hp,max:100,foeHP,foeMax:100,qi,move,turn,critical:true,poison:3};
        if(testA(c)&&testB(c))return true

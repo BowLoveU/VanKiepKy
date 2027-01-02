@@ -53,7 +53,7 @@ const Seasons=(()=>{
    confirm(trip.title,'Từ '+Road.at()+' tới '+Road.all()[trip.to]+' · 4 tháng · '+(trip.note?gains(route().gain)+trip.note:gains(trip.gain)),'Khởi hành · 4 tháng',()=>{
      const live=route(choice);
      if(owner===s&&prior===s.routeRumor&&live&&!live.lock&&live.to===trip.to&&Desk.is('work'))proceed()
-   })
+   },null,Calendar22.cost.route)
  }
  function travel(choice){
    const trip=route(choice);

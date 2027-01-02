@@ -301,7 +301,7 @@ const Life=(()=>{
     '\n\nƯớc tính theo chỉ số hiện tại. Biến cố hoặc nhiệm vụ có thể khiến ngươi xuất quan sớm.';
    askGame((manual?'Chuyên tu':'Bế quan')+' '+count+' năm?',description,'Bắt đầu',()=>{
      if(s===owner&&s.age===start&&alive()&&!s.battle&&!s.outcome16&&!Road.compulsory())run()
-   })
+   },years*12)
  }
  function go(id,i){
    if(mode!=='play'||!s)return false;

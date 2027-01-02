@@ -2,10 +2,11 @@
 const el=id=>document.getElementById(id),dlg=el('dlg'),app=el('app'),key='vankiepky.life.v12';
 // A separate top-layer dialog keeps the underlying save/skill panel intact on cancel.
 const gamePrompt=el('gamePrompt');
-function askGame(title,message,label='Đóng',accept=null){
+function askGame(title,message,label='Đóng',accept=null,months){
  if(gamePrompt.open)return;
  el('promptTitle').textContent=title;
  el('promptBody').textContent=message;
+ el('promptAge').innerHTML=months==null?'':QuietYears.preview(months);
  const [back,yes]=gamePrompt.querySelectorAll('button');
  back.hidden=!accept;
  yes.textContent=label;

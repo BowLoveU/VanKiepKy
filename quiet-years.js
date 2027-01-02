@@ -47,7 +47,7 @@ const QuietYears=(()=>{
    if(!p.years)return notify(p.stop);
    ask('Chờ '+p.years+' năm?',age+' → '+(age+p.years)+' tuổi · Dự kiến '+HavenClock.fmt(p.inner)+' năm trong giới. Chỉ nhận hiệu quả qua năm. '+p.stop,'Chờ '+p.years+' năm',()=>{
      if(owner===s&&age===s.age&&!busy()&&plan(n).years===p.years)pass(p.years,true)
-   })
+   },null,p.years*12)
  }
  function options(all=false){
    const checked=id=>all||el(id)?.checked;
@@ -79,11 +79,16 @@ const QuietYears=(()=>{
    }
    return years
  }
- function scale(n,waiting=false){
+ function scale(n,mode='retreat'){
    const life=Stats.life(),end=s.age+n;
-   const action=waiting?'Đợi năm tháng':'Bế quan';
-   const label=waiting?'Hết chờ':'Xuất quan';
-   return '<div class="lifeRail" aria-hidden="true"><i style="left:'+Math.min(100,100*s.age/life)+'%"></i><em style="left:'+Math.min(100,100*end/life)+'%"></em></div><span>Hiện '+s.age+' · '+label+' '+end+' · Thọ nguyên '+life+'</span><small>'+(end>=life-1?'Cảnh báo · ':'')+action+' xong còn '+(life-end)+' năm thọ nguyên.</small>'
+   const [label,remaining]=mode==='wait'?['Hết chờ','Đợi năm tháng xong còn ']:
+     mode==='task'?['Dự kiến','Bạn còn ']:['Xuất quan','Bế quan xong còn '];
+   return '<span class="lifeRail" aria-hidden="true"><i style="left:'+Math.min(100,100*s.age/life)+'%"></i><em style="left:'+Math.min(100,100*end/life)+'%"></em></span><span>Hiện '+s.age+' · '+label+' '+end+' · Thọ nguyên '+life+'</span><small>'+(end>=life-1?'Cảnh báo · ':'')+remaining+Math.max(0,life-end)+' năm thọ nguyên.</small>'
+ }
+ function preview(months){
+   if(!Number.isSafeInteger(months)||months<0)return '';
+   const years=Calendar22.ageAfter(months)-s.age;
+   return '<section class="lifeScale">'+scale(years,'task')+'</section>'
  }
  function change(){
    const output=el('lifeEstimate');if(!output)return;
@@ -91,10 +96,10 @@ const QuietYears=(()=>{
    output.innerHTML=sane(n,101)&&n?scale(forecast(n,options())):'Nhập số năm từ 1 đến 100.'
  }
  function waitEstimate(n){
-   if(Number.isSafeInteger(n)&&n>0&&s.age+n===Stats.life())return scale(n,true)+'<small>Chừa lại ít nhất một năm thọ nguyên.</small>';
+   if(Number.isSafeInteger(n)&&n>0&&s.age+n===Stats.life())return scale(n,'wait')+'<small>Chừa lại ít nhất một năm thọ nguyên.</small>';
    if(!Number.isInteger(n)||n<1||n>=Stats.life()-s.age)return 'Chọn số năm, chừa lại ít nhất một năm thọ nguyên.';
    const p=plan(n);
-   return scale(p.years,true)+(p.stop?'<small>'+esc(p.stop)+'</small>':'')
+   return scale(p.years,'wait')+(p.stop?'<small>'+esc(p.stop)+'</small>':'')
  }
  document.addEventListener('input',e=>{
    if(e.target.closest?.('.untilEvent'))change();
@@ -141,5 +146,5 @@ const QuietYears=(()=>{
      (Number.isFinite(egg)?' Trứng nở lúc '+egg+' tuổi.':'')+(Number.isFinite(auction)?' Phiên đấu giá tới lúc '+auction+' tuổi.':'')+
      ' Dừng trước biến cố và kiếp nạn.</small><div class="row"><label>Số năm <input id="quietCount" type="number" min="1" max="'+limit+'" value="'+initial+'"></label>'+btn('quietWait','Xem trước','moon','',limit<1)+'</div><div id="waitEstimate" class="lifeScale" aria-live="polite">'+waitEstimate(initial)+'</div></section>'
  }
- return {plan,act,panel,pass,stops,until,windowView}
+ return {preview,plan,act,panel,pass,stops,until,windowView}
 })();

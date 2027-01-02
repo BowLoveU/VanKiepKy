@@ -72,7 +72,7 @@ const HouseArena=(()=>{
        if(hunt)x.lastHunt=age;else x.lastTrial=age;
        return true
      }))Desk.refresh()
-   })
+   },null,12)
  }
  function settle(win){
    const g=s.order20,x=g.hall29,b=s.battle,v=b.houseFight,prior=Houses.seat(g);

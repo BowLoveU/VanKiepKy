@@ -61,7 +61,7 @@ const HeartAlly=(()=>{
        a.trust=Math.min(100,a.trust+4);
        year('Song tu cùng '+n,'Một luồng khí ấm đi hết vòng tiểu chu thiên. Khi mở mắt, hai người vẫn thở cùng một nhịp.',{xp:20+4*rank(a)},0,Calendar22.cost.pair);
        Desk.refresh(true)
-     });
+     },null,Calendar22.cost.pair);
      return true
    }
    if(id==='fateRise'&&a.study===2&&rank(a)<7&&s.coin>=training(a)){

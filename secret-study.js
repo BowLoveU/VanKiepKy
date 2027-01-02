@@ -161,7 +161,7 @@ const SecretStudy=(()=>{
      SecretLessons.start(state,chain.size);
      Life.year('Lập trận · '+chain.name,'Vào '+RareArts.label()+' → Bí Pháp → Lĩnh ngộ tổ hợp để giải trận đồ của '+chain.name+'.');
      Desk.refresh(true)
-   })
+   },12)
  }
  function draw(v,key,focus){
    puzzling={key,v};
@@ -235,7 +235,7 @@ const SecretStudy=(()=>{
      if(rec.years===3)SecretLessons.start(rec,2);
      Life.year('Nghiên cứu · '+arts.names[arts.id()],rec.board?'Mười sáu đèn lần lượt bừng lên. Trở lại '+RareArts.label()+' → Bí Pháp để giải trận đồ.':'Hai luồng khí dần hòa nhịp. Đã nghiên cứu '+rec.years+'/3 năm.');
      Desk.refresh(true)
-   });
+   },12);
    return true
  }
  return {panel,go,flip}
